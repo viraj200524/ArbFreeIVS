@@ -1,0 +1,9 @@
+device cuda NVIDIA GeForce RTX 3050 6GB Laptop GPU
+theta_CFM_MRSJ {'W1_mean': 0.238, 'W1_sd': 0.05, 'pass_pct_mean': 100.0, 'benchmark_W1': [0.282, 0.029], 'benchmark_pass_pct': [100.0, 0.0], 'n_samples': 5000, 'seeds': 3, 'seconds': 114.0}
+theta_VAE_MRSJ {'W1_mean': 0.978, 'W1_sd': 0.017, 'pass_pct_mean': 100.0, 'benchmark_W1': [0.994, 0.033], 'benchmark_pass_pct': [100.0, 0.0], 'n_samples': 5000, 'seeds': 3, 'seconds': 119.9}
+theta_CFM_NJZB {'W1_mean': 0.441, 'W1_sd': 0.042, 'pass_pct_mean': 100.0, 'benchmark_W1': [0.392, 0.019], 'benchmark_pass_pct': [100.0, 0.0], 'n_samples': 5000, 'seeds': 3, 'seconds': 133.3}
+theta_VAE_NJZB {'W1_mean': 0.804, 'W1_sd': 0.049, 'pass_pct_mean': 100.0, 'benchmark_W1': [0.837, 0.022], 'benchmark_pass_pct': [100.0, 0.0], 'n_samples': 5000, 'seeds': 3, 'seconds': 130.4}
+grid_VAE_penalty {'W1_mean': 1.276, 'W1_sd': 0.021, 'pass_pct_mean': 97.45, 'benchmark_W1': [1.268, 0.042], 'benchmark_pass_pct': [97.33, 0.2], 'n_samples': 5000, 'seeds': 3, 'seconds': 0.2}
+grid_latentFM {'W1_mean': 0.107, 'W1_sd': 0.041, 'pass_pct_mean': 97.4, 'benchmark_W1': [0.105, 0.023], 'benchmark_pass_pct': [97.38, 0.27], 'n_samples': 5000, 'seeds': 3, 'seconds': 1.3}
+grid_CFM {'W1_mean': 0.229, 'W1_sd': 0.019, 'pass_pct_mean': 94.95, 'benchmark_W1': [0.163, 0.061], 'benchmark_pass_pct': [94.57, 0.3], 'n_samples': 5000, 'seeds': 3, 'seconds': 1.8}
+cond_theta_CFM_MRSJ {'day': '2024-06-28', 'ret_quantiles_pct': [-1.52, 0.12, 1.62], 'atm_1M_quantiles_volpts': [12.3, 12.8, 13.86], 'atm_1M_today': 12.86, 'pass_pct': 100.0}

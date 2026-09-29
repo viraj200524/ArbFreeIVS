@@ -1,0 +1,39 @@
+[      0s] days 1900, filled nodes 1.298%; train pairs 1326 (fit 1060, val 266), test pairs 554
+[     50s] trained theta-CFM with condition noise 1.0
+[     93s] trained grid-CFM with condition noise 0.5
+[    189s] part 0: 8/277 days; valid theta 1.0000 grid 0.9356
+[    283s] part 0: 16/277 days; valid theta 1.0000 grid 0.8854
+[    375s] part 0: 24/277 days; valid theta 1.0000 grid 0.9025
+[    468s] part 0: 32/277 days; valid theta 1.0000 grid 0.9096
+[    562s] part 0: 40/277 days; valid theta 1.0000 grid 0.9171
+[    656s] part 0: 48/277 days; valid theta 1.0000 grid 0.9227
+[    750s] part 0: 56/277 days; valid theta 1.0000 grid 0.9271
+[    845s] part 0: 64/277 days; valid theta 1.0000 grid 0.9303
+[    939s] part 0: 72/277 days; valid theta 1.0000 grid 0.9234
+[   1032s] part 0: 80/277 days; valid theta 1.0000 grid 0.9256
+[   1125s] part 0: 88/277 days; valid theta 1.0000 grid 0.9175
+[   1218s] part 0: 96/277 days; valid theta 1.0000 grid 0.9200
+[   1308s] part 0: 104/277 days; valid theta 1.0000 grid 0.9233
+[   1399s] part 0: 112/277 days; valid theta 1.0000 grid 0.9257
+[   1493s] part 0: 120/277 days; valid theta 1.0000 grid 0.9276
+[   1586s] part 0: 128/277 days; valid theta 1.0000 grid 0.9283
+[   1682s] part 0: 136/277 days; valid theta 1.0000 grid 0.9276
+[   1777s] part 0: 144/277 days; valid theta 1.0000 grid 0.8963
+[   1873s] part 0: 152/277 days; valid theta 1.0000 grid 0.8895
+[   1968s] part 0: 160/277 days; valid theta 1.0000 grid 0.8882
+[   2063s] part 0: 168/277 days; valid theta 1.0000 grid 0.8722
+[   2159s] part 0: 176/277 days; valid theta 1.0000 grid 0.8498
+[   2255s] part 0: 184/277 days; valid theta 1.0000 grid 0.8262
+[   2352s] part 0: 192/277 days; valid theta 1.0000 grid 0.8141
+[   2447s] part 0: 200/277 days; valid theta 1.0000 grid 0.8156
+[   2539s] part 0: 208/277 days; valid theta 1.0000 grid 0.8185
+[   2627s] part 0: 216/277 days; valid theta 1.0000 grid 0.8228
+[   2716s] part 0: 224/277 days; valid theta 1.0000 grid 0.8281
+[   2808s] part 0: 232/277 days; valid theta 1.0000 grid 0.8332
+[   2902s] part 0: 240/277 days; valid theta 1.0000 grid 0.8377
+[   2996s] part 0: 248/277 days; valid theta 1.0000 grid 0.8410
+[   3090s] part 0: 256/277 days; valid theta 1.0000 grid 0.8402
+[   3184s] part 0: 264/277 days; valid theta 1.0000 grid 0.8380
+[   3279s] part 0: 272/277 days; valid theta 1.0000 grid 0.8358
+[   3338s] part 0: 277/277 days; valid theta 1.0000 grid 0.8369
+[   3338s] done

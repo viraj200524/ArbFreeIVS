@@ -1,0 +1,318 @@
+{
+ "eda_01_liquidity": {
+  "contracts_per_day_millions": {
+   "2019": 4.76,
+   "2020": 9.46,
+   "2021": 22.0,
+   "2022": 55.13,
+   "2023": 92.72,
+   "2024": 187.39,
+   "2025": 116.25,
+   "2026": 145.58
+  },
+  "share_0_2_dte_pct": {
+   "2019": 56.1,
+   "2020": 66.8,
+   "2021": 66.8,
+   "2022": 69.2,
+   "2023": 73.5,
+   "2024": 80.8,
+   "2025": 71.6,
+   "2026": 69.3
+  },
+  "share_le_7_dte_pct": {
+   "2019": 83.0,
+   "2020": 90.8,
+   "2021": 93.1,
+   "2022": 95.4,
+   "2023": 96.2,
+   "2024": 96.9,
+   "2025": 96.7,
+   "2026": 97.3
+  }
+ },
+ "eda_02_term_structure": {
+  "inverted_1W_gt_3M_pct_by_year": {
+   "2019": 25.8,
+   "2020": 43.2,
+   "2021": 29.1,
+   "2022": 41.9,
+   "2023": 11.0,
+   "2024": 28.0,
+   "2025": 32.3,
+   "2026": 44.8
+  },
+  "inverted_overall_pct": 31.6,
+  "atm_mean_by_tenor": {
+   "1W": 15.32,
+   "2W": 15.56,
+   "1M": 15.77,
+   "2M": 15.57,
+   "3M": 15.51,
+   "6M": 15.3
+  }
+ },
+ "eda_03_smiles": {
+  "1W": {
+   "median_put_wing_minus_atm": 7.6
+  },
+  "2W": {
+   "median_put_wing_minus_atm": 7.42
+  },
+  "1M": {
+   "median_put_wing_minus_atm": 7.45
+  },
+  "2M": {
+   "median_put_wing_minus_atm": 7.7
+  },
+  "3M": {
+   "median_put_wing_minus_atm": 8.19
+  },
+  "6M": {
+   "median_put_wing_minus_atm": 8.56
+  }
+ },
+ "eda_04_skew_vs_vix": {
+  "skew_1M_mean": 3.78,
+  "skew_1M_p05_p95": [
+   2.32,
+   5.28
+  ],
+  "corr_skew_vix": 0.076
+ },
+ "eda_05_pca": {
+  "n_changes": 1725,
+  "explained_variance_pct": [
+   65.6,
+   9.3,
+   6.3,
+   3.9,
+   3.6,
+   3.2
+  ],
+  "cum_3_pct": 81.2
+ },
+ "eda_06_leverage_returns": {
+  "corr_ret_dATM1M": -0.719,
+  "slope_volpts_per_pct": -0.926,
+  "ret_daily_sd_pct": 1.097,
+  "ret_skew": -1.452,
+  "ret_excess_kurtosis": 21.82
+ },
+ "eda_07_fit_quality": {
+  "svi_rmse_median_by_dte": {
+   "3-7": 0.468,
+   "8-14": 0.483,
+   "15-30": 0.508,
+   "31-60": 0.459,
+   "61-120": 0.421,
+   ">120": 0.317
+  },
+  "extrapolated_overall_pct": 2.03
+ },
+ "res_01_calibration_errors": {
+  "NJZB": {
+   "node_rmse_max": 2.12,
+   "node_rmse_min": 0.33
+  },
+  "MRSJ": {
+   "node_rmse_max": 1.93,
+   "node_rmse_min": 0.34
+  }
+ },
+ "res_02_fit_examples": {},
+ "res_03_regime_paths": {
+  "corr_pi3_vix": 0.868,
+  "jump_intensity_median": 0.426,
+  "mean_jump_median_pct": -7.63
+ },
+ "res_04_generation_summary": {
+  "theta_CFM_MRSJ": {
+   "W1": 0.282,
+   "Q99": 4.26,
+   "pass_pct": 100.0
+  },
+  "theta_VAE_MRSJ": {
+   "W1": 0.994,
+   "Q99": 17.86,
+   "pass_pct": 100.0
+  },
+  "theta_CFM_NJZB": {
+   "W1": 0.392,
+   "Q99": 3.02,
+   "pass_pct": 100.0
+  },
+  "theta_VAE_NJZB": {
+   "W1": 0.837,
+   "Q99": 15.65,
+   "pass_pct": 100.0
+  },
+  "grid_VAE_penalty": {
+   "W1": 1.268,
+   "Q99": 19.63,
+   "pass_pct": 97.3
+  },
+  "grid_latentFM_Brooks": {
+   "W1": 0.105,
+   "Q99": 2.68,
+   "pass_pct": 97.4
+  },
+  "grid_CFM": {
+   "W1": 0.163,
+   "Q99": 2.57,
+   "pass_pct": 94.6
+  }
+ },
+ "res_05_quantile_smiles": {},
+ "res_06_risk_summary": {},
+ "audit": {
+  "n_days": 1909,
+  "date_range": [
+   "2019-01-01",
+   "2026-09-25"
+  ],
+  "n_quotes": 689329,
+  "n_contracts_traded": 30244007089.0,
+  "n_slices": 14823,
+  "quotes_per_slice_median": 41.0,
+  "days_complete_grid": 1752,
+  "node_missing_rate_by_tenor": {
+   "7": 0.011000523834468309,
+   "14": 0.0020953378732320588,
+   "30": 0.0,
+   "60": 0.0005238344683080147,
+   "91": 0.0026191723415400735,
+   "182": 0.07124148768989
+  },
+  "node_extrapolated_rate_by_tenor": {
+   "7": 0.00023540489642184556,
+   "14": 0.004024496937882764,
+   "30": 0.034747686397764974,
+   "60": 0.04524807826694619,
+   "91": 0.006535947712418301,
+   "182": 0.03145954753399762
+  },
+  "node_extrapolated_rate_by_x": {
+   "-0.40": 0.10959510941791442,
+   "-0.30": 0.035173208115531145,
+   "-0.22": 0.00310091255426597,
+   "-0.15": 0.0,
+   "-0.08": 0.0,
+   "+0.00": 0.0,
+   "+0.06": 0.0,
+   "+0.12": 0.001594755027908213,
+   "+0.18": 0.03313546557987065
+  },
+  "svi_rmse_volpts_p50_p90": [
+   0.44259793151188376,
+   1.0838069613922694
+  ],
+  "quotes_by_dte": {
+   "(2, 7]": 82370,
+   "(7, 14]": 133989,
+   "(14, 30]": 212100,
+   "(30, 60]": 139102,
+   "(60, 120]": 83452,
+   "(120, 400]": 38316
+  },
+  "raw_slice_violation_rate": {
+   "bounds": 0.0,
+   "spread": 0.6986735299940606,
+   "butterfly": 0.848082887876988,
+   "any": 0.8510525968455092
+  },
+  "raw_slices_tested": 15153,
+  "svi_slice_butterfly_violation_rate": 0.046886595156176214,
+  "grid_battery_complete_days": {
+   "bounds": 1.0,
+   "call_spread": 0.9623287671232876,
+   "butterfly": 0.9600456621004566,
+   "calendar": 0.9514840182648402,
+   "all": 0.9337899543378996,
+   "durrleman_fd": 0.9965753424657534,
+   "calendar_iv_naive": 0.0028538812785388126
+  },
+  "grid_battery_by_year": {
+   "2019": {
+    "bounds": 1.0,
+    "call_spread": 0.9681528662420382,
+    "butterfly": 0.9681528662420382,
+    "calendar": 0.9617834394904459,
+    "all": 0.9490445859872612,
+    "durrleman_fd": 0.9872611464968153,
+    "calendar_iv_naive": 0.0
+   },
+   "2020": {
+    "bounds": 1.0,
+    "call_spread": 0.9948186528497409,
+    "butterfly": 0.9948186528497409,
+    "calendar": 0.9792746113989638,
+    "all": 0.9740932642487047,
+    "durrleman_fd": 1.0,
+    "calendar_iv_naive": 0.0
+   },
+   "2021": {
+    "bounds": 1.0,
+    "call_spread": 0.9529914529914529,
+    "butterfly": 0.9529914529914529,
+    "calendar": 0.9700854700854701,
+    "all": 0.9358974358974359,
+    "durrleman_fd": 0.9957264957264957,
+    "calendar_iv_naive": 0.01282051282051282
+   },
+   "2022": {
+    "bounds": 1.0,
+    "call_spread": 0.9919354838709677,
+    "butterfly": 0.9919354838709677,
+    "calendar": 0.9838709677419355,
+    "all": 0.9838709677419355,
+    "durrleman_fd": 0.9959677419354839,
+    "calendar_iv_naive": 0.008064516129032258
+   },
+   "2023": {
+    "bounds": 1.0,
+    "call_spread": 0.963265306122449,
+    "butterfly": 0.9591836734693877,
+    "calendar": 0.9142857142857143,
+    "all": 0.889795918367347,
+    "durrleman_fd": 1.0,
+    "calendar_iv_naive": 0.0
+   },
+   "2024": {
+    "bounds": 1.0,
+    "call_spread": 0.9796747967479674,
+    "butterfly": 0.9796747967479674,
+    "calendar": 0.9715447154471545,
+    "all": 0.9552845528455285,
+    "durrleman_fd": 1.0,
+    "calendar_iv_naive": 0.0
+   },
+   "2025": {
+    "bounds": 1.0,
+    "call_spread": 0.8991935483870968,
+    "butterfly": 0.8870967741935484,
+    "calendar": 0.8991935483870968,
+    "all": 0.8588709677419355,
+    "durrleman_fd": 0.9919354838709677,
+    "calendar_iv_naive": 0.0
+   },
+   "2026": {
+    "bounds": 1.0,
+    "call_spread": 0.9558011049723757,
+    "butterfly": 0.9558011049723757,
+    "calendar": 0.9392265193370166,
+    "all": 0.9392265193370166,
+    "durrleman_fd": 1.0,
+    "calendar_iv_naive": 0.0
+   }
+  },
+  "iv_summary_volpts": {
+   "atm_1M_mean": 15.768510561999111,
+   "atm_1M_p01_p99": [
+    9.110761848858019,
+    45.642361448064186
+   ]
+  },
+  "corr_vix_atm1M": 0.986184581461121
+ }
+}

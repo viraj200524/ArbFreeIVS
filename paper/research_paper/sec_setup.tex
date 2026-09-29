@@ -1,0 +1,52 @@
+\section{Experimental protocol}
+\label{sec:exp}
+
+\subsection{Static-arbitrage battery}
+\label{sec:battery}
+Every surface, market or generated, is tested with the same discrete battery on the grid. With
+forward-normalised call prices $c_{ij}=C(K_{ij},T_i)/(D_iF_i)$ at $\kappa_{ij}=e^{k_{ij}}$:
+bounds $(1-\kappa)^+\le c\le1$; call spread $-1\le\Delta c/\Delta\kappa\le0$ between adjacent
+strikes; butterfly, i.e.\ non-decreasing slopes including the slope to the zero-strike call
+$c=1$; and calendar, i.e.\ total variance of tenor $i+1$, linearly interpolated at the nodes of
+tenor $i$, not below that of tenor $i$. A tolerance of $10^{-7}$ absorbs floating-point error. We
+also report the finite-difference Durrleman test used by most generative papers and the implied
+volatility monotonicity test of \cite{lfm26}. For structural models we add a continuum calendar test
+that prices all tenors on one common 81-point log-moneyness grid with 1{,}024 COS terms, so no
+interpolation is involved.
+
+\subsection{Pricer validation}
+Table~\ref{tab:pricer} summarises the validation gate run before any calibration.
+
+\begin{table}[t]
+\footnotesize
+\caption{Validation of the batched COS engine (T4 GPU, complex128). Errors are maxima over all grid
+nodes and tenors.}
+\label{tab:pricer}
+\begin{tabularx}{\columnwidth}{@{}X r@{}}
+\toprule
+\hdr \textbf{Check} & \textbf{Result} \\
+\midrule
+Black--Scholes (one state, no jumps), price & $2.3\times10^{-16}$ \\
+Merton jump diffusion vs Poisson series, price & $1.6\times10^{-6}$ \\
+Full MRS-J vs 400k-path exact simulation & max $|z|=1.70$ \\
+Martingale identity $\max|\mathbb E e^{X_T}-1|$ & $1.6\times10^{-14}$ \\
+NJZB vs original quadrature pricer \cite{arbfree23} & $5.5\times10^{-11}$ \\
+Adaptive $N$, realistic parameters, IV & $6\times10^{-6}$ vol pts \\
+Adaptive $N$, extreme parameters, IV & $0.03$ vol pts \\
+Fixed $N=256$, realistic parameters, IV & $0.35$ vol pts \\
+Autograd vs central differences (all blocks) & $<10^{-8}$ relative \\
+64 days, forward + backward, $N=128$ & 0.26 s \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Protocol}
+Calibration uses every day with at least 45 of 54 valid nodes, $\gamma=10^{-3}$ in (\ref{eq:panel}),
+200 Adam steps and at most 512 COS terms, with a final evaluation at up to 1{,}024 terms.
+Unconditional generators are trained on the training period and scored against the complete
+training surfaces with five seeds of 5{,}000 samples each, reporting marginal $\mathcal W_1$, sliced
+Wasserstein (300 projections), RBF-MMD, mean absolute errors of pointwise quantile surfaces at
+1\% and 99\%, and $\mathcal W_1$ distances between the distributions of level, skew, term structure
+and curvature, following \cite{lfm26}. The risk study trains conditional generators on the training
+period and forecasts one-day P\&L distributions on every test day from 1{,}000 scenarios, backtested
+with the Kupiec \cite{kupiec95} and Christoffersen \cite{christoffersen98} tests.

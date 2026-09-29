@@ -1,0 +1,25 @@
+\section{Related work}
+
+\textbf{Static no-arbitrage.} Butterfly, call-spread and calendar conditions follow from the
+Breeden--Litzenberger identification of the risk-neutral density \cite{bl78}; Roper \cite{roper10}
+states them in implied-volatility form, and Carr and Madan \cite{cm05} and Davis and Hobson
+\cite{dh07} give the discrete versions that are the correct object on a finite grid. SVI and SSVI
+\cite{svi14,ssvi16} and constrained splines \cite{fengler09} build single arbitrage-free surfaces but
+have no generative capacity.
+
+\textbf{Grid-based generators.} Bergeron et al.\ \cite{bergeron22} showed that surfaces live on a
+low-dimensional manifold learnable by a VAE. VolGAN \cite{volgan} generates surfaces jointly with the
+underlying and handles arbitrage by scenario reweighting; Jin and Agarwal \cite{diffusion25} weight an
+arbitrage penalty across diffusion time by the signal-to-noise ratio; Wang et al.\ \cite{control25}
+add controllable shape latents and an optional latent repair; Bajalica et al.\ \cite{lfm26} combine a
+penalised VAE with latent flow matching and report the best distributional fidelity to date with
+90.8\% static compliance. All of these enforce validity with soft penalties or post-hoc correction
+and are trained on surfaces that themselves contain arbitrage.
+
+\textbf{Structural generators.} Ning et al.\ \cite{arbfree23} calibrate regime-switching and Lévy
+additive models daily and learn a VAE over the parameter history; Cohen et al.\ \cite{cohen23,cohen22}
+confine a neural SDE to an arbitrage-free polytope of option prices and use it for VaR; FuNVol
+\cite{funvol24} combines functional PCA with neural SDEs. None of these uses a modern density model
+over model parameters, and none has been applied to a weekly-expiry market. Amortised and neural
+calibration \cite{hernandez17,horvath21} addresses the cost of the calibration step from a different
+angle; our panel formulation keeps the exact pricer and removes the serial dependence instead.

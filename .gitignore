@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+viraj/
+# per-day download cache (regenerable with scripts/download_nse.py)
+data/cache/
+# Kaggle staging folders created by scripts/stage_code.py and the upload steps
+kaggle/code_ds/
+kaggle/data_ds/
+kaggle/out_*/
+# LaTeX build products
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+!data/logs/*.log

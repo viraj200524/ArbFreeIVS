@@ -1,0 +1,55 @@
+['/kaggle/input/datasets/viraj24092005/niftyvol-code/niftyvol/models.py']
+Tue Sep 29 10:14:40 2026
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.159.04             Driver Version: 580.159.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+| N/A   48C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |
+| N/A   50C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+BS max abs err                                               2.3375398838787476e-16
+Merton max abs err                                           1.6256379817701679e-06
+MC mean e^X at T0                                            1.0000283878269483
+MC mean e^X at T1                                            1.000101816431439
+MC mean e^X at T2                                            1.0001433760313505
+MC mean e^X at T3                                            1.0000613755070658
+MC mean e^X at T4                                            1.0000687908160015
+MC mean e^X at T5                                            1.0000845550819513
+MC max |z| (COS vs MC)                                       1.7033882967156198
+MC max abs err                                               0.0001209256146961421
+martingale max |E e^X - 1|                                   1.6431300764452317e-14
+NJZB vs original repo max abs err                            5.5015246264861206e-11
+realistic N=128: max price err | max / p99 IV err (vol pts)  (0.0009258921499408768, 9.452179955254323, 1.4210534215651187)
+realistic N=256: max price err | max / p99 IV err (vol pts)  (0.00010947202342270757, 0.3512553635542981, 0.158263865111009)
+realistic N=512: max price err | max / p99 IV err (vol pts)  (3.2139881367410084e-06, 0.011495585129306374, 0.002465853400651492)
+realistic N=None: max price err | max / p99 IV err (vol pts) (1.646934810750622e-09, 6.339492113205392e-06, 6.616407588477524e-08)
+extreme N=128: max price err | max / p99 IV err (vol pts)    (0.005842369246284562, 16.737403697105876, 5.374667123980421)
+extreme N=256: max price err | max / p99 IV err (vol pts)    (0.0015002891772013527, 10.221859574972255, 0.8648148130359367)
+extreme N=512: max price err | max / p99 IV err (vol pts)    (0.00015549798256331293, 1.3858060513597836, 0.06655030916157934)
+extreme N=None: max price err | max / p99 IV err (vol pts)   (8.405419459567298e-06, 0.03198484835540971, 0.001846727649483631)
+grad rel err                                                 1.8036889374222168e-09
+grad per-coordinate rel err (max over coords with |fd|>1e-6) 2.1310431782133358e-07
+price grad rel err                                           1.0538896244162796e-09
+MRSJ 64-day fwd+bwd N=128 (s, peak GB)                       (0.269, 0.38)
+MRSJ 64-day fwd+bwd N=256 (s, peak GB)                       (0.573, 0.82)
+MRSJ 64-day fwd+bwd N=None (s, peak GB)                      (2.976, 4.02)
+NJZB 64-day fwd+bwd N=128 (s, peak GB)                       (0.929, 0.42)
+NJZB 64-day fwd+bwd N=256 (s, peak GB)                       (0.643, 0.88)
+NJZB 64-day fwd+bwd N=None (s, peak GB)                      (1.953, 2.62)
+

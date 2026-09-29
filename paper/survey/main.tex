@@ -1,0 +1,54 @@
+\documentclass[10pt,twocolumn]{article}
+\input{preamble}
+
+\begin{document}
+
+\twocolumn[
+\begin{@twocolumnfalse}
+\vspace{-6pt}
+{\Large\bfseries Arbitrage-Free Generative Modelling of Implied Volatility Surfaces:\\ A Survey of Methods, Architectures and Open Problems\par}
+\vspace{7pt}
+{\normalsize Author One\textsuperscript{1}, Author Two\textsuperscript{2}, Author Three\textsuperscript{3}, Author Four\textsuperscript{4}\par}
+\vspace{3pt}
+{\small \textsuperscript{1,2,3,4}Dept. of Computer Engineering, Veermata Jijabai Technological Institute, Mumbai, India\par}
+\vspace{2pt}
+{\small Corresponding Author: Supervisor Name (email@ce.vjti.ac.in)\par}
+\vspace{10pt}
+
+\noindent{\large\bfseries Abstract}
+
+\vspace{3pt}
+\small
+\noindent The implied volatility surface is the object a derivatives desk uses to describe the market's view of future risk. It is also
+scarce: a liquid market produces about one usable surface per day, which is far less data than is needed to stress-test an option
+book, compute scenario-based capital, or train a deep-hedging agent. Generative models are the obvious fix, but this domain has a
+constraint that image and text generation do not. A surface that admits static arbitrage implies a negative probability density,
+so it is not a slightly worse sample -- it is unusable, and any pricing engine that receives it will either reject it or fail
+silently. Validity here is binary. This paper surveys the work on arbitrage-free generative modelling of implied volatility
+surfaces, from the classical no-arbitrage theory of the 1970s to the deep generative and neural-operator methods published up to
+August 2026. We organise the field with a five-axis taxonomy whose primary axis is how the no-arbitrage constraint is enforced:
+soft penalty, post-hoc repair, architectural hard constraint, or structural generation through a pricing map. We compare more
+than forty methods on a common template of method, data, metrics, contribution and limitation, and we consolidate the reported
+numbers -- including the fact that the strongest published soft-penalty generator reaches 90.8\% static no-arbitrage compliance
+while structural methods reach 100\% by construction but give up expressive range to do it. We also review the engineering layer
+that most surveys skip: Fourier pricing, differentiable characteristic functions, amortised calibration, latency budgets and
+model governance. We list eleven open problems. The two we think matter most are the trade-off between expressiveness and
+validity, and the fact that no published work has tested whether exact arbitrage-freeness produces any measurable downstream
+benefit at all. We close with a phased roadmap whose first step is to move flow matching into stochastic-model parameter space,
+where it has not yet been tried.
+
+
+\vspace{6pt}
+\noindent\textbf{Keywords:} Implied volatility surface, Static arbitrage, Generative models, Variational autoencoder, Flow matching,
+Diffusion models, Stochastic differential equations, Fourier pricing, COS method, Amortised calibration, Deep hedging, Scenario generation
+\vspace{12pt}
+\end{@twocolumnfalse}
+]
+
+\input{body1}
+\input{body2}
+
+\balance
+\input{refs}
+
+\end{document}

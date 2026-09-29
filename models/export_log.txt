@@ -1,0 +1,7 @@
+[   166s] theta models MRSJ
+[   324s] theta models NJZB
+[   651s] grid models
+[   686s] conditional theta
+[   721s] conditional grid
+[   721s] done ['cond_grid_CFM.pt', 'cond_theta_CFM_MRSJ.pt', 'grid_CFM.pt', 'grid_VAE_penalty.pt', 'grid_latentFM.pt', 'manifest.json', 'theta_CFM_MRSJ.pt', 'theta_CFM_NJZB.pt', 'theta_VAE_MRSJ.pt', 'theta_VAE_NJZB.pt']
+exit 0

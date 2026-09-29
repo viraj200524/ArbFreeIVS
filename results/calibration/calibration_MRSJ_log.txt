@@ -1,0 +1,58 @@
+days kept 1900 of 1909; 2019-01-03T00:00:00.000000000 .. 2026-09-25T00:00:00.000000000; missing nodes 1.298%
+[MRSJ] multistart best RMSE on mean surface 0.22 vol pts (median start 0.38) in 383s
+[MRSJ] step     0  fit-MSE 4.525e-03 (RMSE 6.73 vol pts)  smooth 0.000e+00  44s
+[MRSJ] step    25  fit-MSE 6.197e-04 (RMSE 2.49 vol pts)  smooth 2.193e-02  1175s
+[MRSJ] step    50  fit-MSE 1.439e-04 (RMSE 1.20 vol pts)  smooth 2.011e-02  2296s
+[MRSJ] step    75  fit-MSE 7.526e-05 (RMSE 0.87 vol pts)  smooth 1.940e-02  3414s
+[MRSJ] step   100  fit-MSE 6.973e-05 (RMSE 0.84 vol pts)  smooth 1.919e-02  4532s
+[MRSJ] step   125  fit-MSE 6.746e-05 (RMSE 0.82 vol pts)  smooth 1.913e-02  5649s
+[MRSJ] step   150  fit-MSE 6.655e-05 (RMSE 0.82 vol pts)  smooth 1.912e-02  6767s
+[MRSJ] step   175  fit-MSE 6.617e-05 (RMSE 0.81 vol pts)  smooth 1.912e-02  7884s
+[MRSJ] step   199  fit-MSE 6.606e-05 (RMSE 0.81 vol pts)  smooth 1.912e-02  8957s
+{
+ "MRSJ_g0.001": {
+  "rmse_all": 0.8141133763199861,
+  "rmse_train": 0.8634656618598451,
+  "rmse_test": 0.6825095648691581,
+  "rmse_by_tenor": {
+   "7": 0.8165573612822913,
+   "14": 0.9425034920184233,
+   "30": 0.7407474166041722,
+   "60": 0.7412499284411292,
+   "91": 0.7734625822304766,
+   "182": 0.854320220519573
+  },
+  "rmse_by_x": {
+   "-0.40": 1.5443680150086392,
+   "-0.30": 0.8880765003178159,
+   "-0.22": 0.6358828440839873,
+   "-0.15": 0.5681794971424856,
+   "-0.08": 0.5292925089575218,
+   "+0.00": 0.5153955760167513,
+   "+0.06": 0.5290739516599463,
+   "+0.12": 0.6178456000321306,
+   "+0.18": 0.9255605573575015
+  },
+  "mae_all": 0.4635319037375398,
+  "day_rmse_p50_p90_p99": [
+   0.5458827945916259,
+   0.8809126627533405,
+   2.5010238079500757
+  ],
+  "roughness": 0.014550487299598625,
+  "param_std": 0.19670088696532706,
+  "calib_seconds": 8956.788425207138,
+  "fitted_grid_battery": {
+   "bounds": 1.0,
+   "call_spread": 1.0,
+   "butterfly": 1.0,
+   "calendar": 1.0,
+   "all": 1.0,
+   "durrleman_fd": 1.0,
+   "calendar_iv_naive": 0.00631578947368421
+  },
+  "continuum_calendar_violation_rate": 0.0,
+  "continuum_calendar_worst": 0.0
+ }
+}
+MARKET grid battery (calibrated days): {"bounds": 0.9221052631578948, "call_spread": 0.8873684210526316, "butterfly": 0.8852631578947369, "calendar": 0.8773684210526316, "all": 0.8610526315789474, "durrleman_fd": 0.9189473684210526, "calendar_iv_naive": 0.002631578947368421}

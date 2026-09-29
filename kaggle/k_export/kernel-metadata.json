@@ -1,0 +1,4 @@
+{"id": "viraj24092005/niftyvol-export-models", "title": "niftyvol export models", "code_file": "run.py", "language": "python",
+ "kernel_type": "script", "is_private": true, "enable_gpu": true, "enable_internet": false,
+ "dataset_sources": ["viraj24092005/niftyvol-code", "viraj24092005/nifty-ivs-nse"], "competition_sources": [],
+ "kernel_sources": ["viraj24092005/niftyvol-calibrate"]}

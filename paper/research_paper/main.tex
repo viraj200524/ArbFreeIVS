@@ -1,0 +1,66 @@
+\documentclass[10pt,twocolumn]{article}
+\input{preamble}
+
+\begin{document}
+
+\twocolumn[
+\begin{@twocolumnfalse}
+\vspace{-6pt}
+{\Large\bfseries Arbitrage-Free by Construction: Flow Matching over Martingale Regime-Switching\\
+Parameters for NIFTY Implied Volatility Surfaces\par}
+\vspace{7pt}
+{\normalsize Author One\textsuperscript{1}, Author Two\textsuperscript{2}, Author Three\textsuperscript{3}, Author Four\textsuperscript{4}\par}
+\vspace{3pt}
+{\small \textsuperscript{1,2,3,4}Dept. of Computer Engineering, Veermata Jijabai Technological Institute, Mumbai, India\par}
+\vspace{2pt}
+{\small Corresponding Author: Supervisor Name (email@ce.vjti.ac.in)\par}
+\vspace{10pt}
+
+\noindent{\large\bfseries Abstract}
+
+\vspace{3pt}
+\small
+\noindent Generative models of implied volatility surfaces are needed for stress testing, scenario
+risk and deep hedging, but a generated surface that admits static arbitrage cannot be priced. Grid
+generators control arbitrage with soft penalties and leave a residual failure rate; the structural
+alternative generates the parameters of a stochastic model and prices the surface from them. We
+revisit the structural approach on NIFTY index options, the most heavily traded options market in
+the world, using a new dataset of 1{,}900 daily surfaces built from official NSE bhavcopies
+(2019--2026) with an input audit showing that 85\% of raw expiry slices and 6.6\% of smoothed
+surfaces violate a discrete static condition. We show that the per-maturity normalisation of the
+regime-switching generator of Ning et al.\ does not exclude calendar arbitrage, exhibit explicit
+violations confirmed with the original pricer and on calibrated market days, and propose MRS-J, a
+Markov-modulated jump diffusion whose compensated state exponents make every parameter vector
+arbitrage-free at every strike and maturity. We calibrate the full history jointly on a GPU with a
+differentiable COS pricer, reaching 0.68 volatility points out of sample with 34 parameters and a
+stress-regime probability that correlates 0.87 with India VIX. Replacing the VAE density model by
+flow matching in parameter space cuts marginal Wasserstein error by 3.5 times and the 99\% quantile
+error by 4 times while every sample remains arbitrage-free; on the same protocol, grid generators
+remain closer to the empirical distribution but 2.6--5.4\% of their samples are invalid, and the
+remaining gap of the structural generator is set by the expressiveness of the model family. In a
+one-day VaR backtest of four NIFTY option books over 554 out-of-sample days, the structural
+generator yields the sharpest risk estimates for short-volatility books with every scenario valid,
+whereas 15\% of conditional grid scenarios are invalid and discarding them -- the usual remedy --
+biases VaR downward enough to fail the Kupiec test; the term-structure risk of calendar spreads
+remains beyond the reach of the model family.
+
+\vspace{6pt}
+\noindent\textbf{Keywords:} Implied volatility surface, Static arbitrage, Flow matching, Regime switching,
+Jump diffusion, COS method, Calibration, NIFTY options, Value at Risk
+\vspace{12pt}
+\end{@twocolumnfalse}
+]
+
+\input{sec_intro}
+\input{sec_related}
+\input{sec_data}
+\input{sec_method}
+\input{sec_setup}
+\input{sec_results}
+\input{sec_risk}
+\input{sec_discussion}
+
+\balance
+\input{refs}
+
+\end{document}

@@ -1,0 +1,11 @@
+{
+ "theta_VAE_MRSJ": "MRSJ parameters, 34 dims",
+ "theta_CFM_MRSJ": "MRSJ parameters, 34 dims",
+ "theta_VAE_NJZB": "NJZB parameters, 54 dims",
+ "theta_CFM_NJZB": "NJZB parameters, 54 dims",
+ "grid_VAE_penalty": "54-node IV grid",
+ "grid_latentFM": "6-d latent of grid_VAE_penalty",
+ "grid_CFM": "54-node IV grid",
+ "cond_theta_CFM_MRSJ": "one-day-ahead joint (return, theta change), condition noise 1.0",
+ "cond_grid_CFM": "one-day-ahead joint (return, grid change), condition noise 0.5"
+}

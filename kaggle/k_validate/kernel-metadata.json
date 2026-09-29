@@ -1,0 +1,4 @@
+{"id": "viraj24092005/niftyvol-validate-pricer", "title": "niftyvol validate pricer", "code_file": "run.py",
+ "language": "python", "kernel_type": "script", "is_private": true, "enable_gpu": true, "enable_internet": false,
+ "machine_shape": "NvidiaTeslaP100",
+ "dataset_sources": ["viraj24092005/niftyvol-code"], "competition_sources": [], "kernel_sources": []}

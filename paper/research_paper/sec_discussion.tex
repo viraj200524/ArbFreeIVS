@@ -1,0 +1,50 @@
+\section{Discussion}
+
+\textbf{What exactness buys.} On the unconditional task the structural generator gives up some
+distributional fidelity to the best grid generator and in exchange never emits an unusable surface,
+has a 34-dimensional state whose coordinates have economic names, and can be pushed outside the
+calibrated region deliberately -- raising the stress-regime probability or the jump intensity --
+with every result still priceable. A grid generator extrapolated in latent space has no such
+guarantee. Which side of the trade-off matters is application-dependent. Section~\ref{sec:risk}
+gives a first measured answer for scenario risk: invalid scenarios are not a cosmetic problem,
+because the obvious remedy of discarding them removes tail mass and understates VaR, and the
+structural generator is the sharpest well-covered estimator for the short-volatility books that
+dominate retail NIFTY flow. It is not uniformly better: calendar-spread risk needs a family whose
+tenors are less rigidly coupled.
+
+\textbf{Where the gap comes from.} The ablation in Table~\ref{tab:gen} separates the two sources of
+error cleanly. Changing the density model (VAE to flow matching) moves every distance by a factor of
+two to four; changing the model family (NJZB to MRS-J) moves them little, and the calibrated
+reference rows show that most of what remains is the projection of market surfaces onto the family.
+Further progress on the structural side therefore has to come from richer martingale families --
+more regimes, tenor-blocked jump parameters, rough or signature volatility -- rather than from better
+density models.
+
+\textbf{Test choice.} Compliance percentages are only comparable under a common battery. On NIFTY the
+IV-monotonicity calendar test passes almost no real or model-generated surface, while the total
+variance test that the theory requires passes all MRS-J surfaces. We recommend reporting the
+discrete price-space battery together with the input violation rate.
+
+\section{Limitations}
+The data are end-of-day closes rather than bid--ask quotes, so we cannot express calibration error
+relative to the spread, and the discount factor comes from a rate proxy. The grid starts at seven
+days and so excludes the zero-to-two-day expiries, which account for 56--81\% of traded NIFTY option
+contracts depending on the year. We use one
+temporal-smoothness weight $\gamma$ and 200 optimiser steps; a finer study of $\gamma$ against
+parameter-path roughness is left open. Calendar arbitrage in NJZB is established by construction,
+adversarial search and two calibrated days; its frequency in other markets may differ. The risk
+study uses four stylised books and a single test window. All results are for one market and should
+be replicated on SPX and other indices before general conclusions are drawn.
+
+\section{Conclusion}
+Generating the parameters of a genuine martingale model, rather than the surface itself, gives
+static no-arbitrage as a theorem, and we have shown on the NIFTY market that the three historical
+weaknesses of that approach can be addressed. The model family must be a true martingale -- the
+per-maturity normalisation used so far is not, and it produces calendar arbitrage; MRS-J is, and it
+fits weekly-dominated NIFTY surfaces better than its predecessor with fewer parameters. Calibration of
+the full history can be done jointly on a GPU. And flow matching in parameter space removes most of
+the fidelity deficit of the VAE, leaving a gap that is attributable to the model family rather than
+to the generator. Downstream, exact validity has measurable value -- discarding the invalid scenarios
+of a grid generator fails a standard VaR backtest -- but it does not substitute for an expressive
+family, as the calendar-spread book shows. The dataset construction code, models and evaluation harness will be released on
+publication to make these comparisons reproducible.

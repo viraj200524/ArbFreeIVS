@@ -1,0 +1,39 @@
+\begin{table*}[t]
+\footnotesize
+\caption{One-day VaR backtest of four NIFTY option books on the test period (554 days). Share of scenarios passing all static tests: $\theta$-CFM 100.0\%, $\theta$-CFM + residual 91.5\%, grid-CFM 85.0\%. Kupiec and Christoffersen columns are $p$-values; QL is the quantile (pinball) loss in index points, lower is better.}
+\label{tab:risk}
+\begin{tabularx}{\textwidth}{@{}l X rrrr rrr@{}}
+\toprule
+\hdr & & \multicolumn{4}{c}{\textbf{99\% VaR}} & \multicolumn{3}{c}{\textbf{97.5\% VaR}} \\
+\hdr \textbf{Book} & \textbf{Generator} & Exc.\ (\%) & Kupiec & Christ. & QL & Exc.\ (\%) & Kupiec & QL \\
+\midrule
+Short 1M straddle & $\theta$-CFM (MRS-J) & 1.81 & 0.087 & 0.544 & 2.65 & 3.43 & 0.184 & 5.05 \\
+ & $\theta$-CFM + residual & 1.81 & 0.087 & 0.544 & 2.69 & 3.43 & 0.184 & 5.15 \\
+ & grid-CFM, keep & 1.81 & 0.087 & 0.544 & 3.09 & 3.25 & 0.280 & 5.25 \\
+ & grid-CFM, discard & 2.29 & 0.011 & 0.453 & 3.13 & 3.81 & 0.074 & 5.54 \\
+ & grid-CFM, repair & 1.81 & 0.087 & 0.544 & 3.09 & 3.25 & 0.280 & 5.25 \\
+ & FHS & 0.90 & 0.815 & 0.763 & 3.08 & 2.71 & 0.757 & 5.58 \\
+\midrule
+1W risk reversal & $\theta$-CFM (MRS-J) & 1.44 & 0.325 & 0.628 & 1.92 & 2.35 & 0.815 & 2.91 \\
+ & $\theta$-CFM + residual & 1.81 & 0.087 & 0.544 & 1.79 & 2.71 & 0.757 & 2.80 \\
+ & grid-CFM, keep & 1.62 & 0.175 & 0.585 & 1.82 & 2.71 & 0.757 & 2.76 \\
+ & grid-CFM, discard & 1.90 & 0.064 & 0.533 & 1.89 & 3.05 & 0.437 & 2.86 \\
+ & grid-CFM, repair & 1.62 & 0.175 & 0.585 & 1.82 & 2.71 & 0.757 & 2.76 \\
+ & FHS & 1.08 & 0.846 & 0.717 & 1.72 & 2.35 & 0.815 & 2.89 \\
+\midrule
+3M/1M calendar & $\theta$-CFM (MRS-J) & 3.79 & 0.000 & 0.820 & 1.12 & 6.50 & 0.000 & 1.92 \\
+ & $\theta$-CFM + residual & 3.43 & 0.000 & 0.245 & 0.97 & 5.23 & 0.000 & 1.78 \\
+ & grid-CFM, keep & 0.54 & 0.235 & 0.856 & 0.93 & 1.44 & 0.084 & 1.69 \\
+ & grid-CFM, discard & 1.14 & 0.748 & 0.709 & 0.89 & 2.10 & 0.541 & 1.69 \\
+ & grid-CFM, repair & 0.54 & 0.235 & 0.856 & 0.93 & 1.44 & 0.084 & 1.69 \\
+ & FHS & 0.36 & 0.082 & 0.904 & 1.06 & 0.90 & 0.006 & 1.88 \\
+\midrule
+Tail-put seller & $\theta$-CFM (MRS-J) & 1.62 & 0.175 & 0.585 & 5.37 & 4.51 & 0.006 & 8.97 \\
+ & $\theta$-CFM + residual & 1.62 & 0.175 & 0.585 & 5.40 & 4.33 & 0.012 & 9.00 \\
+ & grid-CFM, keep & 1.44 & 0.325 & 0.628 & 6.28 & 2.71 & 0.757 & 10.00 \\
+ & grid-CFM, discard & 2.10 & 0.028 & 0.492 & 6.86 & 4.38 & 0.012 & 10.09 \\
+ & grid-CFM, repair & 1.44 & 0.325 & 0.628 & 6.47 & 2.71 & 0.757 & 10.36 \\
+ & FHS & 1.26 & 0.549 & 0.070 & 6.92 & 3.61 & 0.116 & 11.04 \\
+\bottomrule
+\end{tabularx}
+\end{table*}

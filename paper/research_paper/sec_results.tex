@@ -1,0 +1,87 @@
+\section{Results}
+
+\subsection{Calibration}
+Table~\ref{tab:calib} and Fig.~\ref{fig:calib} report the panel calibration of both families to
+1{,}900 days. Both fit to about 0.8 volatility points overall, against a median SVI error of 0.44 points on the
+raw quotes, and both are more accurate in the test period (0.68 and 0.71) than in training. The
+training error is concentrated in 2019 (1.08 and 1.09), which begins before weekly NIFTY options were
+listed, and in 2020 (1.01 and 0.81); from 2021 on it lies between 0.60 and 0.83 for both families. The error profiles differ by tenor exactly as the
+model structures predict. MRS-J, whose skew comes from jumps, is better at the weekly and
+fortnightly tenors that dominate NIFTY trading (0.82 vs 0.88 and 0.94 vs 1.03); NJZB, which carries a
+drift and switching rate for every state and segment, is better from two months on. MRS-J does this
+with 34 parameters against 54, and generalises better out of sample.
+
+Every fitted surface of both families passes the grid battery, as it must. The continuum calendar
+test separates them: two calibrated NJZB surfaces (0.1\% of days) have a maturity pair whose call
+price decreases at a common strike, i.e.\ Proposition 2 is realised on actual market days, not only
+at adversarial parameters. No MRS-J surface fails.
+
+The calibrated MRS-J state variables are economically interpretable (Fig.~\ref{fig:calib}b). The
+stress-state probability $\pi_3$ has a Pearson correlation of 0.87 with India VIX although VIX is
+never used in calibration; its five highest values all fall in March 2020, and it spikes at the 2019
+and 2024 general elections and in February 2022. The median jump size is $-7.6\%$ with a 6.1\%
+standard deviation, and the median weekly-segment state volatilities are 6\%, 14\% and 20\%. The
+whole 1{,}900-day history calibrates jointly in about 2.5 hours per family on one T4 GPU. The
+original implementation fits one maturity of one day at a time with SLSQP and finite-difference
+gradients through quadrature pricing, and is serial across days because of warm starting.
+
+\input{tab_calib}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figs/fig_calibration.png}
+\caption{Panel calibration. (a) Implied-volatility RMSE by tenor: the jump-driven MRS-J is more
+accurate at the weekly and fortnightly tenors, the drift-driven NJZB at two months and beyond.
+(b) The calibrated MRS-J stress-state probability against India VIX (rescaled); VIX is not an input
+to calibration.}
+\label{fig:calib}
+\end{figure*}
+
+\subsection{Unconditional generation}
+Table~\ref{tab:gen} compares nine generators on one protocol and Fig.~\ref{fig:shapes} shows the
+shape-factor distributions of three of them.
+
+\textbf{Flow matching closes most of the structural fidelity gap.} Replacing the VAE of
+\cite{arbfree23} by flow matching over the same parameters reduces marginal $\mathcal W_1$ from 0.84
+to 0.39 (NJZB) and from 0.99 to 0.28 (MRS-J), MMD by a factor of 1.6 to 2.8, and the Q99 quantile
+error from 15.6--17.9 to 3.0--4.3 volatility points. The VAE collapses the tails, the known
+failure of this density model; flow matching does not. Validity is unaffected: every MRS-J sample
+passes every discrete test and the continuum calendar test.
+
+\textbf{Metric noise.} Distances between sample sets are noisy because the 54 nodes of a surface are
+strongly dependent: a perfect generator that bootstraps 5{,}000 surfaces from the training data itself
+scores $\mathcal W_1=0.108\pm0.067$ over 20 bootstraps. The two grid flow-matching generators are at
+this floor, MRS-J + CFM is about 2.5 standard deviations above it and the VAEs are far above it;
+SWD, MMD and the quantile errors separate the methods more sharply.
+
+\textbf{The remaining gap is the projection floor.} The best grid generator, latent flow matching
+\cite{lfm26}, is closer to the empirical distribution still ($\mathcal W_1$ 0.10, SWD 0.17). But the
+calibrated MRS-J surfaces themselves, i.e.\ a perfect density model over parameters, already have
+SWD 0.29 and a curvature bias (Fig.~\ref{fig:shapes}); MRS-J + CFM reaches SWD 0.43. The structural
+generator therefore loses to the grid generator mainly through the expressiveness of the model family,
+not through its density model, which is precisely the trade-off identified in the survey literature,
+now measured on one protocol.
+
+\textbf{Grid generators still emit invalid surfaces.} Latent flow matching passes all discrete tests
+on 97.4\% of samples, the penalised grid VAE on 97.3\%, unpenalised grid flow matching on 94.6\%; the
+market training surfaces themselves pass on 93.4\%. The 97.4\% is higher than the 90.8\% reported on
+SPX \cite{lfm26}, which is consistent with our discrete battery being a different test from theirs --
+another instance of the incomparability of compliance rates across papers. NJZB samples pass the grid
+battery but 0.05\% of NJZB + CFM samples fail the continuum calendar test.
+
+\textbf{The IV-monotonicity test is not a validity test.} Between 0.5\% and 3.4\% of the samples of
+every generator pass the calendar test of \cite{lfm26}, including samples of MRS-J, which are
+arbitrage-free by Proposition 1. On an index where implied volatility falls with maturity somewhere
+on the grid almost every day, that test measures term-structure shape, not arbitrage.
+
+\input{tab_gen}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figs/fig_shapes.png}
+\caption{Distributions of four shape factors (Section~\ref{sec:exp}) over the market training
+surfaces and 2{,}000 samples of three generators. MRS-J + CFM matches level, skew and term
+structure; its curvature bias is inherited from the calibrated model family (Table~\ref{tab:gen},
+reference rows).}
+\label{fig:shapes}
+\end{figure*}

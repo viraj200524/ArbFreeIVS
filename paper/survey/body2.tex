@@ -1,0 +1,692 @@
+\section{Critical Review}
+
+\subsection{Classical construction}
+
+Building a smooth arbitrage-free surface from noisy quotes predates the machine-learning work by two decades, and it fixed the
+vocabulary everyone now uses. SVI writes total variance on one maturity slice as a five-parameter hyperbola. It survives because
+its wings are linear in $k$, which matches Lee's formula \cite{lee04} automatically, and because its parameters correspond to
+level, slope, curvature, and the location and depth of the minimum. Gatheral and Jacquier \cite{svi14} derived the restrictions
+that make a slice butterfly-free and introduced surface-level SSVI; Guo et al.\ \cite{ssvi16} enlarged the admissible region.
+These are the oldest instance of M4 at R2: validity comes from parameter restrictions, not from a penalty. The limitation is that
+SVI is descriptive. It fits a surface and says nothing about the distribution over surfaces, about dynamics, or about consistency
+with a tradable process. It also cannot produce the very steep, sometimes W-shaped short-dated smiles seen in 0DTE markets.
+
+The other tradition imposes no functional form. Fengler \cite{fengler09} fits a cubic spline to call prices under linear
+inequality constraints for convexity, monotonicity and calendar ordering; the problem is a quadratic program with a global
+optimum. Kahale \cite{kahale04} gives an arbitrage-free interpolation built from Black--Scholes-consistent segments, and
+A\"it-Sahalia and Duarte \cite{aitsahalia03} give the shape-restricted estimation theory. These deliver exactly what they promise
+and remain the default preprocessing step. But a quadratic program has no generative capacity at all; it produces one surface per
+input (Table~\ref{tab:classical}).
+
+\begin{table}[t]
+\footnotesize
+\caption{Classical construction methods. All are fitting methods (T1); none is generative.}
+\label{tab:classical}
+\begin{tabularx}{\columnwidth}{@{}L{1.5cm} X@{}}
+\toprule
+\hdr \textbf{Method} & \textbf{Guarantee and limitation} \\
+\midrule
+Raw SVI \cite{svi14} & Butterfly-free per slice; calendar consistency across slices needs extra work \\
+SSVI \cite{svi14} & Surface-level sufficient conditions, few parameters; restricted shape space, weak at short tenors \\
+Gen.\ SSVI \cite{ssvi16} & Wider admissible region at no loss of validity; still static and descriptive \\
+Fengler \cite{fengler09} & Exact on fitted nodes; convex problem, global optimum; no extrapolation guarantee \\
+Kahale \cite{kahale04} & Consistent interpolant by construction; does not smooth noise \\
+Laurini \cite{laurini11} & Works in IV coordinates directly; constraints become non-linear \\
+Sigmoid family \cite{itkin24} & Targets shapes SVI represents poorly; no generative use so far \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Neural smoothing and hard-constrained networks}
+
+Ackerer et al.\ \cite{ackerer20} replaced the spline with a network and the inequalities with penalties. The paper matters beyond
+its own results for two reasons. It fixed the \emph{form} of the arbitrage penalty -- a hinge on violations of (4) and of
+$\partial_T w\ge0$ -- which every soft-penalty generator since has reused, including \cite{lfm26}. And the authors justify soft
+over hard constraints on the grounds that hard-constrained architectures are hard to train.
+
+Chataigner, Cr\'epey and Dixon \cite{chataigner20} tested that claim for local volatility, comparing hard-constrained networks
+(non-negative weights with convex non-decreasing activations, following Dugas et al.\ \cite{dugas09}) against soft ones. They
+report that the hard-constrained networks are very difficult to train and give unacceptably large price errors, and they note
+that soft constraints fitted by SGD on a training set do not exclude violations on a test set. This is the empirical basis of the
+whole M1-versus-M3 debate. It is worth being clear about what it does and does not say: the finding is about \emph{neural
+function approximators}. It says nothing about M4, where the constraint comes from the pricing map rather than from restricting
+a network.
+
+The most developed recent M3 work is ARBITER \cite{arbiter25}, which pairs a state-space operator backbone with a convex--monotone
+ICNN decoder and enforces static no-arbitrage on the strike--maturity grid while staying consistent with discretised VIX-squared
+replication. Two of its habits are worth copying regardless of the architecture: it records auditable diagnostics (Lipschitz
+constants before and after projection, projection distances) and it uses falsifiable stopping thresholds with frozen
+hyperparameters reused on blind out-of-sample windows. That standard is higher than the norm in the generative surface
+literature. Related work \cite{proof25} pursues certificate-carrying constructions.
+
+\subsection{Grid-based generative models}
+
+This is the most active strand and the source of the current state of the art on distributional metrics. Everything here works at
+R1 or R5 and enforces validity through M1, M2 or both (Table~\ref{tab:gridgen}).
+
+Bergeron et al.\ \cite{bergeron22} applied a VAE to the surface grid and used latent-space optimisation for completion. Its
+lasting contribution is empirical: it showed the surface manifold really is low-dimensional, so a handful of latent coordinates
+reconstruct a surface to within quote noise. Everything downstream depends on that.
+
+VolGAN \cite{volgan} trains a conditional GAN on SPX surfaces jointly with the underlying, so the outputs have coherent joint
+dynamics. Three choices stand out. The authors drop the standard binary-cross-entropy objective for a criterion adapted to
+financial data, addressing the known instability of adversarial training on time series. They handle arbitrage by scenario
+weighting rather than by changing the generated surfaces, which puts them at M2 -- reweighting alters the measure over scenarios,
+not the scenarios. And they evaluate on financial criteria: covariance structure of IV co-movements, non-Gaussian increments,
+VIX dynamics, and out-of-sample hedging, where strategies derived from the generator beat Black--Scholes delta and delta--vega
+hedging. Their statement that exact arbitrage-freeness is unrealistic given contaminated inputs is an honest read of the limits
+of M1, and it is exactly the constraint M4 escapes: a structural generator never sees an invalid surface in its output space
+whatever its training data contained, because it does not generate surfaces at all.
+
+Jin and Agarwal \cite{diffusion25} apply a conditional DDPM (VP-SDE, U-Net) to one-day-ahead SPX surfaces, conditioning on EWMAs
+of past surfaces, returns and squared returns plus the VIX. The contribution is a parameter-free weighting scheme, based on the
+diffusion signal-to-noise ratio, that adjusts the arbitrage penalty across the denoising trajectory. The motivation is the same
+tension VolGAN names: a fixed weight either under-constrains the clean end or over-constrains the noisy end. Public code makes it
+one of the few reproducible baselines here. A second diffusion line \cite{decoupled26} splits the problem into a conditional
+diffusion model over future surfaces and a surface-aware attention module for cross-sectional refinement, on CSI 300 at daily and
+minute frequency. They also decline to compare numerically against VolGAN because it targets a different task, which is a rare
+and welcome case of a paper respecting the task boundaries of Table~\ref{tab:task}.
+
+Wang et al.\ \cite{control25} address something scenario designers actually want: specifying the \emph{shape} of the surface to
+generate. They disentangle level, slope, curvature and term structure from residual latents and inject them into the decoder,
+reporting high control accuracy for single and multiple features. For validity they add an optional latent repair step that
+adjusts only the residual latents. That step is where the M2 cost shows: a projection is not distribution-preserving, the
+repaired sample is no longer a draw from the learned distribution, and repair frequency is rarely reported in enough detail to
+judge the bias.
+
+Brooks et al.\ \cite{lfm26} are the strongest published result on distributional fidelity as of August 2026 and the natural
+benchmark for new work. They compress surfaces into a latent space with a VAE whose decoder is regularised by differentiable
+calendar, call-spread and butterfly penalties, then transport a Gaussian prior to the latent distribution by flow matching. The
+evaluation is the most thorough in this literature -- marginal and surface Wasserstein, smile and skew diagnostics, pointwise
+quantile surfaces, shape metrics, static tests -- and should be adopted rather than reinvented. They report close reproduction of
+the empirical distribution, the best result among compared methods in the extreme Q99 regime, and 90.8\% of surfaces passing all
+tested static conditions. Three things follow. Flow matching is now the best architecture for this task. The protocol is a de
+facto standard. And the residual 9.2\% is a property of the mechanism, not the architecture: more penalty engineering will not
+close it, because the model optimises an expectation over a set that is not the feasible set.
+
+Two papers extend the strand. The hybrid conv-VAE of \cite{crypto26} targets crypto surfaces, combining a convolutional VAE with
+a quadratic smile re-fit under per-tenor routing. It reports roughly an eightfold error reduction over smile re-fitting alone
+under missing data and -- more interesting -- that joint BTC and ETH training improves both by about 27\% over single-symbol
+models, evidence of a shared manifold across the two largest cryptocurrencies. That is a completion result, not a generation
+result, but the transfer finding has direct implications for multi-asset work. Zhang et al.\ \cite{twostep22} propose a two-step
+framework where feature extraction is followed by a constrained network that reconstructs the surface without static arbitrage,
+sitting methodologically between the grid and structural camps.
+
+\begin{table*}[t]
+\footnotesize
+\caption{Critical comparison of grid-based deep generative models.}
+\label{tab:gridgen}
+\begin{tabularx}{\textwidth}{@{}L{2.0cm} L{3.5cm} L{1.5cm} L{3.4cm} X@{}}
+\toprule
+\hdr \textbf{Work} & \textbf{Method} & \textbf{Data} & \textbf{Key contribution} & \textbf{Main limitation} \\
+\midrule
+Bergeron \cite{bergeron22} & VAE on the grid; latent optimisation for completion & FX, index & Shows the surface manifold is low-dimensional & Completion only; no arbitrage guarantee \\
+VolGAN \cite{volgan} & Conditional GAN on joint surface--underlying series & SPX & Financial training criterion replacing BCE; ex-post scenario reweighting & Compliance capped by input contamination; GAN instability; no likelihood \\
+Jin--Agarwal \cite{diffusion25} & Conditional DDPM, VP-SDE, U-Net, EWMA + VIX conditioning & SPX & Parameter-free SNR weighting of the penalty across diffusion time & Slow sampling; soft constraint only; forecasting, not unconditional generation \\
+Wang et al.\ \cite{control25} & VAE with interpretable shape features in the decoder & SPX & Only method with explicit shape control; latent repair preserves the specified features & Repair is a non-distribution-preserving projection, and its frequency is under-reported \\
+\textbf{Brooks et al.\ \cite{lfm26}} & VAE with differentiable triple penalty, then latent flow matching & SPX & Flow matching for IVS; most thorough published evaluation protocol & \textbf{90.8\% compliance}: about 1 in 11 samples unusable; latent code not interpretable \\
+Decoupled + SAAM \cite{decoupled26} & Conditional diffusion then attention-based refinement & CSI 300 & Separates forecasting from arbitrage refinement; handles minute-level data & Refinement is post-hoc; declines direct comparison to VolGAN \\
+Crypto conv-VAE \cite{crypto26} & Conv-VAE plus per-tenor-routed quadratic re-fit & BTC/ETH & Shared BTC/ETH manifold; $\sim$8$\times$ error cut, $\sim$27\% transfer gain & Completion task; validity only at listed strikes \\
+Zhang et al.\ \cite{twostep22} & Feature extraction then constrained DNN reconstruction & Index & Separates representation from constraint enforcement & Constraint is grid-discrete; limited generative evaluation \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Structural generation}
+
+Ning et al.\ \cite{arbfree23} founded this branch. Historical surfaces are projected onto the parameter space of a continuous-time
+SDE model -- regime-switching chains and L\'evy additive processes -- by solving (6) each day. The resulting parameter series is a
+data-faithful distribution on a low-dimensional subspace. A VAE is trained on it, and generation samples the latent, decodes to
+parameters, and prices. Because the decoded parameters define a real martingale model, the surfaces are guaranteed arbitrage-free
+and representative at the same time.
+
+Several implementation details are load-bearing and worth recording: warm starts at the previous day's solution,
+maturity-sequential fitting (fit the shortest tenor, freeze, work outward), and tenor-weighted Wasserstein regularisation beyond
+one year. A conditional VAE variant gives better out-of-sample generative performance. The empirical work is on FX and calibrates
+against quoted butterflies and risk reversals rather than synthetic strikes, which is correct and worth noting for anyone porting
+the method to equity index markets.
+
+The critique is straightforward. The guarantee is total. The generative component is dated: a plain VAE over a 20-dimensional
+vector is the weakest model in Table~\ref{tab:genfam}, and \cite{lfm26,decoupled26} suggest VAEs specifically under-represent
+tails and short-horizon variation. Calibration is slow, non-convex and fragile, which is why the structural camp lost ground over
+five years. Neither problem is intrinsic to the approach; both are properties of the 2021-era components used to build it.
+
+Cohen et al.\ \cite{cohen23} get exact validity differently. They derive a state space of option prices free from static
+arbitrage and characterise the arbitrage-free region for the latent factors as a \emph{convex polytope}. Neural networks then
+parameterise the drift and diffusion of an SDE on that space, with conditions on the coefficients ensuring the factor process
+never leaves the polytope. The lattice can be shaped to match the liquidity profile of the target market. The companion paper
+\cite{cohen22} matters more for this survey, because it is the only work in the field that closes the loop to economic value: it
+uses the model as a risk engine for option portfolios and backtests VaR, reporting better coverage and less procyclicality than
+filtered historical simulation at lower cost. That is the template the rest of the field has not followed.
+
+Related structural work: Cuchiero et al.\ \cite{cuchiero20} parameterise the leverage function of an LSV model with networks
+trained adversarially, inheriting martingale consistency; \cite{bayes25} gives a Bayesian treatment of neural-SDE calibration
+that addresses identifiability directly; FuNVol \cite{funvol24} combines functional PCA with neural SDEs on the loadings for
+multi-asset simulation. A separate tradition treats the whole surface as an infinite-dimensional state with an HJM-style drift
+condition \cite{schweizer08,kratsios20}; theoretically clean, but the drift condition is hard to enforce numerically in high
+dimension and no competitive empirical generator has come out of it. Signature models \cite{sig23,sig25,sig_fourier25} are the
+most expressive current martingale-consistent family, have Fourier pricing, and solved joint SPX--VIX calibration -- and have never
+been used generatively for surfaces (Table~\ref{tab:structural}).
+
+\begin{table}[t]
+\footnotesize
+\caption{Structural methods, where validity follows from construction.}
+\label{tab:structural}
+\begin{tabularx}{\columnwidth}{@{}L{1.45cm} X@{}}
+\toprule
+\hdr \textbf{Work} & \textbf{Device and main limitation} \\
+\midrule
+Ning et al.\ \cite{arbfree23} & Calibrate an SDE family daily, model the density of $\theta$. Dated density model; slow, fragile calibration; capped by the family \\
+Cohen et al.\ \cite{cohen23} & Convex polytope state space with constrained neural drift/diffusion. Polytope is lattice-specific; validated largely on model-generated data \\
+Cohen et al.\ \cite{cohen22} & As above, applied to risk. \textbf{VaR backtesting: better coverage, less procyclicality than FHS.} Not compared against grid generators \\
+Cuchiero et al.\ \cite{cuchiero20} & Neural leverage function inside an LSV model. Targets calibration, not scenario generation; Monte Carlo cost \\
+FuNVol \cite{funvol24} & Functional PCA with neural SDEs on loadings; multi-asset. Data-derived basis, so intermediate interpretability \\
+Signature \cite{sig23,sig25} & Volatility as a linear functional of the path signature. Large, weakly interpretable space; no generative study yet \\
+HJM-style \cite{schweizer08,kratsios20} & Drift condition on an infinite-dimensional state. Hard to enforce numerically \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Amortised calibration: the missing link}
+
+The main practical objection to structural generation is the cost of the daily calibration in (6). A separate literature, built
+for a different purpose, already solved it. Hernandez \cite{hernandez17} trained a network to learn the map from a surface
+directly to model parameters, using synthetic pairs made by sampling the parameter space and pricing -- because the forward map is
+yours, labelled data is free and unlimited, and calibration becomes one forward pass. Horvath et al.\ \cite{horvath21} developed
+the complementary two-step approach: learn the forward pricing map as a fast differentiable surrogate and optimise against it,
+reporting full-surface calibration in milliseconds across second-generation stochastic volatility and rough volatility families.
+Bayer et al.\ \cite{bayer19} treat the rough case, Liu et al.\ \cite{liu19} Heston and Bates, Itkin \cite{itkin19} the numerical
+pitfalls, and Baschetti et al.\ \cite{baschetti24} a pointwise formulation on random grids that removes the fixed-lattice
+restriction (Table~\ref{tab:amortised}).
+
+The connection is direct and, we think, under-appreciated. The calibration step of \cite{arbfree23} and the inverse map of
+\cite{hernandez17} are the same object. Replacing the daily optimiser with a learned encoder collapses the two-stage pipeline
+into one end-to-end system whose bottleneck is a stochastic-model parameter vector and whose decoder is not a network but Fourier
+inversion of a characteristic function. That reframing restores millisecond calibration and keeps the exact guarantee, because
+nothing about the constraint mechanism changes.
+
+\begin{table}[t]
+\footnotesize
+\caption{The amortised calibration lineage. It solves the main objection to structural generation but has not been combined with it.}
+\label{tab:amortised}
+\begin{tabularx}{\columnwidth}{@{}L{1.45cm} L{1.85cm} X@{}}
+\toprule
+\hdr \textbf{Work} & \textbf{Learned map} & \textbf{Relevance} \\
+\midrule
+Hernandez \cite{hernandez17} & Surface $\to\theta$ & Exactly the operator needed to replace daily calibration \\
+Horvath et al.\ \cite{horvath21} & $\theta\to$ surface, then optimise & Fast differentiable pricer usable as a decoder \\
+Bayer et al.\ \cite{bayer19} & Both, rough vol & Extends to families with no closed-form price \\
+Liu et al.\ \cite{liu19} & Both, Heston/Bates & Robustness across affine families \\
+Itkin \cite{itkin19} & --- (diagnostic) & Identifiability, sampling design, extrapolation failure \\
+Baschetti \cite{baschetti24} & Pointwise, random grids & Removes the fixed-grid restriction \\
+Cuchiero \cite{bayes25} & Bayesian posterior & Addresses identifiability directly \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Market simulators and downstream evaluation}
+
+A parallel literature generates option market \emph{paths}, driven by the needs of deep hedging \cite{buehler19}. Wiese et al.\
+\cite{wiese19} built the first GAN-based equity option market simulators; Quant GANs \cite{quantgan20} and Sig-Wasserstein GANs
+\cite{sigwgan21} develop the underlying time-series machinery, the latter avoiding adversarial min--max entirely. Assefa et al.\
+\cite{assefa20} survey synthetic data in finance.
+
+The most important recent result in this strand should change evaluation practice across the field. The study in \cite{realism26}
+argues that \emph{realism is the wrong criterion}: for generators used in deep hedging, compatibility with the downstream task
+rather than distributional fidelity to history drives hedging performance. If that carries over to surface generation -- and
+there is no obvious reason it would not -- then ranking generators by Wasserstein distance to the empirical distribution may be
+optimising something only loosely related to the value they are supposed to deliver. The risk apparatus needed to test this is
+standard and available: Kupiec \cite{kupiec95}, Christoffersen \cite{christoffersen98}, Acerbi and Sz\'ekely \cite{acerbi14}.
+
+\subsection{Why the reported numbers do not compare}
+
+Assembling Tables~\ref{tab:gridgen}--\ref{tab:amortised} exposed a problem worth its own subsection. The quantitative results in
+this literature are, with few exceptions, mutually incomparable. Table~\ref{tab:claims} lists the headline claims and
+Table~\ref{tab:frag} the sources of variation.
+
+\begin{table}[t]
+\footnotesize
+\caption{Consolidated headline claims. The last column is the point.}
+\label{tab:claims}
+\begin{tabularx}{\columnwidth}{@{}L{1.3cm} X C{1.1cm}@{}}
+\toprule
+\hdr \textbf{Work} & \textbf{Claim as reported} & \textbf{Comp.?} \\
+\midrule
+\cite{arbfree23} & Exact freeness by construction; conditional VAE better out of sample & No \\
+\cite{volgan} & Reproduces IV covariance, non-Gaussian increments, VIX dynamics; beats BS delta and delta--vega hedging & Partly \\
+\cite{diffusion25} & Beats GAN baselines on stylized facts; parameter-free SNR penalty weighting & Partly \\
+\cite{control25} & High feature-control accuracy; occasional violations removed by repair & No \\
+\cite{lfm26} & \textbf{90.8\%} pass all static tests; best Q99; closest to the empirical distribution & Partly \\
+\cite{crypto26} & $\sim$8$\times$ completion-error cut; $\sim$27\% joint-training gain & No \\
+\cite{cohen22} & Better VaR coverage and less procyclicality than FHS & No \\
+\cite{decoupled26} & LSTM-VAE latent trajectories nearly time-invariant & No \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[t]
+\footnotesize
+\caption{Sources of incomparability.}
+\label{tab:frag}
+\begin{tabularx}{\columnwidth}{@{}L{1.5cm} X@{}}
+\toprule
+\hdr \textbf{Dimension} & \textbf{Observed range and consequence} \\
+\midrule
+Market & SPX, FX, CSI 300, BTC/ETH -- skew and wing liquidity differ by more than the effects measured \\
+Grid & $5\times5$ to $11\times8$; strike ratio, log-moneyness or delta -- Wasserstein distances on different grids are not the same number \\
+Period & Pre-2008 to 2024; March 2020 included or not, which dominates tail metrics \\
+Test battery & Butterfly only, or plus calendar, call spread, Lee bounds -- a ``compliance rate'' can mean two or four conditions \\
+Discretisation & Node finite differences, refined sub-grids, or discrete price-space conditions -- inequivalent tests \\
+Input audit & Reported by \cite{volgan,diffusion25}, often omitted -- without it an output rate has no baseline \\
+Metric & Marginal or surface Wasserstein, MMD, moments -- rankings are metric-dependent \\
+Code & Public for \cite{arbfree23,diffusion25}, absent for most \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The practical effect is that the field cannot answer its most basic question: which generator is best? The 90.8\% of \cite{lfm26}
+and the exact compliance of \cite{arbfree23} are not measured on the same market, grid, period or battery, so the apparently
+decisive comparison is an inference across four confounds. We are not aware of a single paper here that reimplements a competitor
+and evaluates both under one protocol.
+
+A second and subtler point concerns what is not measured. Every paper reports a compliance rate as a virtue. None shows the rate
+matters. The implicit chain -- arbitrage-free is better, so higher is better, so exact is best -- is plausible and has never been
+tested at any link. Fig.~\ref{fig:frontier} shows the resulting split in the field.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig07_frontier.png}
+\caption{The bifurcated frontier. Soft-penalty and repair methods compete on fidelity but sit below full compliance; structural
+methods sit on the 100\% line but have not competed on fidelity since 2023. Vertical placement is a schematic ordering, not a
+measured quantity -- see Table~\ref{tab:frag} for why a measured ordering is not currently possible.}
+\label{fig:frontier}
+\end{figure}
+
+\section{Architecture and Implementation}
+
+Most surveys stop at the algorithm. That is a mistake here, because the engineering layer decides what is feasible more directly
+than the choice of density model does. A structural generator is useless if its pricer takes a second per surface, and a
+diffusion model is useless intraday if sampling takes a minute.
+
+\subsection{Data engineering}
+
+This is where most implementation time goes and where the largest silent errors start (Table~\ref{tab:data}). Two decisions
+matter more than the rest. Recover $F_T$ and $D_T$ per expiry by put--call parity regression rather than assuming a rate curve:
+assuming one introduces a level error that the model absorbs into its parameters, corrupting the parameter series. And run the
+no-arbitrage battery on the raw data before modelling, because without the input violation rate an output compliance figure has
+no baseline.
+
+\begin{table}[t]
+\footnotesize
+\caption{Data engineering stages and their failure modes.}
+\label{tab:data}
+\begin{tabularx}{\columnwidth}{@{}L{1.5cm} X@{}}
+\toprule
+\hdr \textbf{Stage} & \textbf{Failure mode if done carelessly} \\
+\midrule
+Quote filtering & Stale wing quotes dominate a least-squares fit and drag parameters into the illiquid tail \\
+Forward/discount & Assuming a rate curve puts a systematic level error into the parameter series \\
+IV inversion & Naive Newton diverges in the deep wings and silently returns the last iterate \\
+Gridding & Interpolating in strike rather than log-moneyness creates spurious term-structure artefacts \\
+Input audit & Omitting it hides the ceiling on what any M1 method can reach \\
+Missing data & Silent imputation biases the learned distribution toward the imputation model \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Data source choice has become a research variable rather than a logistical one (Table~\ref{tab:sources}). Deribit gives free,
+continuous, European-style, dividend-free crypto data from 2019, at the cost of an inverse payoff convention. Indian exchange
+data is free and covers the highest-volume options market in the world, and its domination by weekly and 0DTE contracts is a
+research feature, not a defect, since that regime is absent from the literature. Commercial SPX data remains the standard for
+comparability. The point is that a project need not depend on paid data, and choosing an under-studied market turns a data
+constraint into a contribution.
+
+\begin{table}[t]
+\footnotesize
+\caption{Data sources. The redistributability column decides whether a shared benchmark is legally possible.}
+\label{tab:sources}
+\begin{tabularx}{\columnwidth}{@{}L{1.5cm} X C{1.1cm}@{}}
+\toprule
+\hdr \textbf{Source} & \textbf{Coverage / licence} & \textbf{Redist.?} \\
+\midrule
+SPX vendors & Deep history, cleaned; paid, restrictive & \textbf{No} \\
+OptionMetrics & Long US history; institutional licence & No \\
+Deribit API & 2019--, continuous, European, no dividends; free & \textbf{Yes} \\
+Indian exchange & Highest global volume, weekly/0DTE; free & \textbf{Yes} \\
+CSI 300 & Daily and minute-level; varies & Partly \\
+FX brokers & Risk reversals and butterflies; varies & No \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{The pricing engine}
+
+For structural methods the pricer \emph{is} the decoder, so its correctness, speed and differentiability decide whether the
+approach works at all (Table~\ref{tab:pricers}). Validation is not optional and should be a hard gate: reproduce Black--Scholes to
+$10^{-8}$ by feeding the Gaussian characteristic function through the same COS code path, reproduce semi-analytic Heston prices,
+and reproduce Monte Carlo prices within confidence intervals for each L\'evy family. Check gradients against central differences.
+The reason to insist is specific to M4: since correctly priced model surfaces are arbitrage-free by the proposition in Section
+II-D, \emph{any} observed violation is a pricer bug. That is a sharp diagnostic, but only if the pricer was validated first.
+
+\begin{table}[t]
+\footnotesize
+\caption{Pricing engines for characteristic-function models.}
+\label{tab:pricers}
+\begin{tabularx}{\columnwidth}{@{}L{1.35cm} C{1.05cm} X@{}}
+\toprule
+\hdr \textbf{Engine} & \textbf{Diff.?} & \textbf{When to use} \\
+\midrule
+COS \cite{cos08} & Yes & \textbf{Default.} Fast, accurate, clean gradient flow \\
+CM FFT \cite{cm99} & Awkward & Independent cross-check; dense strike grids \\
+Monte Carlo & Yes & Validation gate; families without a closed-form CF \\
+Neural surrogate \cite{horvath21} & Trivially & Fallback when the analytic pricer is unstable \\
+Closed form & Yes & Validation gate: reproduce BS to $10^{-8}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Fig.~\ref{fig:pricing} shows the two failure regimes both engines share: very short maturities, where the density approaches a
+point mass, and the deep wings, where cancellation between large alternating terms destroys relative accuracy. Derive the
+truncation range from the cumulants of $\log S_T$ rather than fixing it, adapt the term count to maturity, and run the pricer in
+double precision even when the surrounding networks run in single.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figs/fig14_pricing.png}
+\caption{Numerical behaviour of the two Fourier engines. (a) COS converges exponentially in $N$ for smooth densities, but the
+required $N$ grows sharply as maturity shortens. (b) Carr--Madan accuracy depends on a damping parameter whose optimum is
+model-dependent. Curves illustrate documented qualitative behaviour rather than measured benchmarks.}
+\label{fig:pricing}
+\end{figure*}
+
+\subsection{Calibration architectures}
+
+Two designs compete (Fig.~\ref{fig:amortised}). The classical one solves (6) daily with a local optimiser warm-started at the
+previous day. Runtime is minutes per surface, so a 2{,}000-day history is hours to days, and any hyperparameter search multiplies
+that. The warm-start dependency makes the sequence serial, which defeats naive parallelisation -- the only genuinely non-parallel
+step in the whole pipeline.
+
+The amortised design replaces the optimiser with a learned encoder in four stages: implement the pricer in a differentiable
+framework; generate unlimited synthetic pairs by sampling $\Theta$ and pricing; train an encoder on them; fine-tune on real
+surfaces with the reconstruction loss backpropagated \emph{through} the pricer, correcting for the mismatch between the sampled
+region and the region the market occupies. Three failure modes are specific to this design and need explicit handling.
+\emph{Multi-modality}: several $\theta$ may fit one surface, and a regression-trained encoder learns their conditional mean,
+which may itself fit badly; identifiability constraints or a mixture-density or Bayesian head \cite{bayes25} are the remedies.
+\emph{Out-of-distribution surfaces}: the encoder is only reliable where the synthetic sampling reached, and crisis-regime
+surfaces may fall outside; broad sampling plus a residual-based rejection test is needed. \emph{Short-maturity instability}: both
+pricer and encoder degrade at short tenors, usually requiring tenor-dependent treatment.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figs/fig06_amortised.png}
+\caption{Two calibration architectures. In (a) the daily non-convex optimisation is a preprocessing step: minutes per surface,
+serial because of warm starting, producing a frozen parameter matrix. In (b) a learned encoder replaces the optimiser and the
+differentiable COS pricer is the decoder, so the system trains end to end.}
+\label{fig:amortised}
+\end{figure*}
+
+\subsection{Latency, scaling and governance}
+
+Table~\ref{tab:latency} and Fig.~\ref{fig:latency} give indicative budgets, synthesised from reported performance and design
+constraints rather than measured here. The generative component is the cheap part in parameter space: a velocity field over 20
+dimensions is an MLP that trains in minutes. This inverts the usual intuition. In grid methods the generative model is the hard
+part; in parameter-space methods the pricer and calibrator dominate both compute and risk.
+
+\begin{table}[t]
+\footnotesize
+\caption{Indicative latency budgets. Calibration is the entry that differs by orders of magnitude.}
+\label{tab:latency}
+\begin{tabularx}{\columnwidth}{@{}L{1.75cm} C{1.35cm} C{1.25cm} X@{}}
+\toprule
+\hdr \textbf{Operation} & \textbf{Numerical} & \textbf{Amortised} & \textbf{Binding constraint} \\
+\midrule
+Price 1 surface & 1--5\,ms & 1--5\,ms & CF evaluations; vectorise \\
+Calibrate 1 surface & 10\,s--5\,min & $<$50\,ms & \textbf{Dominant classical cost} \\
+Full history (2k days) & hours--days & one training run & Serial warm-start chain \\
+Train gen.\ head & minutes & minutes & Negligible in $\theta$-space \\
+Generate 1{,}000 & $\sim$1--5\,s & same & Pricing throughput, fully parallel \\
+Validate 1{,}000 & $<$1\,s & $<$1\,s & Negligible \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig11_latency.png}
+\caption{Where the time goes. Bars are indicative ranges on a log scale; the light extension is the upper end. Calibration is the
+only step that differs by orders of magnitude between architectures.}
+\label{fig:latency}
+\end{figure}
+
+None of the surveyed methods needs cluster-scale compute; the whole field fits on one modern GPU, which lowers the barrier to
+replication and makes the benchmark proposal in Section VII-E realistic.
+
+Because the output feeds regulated risk infrastructure, the engineering standard is higher than for a typical ML artefact.
+Supervisory guidance \cite{sr117} requires documentation, independent validation and ongoing monitoring; FRTB \cite{frtb} adds
+traceability of the scenario set. Practically: pin seeds and dependency versions and record the data snapshot alongside the code
+commit; prefer representations whose scenarios can be explained, which favours R2 and R3 over R5, since a validator asking what
+economic assumption produced a given stress can get an answer from named parameters and cannot from a latent code; adopt
+falsifiable stopping criteria and blind out-of-sample windows as in \cite{arbiter25}; and monitor for drift by comparing the
+shape-metric distribution of recent market surfaces against the generator's output.
+
+\section{Open Challenges}
+
+Table~\ref{tab:challenges} catalogues eleven problems with the symptom by which each is recognised. We expand the four we
+consider most important.
+
+\begin{table*}[t]
+\footnotesize
+\caption{Open challenges, with symptoms and current mitigation.}
+\label{tab:challenges}
+\begin{tabularx}{\textwidth}{@{}C{0.45cm} L{3.1cm} L{4.6cm} C{1.0cm} X C{1.3cm}@{}}
+\toprule
+\hdr \textbf{\#} & \textbf{Challenge} & \textbf{Symptom} & \textbf{Affects} & \textbf{Mitigation} & \textbf{Severity} \\
+\midrule
+1 & Expressiveness vs validity & Calibration RMSE above bid--ask, concentrated by tenor & M4 & Richer families; honest reporting; signature models & \textbf{Critical} \\
+2 & Calibration identifiability & Noisy, jumpy parameter time series & M4 & Ordering constraints; regularisation; Bayesian posteriors; SVI fallback & \textbf{Critical} \\
+3 & Contaminated training data & Compliance plateaus below 100\% whatever the penalty weight & M1, M2 & Pre-smoothing; reliability weighting; or switch to M4 & High \\
+4 & Evaluation fragmentation & Incomparable numbers across papers & All & None deployed; a shared benchmark is needed & High \\
+5 & Untested value of validity & No downstream study exists & All & Only \cite{cohen22} closes the loop, and not against grid generators & High \\
+6 & Tail and extrapolation failure & Quantile surfaces diverge at Q01/Q99 & All & Explicit tail reporting; conditioning; parameter-space extrapolation (M4 only) & High \\
+7 & Short-maturity / 0DTE & Calibration error concentrated at the shortest tenor & M4, pricer & Jump-dominant or rough parameterisations; tenor segmentation & Med--High \\
+8 & Fourier instability & Spurious violations in M4 output; gradient mismatch & M4 & Cumulant truncation; adaptive terms; double precision; surrogate fallback & Medium \\
+9 & Density-model pathologies & Posterior or mode collapse; under-dispersed shape metrics & All & Standard remedies; evaluate on financial diagnostics & Medium \\
+10 & Dynamic inconsistency & Not observable without a standardised dynamic test & T3, T4 & State-space formulations; SDE dynamics on $\theta$ (unexplored) & Medium \\
+11 & Data access and deployment & Benchmark data cannot be redistributed & All & Free markets (crypto, NSE); explainable representations & Medium \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Expressiveness versus validity}
+
+This is the field's central unresolved question and the reason it has not converged. M1 leaves the reachable set unrestricted but
+cannot guarantee any given sample is feasible. M4 guarantees feasibility but restricts the reachable set to a strict subset.
+Neither dominates. A family that cannot fit observed surfaces inside the bid--ask spread produces a generator that faithfully
+reproduces a slightly wrong world, and a distributional metric will correctly rank it below a grid competitor even though every
+one of its samples is usable and one in eleven of the competitor's is not.
+
+The symptom is calibration RMSE well above half the bid--ask spread, concentrated systematically at particular tenors rather than
+spread as noise. That concentration is diagnostic: it points to a shape the family cannot represent, not to a fitting failure
+(Fig.~\ref{fig:expressive}). Mitigations run from honest reporting, through enriching the family (tenor-blocked L\'evy parameters,
+more regimes, jump-plus-regime hybrids), to moving to a genuinely more expressive martingale-consistent family. Signature models
+\cite{sig23,sig25,sig_fourier25} are the leading candidate: construction-level validity, Fourier pricing, and enough
+expressiveness to solve joint SPX--VIX calibration.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figs/fig10_expressiveness.png}
+\caption{The expressiveness gap. (a) Market smiles (solid) against the best fit from a regime-switching plus L\'evy family
+(dashed): close at six and eighteen months, visibly worse at one month. (b) Error against tenor. Systematic concentration at the
+short end is diagnostic of a shape the family cannot represent. The band marks half a typical bid--ask spread. Illustrative of
+documented behaviour, not a measured calibration.}
+\label{fig:expressive}
+\end{figure*}
+
+\subsection{Calibration identifiability}
+
+The daily inverse problem is non-convex and often under-identified: a fast-switching two-regime model and a slow-switching
+three-regime model can produce nearly the same smile, so the optimiser's choice is set by initialisation rather than by data.
+Since $\Theta$ is the training set for everything downstream, a noisy $\Theta$ makes the whole exercise meaningless -- the density
+model will faithfully learn the distribution of the optimiser's numerical artefacts.
+
+The diagnostic is cheap and decisive: plot every parameter as a time series. Smooth trajectories that move with recognisable
+market events indicate identifiability; high-frequency noise or unexplained jumps between two levels indicate the opposite. Run
+it early, not after the generative model is built. Mitigations are fewer parameters, ordering constraints on regime volatilities,
+stronger temporal regularisation, or a Bayesian treatment that at least makes non-identifiability visible \cite{bayes25}. A
+documented fallback is worth planning: if calibration cannot be stabilised, an arbitrage-free SVI or SSVI parameterisation
+\cite{svi14,ssvi16} is far easier to calibrate and still gives construction-level guarantees at the smile level.
+
+\subsection{Contaminated training data}
+
+Real surfaces contain static arbitrage. Bid--ask spreads, non-synchronous quotes and stale wings all produce observed surfaces
+that fail the tests generated surfaces must pass. For M1 this is a direct contradiction: the model is trained to reproduce a
+distribution whose support includes invalid points while being penalised for producing invalid points. Both \cite{volgan} and
+\cite{diffusion25} name this explicitly. The symptom is an output rate that plateaus below 100\% whatever the penalty weight,
+alongside a comparable input violation rate -- which is why the input audit is not optional. M4 escapes the contradiction
+entirely: calibration projects the contaminated data onto the legal set, and the output space contains no invalid points
+regardless of the input. This asymmetry is a real and under-argued advantage of the structural approach, but only if the input
+rate is measured and reported.
+
+\subsection{Tails, and the untested value of validity}
+
+Scenario generation is most valuable where data is scarcest, and every generative family degrades there. VAEs contract toward the
+prior mean, GANs drop modes, diffusion and flow matching are better but still bounded by their training support. A model that
+reproduces the empirical distribution well is precisely one that gives crisis regions almost no mass. Report Q01 and Q99
+separately, as \cite{lfm26} does. Structural methods have a distinctive option here: since \emph{every} $\theta\in\Theta$ decodes
+to a legal surface, you can deliberately sample outside the calibrated region -- raise jump intensity, raise crisis-regime
+probability -- and get a valid, interpretable stress scenario with no risk of an unusable output. Grid methods cannot do this,
+because extrapolating a latent code produces exactly the invalid outputs the constraint was meant to prevent. This is arguably
+the strongest practical argument for the structural approach and it is under-exploited.
+
+Finally, the premise the field rests on is untested. No published work shows that the difference between 91\% and 100\%
+compliance changes any decision anyone makes. The absence of the downstream block from Fig.~\ref{fig:pipeline} in nearly all
+published work is the structural symptom. The experiment is not hard: build a synthetic option book, generate scenario sets from
+a structural generator and from a grid generator at $\sim$91\% (handling the invalid 9\% both ways practitioners do -- discard and
+repair), compute VaR and ES over each, and backtest coverage \cite{kupiec95,christoffersen98,acerbi14} following the design of
+\cite{cohen22}. Then train deep-hedging agents on each set and compare out-of-sample P\&L. A negative result would be more
+valuable than a positive one: if exact validity confers no measurable advantage, the field has been optimising the wrong
+objective and should be told. Given \cite{realism26}, that outcome is not implausible.
+
+\section{Future Directions}
+
+Eight directions, assessed in Table~\ref{tab:directions} and Fig.~\ref{fig:directions}.
+
+\textbf{D1: modern generative architectures in $\theta$-space.} Table~\ref{tab:combined} has an empty cell. Flow matching has
+been applied to grids and latent codes, diffusion to grids, controllable generation to latent codes. None has been applied to
+SDE-parameter space, where the only published density model is still the VAE of \cite{arbfree23}. The work is to replace it with
+conditional flow matching over $\theta$, conditioned on the same market features used by \cite{arbfree23,diffusion25}. Since
+$\theta$ is about 20-dimensional the velocity field is a small MLP; the hard machinery is inherited. The technical crux is the
+constrained manifold of Section II-F: naive flow matching puts mass on and outside the boundary of $\Theta$, so the contribution
+must include an explicit reparameterisation with the right Jacobian, ablated rather than asserted. The testable claim is that
+this matches or beats \cite{lfm26} on Wasserstein and Q99 while achieving 100\% rather than 90.8\% compliance. Risk is low; the
+risk sits upstream in calibration stability.
+
+\textbf{D2: amortised calibration through a differentiable pricer.} Section IV-E established that this is solved in an adjacent
+literature and has not been imported. It is an architectural contribution, not an engineering optimisation: it reframes ``a VAE
+over calibrated parameters'' as ``a generative model whose decoder is a pricing engine''. Impact is two to three orders of
+magnitude on calibration, which makes intraday structural generation possible for the first time and removes the main reason
+practitioners prefer grid methods.
+
+\textbf{D3: richer martingale families.} The highest-risk and highest-value direction, because it attacks Section VI-A directly.
+Signature models are the most likely to close the gap, being the only family in Table~\ref{tab:families} whose expressiveness
+limit has not been demonstrated. What must be shown is that calibration RMSE falls inside the bid--ask across the full tenor range
+\emph{and} that the larger parameter space stays identifiable -- the harder half, since a 100-dimensional signature vector is a
+much worse density-estimation target than a 20-dimensional interpretable one.
+
+\textbf{D4--D8.} Control without repair: condition the parameter-space generator on the same shape features as \cite{control25};
+because generation routes through the pricing map, no repair is ever needed, and any conditioning value the user asks for decodes
+to a legal surface. A unified benchmark: one redistributable dataset, one grid, one battery with the discretisation stated, the
+metric suite of \cite{lfm26}, and reference implementations -- a coordination artefact that everyone afterwards cites.
+Downstream evaluation: the experiment in Section VI-D. Under-studied markets: a systematic account of where and why standard
+families break at ultra-short tenors, and a cross-market transfer study extending the shared-manifold finding of \cite{crypto26}.
+Dynamics on $\Theta$: replace the density over $\theta$ with a stochastic process on it, so every path maps to a path of legal
+surfaces and a generated \emph{trajectory} is arbitrage-free at every instant. That converts a T2 method into a T4 method with no
+extra constraint machinery, and appears to be unexplored.
+
+\begin{table}[t]
+\footnotesize
+\caption{Assessment of the eight directions.}
+\label{tab:directions}
+\begin{tabularx}{\columnwidth}{@{}L{1.85cm} C{0.85cm} C{0.7cm} X@{}}
+\toprule
+\hdr \textbf{Direction} & \textbf{Effort} & \textbf{Risk} & \textbf{Defensible?} \\
+\midrule
+D1 FM in $\theta$-space & Low & Low & Yes -- orthogonal to grid results \\
+D2 Amortised calib. & Med & Med & Yes -- architectural \\
+D3 Richer families & High & High & Yes -- hardest to scoop \\
+D4 Control, no repair & Med & Med & Partly -- \cite{control25} may extend \\
+D5 Benchmark & Med & Low & Yes -- rarely duplicated \\
+D6 Downstream value & Med & Low & Yes -- nobody is doing it \\
+D7 New markets & Low & Low & Yes -- durable novelty \\
+D8 Dynamics on $\Theta$ & High & Med & Yes -- unexplored \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig13_directions.png}
+\caption{The eight directions by effort and value, with marker size and colour showing technical risk. The low-effort,
+high-value cluster is where a time-limited project should start; D3 sits alone at high effort and highest value because it is the
+only one attacking the central trade-off.}
+\label{fig:directions}
+\end{figure}
+
+Fig.~\ref{fig:roadmap} sequences these by dependency. The decisive feature is the gate after replication: if daily calibration
+cannot be stabilised on the chosen data and family, the whole parameter-space programme fails, and that should be found out early
+with the SVI fallback documented in advance.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig12_roadmap.png}
+\caption{Phased roadmap. The dashed line at week eight is the gate: if daily calibration cannot be stabilised, take the SVI
+fallback immediately rather than after the generative model is built.}
+\label{fig:roadmap}
+\end{figure}
+
+The pattern across Table~\ref{tab:directions} is consistent. The directions that use the structural angle are the defensible
+ones, because they are orthogonal to the incremental improvements grid-based work will keep delivering. A better penalty weight,
+a better latent architecture, a better noise schedule -- these will keep arriving and will keep moving the compliance rate by a
+point or two without changing the fact that it stays below one. The structural branch does not compete on that axis at all. Its
+exposure is on the other axis, expressiveness, which is why D3 is both the riskiest and the most valuable item on the list.
+
+\section{Limitations}
+
+This is a survey, not an experimental study. The comparisons in Section IV are based on reading each method's published
+description, not on independently re-running it; where papers report their own compliance or accuracy figures, those come from
+each paper's own setup and are not directly comparable, which is the point of Section IV-G. Fig.~\ref{fig:frontier} is a
+conceptual synthesis, not a plot of measured numbers, and Figs.~\ref{fig:pricing}, \ref{fig:latency} and \ref{fig:expressive}
+illustrate documented qualitative behaviour rather than benchmarks run here. The latency figures in Table~\ref{tab:latency} are
+order-of-magnitude planning targets synthesised from reported performance. Several 2025--2026 entries are preprints whose venue
+status should be re-checked. Finally, the roadmap in Section VII states hypotheses to be tested, not findings.
+
+\section{Conclusion}
+
+The implied volatility surface encodes a family of probability measures, so a generated surface that breaks convexity is not a
+worse sample -- it is a statement that no probability measure fits. Validity is binary, and that single fact separates this
+problem from mainstream generative modelling.
+
+The constraint-enforcement mechanism, not the generative architecture, decides the guarantee. Reading Table~\ref{tab:combined}
+across, the mechanism predicts the compliance rate almost deterministically: soft-penalty and repair methods cluster at 85--95\%
+whether the generator is a GAN, a diffusion model or flow matching; architectural methods are exact on their certified grid at a
+documented cost in trainability; structural methods are exact on the whole domain as a theorem. Architectural progress within M1
+is real and continues, but it moves the rate without changing the fact that the rate is below one.
+
+The state of the art is split and neither branch dominates. Latent flow matching \cite{lfm26} leads on fidelity at 90.8\%
+compliance; structural methods are unbeatable on validity but pay in expressiveness and, historically, in calibration cost. The
+gap between 90.8\% and 100\% is the quantitative form of the field's central trade-off, and closing it from the structural side
+looks more tractable, because on the grid side the residual failure rate belongs to the mechanism rather than the model.
+
+The enabling technology for that already exists in an adjacent literature and has not been imported. Amortised calibration
+\cite{hernandez17,horvath21} established more than five years ago that the map between a surface and model parameters can be
+learned offline and evaluated in milliseconds, which makes the daily optimisation holding the structural branch back an
+anachronism. Combined with flow matching \cite{fm23}, a differentiable COS decoder \cite{cos08}, and a richer martingale family
+\cite{sig23,sig25}, the components for a generator that is arbitrage-free by construction, competitive on fidelity, fast enough
+for intraday use, and able to explain its own scenarios are all on the shelf. Nobody has assembled them.
+
+Two caveats. The expressiveness gap may not close, in which case the structural branch stays the more valid and less accurate
+option and the choice becomes application-dependent. And the argument for exactness rests on a premise nobody has tested: a
+scenario set at 91\% compliance with the invalid tail discarded may give VaR coverage and hedging performance indistinguishable
+from one at 100\%. Both caveats point the same way. This literature has accumulated a lot of methodological sophistication and
+very little evidence about which of its distinctions matter. A shared benchmark and a downstream economic evaluation would
+advance it more than another point of compliance or another basis point of Wasserstein distance.

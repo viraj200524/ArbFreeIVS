@@ -1,0 +1,15 @@
+# core (data pipeline, EDA, report) — tested with Python 3.13 on Windows and Python 3.12 on Kaggle
+numpy>=2.0
+scipy>=1.13
+pandas>=2.2,<3        # pandas 3.x wheels were blocked by Windows Smart App Control on the dev machine
+pyarrow>=15
+matplotlib>=3.9
+requests>=2.31
+# models (COS pricer, calibration, generative models); GPU strongly recommended for calibration
+torch>=2.3
+# notebooks
+nbformat>=5.9
+nbclient>=0.10
+ipykernel>=6.29
+# Kaggle workflow (optional)
+kaggle>=1.6

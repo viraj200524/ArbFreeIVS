@@ -1,0 +1,16 @@
+\begin{table}[t]
+\footnotesize
+\caption{Condition-noise selection on the validation window (last 20\% of the training period). Coverage is the share of next-day returns inside the generated 1--99\% band (target 98\%); $^\ast$ marks the selected scale.}
+\label{tab:noise}
+\begin{tabularx}{\columnwidth}{@{}X rr rr@{}}
+\toprule
+\hdr & \multicolumn{2}{c}{\textbf{$\theta$-CFM}} & \multicolumn{2}{c}{\textbf{grid-CFM}} \\
+\hdr \textbf{Noise s.d.} & CRPS & Cover. & CRPS & Cover. \\
+\midrule
+0.00 & 0.672 & 62.0\% & 0.251 & 95.5\% \\
+0.25 & 0.437 & 83.8\% & 0.230 & 97.0\% \\
+0.50 & 0.393 & 89.8\% & 0.229$^\ast$ & 97.0\% \\
+1.00 & 0.364$^\ast$ & 96.2\% & 0.230 & 97.7\% \\
+\bottomrule
+\end{tabularx}
+\end{table}

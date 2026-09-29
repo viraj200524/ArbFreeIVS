@@ -1,0 +1,41 @@
+\section{Introduction}
+
+A generative model of implied volatility surfaces is useful only if its samples can be priced. A
+surface that admits static arbitrage implies a negative risk-neutral density or a decreasing price
+of time, so a pricing or risk engine that receives it either rejects it or silently produces
+nonsense. Recent grid-based generators control arbitrage with soft penalties and therefore leave a
+residual failure rate: the strongest published latent flow-matching generator passes all tested
+static conditions on 90.8\% of samples \cite{lfm26}, and conditional GAN and diffusion generators
+report lower rates \cite{volgan,diffusion25}. The structural alternative of Ning et al.\
+\cite{arbfree23} generates the \emph{parameters} of a stochastic model and prices the surface from
+them, which makes validity a property of the model rather than of training. That line of work has
+three open weaknesses \cite{arbfree23}: the density model is a plain VAE, calibration of the
+parameter history is slow and serial, and the empirical evidence is limited to FX surfaces.
+
+This paper revisits the structural approach on the Indian index-option market, the largest
+derivatives market in the world by contracts traded and one that is dominated by weekly expiries.
+We make five contributions.
+\begin{enumerate}
+\item \textbf{Data.} We build and audit a daily NIFTY implied-volatility surface dataset from the
+official NSE F\&O bhavcopies for January 2019 to September 2026 (1{,}909 trading days, 689{,}329
+traded out-of-the-money quotes), including an input static-arbitrage audit: 85\% of raw per-expiry
+quote slices and 6.6\% of smoothed gridded surfaces violate at least one discrete static condition.
+To our knowledge this is the first generative study of Indian index-option surfaces.
+\item \textbf{A martingale family.} We show that the per-maturity normalisation used by Ning et al.\
+guarantees butterfly and call-spread freeness but \emph{not} calendar freeness, and exhibit explicit
+calendar arbitrages inside that family, confirmed with the authors' own pricer. We propose MRS-J, a
+Markov-modulated jump diffusion whose state exponents are individually compensated, so that the
+discounted price is a true martingale and every parameter vector decodes to a surface free of all
+three static arbitrages.
+\item \textbf{Panel calibration.} We replace serial warm-started daily fits with a single GPU
+optimisation over the whole parameter history, using a batched, differentiable COS pricer
+\cite{cos08} with adaptive truncation and an explicit temporal-smoothness penalty.
+\item \textbf{Flow matching in parameter space.} We replace the VAE density model by conditional flow
+matching \cite{fm23,rectified23} over unconstrained model coordinates, and compare it with the VAE of
+\cite{arbfree23} and with three grid-based generators (penalised VAE, latent flow matching
+\cite{lfm26}, grid flow matching) on one dataset, one grid, one metric suite and one arbitrage
+battery.
+\item \textbf{Downstream value.} We test whether exact validity changes risk numbers by backtesting
+one-day VaR and ES of four NIFTY option books built from conditional scenario generators, following
+the design proposed in \cite{cohen22}.
+\end{enumerate}

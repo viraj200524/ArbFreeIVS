@@ -1,0 +1,52 @@
+['/kaggle/input/notebooks/viraj24092005/niftyvol-calibrate/calib_NJZB_g0.001.npz', '/kaggle/input/notebooks/viraj24092005/niftyvol-calibrate/calib_MRSJ_g0.001.npz']
+[      0s] train days 1345 (complete 1197), test days 555
+[      2s] ref_calibrated_MRSJ {'W1': 0.073, 'SWD': 0.286, 'MMD': 0.003, 'Q01': 0.448, 'Q99': 1.954, 'arb_calendar': 100.0, 'arb_all': 100.0, 'arb_durrleman_fd': 100.0}
+[      4s] ref_calibrated_NJZB {'W1': 0.117, 'SWD': 0.261, 'MMD': 0.004, 'Q01': 0.546, 'Q99': 1.639, 'arb_calendar': 100.0, 'arb_all': 100.0, 'arb_durrleman_fd': 100.0}
+[     10s]   vae it 0 rec 33.8519 kl 0.007
+[     15s]   vae it 1600 rec 0.5356 kl 12.507
+[     20s]   vae it 3200 rec 0.4479 kl 11.180
+[     25s]   vae it 4800 rec 0.3753 kl 10.693
+[     30s]   vae it 6400 rec 0.3432 kl 10.395
+[     35s]   cfm it 0 loss 81.6525
+[     61s]   cfm it 4000 loss 20.0631
+[     87s]   cfm it 8000 loss 20.2509
+[    113s]   cfm it 12000 loss 21.3209
+[    138s]   cfm it 16000 loss 16.2803
+[    348s]   continuum calendar violations MRSJ VAE: 0.00%
+[    885s] theta_VAE_MRSJ {'W1': 0.994, 'SWD': 1.066, 'MMD': 0.016, 'Q01': 0.655, 'Q99': 17.863, 'arb_calendar': 100.0, 'arb_all': 100.0, 'arb_durrleman_fd': 100.0}
+[   1069s]   continuum calendar violations MRSJ CFM: 0.00%
+[   1608s] theta_CFM_MRSJ {'W1': 0.282, 'SWD': 0.428, 'MMD': 0.006, 'Q01': 0.473, 'Q99': 4.262, 'arb_calendar': 100.0, 'arb_all': 100.0, 'arb_durrleman_fd': 100.0}
+[   1608s]   vae it 0 rec 46.4199 kl 0.025
+[   1613s]   vae it 1600 rec 0.6677 kl 12.312
+[   1618s]   vae it 3200 rec 0.4546 kl 10.977
+[   1623s]   vae it 4800 rec 0.3704 kl 10.629
+[   1628s]   vae it 6400 rec 0.3489 kl 10.421
+[   1634s]   cfm it 0 loss 117.8067
+[   1660s]   cfm it 4000 loss 22.8782
+[   1685s]   cfm it 8000 loss 23.4986
+[   1711s]   cfm it 12000 loss 22.1417
+[   1737s]   cfm it 16000 loss 17.6988
+[   1957s]   continuum calendar violations NJZB VAE: 0.00%
+[   2525s] theta_VAE_NJZB {'W1': 0.837, 'SWD': 0.895, 'MMD': 0.011, 'Q01': 0.715, 'Q99': 15.647, 'arb_calendar': 100.0, 'arb_all': 100.0, 'arb_durrleman_fd': 100.0}
+[   2719s]   continuum calendar violations NJZB CFM: 0.05%
+[   3289s] theta_CFM_NJZB {'W1': 0.392, 'SWD': 0.475, 'MMD': 0.007, 'Q01': 0.598, 'Q99': 3.019, 'arb_calendar': 100.0, 'arb_all': 100.0, 'arb_durrleman_fd': 100.0}
+[   3289s]   vae it 0 rec 29.8944 kl 0.007
+[   3305s]   vae it 1600 rec 0.3943 kl 13.009
+[   3320s]   vae it 3200 rec 0.2842 kl 11.687
+[   3336s]   vae it 4800 rec 0.2677 kl 11.579
+[   3352s]   vae it 6400 rec 0.2424 kl 10.967
+[   3384s] grid_VAE_penalty {'W1': 1.268, 'SWD': 1.194, 'MMD': 0.021, 'Q01': 0.44, 'Q99': 19.626, 'arb_calendar': 98.788, 'arb_all': 97.328, 'arb_durrleman_fd': 99.232}
+[   3384s]   cfm it 0 loss 15.0907
+[   3406s]   cfm it 4000 loss 7.6895
+[   3427s]   cfm it 8000 loss 7.3659
+[   3449s]   cfm it 12000 loss 7.1055
+[   3470s]   cfm it 16000 loss 6.5847
+[   3510s] grid_latentFM_Brooks {'W1': 0.105, 'SWD': 0.173, 'MMD': 0.0, 'Q01': 0.237, 'Q99': 2.676, 'arb_calendar': 98.744, 'arb_all': 97.38, 'arb_durrleman_fd': 99.2}
+[   3510s]   cfm it 0 loss 97.4754
+[   3536s]   cfm it 4000 loss 20.1997
+[   3562s]   cfm it 8000 loss 12.0760
+[   3588s]   cfm it 12000 loss 21.2967
+[   3614s]   cfm it 16000 loss 13.6333
+[   3659s] grid_CFM {'W1': 0.163, 'SWD': 0.187, 'MMD': 0.0, 'Q01': 0.074, 'Q99': 2.573, 'arb_calendar': 97.292, 'arb_all': 94.572, 'arb_durrleman_fd': 98.424}
+[   3659s] done
+exit 0
