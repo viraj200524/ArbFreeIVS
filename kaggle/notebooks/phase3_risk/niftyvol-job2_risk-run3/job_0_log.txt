@@ -1,0 +1,96 @@
+[      2s] latent: dim 6, model-surface RMSE vs market (all days) 0.609 vol pts
+[      2s] theta: dim 37, model-surface RMSE vs market (all days) 0.455 vol pts
+[      2s] days 1900, train pairs 1326 (fit 1060, val 266), test pairs 554
+[     43s] latent noise 0.0 {'crps_surface_volpts': 0.8044, 'crps_return_pct': 0.6907, 'return_98_band_coverage': 0.2932, 'surface_sample_sd_volpts': 0.1495, 'score': 1.4951}
+[     80s] latent noise 0.1 {'crps_surface_volpts': 0.654, 'crps_return_pct': 0.5744, 'return_98_band_coverage': 0.4436, 'surface_sample_sd_volpts': 0.2361, 'score': 1.2284}
+[    117s] latent noise 0.25 {'crps_surface_volpts': 0.5215, 'crps_return_pct': 0.4729, 'return_98_band_coverage': 0.8083, 'surface_sample_sd_volpts': 0.441, 'score': 0.9944}
+[    154s] latent noise 0.5 {'crps_surface_volpts': 0.4469, 'crps_return_pct': 0.4094, 'return_98_band_coverage': 0.9436, 'surface_sample_sd_volpts': 0.6493, 'score': 0.8563}
+[    190s] latent noise 1.0 {'crps_surface_volpts': 0.43, 'crps_return_pct': 0.3977, 'return_98_band_coverage': 0.9812, 'surface_sample_sd_volpts': 0.7034, 'score': 0.8277}
+[    226s] latent noise 1.5 {'crps_surface_volpts': 0.4307, 'crps_return_pct': 0.3993, 'return_98_band_coverage': 0.9774, 'surface_sample_sd_volpts': 0.6821, 'score': 0.83}
+[    262s] latent noise 2.0 {'crps_surface_volpts': 0.4335, 'crps_return_pct': 0.4011, 'return_98_band_coverage': 0.985, 'surface_sample_sd_volpts': 0.6831, 'score': 0.8346}
+[    296s] latent noise 3.0 {'crps_surface_volpts': 0.4346, 'crps_return_pct': 0.4036, 'return_98_band_coverage': 0.985, 'surface_sample_sd_volpts': 0.703, 'score': 0.8383}
+[    331s] theta noise 0.0 {'crps_surface_volpts': 0.9138, 'crps_return_pct': 0.9638, 'return_98_band_coverage': 0.3271, 'surface_sample_sd_volpts': 0.2369, 'score': 1.8776}
+[    365s] theta noise 0.1 {'crps_surface_volpts': 0.5863, 'crps_return_pct': 0.6535, 'return_98_band_coverage': 0.485, 'surface_sample_sd_volpts': 0.2506, 'score': 1.2398}
+[    400s] theta noise 0.25 {'crps_surface_volpts': 0.4855, 'crps_return_pct': 0.4613, 'return_98_band_coverage': 0.8008, 'surface_sample_sd_volpts': 0.3535, 'score': 0.9469}
+[    436s] theta noise 0.5 {'crps_surface_volpts': 0.428, 'crps_return_pct': 0.3999, 'return_98_band_coverage': 0.9248, 'surface_sample_sd_volpts': 0.4748, 'score': 0.8279}
+[    473s] theta noise 1.0 {'crps_surface_volpts': 0.415, 'crps_return_pct': 0.3928, 'return_98_band_coverage': 0.9586, 'surface_sample_sd_volpts': 0.616, 'score': 0.8078}
+[    510s] theta noise 1.5 {'crps_surface_volpts': 0.4194, 'crps_return_pct': 0.3932, 'return_98_band_coverage': 0.9586, 'surface_sample_sd_volpts': 0.6516, 'score': 0.8126}
+[    546s] theta noise 2.0 {'crps_surface_volpts': 0.4204, 'crps_return_pct': 0.392, 'return_98_band_coverage': 0.9586, 'surface_sample_sd_volpts': 0.6716, 'score': 0.8124}
+[    582s] theta noise 3.0 {'crps_surface_volpts': 0.4218, 'crps_return_pct': 0.3947, 'return_98_band_coverage': 0.9812, 'surface_sample_sd_volpts': 0.7052, 'score': 0.8164}
+[    582s] done
+[      1s] latent: dim 6, model-surface RMSE vs market (all days) 0.609 vol pts
+[      1s] theta: dim 37, model-surface RMSE vs market (all days) 0.455 vol pts
+[      1s] days 1900, train pairs 1326 (fit 1060, val 266), test pairs 554
+[     36s] trained latent CFM with condition noise 1.0
+[     69s] trained theta CFM with condition noise 1.0
+[     71s] part 0: 8/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9992 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 1.0000 exact_pooled 1.0000
+[     72s] part 0: 16/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9984 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 1.0000 exact_pooled 1.0000
+[     74s] part 0: 24/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9256 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9369 exact_pooled 1.0000
+[     75s] part 0: 32/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9438 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9527 exact_pooled 1.0000
+[     77s] part 0: 40/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9547 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9621 exact_pooled 1.0000
+[     79s] part 0: 48/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9611 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9684 exact_pooled 1.0000
+[     80s] part 0: 56/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9650 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9729 exact_pooled 1.0000
+[     82s] part 0: 64/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9693 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9763 exact_pooled 1.0000
+[     84s] part 0: 72/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9727 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9789 exact_pooled 1.0000
+[     85s] part 0: 80/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9754 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9810 exact_pooled 1.0000
+[     87s] part 0: 88/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9775 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9828 exact_pooled 1.0000
+[     89s] part 0: 96/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9789 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9842 exact_pooled 1.0000
+[     90s] part 0: 104/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9804 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9854 exact_pooled 1.0000
+[     92s] part 0: 112/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9818 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9865 exact_pooled 1.0000
+[     94s] part 0: 120/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9826 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9874 exact_pooled 1.0000
+[     95s] part 0: 128/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9837 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9881 exact_pooled 1.0000
+[     97s] part 0: 136/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9846 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9888 exact_pooled 1.0000
+[     99s] part 0: 144/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9785 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9825 exact_pooled 1.0000
+[    100s] part 0: 152/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9796 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9834 exact_pooled 1.0000
+[    102s] part 0: 160/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9805 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9843 exact_pooled 1.0000
+[    103s] part 0: 168/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9755 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9791 exact_pooled 1.0000
+[    105s] part 0: 176/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9766 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9800 exact_pooled 1.0000
+[    107s] part 0: 184/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9775 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9809 exact_pooled 1.0000
+[    108s] part 0: 192/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9768 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9817 exact_pooled 1.0000
+[    110s] part 0: 200/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9777 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9824 exact_pooled 1.0000
+[    112s] part 0: 208/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9785 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9831 exact_pooled 1.0000
+[    113s] part 0: 216/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9793 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9837 exact_pooled 1.0000
+[    115s] part 0: 224/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9800 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9843 exact_pooled 1.0000
+[    117s] part 0: 232/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9807 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9848 exact_pooled 1.0000
+[    118s] part 0: 240/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9813 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9853 exact_pooled 1.0000
+[    120s] part 0: 248/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9819 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9858 exact_pooled 1.0000
+[    122s] part 0: 256/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9825 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9863 exact_pooled 1.0000
+[    123s] part 0: 264/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9830 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9867 exact_pooled 1.0000
+[    125s] part 0: 272/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9797 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9834 exact_pooled 1.0000
+[    126s] part 0: 280/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9721 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9739 exact_pooled 1.0000
+[    128s] part 0: 288/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9606 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9620 exact_pooled 1.0000
+[    130s] part 0: 296/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9475 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9491 exact_pooled 1.0000
+[    131s] part 0: 304/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9488 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9504 exact_pooled 1.0000
+[    133s] part 0: 312/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9501 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9517 exact_pooled 1.0000
+[    135s] part 0: 320/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9514 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9529 exact_pooled 1.0000
+[    136s] part 0: 328/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9495 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9510 exact_pooled 1.0000
+[    138s] part 0: 336/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9415 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9434 exact_pooled 1.0000
+[    140s] part 0: 344/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9230 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9247 exact_pooled 1.0000
+[    141s] part 0: 352/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9162 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9182 exact_pooled 1.0000
+[    143s] part 0: 360/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9097 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9117 exact_pooled 1.0000
+[    145s] part 0: 368/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9033 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9054 exact_pooled 1.0000
+[    146s] part 0: 376/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.8990 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9019 exact_pooled 1.0000
+[    148s] part 0: 384/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.8933 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.8961 exact_pooled 1.0000
+[    150s] part 0: 392/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.8949 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.8982 exact_pooled 1.0000
+[    151s] part 0: 400/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.8953 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9002 exact_pooled 1.0000
+[    153s] part 0: 408/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.8969 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9022 exact_pooled 1.0000
+[    154s] part 0: 416/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.8988 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9040 exact_pooled 1.0000
+[    156s] part 0: 424/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9007 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9059 exact_pooled 1.0000
+[    158s] part 0: 432/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9024 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9076 exact_pooled 1.0000
+[    159s] part 0: 440/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9041 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9093 exact_pooled 1.0000
+[    161s] part 0: 448/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9058 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9109 exact_pooled 1.0000
+[    163s] part 0: 456/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9075 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9125 exact_pooled 1.0000
+[    164s] part 0: 464/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9091 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9140 exact_pooled 1.0000
+[    166s] part 0: 472/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9106 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9154 exact_pooled 1.0000
+[    167s] part 0: 480/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9121 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9168 exact_pooled 1.0000
+[    169s] part 0: 488/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9135 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9182 exact_pooled 1.0000
+[    171s] part 0: 496/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9149 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9195 exact_pooled 1.0000
+[    172s] part 0: 504/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9142 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9188 exact_pooled 1.0000
+[    174s] part 0: 512/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9155 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9201 exact_pooled 1.0000
+[    176s] part 0: 520/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9127 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9175 exact_pooled 1.0000
+[    177s] part 0: 528/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9121 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9169 exact_pooled 1.0000
+[    179s] part 0: 536/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9095 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9144 exact_pooled 1.0000
+[    181s] part 0: 544/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9103 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9156 exact_pooled 1.0000
+[    182s] part 0: 552/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9115 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9169 exact_pooled 1.0000
+[    183s] part 0: 554/554 days; valid exact_LFM 1.0000 exact_LFM_resid 0.9118 essvi_theta_CFM 1.0000 essvi_theta_CFM_resid 0.9172 exact_pooled 1.0000
+[    183s] done

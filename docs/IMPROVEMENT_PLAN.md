@@ -383,6 +383,19 @@ The two exact states fail in opposite directions. MCS (90%, FZ0) keeps all ten m
 significant loss differences over 554 days. Run 3 (queued): noise grid extended to 3 (grid-edge correction)
 and an equal-weight pool of the two exact generators (post hoc, labelled as such). Runs 1–2 archived.
 
+**Phase 3 risk, run 3 (final; noise grid 0–3, + equal-weight pool):** both states again select noise 1.0, now an
+interior optimum (score rises at 1.5–3.0), so run 2's selection stands. Pooled exact generator, 99% VaR
+exceedances (Kupiec p): straddle 1.26% (0.55) ✓, RR 1.44% (0.32) ✓, calendar 0.18% (0.02) ✗, tail-put 2.17%
+(0.02) ✗. Christoffersen independence passes for every exact method on every book. Diebold–Mariano (FZ0, 97.5%):
+no significant difference between the pool and any Phase 1 method on any book (smallest p 0.06); MCS (90%)
+keeps all eleven methods everywhere. Lowest tail-put FZ0 of all methods: exact_LFM (6.23).
+**Gate G4 not met.** No exact generator passes all four books; the 3M/1M calendar spread is the hard case (the
+VAE-latent state over-disperses it, the eSSVI θ state and MRS-J under-disperse it). Stopping here — further
+variants would be a specification search. Paper claim: exactness costs nothing in VaR accuracy (FZ0
+statistically indistinguishable from grid and FHS), it does not by itself improve it; calendar-spread risk needs
+richer term-structure dynamics than a single latent / parameter state with condition noise (future work:
+history-conditioned generator, WS3).
+
 ## Sources
 
 * Bajalica, Brooks, Ben Tahar, Liu — Latent Flow Matching for Arbitrage-Aware IVS Generation, [arXiv:2608.00616](https://arxiv.org/abs/2608.00616); code [DusBaja/ivs_path_generation](https://github.com/DusBaja/ivs_path_generation)

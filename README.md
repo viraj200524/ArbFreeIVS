@@ -117,6 +117,30 @@ The mixture of martingales is what makes the decoder expressive: one eSSVI compo
 (SWD 0.95) and misses NIFTY curvature; two fix NIFTY; three fix SPY. The latent size matters far less;
 differences between z = 4, 6, 8 are within the training-seed spread (SPY SWD ± 0.024).
 
+## Phase 3 — risk backtest of NIFTY option books (results/risk_v2/)
+
+One-day 99% / 97.5% VaR and ES of four option books on the 554 out-of-sample days of Phase 1
+([`scripts/run_risk_v2.py`](scripts/run_risk_v2.py)). Every exact method's scenarios are 100% arbitrage-free.
+Tests: Kupiec, Christoffersen, quantile loss, joint VaR/ES FZ0 loss, Diebold–Mariano, Model Confidence Set.
+
+| 99% VaR exceedances (Kupiec p) | short 1M straddle | 1W risk reversal | 3M/1M calendar | tail-put seller | valid scenarios |
+|---|---|---|---|---|---|
+| Exact LFM (VAE latent state) | 0.72% (0.49) | 1.62% (0.18) | **0.00% (0.001)** | 1.62% (0.18) | 100% |
+| eSSVI × 2 parameter state | **2.17% (0.02)** | 1.62% (0.18) | 1.44% (0.32) | **2.53% (0.002)** | 100% |
+| equal-weight pool of the two (post hoc) | 1.26% (0.55) | 1.44% (0.32) | **0.18% (0.02)** | **2.17% (0.02)** | 100% |
+| MRS-J θ-CFM (Phase 1) | 1.81% (0.09) | 1.44% (0.32) | **3.79% (0.000)** | 1.62% (0.18) | 100% |
+| grid CFM, invalid scenarios kept (Phase 1) | 1.81% (0.09) | 1.62% (0.18) | 0.54% (0.23) | 1.44% (0.32) | 94.6–97.4% |
+| filtered historical simulation | 0.90% (0.81) | 1.08% (0.85) | 0.36% (0.08) | 1.26% (0.55) | — |
+
+* **No significant loss differences:** the 90% Model Confidence Set on FZ0 contains every method on every book,
+  and Diebold–Mariano finds no significant difference between the exact pool and any Phase 1 method. Exactness
+  costs nothing in VaR accuracy, but it does not improve it on its own.
+* **The 3M/1M calendar spread is the hard book.** Decoding the realised daily VAE-latent moves gives a calendar
+  P&L with s.d. 33 vs 20 in the market (correlation 0.29), so the latent state over-disperses it. The calibrated
+  eSSVI path (s.d. 24, correlation 0.54) and MRS-J under-disperse it.
+* Three runs are reported (run 1: latent-unit noise selection; run 2: surface-CRPS selection; run 3: wider
+  noise grid + pool), archived in `results/risk_v2/run*` and `kaggle/notebooks/phase3_risk/`.
+
 ---
 
 ## Architecture
@@ -329,6 +353,7 @@ archived in [`kaggle/notebooks/`](kaggle/notebooks/):
 | phase3_risk | `niftyvol-job2_risk-run1_volgan_asd-lora` | Phase 3 risk run 1 (latent state, latent-CRPS noise selection); VolGAN; ASD + LoRA |
 | phase3_risk | `niftyvol-job2_risk-run2` | Phase 3 risk run 2 (latent and eSSVI θ states, surface-CRPS selection, noise grid 0–1) |
 | phase3_ablations | `niftyvol-job_ablations` | Exact LFM ablations M ∈ {1, 3}, z ∈ {4, 8}, SPY and NIFTY |
+| phase3_risk | `niftyvol-job2_risk-run3` | Phase 3 risk run 3 (noise grid 0–3, pooled exact generator) |
 | phase3_risk | `niftyvol-cpu_risk-v2-smoke` | CPU smoke test of the Phase 3 risk script |
 
 Each script also runs on any CUDA machine: `python scripts/run_calibration.py --models MRSJ --device cuda:0 --steps 200` (paths are discovered with a glob, so adapt `find()` if your data are not under `/kaggle/input`).
