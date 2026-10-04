@@ -1,0 +1,57 @@
+Files:   0%|          | 0/48 [00:00<?, ?file/s]  [ 1/48] done  spx_eod_202001.txt                   21 dates  IV [6.5%–56.6%]  45.3s
+Files:   2%|2         | 1/48 [00:45<35:29, 45.32s/file]  [ 2/48] done  spx_eod_202002.txt                   19 dates  IV [7.9%–85.3%]  31.5s
+Files:   4%|4         | 2/48 [01:16<28:30, 37.19s/file]  [ 3/48] done  spx_eod_202003.txt                   22 dates  IV [13.4%–135.6%]  46.6s
+Files:   6%|6         | 3/48 [02:03<31:06, 41.49s/file]  [ 4/48] done  spx_eod_202004.txt                   21 dates  IV [18.2%–73.5%]  35.0s
+Files:   8%|8         | 4/48 [02:38<28:32, 38.92s/file]  [ 5/48] done  spx_eod_202005.txt                   20 dates  IV [16.0%–59.3%]  29.0s
+Files:  10%|#         | 5/48 [03:07<25:19, 35.35s/file]  [ 6/48] done  spx_eod_202006.txt                   21 dates  IV [13.9%–73.8%]  27.8s
+Files:  12%|#2        | 6/48 [03:35<22:57, 32.81s/file]  [ 7/48] done  spx_eod_202007.txt                   22 dates  IV [13.2%–58.3%]  16.5s
+Files:  15%|#4        | 7/48 [03:51<18:46, 27.48s/file]  [ 8/48] done  spx_eod_202008.txt                   21 dates  IV [10.9%–55.6%]  11.6s
+Files:  17%|#6        | 8/48 [04:03<14:57, 22.44s/file]  [ 9/48] done  spx_eod_202009.txt                   21 dates  IV [11.9%–64.6%]  33.8s
+Files:  19%|#8        | 9/48 [04:37<16:53, 26.00s/file]  [10/48] done  spx_eod_202010.txt                   22 dates  IV [13.5%–71.1%]  37.8s
+Files:  21%|##        | 10/48 [05:15<18:46, 29.66s/file]  [11/48] done  spx_eod_202011.txt                   19 dates  IV [12.5%–68.9%]  17.6s
+Files:  23%|##2       | 11/48 [05:32<16:00, 25.96s/file]  [12/48] done  spx_eod_202012.txt                   21 dates  IV [10.5%–64.0%]  8.5s
+Files:  25%|##5       | 12/48 [05:41<12:23, 20.66s/file]  [13/48] done  spx_eod_202101.txt                   19 dates  IV [10.8%–64.6%]  18.5s
+Files:  27%|##7       | 13/48 [05:59<11:40, 20.01s/file]  [14/48] done  spx_eod_202102.txt                   19 dates  IV [10.3%–63.7%]  23.0s
+Files:  29%|##9       | 14/48 [06:22<11:51, 20.92s/file]  [15/48] done  spx_eod_202103.txt                   23 dates  IV [10.5%–57.7%]  16.4s
+Files:  31%|###1      | 15/48 [06:39<10:45, 19.56s/file]  [16/48] done  spx_eod_202104.txt                   21 dates  IV [8.8%–53.7%]  12.2s
+Files:  33%|###3      | 16/48 [06:51<09:15, 17.36s/file]  [17/48] done  spx_eod_202105.txt                   20 dates  IV [7.9%–66.5%]  11.6s
+Files:  35%|###5      | 17/48 [07:03<08:04, 15.63s/file]  [18/48] done  spx_eod_202106.txt                   22 dates  IV [7.0%–55.5%]  14.9s
+Files:  38%|###7      | 18/48 [07:17<07:42, 15.41s/file]  [19/48] done  spx_eod_202107.txt                   21 dates  IV [7.4%–58.4%]  14.9s
+Files:  40%|###9      | 19/48 [07:32<07:22, 15.27s/file]  [20/48] done  spx_eod_202108.txt                   22 dates  IV [7.1%–61.0%]  14.2s
+Files:  42%|####1     | 20/48 [07:47<06:58, 14.95s/file]  [21/48] done  spx_eod_202109.txt                   21 dates  IV [7.3%–66.9%]  12.0s
+Files:  44%|####3     | 21/48 [07:59<06:19, 14.07s/file]  [22/48] done  spx_eod_202110.txt                   21 dates  IV [8.1%–56.6%]  7.3s
+Files:  46%|####5     | 22/48 [08:06<05:12, 12.03s/file]  [23/48] done  spx_eod_202111.txt                   21 dates  IV [7.9%–65.2%]  11.8s
+Files:  48%|####7     | 23/48 [08:18<04:58, 11.95s/file]  [24/48] done  spx_eod_202112.txt                   22 dates  IV [8.5%–71.6%]  17.6s
+Files:  50%|#####     | 24/48 [08:35<05:27, 13.65s/file]  [25/48] done  spx_eod_202201.txt                   21 dates  IV [8.4%–69.0%]  36.3s
+Files:  52%|#####2    | 25/48 [09:12<07:50, 20.45s/file]  [26/48] done  spx_eod_202202.txt                   20 dates  IV [12.5%–65.9%]  32.1s
+Files:  54%|#####4    | 26/48 [09:44<08:46, 23.95s/file]  [27/48] done  spx_eod_202203.txt                   23 dates  IV [11.8%–66.5%]  56.9s
+Files:  56%|#####6    | 27/48 [10:41<11:50, 33.84s/file]  [28/48] done  spx_eod_202204.txt                   21 dates  IV [9.9%–72.7%]  49.6s
+Files:  58%|#####8    | 28/48 [11:30<12:51, 38.56s/file]  [29/48] done  spx_eod_202205.txt                   21 dates  IV [15.0%–61.8%]  172.2s
+Files:  60%|######    | 29/48 [14:22<24:54, 78.65s/file]  [30/48] done  spx_eod_202206.txt                   20 dates  IV [15.5%–66.1%]  141.0s
+Files:  62%|######2   | 30/48 [16:43<29:12, 97.34s/file]  [31/48] done  spx_eod_202207.txt                   21 dates  IV [14.6%–53.2%]  144.2s
+Files:  65%|######4   | 31/48 [19:08<31:33, 111.40s/file]  [32/48] done  spx_eod_202208.txt                   23 dates  IV [12.4%–57.5%]  159.0s
+Files:  67%|######6   | 32/48 [21:47<33:30, 125.69s/file]  [33/48] done  spx_eod_202209.txt                   22 dates  IV [16.5%–59.0%]  346.3s
+Files:  69%|######8   | 33/48 [27:33<47:58, 191.87s/file]  [34/48] done  spx_eod_202210.txt                   21 dates  IV [19.1%–62.0%]  331.4s
+Files:  71%|#######   | 34/48 [33:04<54:32, 233.73s/file]  [35/48] done  spx_eod_202211.txt                   22 dates  IV [11.4%–56.4%]  247.0s
+Files:  73%|#######2  | 35/48 [37:11<51:30, 237.73s/file]  [36/48] done  spx_eod_202212.txt                   21 dates  IV [11.1%–59.3%]  134.2s
+Files:  75%|#######5  | 36/48 [39:25<41:19, 206.66s/file]  [37/48] done  spx_eod_202301.txt                   20 dates  IV [11.0%–53.8%]  122.2s
+Files:  77%|#######7  | 37/48 [41:28<33:14, 181.34s/file]  [38/48] done  spx_eod_202302.txt                   19 dates  IV [11.4%–56.4%]  146.0s
+Files:  79%|#######9  | 38/48 [43:54<28:27, 170.75s/file]  [39/48] done  spx_eod_202303.txt                   23 dates  IV [12.1%–57.0%]  124.1s
+Files:  81%|########1 | 39/48 [45:58<23:30, 156.76s/file]  [40/48] done  spx_eod_202304.txt                   19 dates  IV [9.7%–54.1%]  51.1s
+Files:  83%|########3 | 40/48 [46:49<16:40, 125.07s/file]  [41/48] done  spx_eod_202305.txt                   22 dates  IV [9.5%–59.3%]  55.8s
+Files:  85%|########5 | 41/48 [47:45<12:10, 104.29s/file]  [42/48] done  spx_eod_202306.txt                   21 dates  IV [7.3%–56.7%]  74.5s
+Files:  88%|########7 | 42/48 [48:59<09:32, 95.36s/file]   [43/48] done  spx_eod_202307.txt                   20 dates  IV [7.1%–58.1%]  71.8s
+Files:  90%|########9 | 43/48 [50:11<07:21, 88.30s/file]  [44/48] done  spx_eod_202308.txt                   23 dates  IV [8.2%–59.6%]  159.1s
+Files:  92%|#########1| 44/48 [52:50<07:18, 109.54s/file]  [45/48] done  spx_eod_202309.txt                   20 dates  IV [7.0%–58.6%]  135.9s
+Files:  94%|#########3| 45/48 [55:06<05:52, 117.45s/file]  [46/48] done  spx_eod_202310.txt                   22 dates  IV [11.2%–62.0%]  227.2s
+Files:  96%|#########5| 46/48 [58:53<05:00, 150.37s/file]  [47/48] done  spx_eod_202311.txt                   21 dates  IV [4.5%–55.4%]  126.3s
+Files:  98%|#########7| 47/48 [1:01:00<02:23, 143.16s/file]  [48/48] done  spx_eod_202312.txt                   20 dates  IV [6.6%–54.6%]  118.3s
+Files: 100%|##########| 48/48 [1:02:58<00:00, 135.69s/file]Files: 100%|##########| 48/48 [1:02:58<00:00, 78.72s/file] 
+Built SPX txt cube with shape (32, 16, 1008) (moneyness x tenor x dates) in 3778.5s
+Saved cube to ../../FYP/data/external/spy_optionsdx/cube/vol_surface_spy_bajalica.npz
+cube shape   : (32, 16, 1008) (moneyness x tenor x dates)
+date range   : 2020-01-02 to 2023-12-29
+m grid       : 32 points [0.8, 1.2]
+tenor grid   : 16 points [7, 365]
+cube min/max : 4.52% / 135.56%
+NaN count    : 0

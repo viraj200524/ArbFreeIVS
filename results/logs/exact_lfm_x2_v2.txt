@@ -1,0 +1,109 @@
+epoch     1  loss 7895.5936  recon (std units, summed over nodes) 7895.5933  6s
+epoch   100  loss 1.3519  recon (std units, summed over nodes) 1.2564  450s
+epoch   200  loss 0.9881  recon (std units, summed over nodes) 0.8513  897s
+epoch   300  loss 0.8057  recon (std units, summed over nodes) 0.6723  1367s
+epoch   400  loss 1.1038  recon (std units, summed over nodes) 0.9710  1952s
+epoch   500  loss 0.7317  recon (std units, summed over nodes) 0.5967  2465s
+epoch   600  loss 0.7204  recon (std units, summed over nodes) 0.5889  2744s
+epoch   700  loss 0.6574  recon (std units, summed over nodes) 0.5276  2989s
+epoch   800  loss 0.6588  recon (std units, summed over nodes) 0.5257  3245s
+epoch   900  loss 0.6109  recon (std units, summed over nodes) 0.4816  3501s
+epoch  1000  loss 0.6093  recon (std units, summed over nodes) 0.4763  3755s
+epoch  1100  loss 0.5937  recon (std units, summed over nodes) 0.4641  3990s
+epoch  1200  loss 0.5764  recon (std units, summed over nodes) 0.4447  4223s
+epoch  1300  loss 0.5466  recon (std units, summed over nodes) 0.4165  4452s
+epoch  1400  loss 0.5327  recon (std units, summed over nodes) 0.4016  4678s
+epoch  1500  loss 0.5063  recon (std units, summed over nodes) 0.3756  4903s
+epoch  1600  loss 0.5184  recon (std units, summed over nodes) 0.3895  5129s
+epoch  1700  loss 0.4952  recon (std units, summed over nodes) 0.3640  5357s
+epoch  1800  loss 0.4808  recon (std units, summed over nodes) 0.3484  5582s
+epoch  1900  loss 0.4935  recon (std units, summed over nodes) 0.3605  5808s
+epoch  2000  loss 0.4688  recon (std units, summed over nodes) 0.3369  6008s
+epoch  2100  loss 0.4567  recon (std units, summed over nodes) 0.3258  6156s
+epoch  2200  loss 0.4520  recon (std units, summed over nodes) 0.3221  6304s
+epoch  2300  loss 0.4497  recon (std units, summed over nodes) 0.3190  6452s
+epoch  2400  loss 0.4465  recon (std units, summed over nodes) 0.3150  6599s
+epoch  2500  loss 0.4422  recon (std units, summed over nodes) 0.3099  6747s
+epoch  2600  loss 0.4393  recon (std units, summed over nodes) 0.3072  6897s
+epoch  2700  loss 0.4373  recon (std units, summed over nodes) 0.3052  7045s
+epoch  2800  loss 0.4368  recon (std units, summed over nodes) 0.3034  7194s
+epoch  2900  loss 0.4379  recon (std units, summed over nodes) 0.3049  7343s
+epoch  3000  loss 0.4434  recon (std units, summed over nodes) 0.3121  7494s
+reconstruction RMSE through the exact decoder: 0.535 vol pts
+seed 0 {'W1': 0.379, 'SWD': 0.415, 'MMD': 2.763, 'Q01': 0.234, 'Q99': 2.791, 'W1_level': 0.466, 'pass_all': 100.0}
+seed 1 {'W1': 0.333, 'SWD': 0.382, 'MMD': 2.885, 'Q01': 0.249, 'Q99': 4.561, 'W1_level': 0.41, 'pass_all': 100.0}
+seed 2 {'W1': 0.333, 'SWD': 0.401, 'MMD': 3.752, 'Q01': 0.268, 'Q99': 1.209, 'W1_level': 0.467, 'pass_all': 100.0}
+seed 3 {'W1': 0.288, 'SWD': 0.361, 'MMD': 2.717, 'Q01': 0.218, 'Q99': 1.879, 'W1_level': 0.377, 'pass_all': 100.0}
+seed 4 {'W1': 0.398, 'SWD': 0.451, 'MMD': 3.889, 'Q01': 0.254, 'Q99': 4.77, 'W1_level': 0.515, 'pass_all': 100.0}
+{
+ "ExactLFM_ESSVIx2_z8_e3000_OT": {
+  "W1": [
+   0.346,
+   0.039
+  ],
+  "SWD": [
+   0.402,
+   0.03
+  ],
+  "MMD": [
+   3.201,
+   0.51
+  ],
+  "Q01": [
+   0.245,
+   0.017
+  ],
+  "Q99": [
+   3.042,
+   1.419
+  ],
+  "W1_level": [
+   0.447,
+   0.049
+  ],
+  "W1_term": [
+   0.281,
+   0.023
+  ],
+  "W1_skew": [
+   0.078,
+   0.011
+  ],
+  "W1_curvature": [
+   0.052,
+   0.007
+  ],
+  "pass_bounds": [
+   100.0,
+   0.0
+  ],
+  "pass_call_spread": [
+   100.0,
+   0.0
+  ],
+  "pass_butterfly": [
+   100.0,
+   0.0
+  ],
+  "pass_calendar": [
+   100.0,
+   0.0
+  ],
+  "pass_all": [
+   100.0,
+   0.0
+  ],
+  "pass_durrleman_fd": [
+   100.0,
+   0.0
+  ],
+  "pass_calendar_iv_naive": [
+   2.068,
+   0.237
+  ],
+  "band_coverage_98": [
+   0.966,
+   0.002
+  ]
+ }
+}

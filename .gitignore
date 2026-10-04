@@ -18,3 +18,6 @@ kaggle/out_*/
 *.fls
 *.fdb_latexmk
 !data/logs/*.log
+
+# third-party data (OptionsDX-derived, not redistributable)
+data/external/

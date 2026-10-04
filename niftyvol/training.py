@@ -48,11 +48,11 @@ def _ema_train(model, loss_fn, steps, lr, sched):
     return model.eval()
 
 
-def train_cfm(X, steps, lr=1e-3, bs=256, hidden=256, depth=4, device="cuda", seed=0):
-    """Unconditional flow matching (run_generative.py settings)."""
+def train_cfm(X, steps, lr=1e-3, bs=256, hidden=256, depth=4, device="cuda", seed=0, ot=False):
+    """Unconditional flow matching (run_generative.py settings); ot=True uses minibatch-OT coupling."""
     torch.manual_seed(seed)
     cfm = CFM(X.shape[1], hidden=hidden, depth=depth).to(device)
-    return _ema_train(cfm, lambda: cfm.loss(X[torch.randint(0, X.shape[0], (bs,), device=device)]),
+    return _ema_train(cfm, lambda: cfm.loss(X[torch.randint(0, X.shape[0], (bs,), device=device)], ot=ot),
                       steps, lr, {})
 
 

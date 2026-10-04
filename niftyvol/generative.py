@@ -126,8 +126,16 @@ class CFM(nn.Module):
         self.v = Velocity(dim, hidden, depth, cond_dim)
         self.dim, self.cond_dim, self.sigma_min = dim, cond_dim, sigma_min
 
-    def loss(self, x1, c=None):
+    def loss(self, x1, c=None, ot=False):
         x0 = torch.randn_like(x1)
+        if ot and c is None:
+            # minibatch optimal-transport coupling (Pooladian et al. 2023; Tong et al. 2024): pair noise and
+            # data by an exact assignment on squared distances -> straighter paths, lower-variance loss
+            from scipy.optimize import linear_sum_assignment
+            cost = torch.cdist(x0, x1).pow(2).detach().cpu().numpy()
+            r, col = linear_sum_assignment(cost)
+            x0 = x0[torch.as_tensor(r, device=x1.device)]
+            x1 = x1[torch.as_tensor(col, device=x1.device)]
         t = torch.rand(x1.shape[0], device=x1.device)
         xt = (1 - t[:, None]) * x0 + t[:, None] * x1 + self.sigma_min * torch.randn_like(x1)
         return ((self.v(xt, t, c) - (x1 - x0)) ** 2).sum(-1).mean()

@@ -1,0 +1,91 @@
+epoch     1  loss 1271.9298  recon (std units, summed over nodes) 1271.4395  3s
+epoch   100  loss 1.6256  recon (std units, summed over nodes) 1.3034  173s
+epoch   200  loss 1.2427  recon (std units, summed over nodes) 0.8965  320s
+epoch   300  loss 1.1134  recon (std units, summed over nodes) 0.8127  470s
+epoch   400  loss 0.8599  recon (std units, summed over nodes) 0.5739  617s
+epoch   500  loss 0.7500  recon (std units, summed over nodes) 0.4835  767s
+epoch   600  loss 0.7057  recon (std units, summed over nodes) 0.4589  916s
+epoch   700  loss 0.6699  recon (std units, summed over nodes) 0.4349  1069s
+epoch   800  loss 0.5906  recon (std units, summed over nodes) 0.3646  1263s
+epoch   900  loss 0.5666  recon (std units, summed over nodes) 0.3505  1460s
+epoch  1000  loss 0.5534  recon (std units, summed over nodes) 0.3380  1631s
+epoch  1100  loss 0.5339  recon (std units, summed over nodes) 0.3238  1852s
+epoch  1200  loss 0.5348  recon (std units, summed over nodes) 0.3234  2280s
+reconstruction RMSE through the exact decoder: 0.547 vol pts
+seed 0 {'W1': 0.19, 'SWD': 0.277, 'MMD': 2.28, 'Q01': 0.226, 'Q99': 4.942, 'W1_level': 0.293, 'pass_all': 100.0}
+seed 1 {'W1': 0.274, 'SWD': 0.341, 'MMD': 2.446, 'Q01': 0.219, 'Q99': 0.956, 'W1_level': 0.364, 'pass_all': 100.0}
+seed 2 {'W1': 0.299, 'SWD': 0.363, 'MMD': 4.226, 'Q01': 0.222, 'Q99': 1.43, 'W1_level': 0.41, 'pass_all': 100.0}
+seed 3 {'W1': 0.25, 'SWD': 0.314, 'MMD': 1.647, 'Q01': 0.226, 'Q99': 1.112, 'W1_level': 0.342, 'pass_all': 100.0}
+seed 4 {'W1': 0.321, 'SWD': 0.369, 'MMD': 2.288, 'Q01': 0.201, 'Q99': 1.602, 'W1_level': 0.434, 'pass_all': 100.0}
+{
+ "ExactLFM_ESSVIx2_z6": {
+  "W1": [
+   0.267,
+   0.045
+  ],
+  "SWD": [
+   0.333,
+   0.034
+  ],
+  "MMD": [
+   2.577,
+   0.869
+  ],
+  "Q01": [
+   0.219,
+   0.009
+  ],
+  "Q99": [
+   2.009,
+   1.485
+  ],
+  "W1_level": [
+   0.369,
+   0.05
+  ],
+  "W1_term": [
+   0.201,
+   0.041
+  ],
+  "W1_skew": [
+   0.066,
+   0.009
+  ],
+  "W1_curvature": [
+   0.058,
+   0.005
+  ],
+  "pass_bounds": [
+   100.0,
+   0.0
+  ],
+  "pass_call_spread": [
+   100.0,
+   0.0
+  ],
+  "pass_butterfly": [
+   100.0,
+   0.0
+  ],
+  "pass_calendar": [
+   100.0,
+   0.0
+  ],
+  "pass_all": [
+   100.0,
+   0.0
+  ],
+  "pass_durrleman_fd": [
+   100.0,
+   0.0
+  ],
+  "pass_calendar_iv_naive": [
+   1.888,
+   0.032
+  ],
+  "band_coverage_98": [
+   0.97,
+   0.0
+  ]
+ }
+}

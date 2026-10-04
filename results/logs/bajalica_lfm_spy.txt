@@ -1,0 +1,69 @@
+device cuda NVIDIA GeForce RTX 3050 6GB Laptop GPU
+surfaces 1008 (train 1008), grid 16x32, lo/hi 11.35/43.26
+IVS_AE  |  z_dim=6  β=0.01  λ_cal=0.03  λ_but=0.002  params=733,836
+  Ep     1  recon=0.21796  kl=0.3588  cal=0.92348  but=3.90006  β=5.0e-05
+  Ep   200  recon=0.00770  kl=0.5272  cal=0.49738  but=0.06375  β=1.0e-02
+  Ep   400  recon=0.00775  kl=0.5150  cal=0.49951  but=0.04402  β=1.0e-02
+  Ep   600  recon=0.00727  kl=0.5162  cal=0.49426  but=0.03253  β=1.0e-02
+  Ep   800  recon=0.00724  kl=0.5130  cal=0.49269  but=0.02537  β=1.0e-02
+  Ep  1000  recon=0.00727  kl=0.5341  cal=0.49718  but=0.01800  β=1.0e-02
+  Ep  1200  recon=0.00749  kl=0.5247  cal=0.49499  but=0.02349  β=1.0e-02
+  FM epoch 200 loss 0.99581
+  FM epoch 400 loss 0.81801
+  FM epoch 600 loss 0.64049
+  FM epoch 800 loss 0.74206
+  FM epoch 1000 loss 0.81745
+  FM epoch 1200 loss 0.78489
+  Saved AE → D:\VIRAJ\VJTI\FYP\FYP\results\spy\bajalica_lfm\ivs_ae.pt
+seed 0 {'W1': 0.5629, 'SWD': 0.9349, 'Q99': 8.4289, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+seed 1 {'W1': 0.5574, 'SWD': 0.9267, 'Q99': 6.7602, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+seed 2 {'W1': 0.5199, 'SWD': 0.9091, 'Q99': 6.6471, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+seed 3 {'W1': 0.5305, 'SWD': 0.9274, 'Q99': 6.6421, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+seed 4 {'W1': 0.5572, 'SWD': 0.9205, 'Q99': 6.8548, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+{
+ "W1": [
+  0.5455780744839686,
+  0.01711050266221221
+ ],
+ "SWD": [
+  0.9237291073329438,
+  0.008613018821705034
+ ],
+ "MMD": [
+  0.03307819366455078,
+  0.0004058977089452062
+ ],
+ "Q99": [
+  7.066620886325836,
+  0.685676118170299
+ ],
+ "bajalica_all": [
+  0.0,
+  0.0
+ ],
+ "discrete_all": [
+  0.0,
+  0.0
+ ],
+ "real_data_compliance": {
+  "bajalica_calendar": 0.0,
+  "bajalica_call_spread": 0.3968253968253968,
+  "bajalica_butterfly": 48.31349206349206,
+  "bajalica_all": 0.0,
+  "discrete_bounds": 100.0,
+  "discrete_call_spread": 28.373015873015873,
+  "discrete_butterfly": 46.230158730158735,
+  "discrete_calendar": 100.0,
+  "discrete_all": 16.567460317460316
+ },
+ "noise_floor": {
+  "W1": [
+   0.08860103206343102,
+   0.05374573583928386
+  ],
+  "SWD": [
+   0.10477718416213347,
+   0.03624386079071556
+  ]
+ }
+}
