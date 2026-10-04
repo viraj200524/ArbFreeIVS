@@ -1,65 +1,58 @@
-\subsection{Downstream: scenario risk of option books}
+\subsection{Downstream: scenario risk of NIFTY option books}
 \label{sec:risk}
 
-\textbf{Design.} Each conditional generator produces 1{,}000 joint scenarios of the next-day index
-return and surface for every one of the 554 test days. Four books are opened at the close at fixed
-strikes -- a short one-month ATM straddle, a one-week risk reversal, a three-month/one-month ATM
-calendar spread, and a seller of $x=-0.30$ puts at every tenor -- and revalued on each scenario by
-interpolating the scenario surface at the new moneyness and time to expiry. Structural scenarios are
-marked against the model surface of the day; marking them against the market surface would inject
-the calibration residual as a spurious move. We also report the common shortcut of adding the model
-\emph{change} to today's market surface (``+ residual''), which gives up the guarantee. Invalid grid
-scenarios are kept, discarded, or repaired by a calendar cumulative maximum in total variance.
-Filtered historical simulation (FHS) over the previous 500 days, rescaled by the ratio of 22-day
-realised volatilities, is the classical baseline.
+\textbf{Design.} Each conditional generator produces 1{,}000 joint scenarios of the next-day index return
+and surface for each of the 554 test days. Four books are opened at the close at fixed strikes -- a short
+one-month ATM straddle, a one-week risk reversal, a three-month/one-month ATM calendar spread, and a seller
+of $x=-0.30$ puts at every tenor -- and revalued on every scenario. Exact scenarios are marked against the
+model surface of the day, so the calibration residual does not enter the P\&L as a spurious move. We use two
+exact state variables with the same conditional flow-matching generator (width 256, depth 3), conditioned on
+today's state, return, 5- and 22-day realised volatility and India VIX: the latent $z_t$ of the exact VAE,
+and the calibrated two-component eSSVI parameters $u_t$ (37 dimensions), the analogue of the Phase 1
+MRS-J $\theta$-generator. We also report an equal-weight pool of the two (500 scenarios each), which was
+added after the first two runs and is labelled post hoc. Baselines are the MRS-J $\theta$-generator, a grid
+generator whose invalid scenarios (15\%) are kept or discarded, and filtered historical simulation (FHS)
+over the previous 500 days rescaled by realised volatility.
 
-\textbf{Conditional collapse.} Conditional flow matching with continuous, day-unique conditions
-memorises one outcome per condition when trained without regularisation: in a first run both
-generators produced nearly identical scenarios within a day and 99\% VaR exceedance rates of
-30--58\%. Adding Gaussian noise to the standardised condition during training and choosing its scale
-by sample CRPS on a validation window (Table~\ref{tab:noise}) restores calibrated dispersion; without
-noise the $\theta$-generator's 98\% return band covers only 62\% of validation outcomes, with the
-selected scale 96\%.
+\textbf{Condition noise.} Conditional flow matching with continuous, day-unique conditions memorises one
+outcome per condition; Gaussian noise on the standardised condition restores dispersion. Its scale is
+chosen on the last 20\% of the training period by the CRPS \cite{gr07} of what the books consume -- the
+decoded next-day surface in volatility points plus the next-day return -- rather than by CRPS in latent
+units, which cannot see whether a decoded surface is over-dispersed (Table~\ref{tab:noise}). Without noise
+the 98\% return band covers only 29--33\% of validation outcomes; both states select a scale of 1.0, an
+interior optimum of a grid extended to 3.0.
 
 \input{tab_noise}
 
-\textbf{Validity of conditional scenarios.} Every $\theta$-CFM scenario passes the battery. Only
-85.0\% of grid-CFM scenarios do -- far fewer than in unconditional generation, because small
-predicted changes are added to surfaces that are themselves close to the constraint boundary -- and
-the residual shortcut silently breaks the structural guarantee in 8.5\% of scenarios.
-
-\textbf{Backtests.} Table~\ref{tab:risk} and Fig.~\ref{fig:risk} summarise the results. Three
-findings stand out.
+\textbf{Results.} Table~\ref{tab:risk} and Fig.~\ref{fig:risk} summarise the backtest.
 \begin{enumerate}
-\item \emph{Discarding invalid scenarios biases VaR downward.} Invalid grid scenarios are
-disproportionately the extreme ones, so dropping them thins the tail: discarding raises the 99\%
-exceedance rate of the straddle from 1.81\% to 2.29\% and of the tail-put book from 1.44\% to
-2.10\%, both rejected by the Kupiec test at 5\%. Keeping or repairing them does not. The most common
-practitioner response to invalid scenarios is thus the harmful one -- a concrete downstream cost of
-imperfect validity that the literature has not measured before.
-\item \emph{The structural generator gives the sharpest risk estimates for short-vega books.} For the
-short straddle and the tail-put seller, $\theta$-CFM attains the lowest quantile loss of all
-generators at both levels (2.65 vs.\ 3.08--3.13 for grid-CFM and FHS, and 5.37 vs.\ 6.28--6.92, at
-99\%), with a 99\% VaR that is 32--35\% smaller than FHS and not rejected by the Kupiec or
-Christoffersen tests. At the 97.5\% level the tail-put estimate under-covers (4.5\%, rejected). Grid-CFM VaR
-overreacts in the stress episodes of April 2025 and March 2026 (Fig.~\ref{fig:risk}).
-\item \emph{Term-structure risk exposes the model family.} For the calendar spread, $\theta$-CFM
-under-covers (3.8\% exceedances, rejected), while grid-CFM is well calibrated and FHS is
-conservative (0.36\% at 99\%, 0.90\% at 97.5\%). In MRS-J
-all tenors are driven by the same regime and jump processes, so the one- and three-month volatilities
-move too much in lockstep and the spread's risk is understated. This is the expressiveness limit of
-Section~\ref{sec:exp} appearing downstream.
+\item \emph{No significant loss differences.} The 90\% model confidence set on the FZ0 loss contains every
+method on every book at both levels, and Diebold--Mariano tests with Newey--West variance \cite{nw87} find
+no significant difference between the exact pool and any baseline. Every exact scenario is valid; exactness
+costs nothing in risk accuracy, but it does not by itself improve it.
+\item \emph{Discarding invalid grid scenarios biases VaR downward.} Invalid grid scenarios are
+disproportionately the extreme ones, so discarding them raises the 99\% exceedance rate of the straddle to
+2.29\% and of the tail-put book to 2.10\%, both rejected by the Kupiec test; keeping them does not. The
+common practitioner response to invalid scenarios is the harmful one.
+\item \emph{The calendar spread is the hard book.} The two exact states fail it in opposite directions. The
+latent state over-disperses it (0\% exceedances, VaR about three times the realised 1\% loss): decoding the
+realised daily latent moves gives a calendar P\&L with standard deviation 33 index points against 20 in the
+market and a correlation of only 0.29, because the VAE's reconstruction error wanders from day to day and a
+spread between two tenors amplifies it. The calibrated eSSVI path is smoother (standard deviation 24,
+correlation 0.54) and passes the calendar book (1.44\%, $p=0.32$) but under-covers the straddle and the
+tail-put book. MRS-J under-covers the calendar spread (3.8\%) because its tenors share one regime process.
 \end{enumerate}
-For the risk reversal all methods pass, with FHS slightly ahead on quantile loss.
+No exact generator passes all four books at 99\%; the grid generator with invalid scenarios kept and FHS do.
+The latent state attains the lowest FZ0 loss of all methods on the tail-put book (6.23).
 
 \input{tab_risk}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.98\textwidth]{figs/fig_risk.png}
-\caption{Realised one-day P\&L of the short one-month ATM straddle on the test period and the
-negative 99\% VaR of three generators. The structural generator tracks risk with the lowest quantile
-loss; the grid generator overreacts in the stress episodes of April 2025 and March 2026; FHS is
-conservative throughout.}
+\caption{Realised one-day P\&L and negative 99\% VaR on the NIFTY test period. Top: short one-month straddle,
+where all generators track risk and the grid generator overreacts in April 2025 and March 2026. Bottom:
+three-month/one-month calendar spread, where the exact latent state over-disperses and MRS-J and the eSSVI
+parameter state under-disperse.}
 \label{fig:risk}
 \end{figure*}

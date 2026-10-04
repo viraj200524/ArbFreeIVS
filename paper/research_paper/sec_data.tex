@@ -1,56 +1,54 @@
 \section{Data}
 
-\subsection{Source and cleaning}
+\subsection{SPY (benchmark market)}
+We use the freely distributed OptionsDX end-of-day chains of SPY options for January 2020 to December
+2023 (1{,}008 trading days, bid and ask for every listed strike and expiry). The files are converted to
+the OptionsDX text layout and passed unchanged through the official surface constructor of
+\cite{lfm26}, which fits an SVI slice per expiry, interpolates total variance across maturities and
+evaluates the surface on their benchmark grid: 32 moneyness nodes $K/S\in[0.8,1.2]$ and 16 tenors
+log-spaced between 7 and 365 days. Every SPY result in this paper uses this one cube.
+
+\textbf{The benchmark cube is itself not arbitrage-free.} Under the discrete battery of
+Section~\ref{sec:battery}, only 16.6\% of the 1{,}008 surfaces pass all conditions (butterfly 46.2\%,
+call spread 28.4\%, calendar 100\%). The violations are genuine and concentrated at short tenors: 30--50\%
+of the 7--15-day slices violate convexity or the call-spread bounds, a consequence of the soft-penalty
+SVI fit and of nearest-neighbour filling of sparse short expiries. Under the test suite published with
+the constructor, whose calendar test requires implied volatility itself to be non-decreasing in
+maturity, 0\% of real surfaces pass, because on a fixed $K/S$ grid short-dated wing volatilities always
+exceed long-dated ones. Two consequences shape the evaluation in Section~\ref{sec:exp}: an exact
+generator cannot reproduce the real cube and should not, and published compliance rates are not
+comparable across test suites.
+
+\subsection{NIFTY (new market)}
 We download every daily F\&O bhavcopy published by the National Stock Exchange of India between
-1 January 2019 and 25 September 2026, in the legacy format up to 5 July 2024 and in the UDiFF format
-afterwards, together with the daily closes of the NIFTY~50 index and India VIX. NIFTY options are
-European, cash-settled and expire at the 15:30 close. For each day and expiry we keep contracts
-that traded at least once; bhavcopy closes of untraded contracts are stale or theoretical. Expiries
-with fewer than three calendar days to maturity are excluded from surface construction.
+1 January 2019 and 25 September 2026, together with the daily closes of the NIFTY~50 index and India
+VIX. NIFTY options are European and cash-settled. For each day and expiry we keep contracts that traded
+at least once, discard expiries with fewer than three calendar days to maturity, estimate the forward by
+the volume-weighted median of $K+(C-P)/D_T$ over near-the-money strikes (implied rates from regressing
+$C-P$ on $K$ are unreliable on asynchronous closing prices), invert out-of-the-money prices to Black-76
+volatility by bisection, and fit one raw-SVI slice per expiry \cite{svi14} weighted by
+$\log(1+\text{contracts})$ (median fit error 0.44 volatility points). Surfaces are evaluated on six
+tenors (7, 14, 30, 60, 91, 182 days) and nine nodes of $x=\log(K/F)/\sqrt{\tau}$ from $-0.40$ to $0.18$;
+scaling moneyness by $\sqrt\tau$ keeps the weekly slice inside its quoted range. The sample is split
+chronologically: training until 30 June 2024, testing afterwards. Fig.~\ref{fig:data} shows the level
+of the surface against India VIX and its shape on a calm and a crisis day.
 
-\textbf{Forward and discount.} The forward $F_T$ of each expiry is the volume-weighted median of
-$K + (C-P)/D_T$ over strikes within 4\% of spot at which both a call and a put traded. Regressing
-$C-P$ on $K$, as recommended in the survey literature, is unreliable on NSE closing prices: the call
-and put closes are last trades at different times, and the implied rates average 9.2\% with a 3\%
-dispersion. We therefore take $D_T$ from a money-market proxy; a one-percentage-point rate error
-moves a 30-day forward-normalised price by less than 0.1\%. The implied carry $(F_T/S-1)/T$ is
-stable at about 5\% across maturities.
-
-\textbf{Implied volatility and smoothing.} Out-of-the-money forward-normalised prices are inverted
-to Black-76 volatility by bisection, which cannot diverge in the wings. For every day and expiry with
-at least five quotes we fit a raw-SVI slice in total variance \cite{svi14}, weighting quotes by
-$\log(1+\text{contracts})$ and adding a soft Durrleman penalty on a dense strike range. The median
-SVI fit error is 0.44 volatility points.
-
-\textbf{Grid.} Surfaces are evaluated on six tenors (7, 14, 30, 60, 91, 182 days) and nine
-moneyness nodes $x=\log(K/F)/\sqrt{\tau}\in\{-0.40,-0.30,-0.22,-0.15,-0.08,0,0.06,0.12,0.18\}$,
-interpolating total variance linearly in maturity at fixed $x$. Scaling moneyness by $\sqrt{\tau}$
-keeps every tenor within its liquid range; a fixed $K/F$ grid would make the weekly slice pure
-extrapolation. The asymmetric range reflects the much deeper put wing of the index market. Only
-2.0\% of evaluated nodes lie outside the quoted range of both bracketing slices (11\% at the
-deepest put node $x=-0.40$, below 4\% elsewhere). The sample is split
-chronologically: training until 30 June 2024, testing afterwards. Fig.~\ref{fig:data} shows the
-level of the surface against India VIX and its shape on a calm and a crisis day.
-
-\subsection{Input arbitrage audit}
-Table~\ref{tab:audit} reports the discrete static tests of Section~\ref{sec:battery} on the input
-data. The raw quotes are heavily contaminated because closing prices are not synchronous across
-strikes. Smoothing removes most of it, but 6.6\% of complete gridded surfaces still fail at least one
-condition, rising to 14\% in 2025. These surfaces are the training data of every grid-based
-generator in Section~\ref{sec:exp}, which caps what a soft-penalty method can reach
-(Fig.~\ref{fig:audit}).
+Table~\ref{tab:audit} audits the input. The raw quotes are heavily contaminated because closing prices
+are not synchronous across strikes (85\% of expiry slices violate a discrete condition); smoothing
+removes most of it, but 6.6\% of complete gridded surfaces still fail at least one condition, rising to
+14\% in 2025 (Fig.~\ref{fig:audit}). These are the training data of every grid generator.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figs/fig_input_audit.png}
-\caption{Share of complete gridded market surfaces violating the discrete butterfly, calendar and
+\caption{Share of complete gridded NIFTY surfaces violating the discrete butterfly, calendar and
 combined static tests, by year. The raw quote slices are far worse: 85\% violate at least one test.}
 \label{fig:audit}
 \end{figure}
 
 \begin{table}[t]
 \footnotesize
-\caption{Dataset summary and input static-arbitrage audit (NIFTY, 2019--2026).}
+\caption{NIFTY dataset summary and input static-arbitrage audit (2019--2026).}
 \label{tab:audit}
 \begin{tabularx}{\columnwidth}{@{}X r@{}}
 \toprule
@@ -58,26 +56,15 @@ combined static tests, by year. The raw quote slices are far worse: 85\% violate
 \midrule
 Trading days / complete-grid days & 1{,}909 / 1{,}752 \\
 Traded OTM quotes / expiry slices & 689{,}329 / 14{,}823 \\
-Median quotes per slice & 41 \\
-Median SVI fit error (vol pts) & 0.44 \\
+Median quotes per slice / SVI fit error (vol pts) & 41 / 0.44 \\
 Corr.\ (1M ATM IV, India VIX) & 0.986 \\
 Raw slices violating any discrete test & 85.1\% \\
-\quad call spread / butterfly & 69.9\% / 84.8\% \\
 Gridded surfaces violating any test & 6.6\% \\
 \quad butterfly / calendar / call spread & 4.0\% / 4.9\% / 3.8\% \\
 Gridded surfaces failing the IV-calendar test of \cite{lfm26} & 99.7\% \\
 \bottomrule
 \end{tabularx}
 \end{table}
-
-The last row of Table~\ref{tab:audit} deserves comment. The calendar test used in \cite{lfm26}
-requires implied volatility itself to be non-decreasing in maturity. The correct condition is on
-total variance $w=\sigma^2\tau$; implied volatility may and routinely does decrease with maturity.
-On NIFTY the one-week ATM volatility exceeds the three-month one on 32\% of days, and on almost every
-day implied volatility decreases with maturity at some node of the grid, so the IV test rejects
-99.7\% of real surfaces and, as shown later, most
-surfaces generated by provably arbitrage-free models. Compliance rates computed with different
-tests are not comparable.
 
 \begin{figure*}[t]
 \centering

@@ -12,7 +12,7 @@ This project builds a generator of **implied volatility surfaces (IVS) for NIFTY
 | 4 | **Conditional flow matching in parameter space** instead of a VAE, benchmarked against VAE and three grid-based generators on one protocol | `niftyvol/generative.py`, `scripts/run_generative.py` |
 | 5 | **Downstream VaR/ES backtests** of NIFTY option books: does exact validity change risk numbers? | `scripts/run_risk.py` |
 
-A research paper draft (LaTeX) is in [`paper/research_paper/`](paper/research_paper/), the preceding survey in [`paper/survey/`](paper/survey/), and the full analysis with figures and metrics in **[REPORT.md](REPORT.md)**.
+The research paper (LaTeX + compiled [`main.pdf`](paper/research_paper/main.pdf), rewritten for Phase 2–3 with Exact Latent Flow Matching as the headline) is in [`paper/research_paper/`](paper/research_paper/), the preceding survey in [`paper/survey/`](paper/survey/), and the full analysis with figures and metrics in **[REPORT.md](REPORT.md)**.
 
 ---
 
@@ -354,13 +354,15 @@ archived in [`kaggle/notebooks/`](kaggle/notebooks/):
 | phase3_risk | `niftyvol-job2_risk-run2` | Phase 3 risk run 2 (latent and eSSVI θ states, surface-CRPS selection, noise grid 0–1) |
 | phase3_ablations | `niftyvol-job_ablations` | Exact LFM ablations M ∈ {1, 3}, z ∈ {4, 8}, SPY and NIFTY |
 | phase3_risk | `niftyvol-job2_risk-run3` | Phase 3 risk run 3 (noise grid 0–3, pooled exact generator) |
+| paper_v2 | `niftyvol-cpu_latex` | compile of the rewritten paper (TeX Live on a Kaggle CPU kernel; LaTeX log included) |
 | phase3_risk | `niftyvol-cpu_risk-v2-smoke` | CPU smoke test of the Phase 3 risk script |
 
 Each script also runs on any CUDA machine: `python scripts/run_calibration.py --models MRSJ --device cuda:0 --steps 200` (paths are discovered with a glob, so adapt `find()` if your data are not under `/kaggle/input`).
 
 ### 4. Tables, figures, notebooks, report
 ```bash
-python scripts/make_results.py            # paper tables + figures
+python scripts/make_results.py            # Phase 1 paper figures (calibration)
+python scripts/make_results_v2.py         # Phase 2-3 paper tables + figures (SPY, NIFTY, ablation, risk)
 python scripts/make_report_figures.py     # REPORT.md figures + results/report_stats.json
 python scripts/build_notebooks.py --execute
 python scripts/check_tex.py               # LaTeX consistency (refs, figures, citations)

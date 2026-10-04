@@ -31,7 +31,7 @@ def cp(src, rel=None):
         shutil.copy2(src, dst)
 
 
-for d in ("niftyvol", "scripts", "baselines", "tests", "reference", "data/processed"):
+for d in ("niftyvol", "scripts", "baselines", "tests", "reference", "data/processed", "paper/research_paper"):
     cp(ROOT / d)
 cp(ROOT / "data/raw/index_close.parquet")
 for f in list((ROOT / "data/external/spy_optionsdx/cube").glob("*.npz")) + list((ROOT / "data/external/spy_optionsdx/cube").glob("*.csv")):

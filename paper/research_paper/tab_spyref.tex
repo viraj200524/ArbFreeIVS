@@ -1,0 +1,19 @@
+\begin{table}[t]
+\footnotesize
+\caption{Reference-aware evaluation on SPY (equal $n=2{,}000$ per method, 5 reference draws). `AF reference' is the eSSVI$\times$3 panel fit of the same history, the closest arbitrage-free version of the market (0.38 vol pts from it); only 16.6\% of the real cube is itself arbitrage-free.}
+\label{tab:spyref}
+\begin{tabularx}{\columnwidth}{@{}X rr rr r@{}}
+\toprule
+\hdr & \multicolumn{2}{c}{\textbf{vs real cube}} & \multicolumn{2}{c}{\textbf{vs AF reference}} & \\
+\hdr \textbf{Method} & $\mathcal W_1$ & SWD & $\mathcal W_1$ & SWD & Valid (\%) \\
+\midrule
+\textbf{Exact LFM, eSSVI$\times$3 (ours)} & 0.154 & 0.200 & 0.168 & 0.252 & 100.0 \\
+Persistence (day $t$ as the sample for $t{+}1$) & 0.201 & 0.199 & 0.208 & 0.298 & 15.2 \\
+DDPM \cite{diffusion25} & 0.187 & 0.235 & 0.175 & 0.305 & 0.0 \\
+ASD \cite{han26} & 0.336 & 0.458 & 0.307 & 0.499 & 0.0 \\
+ASD + LoRA \cite{han26} & 0.391 & 0.508 & 0.366 & 0.549 & 0.0 \\
+Latent FM \cite{lfm26} & 0.576 & 0.947 & 0.540 & 0.983 & 0.0 \\
+AF reference, resampled (floor) & 0.175 & 0.297 & 0.184 & 0.193 & 100.0 \\
+\bottomrule
+\end{tabularx}
+\end{table}

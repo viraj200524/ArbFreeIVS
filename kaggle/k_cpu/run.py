@@ -14,9 +14,13 @@ import subprocess
 import sys
 import time
 
-STAGE = "20261004-190223"  # id written by scripts/stage_kaggle_repo.py; the run aborts if the mounted dataset differs
+STAGE = "20261005-001238"  # id written by scripts/stage_kaggle_repo.py; the run aborts if the mounted dataset differs
 JOBS = [
-    ["python -u scripts/run_risk_v2.py --quick --select", "python -u scripts/run_risk_v2.py --quick --part 0"],
+    ["apt-get -qq update > /dev/null && DEBIAN_FRONTEND=noninteractive apt-get -qq install -y texlive-latex-extra "
+     "texlive-fonts-recommended poppler-utils > /dev/null && cd paper/research_paper && "
+     "(pdflatex -interaction=nonstopmode main.tex > /dev/null; pdflatex -interaction=nonstopmode main.tex > /dev/null; true) && "
+     "mkdir -p ../../results/paper && cp main.pdf main.log ../../results/paper/ && "
+     "pdftoppm -r 80 -png main.pdf ../../results/paper/page && grep -E 'Warning|Error|Overfull' main.log | head -60"],
 ]
 
 src = glob.glob("/kaggle/input/**/FYP/niftyvol/models.py", recursive=True)[0]

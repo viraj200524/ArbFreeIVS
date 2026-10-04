@@ -1,0 +1,19 @@
+\begin{table}[t]
+\footnotesize
+\caption{Ablation of the mixture size $M$ and the latent size $z$ (one training each; $z=6$ fixed in advance as the main configuration). `recon': reconstruction RMSE through the exact decoder (vol pts).}
+\label{tab:ablation}
+\begin{tabularx}{\columnwidth}{@{}X rrrr rrr@{}}
+\toprule
+\hdr & \multicolumn{4}{c}{\textbf{SPY}} & \multicolumn{3}{c}{\textbf{NIFTY}} \\
+\hdr \textbf{Configuration} & recon & SWD & term & curv. & recon & SWD & curv. \\
+\midrule
+$M=1$, $z=6$ & 1.31 & 0.948 & 1.31 & 0.84 & 0.61 & 0.261 & 0.186 \\
+$M=2$, $z=6$ & 0.56 & 0.355 & 0.77 & 0.24 & 0.57 & 0.188 & 0.040 \\
+$M=3$, $z=4$ & 0.35 & 0.144 & 0.18 & 0.08 & 0.57 & 0.166 & 0.038 \\
+\textbf{$M=3$, $z=6$} & 0.30 & 0.153 & 0.25 & 0.09 & 0.55 & 0.174 & 0.038 \\
+$M=3$, $z=8$ & 0.27 & 0.127 & 0.18 & 0.09 & 0.54 & 0.171 & 0.033 \\
+\midrule
+s.d.\ over 3 trainings ($M=3$, $z=6$) & -- & 0.024 & 0.03 & 0.01 & -- & 0.004 & 0.002 \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,39 +1,43 @@
 \begin{table*}[t]
 \footnotesize
-\caption{One-day VaR backtest of four NIFTY option books on the test period (554 days). Share of scenarios passing all static tests: $\theta$-CFM 100.0\%, $\theta$-CFM + residual 91.5\%, grid-CFM 85.0\%. Kupiec and Christoffersen columns are $p$-values; QL is the quantile (pinball) loss in index points, lower is better.}
+\caption{One-day VaR / ES backtest of four NIFTY option books, 554 out-of-sample days, 1{,}000 scenarios per day. Valid scenarios: exact generators 100\%, MRS-J 100\%, grid-CFM 85.0\%. Kupiec and Christoffersen columns are $p$-values; FZ0 is the joint VaR/ES loss \cite{pzc19} (lower is better); DM is the Diebold--Mariano statistic ($p$) of FZ0 at 97.5\% against the pool (negative: the method has lower loss). The 90\% model confidence set \cite{hln11} contains every method on every book.}
 \label{tab:risk}
-\begin{tabularx}{\textwidth}{@{}l X rrrr rrr@{}}
+\begin{tabularx}{\textwidth}{@{}l X rrrr rrr r@{}}
 \toprule
-\hdr & & \multicolumn{4}{c}{\textbf{99\% VaR}} & \multicolumn{3}{c}{\textbf{97.5\% VaR}} \\
-\hdr \textbf{Book} & \textbf{Generator} & Exc.\ (\%) & Kupiec & Christ. & QL & Exc.\ (\%) & Kupiec & QL \\
+\hdr & & \multicolumn{4}{c}{\textbf{99\%}} & \multicolumn{3}{c}{\textbf{97.5\%}} & \\
+\hdr \textbf{Book} & \textbf{Generator} & Exc.\ (\%) & Kupiec & Chr. & FZ0 & Exc.\ (\%) & Kupiec & FZ0 & DM vs pool \\
 \midrule
-Short 1M straddle & $\theta$-CFM (MRS-J) & 1.81 & 0.087 & 0.544 & 2.65 & 3.43 & 0.184 & 5.05 \\
- & $\theta$-CFM + residual & 1.81 & 0.087 & 0.544 & 2.69 & 3.43 & 0.184 & 5.15 \\
- & grid-CFM, keep & 1.81 & 0.087 & 0.544 & 3.09 & 3.25 & 0.280 & 5.25 \\
- & grid-CFM, discard & 2.29 & 0.011 & 0.453 & 3.13 & 3.81 & 0.074 & 5.54 \\
- & grid-CFM, repair & 1.81 & 0.087 & 0.544 & 3.09 & 3.25 & 0.280 & 5.25 \\
- & FHS & 0.90 & 0.815 & 0.763 & 3.08 & 2.71 & 0.757 & 5.58 \\
+Short 1M straddle & Exact LFM, latent state (ours) & 0.72 & 0.489 & 0.81 & 5.65 & 1.62 & 0.159 & 5.36 & -0.10 (0.92) \\
+ & eSSVI$\times$2 $\theta$ state (ours) & 2.17 & 0.017 & 0.47 & 5.92 & 3.43 & 0.184 & 5.48 & -1.13 (0.26) \\
+ & pool of the two (ours, post hoc) & 1.26 & 0.549 & 0.67 & 5.64 & 2.89 & 0.568 & 5.35 & -- \\
+ & MRS-J $\theta$-CFM (Phase 1) & 1.81 & 0.087 & 0.54 & 5.49 & 3.43 & 0.184 & 5.22 & +1.20 (0.23) \\
+ & grid-CFM, keep invalid & 1.81 & 0.087 & 0.54 & 5.83 & 3.25 & 0.280 & 5.40 & -0.59 (0.56) \\
+ & grid-CFM, discard invalid & 2.29 & 0.011 & 0.45 & 6.03 & 3.81 & 0.074 & 5.59 & -1.30 (0.19) \\
+ & FHS & 0.90 & 0.815 & 0.76 & 5.79 & 2.71 & 0.757 & 5.44 & -1.12 (0.26) \\
 \midrule
-1W risk reversal & $\theta$-CFM (MRS-J) & 1.44 & 0.325 & 0.628 & 1.92 & 2.35 & 0.815 & 2.91 \\
- & $\theta$-CFM + residual & 1.81 & 0.087 & 0.544 & 1.79 & 2.71 & 0.757 & 2.80 \\
- & grid-CFM, keep & 1.62 & 0.175 & 0.585 & 1.82 & 2.71 & 0.757 & 2.76 \\
- & grid-CFM, discard & 1.90 & 0.064 & 0.533 & 1.89 & 3.05 & 0.437 & 2.86 \\
- & grid-CFM, repair & 1.62 & 0.175 & 0.585 & 1.82 & 2.71 & 0.757 & 2.76 \\
- & FHS & 1.08 & 0.846 & 0.717 & 1.72 & 2.35 & 0.815 & 2.89 \\
+1W risk reversal & Exact LFM, latent state (ours) & 1.62 & 0.175 & 0.59 & 5.10 & 2.71 & 0.757 & 4.43 & +0.61 (0.54) \\
+ & eSSVI$\times$2 $\theta$ state (ours) & 1.62 & 0.175 & 0.59 & 5.14 & 2.71 & 0.757 & 4.45 & +0.21 (0.84) \\
+ & pool of the two (ours, post hoc) & 1.44 & 0.325 & 0.63 & 5.14 & 2.71 & 0.757 & 4.46 & -- \\
+ & MRS-J $\theta$-CFM (Phase 1) & 1.44 & 0.325 & 0.63 & 4.89 & 2.35 & 0.815 & 4.37 & +1.30 (0.19) \\
+ & grid-CFM, keep invalid & 1.62 & 0.175 & 0.59 & 4.84 & 2.71 & 0.757 & 4.28 & +1.89 (0.06) \\
+ & grid-CFM, discard invalid & 1.90 & 0.064 & 0.53 & 5.18 & 3.05 & 0.437 & 4.48 & +0.39 (0.69) \\
+ & FHS & 1.08 & 0.846 & 0.72 & 4.90 & 2.35 & 0.815 & 4.42 & +0.42 (0.67) \\
 \midrule
-3M/1M calendar & $\theta$-CFM (MRS-J) & 3.79 & 0.000 & 0.820 & 1.12 & 6.50 & 0.000 & 1.92 \\
- & $\theta$-CFM + residual & 3.43 & 0.000 & 0.245 & 0.97 & 5.23 & 0.000 & 1.78 \\
- & grid-CFM, keep & 0.54 & 0.235 & 0.856 & 0.93 & 1.44 & 0.084 & 1.69 \\
- & grid-CFM, discard & 1.14 & 0.748 & 0.709 & 0.89 & 2.10 & 0.541 & 1.69 \\
- & grid-CFM, repair & 0.54 & 0.235 & 0.856 & 0.93 & 1.44 & 0.084 & 1.69 \\
- & FHS & 0.36 & 0.082 & 0.904 & 1.06 & 0.90 & 0.006 & 1.88 \\
+3M/1M calendar & Exact LFM, latent state (ours) & 0.00 & 0.001 & 1.00 & 5.04 & 0.18 & 0.000 & 4.63 & -10.14 (0.00) \\
+ & eSSVI$\times$2 $\theta$ state (ours) & 1.44 & 0.325 & 0.63 & 4.70 & 3.97 & 0.041 & 4.44 & -0.52 (0.60) \\
+ & pool of the two (ours, post hoc) & 0.18 & 0.017 & 0.95 & 4.77 & 0.72 & 0.002 & 4.33 & -- \\
+ & MRS-J $\theta$-CFM (Phase 1) & 3.79 & 0.000 & 0.82 & 5.49 & 6.50 & 0.000 & 4.97 & -1.20 (0.23) \\
+ & grid-CFM, keep invalid & 0.54 & 0.235 & 0.86 & 4.57 & 1.44 & 0.084 & 4.22 & +1.14 (0.25) \\
+ & grid-CFM, discard invalid & 1.14 & 0.748 & 0.71 & 4.53 & 2.10 & 0.541 & 4.21 & +1.20 (0.23) \\
+ & FHS & 0.36 & 0.082 & 0.90 & 4.63 & 0.90 & 0.006 & 4.29 & +1.15 (0.25) \\
 \midrule
-Tail-put seller & $\theta$-CFM (MRS-J) & 1.62 & 0.175 & 0.585 & 5.37 & 4.51 & 0.006 & 8.97 \\
- & $\theta$-CFM + residual & 1.62 & 0.175 & 0.585 & 5.40 & 4.33 & 0.012 & 9.00 \\
- & grid-CFM, keep & 1.44 & 0.325 & 0.628 & 6.28 & 2.71 & 0.757 & 10.00 \\
- & grid-CFM, discard & 2.10 & 0.028 & 0.492 & 6.86 & 4.38 & 0.012 & 10.09 \\
- & grid-CFM, repair & 1.44 & 0.325 & 0.628 & 6.47 & 2.71 & 0.757 & 10.36 \\
- & FHS & 1.26 & 0.549 & 0.070 & 6.92 & 3.61 & 0.116 & 11.04 \\
+Tail-put seller & Exact LFM, latent state (ours) & 1.62 & 0.175 & 0.13 & 6.23 & 2.89 & 0.568 & 5.79 & +0.44 (0.66) \\
+ & eSSVI$\times$2 $\theta$ state (ours) & 2.53 & 0.002 & 0.36 & 7.20 & 4.15 & 0.023 & 6.20 & -1.46 (0.14) \\
+ & pool of the two (ours, post hoc) & 2.17 & 0.017 & 0.25 & 6.48 & 3.43 & 0.184 & 5.84 & -- \\
+ & MRS-J $\theta$-CFM (Phase 1) & 1.62 & 0.175 & 0.59 & 6.42 & 4.51 & 0.006 & 5.76 & +0.31 (0.76) \\
+ & grid-CFM, keep invalid & 1.44 & 0.325 & 0.63 & 6.35 & 2.71 & 0.757 & 5.78 & +0.35 (0.73) \\
+ & grid-CFM, discard invalid & 2.10 & 0.028 & 0.49 & 7.36 & 4.38 & 0.012 & 6.32 & -1.55 (0.12) \\
+ & FHS & 1.26 & 0.549 & 0.07 & 7.02 & 3.61 & 0.116 & 6.25 & -1.26 (0.21) \\
 \bottomrule
 \end{tabularx}
 \end{table*}

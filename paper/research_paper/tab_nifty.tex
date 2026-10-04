@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\footnotesize
+\caption{Unconditional generation against the complete NIFTY training surfaces (5 seeds $\times$ 5{,}000; ours: mean $\pm$ s.d.\ over 3 trainings). Distances in vol points (MMD $\times10^3$). `Valid': discrete static battery. $^\ast$NJZB passes the grid battery but its family admits calendar arbitrage (Proposition 4). $^\dagger$share of the training surfaces.}
+\label{tab:nifty}
+\begin{tabularx}{\textwidth}{@{}X c rrrrrrrr r@{}}
+\toprule
+\hdr \textbf{Method} & \textbf{Validity} & $\mathcal W_1$ & SWD & MMD & Q01 & level & term & skew & curv. & Valid (\%) \\
+\midrule
+\textbf{Exact LFM, eSSVI$\times$3 (ours)} & exact & 0.134$\pm$0.005 & 0.178$\pm$0.004 & 0.42 & 0.17 & 0.15 & 0.18 & 0.05 & 0.04 & 100.0 \\
+Exact LFM, eSSVI$\times$2 (ours) & exact & 0.148 & 0.188 & 0.53 & 0.20 & 0.17 & 0.21 & 0.05 & 0.04 & 100.0 \\
+MRS-J + CFM (Phase 1) & exact & 0.282 & 0.428 & 5.66 & 0.47 & 0.31 & 0.56 & 0.27 & 0.20 & 100.0 \\
+NJZB + VAE \cite{arbfree23} & --$^\ast$ & 0.837 & 0.895 & 10.59 & 0.71 & 0.84 & 0.97 & 0.32 & 0.10 & 100.0 \\
+Latent FM \cite{lfm26} & penalty & 0.105 & 0.173 & 0.32 & 0.24 & 0.15 & 0.17 & 0.08 & 0.04 & 97.4 \\
+Grid FM, no penalty & none & 0.163 & 0.187 & 0.32 & 0.07 & 0.20 & 0.18 & 0.05 & 0.02 & 94.6 \\
+Grid VAE + penalty & penalty & 1.268 & 1.194 & 20.85 & 0.44 & 1.36 & 0.88 & 0.16 & 0.13 & 97.3 \\
+\midrule
+Perfect resampler (noise floor) & -- & 0.103 & 0.114 & 0.28 & 0.04 & 0.13 & 0.10 & 0.02 & 0.01 & 93.4$^\dagger$ \\
+\bottomrule
+\end{tabularx}
+\end{table*}

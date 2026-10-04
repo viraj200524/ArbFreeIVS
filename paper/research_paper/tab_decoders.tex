@@ -1,0 +1,16 @@
+\begin{table}[t]
+\footnotesize
+\caption{Panel calibration of the exact decoders (implied-volatility RMSE, vol points). NIFTY: out-of-sample test period, 6 tenors $\times$ 9 nodes; SPY: all 1{,}008 days, 16 tenors $\times$ 32 nodes. Every fitted surface passes the discrete static battery (last column). $N$ is the number of tenors.}
+\label{tab:decoders}
+\begin{tabularx}{\columnwidth}{@{}X rr rrr r@{}}
+\toprule
+\hdr & \multicolumn{2}{c}{\textbf{NIFTY}} & \multicolumn{3}{c}{\textbf{SPY}} & \\
+\hdr \textbf{Decoder (dim.)} & test & day p50 & all & day p50 & day p99 & valid (\%) \\
+\midrule
+MRS-J (34) & 0.68 & 0.55 & -- & -- & -- & 100.0 \\
+global eSSVI ($3N$) & 0.49 & 0.29 & 1.22 & 1.17 & 1.82 & 100.0 \\
+eSSVI $\times$ 2 mixture ($6N{+}1$) & 0.32 & 0.18 & 0.54 & 0.50 & 0.98 & 100.0 \\
+eSSVI $\times$ 3 mixture ($9N{+}2$) & 0.32 & 0.18 & 0.38 & 0.34 & 0.65 & 100.0 \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,50 +1,45 @@
 \section{Discussion}
 
-\textbf{What exactness buys.} On the unconditional task the structural generator gives up some
-distributional fidelity to the best grid generator and in exchange never emits an unusable surface,
-has a 34-dimensional state whose coordinates have economic names, and can be pushed outside the
-calibrated region deliberately -- raising the stress-regime probability or the jump intensity --
-with every result still priceable. A grid generator extrapolated in latent space has no such
-guarantee. Which side of the trade-off matters is application-dependent. Section~\ref{sec:risk}
-gives a first measured answer for scenario risk: invalid scenarios are not a cosmetic problem,
-because the obvious remedy of discarding them removes tail mass and understates VaR, and the
-structural generator is the sharpest well-covered estimator for the short-volatility books that
-dominate retail NIFTY flow. It is not uniformly better: calendar-spread risk needs a family whose
-tenors are less rigidly coupled.
+\textbf{Exactness without a stochastic model.} The structural approach to surface generation has been
+identified with generating the parameters of a stochastic-volatility or jump model, and its fidelity gap
+with the rigidity of such models. Our results separate the two. What makes a generator exact is a decoder
+whose every output is arbitrage-free; global eSSVI is such a decoder, and Proposition 2 makes it as
+expressive as needed by mixing. With three components the decoder represents SPY to 0.38 volatility points,
+and the generator built on it is the most accurate unconditional method we could run, while being the only
+one whose samples can all be priced.
 
-\textbf{Where the gap comes from.} The ablation in Table~\ref{tab:gen} separates the two sources of
-error cleanly. Changing the density model (VAE to flow matching) moves every distance by a factor of
-two to four; changing the model family (NJZB to MRS-J) moves them little, and the calibrated
-reference rows show that most of what remains is the projection of market surfaces onto the family.
-Further progress on the structural side therefore has to come from richer martingale families --
-more regimes, tenor-blocked jump parameters, rough or signature volatility -- rather than from better
-density models.
+\textbf{What the benchmark measures.} Two features of the published protocol work against exact generators
+and in favour of conditional ones. Training and evaluation use a cube that is itself arbitrage-free on one
+day in six, and conditional generators are scored against the days they condition on. We recommend that
+generative IVS papers report, besides their fidelity metrics, the static-arbitrage rate of their training
+data under a price-space battery, a perfect-resampler noise floor for every metric, a persistence reference
+for conditional methods, and an arbitrage-free reference.
 
-\textbf{Test choice.} Compliance percentages are only comparable under a common battery. On NIFTY the
-IV-monotonicity calendar test passes almost no real or model-generated surface, while the total
-variance test that the theory requires passes all MRS-J surfaces. We recommend reporting the
-discrete price-space battery together with the input violation rate.
+\textbf{Where the remaining error comes from.} On SPY the remaining gap is set by the decoder: more
+components keep reducing the calibration error, and the fidelity follows it (Table~\ref{tab:ablation}). On
+NIFTY it is set by the VAE's reconstruction through the decoder (0.55 volatility points). In the risk task
+the same reconstruction error makes the latent state too noisy for spreads between tenors; a generator
+conditioned on a history of states, or a decoder trained jointly with the dynamics, is the natural next step.
 
 \section{Limitations}
-The data are end-of-day closes rather than bid--ask quotes, so we cannot express calibration error
-relative to the spread, and the discount factor comes from a rate proxy. The grid starts at seven
-days and so excludes the zero-to-two-day expiries, which account for 56--81\% of traded NIFTY option
-contracts depending on the year. We use one
-temporal-smoothness weight $\gamma$ and 200 optimiser steps; a finer study of $\gamma$ against
-parameter-path roughness is left open. Calendar arbitrage in NJZB is established by construction,
-adversarial search and two calibrated days; its frequency in other markets may differ. The risk
-study uses four stylised books and a single test window. All results are for one market and should
-be replicated on SPX and other indices before general conclusions are drawn.
+The SPY data are end-of-day chains for 2020--2023 and the benchmark uses the published constructor with its
+short-tenor artefacts; results on the SPX data of \cite{lfm26} may differ, and we could not reproduce the
+published SPX numbers of that method on SPY. Baselines were run with their published settings, adapted to the
+grid; the LoRA fine-tuning of ASD ran 17 of the 200 updates of its reference configuration within our
+compute budget. Exactness is guaranteed at the decoder's maturities; between them it depends on the
+interpolation used downstream (linear in total variance at fixed moneyness preserves it). NIFTY data are
+closing prices rather than bid--ask quotes, and the grid starts at seven days, excluding the zero-to-two-day
+expiries that dominate NIFTY volume. The risk study uses four stylised books and one test window, and the
+pooled generator was added after inspecting earlier runs.
 
 \section{Conclusion}
-Generating the parameters of a genuine martingale model, rather than the surface itself, gives
-static no-arbitrage as a theorem, and we have shown on the NIFTY market that the three historical
-weaknesses of that approach can be addressed. The model family must be a true martingale -- the
-per-maturity normalisation used so far is not, and it produces calendar arbitrage; MRS-J is, and it
-fits weekly-dominated NIFTY surfaces better than its predecessor with fewer parameters. Calibration of
-the full history can be done jointly on a GPU. And flow matching in parameter space removes most of
-the fidelity deficit of the VAE, leaving a gap that is attributable to the model family rather than
-to the generator. Downstream, exact validity has measurable value -- discarding the invalid scenarios
-of a grid generator fails a standard VaR backtest -- but it does not substitute for an expressive
-family, as the calendar-spread book shows. The dataset construction code, models and evaluation harness will be released on
-publication to make these comparisons reproducible.
+A generative model of implied volatility surfaces can be exact without giving up fidelity. Convex mixtures
+of globally parameterised eSSVI surfaces are arbitrage-free for every parameter vector, expressive enough to
+represent SPY and NIFTY surfaces closely, and differentiable, so they can terminate a VAE trained in surface
+space, with flow matching in its latent space. On one SPY cube and one metric code, this generator is the
+only one of five whose samples are all arbitrage-free, it is far more accurate than the official latent flow
+matching, and it matches or beats conditional generators that see the real history, most clearly on term
+structure, skew and curvature. On NIFTY it is within noise of the best grid generator. Downstream, exactness
+does not change VaR accuracy, and calendar-spread risk needs a richer temporal model. The dataset
+construction code, models, Kaggle kernels and evaluation harness are released to make these comparisons
+reproducible.
