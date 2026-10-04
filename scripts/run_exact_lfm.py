@@ -33,6 +33,10 @@ ap.add_argument("--n_gen", type=int, default=5000)
 ap.add_argument("--seeds", type=int, default=5)
 ap.add_argument("--tag", default=None)
 ap.add_argument("--market", default="nifty", choices=["nifty", "spy"])
+ap.add_argument("--complete_only", action="store_true", help="train only on surfaces with every grid node (as the grid baselines)")
+ap.add_argument("--fm_hidden", type=int, default=256)
+ap.add_argument("--fm_depth", type=int, default=4)
+ap.add_argument("--fm_lr", type=float, default=1e-3)
 a = ap.parse_args()
 dev = "cuda" if torch.cuda.is_available() else "cpu"
 t0 = time.time()
@@ -49,6 +53,8 @@ else:                                    # Bajalica et al. protocol: train and e
     train = np.ones(len(dates), bool)
     kgrid = np.log(x)[None, :].repeat(len(tau), 0)
 real = iv_mkt[train & np.all(np.isfinite(iv_mkt), (1, 2))]
+if a.complete_only:
+    train = train & np.all(np.isfinite(iv_mkt), (1, 2))
 base = ESSVI(tau)
 dec = base if a.mix == 1 else Mixture(base, M=a.mix, level_index=base.N)
 k = torch.as_tensor(kgrid, dtype=RDT, device=dev)
@@ -93,7 +99,7 @@ rmse = float(np.sqrt(np.nanmean(np.where(mask, rec_iv - Y, np.nan) ** 2)) * 100)
 print(f"reconstruction RMSE through the exact decoder: {rmse:.3f} vol pts", flush=True)
 
 lst = Standardiser(mu)
-fm = train_cfm(lst.fwd(mu), a.fm_steps, hidden=256, depth=4, device=dev, ot=a.ot)
+fm = train_cfm(lst.fwd(mu), a.fm_steps, hidden=a.fm_hidden, depth=a.fm_depth, lr=a.fm_lr, device=dev, ot=a.ot)
 tag = a.tag or f"ExactLFM_ESSVIx{a.mix}_z{a.latent}{'_OT' if a.ot else ''}"
 out = ROOT / "results" / ("generation_v2" if a.market == "nifty" else "spy")
 out.mkdir(parents=True, exist_ok=True)
@@ -112,7 +118,7 @@ reps = []
 for s in range(a.seeds):
     torch.manual_seed(100 + s)
     with torch.no_grad():
-        zz = lst.inv(fm.sample(a.n_gen, device=dev, steps=64))
+        zz = lst.inv(fm.sample(a.n_gen, device=dev, steps=128))
         g = np.concatenate([vae.decode_iv(zz[i:i + 1000]).cpu().numpy() for i in range(0, a.n_gen, 1000)])
     g = g[np.all(np.isfinite(g), (1, 2))]
     if a.market == "nifty":

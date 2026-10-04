@@ -31,6 +31,54 @@ A research paper draft (LaTeX) is in [`paper/research_paper/`](paper/research_pa
 
 ---
 
+## Phase 2 — exact decoders, Exact Latent Flow Matching, SPY benchmark (in progress)
+
+Plan, decisions and full progress log: [`docs/IMPROVEMENT_PLAN.md`](docs/IMPROVEMENT_PLAN.md).
+
+**New method — Exact Latent Flow Matching.** A VAE trained in surface space whose decoder is
+MLP → parameters of a **2-component mixture of global eSSVI surfaces** (Mingone 2022) → surface. Each eSSVI
+component is free of static arbitrage for every parameter vector, and so is any convex mixture of their
+call-price surfaces. Every generated surface is therefore exactly arbitrage-free, with no penalty and no
+rejection step. Flow matching (512 × 6 MLP) runs on the 6-dimensional latent.
+
+| Decoder (NIFTY, out-of-sample) | Test RMSE (vol pts) |
+|---|---|
+| MRS-J (Phase 1) | 0.68 |
+| global eSSVI | 0.49 |
+| **eSSVI × 2 mixture** | **0.32** (median day 0.18) |
+
+**NIFTY generation** (5 seeds × 5,000 surfaces; noise floor = a perfect resampler of the real set):
+
+| | W1 | SWD | level | term | skew | curvature | Q01 | arbitrage-free |
+|---|---|---|---|---|---|---|---|---|
+| **Exact LFM (ours)** | 0.148 | 0.188 | 0.166 | 0.208 | **0.048** | **0.040** | **0.196** | **100%** |
+| grid latent FM (best Phase 1 grid model) | 0.105 | 0.173 | 0.147 | 0.168 | 0.078 | 0.040 | 0.237 | 94.6–97.4% |
+| MRS-J + flow matching (Phase 1) | 0.282 | 0.428 | 0.308 | 0.555 | 0.274 | 0.199 | 0.473 | 100% |
+| noise floor | 0.103 | 0.114 | 0.128 | 0.097 | 0.024 | 0.012 | 0.038 | — |
+
+**SPY head-to-head against the official code of the survey's baselines** (free OptionsDX SPY 2020–2023,
+1,008 days, cube built with the official Bajalica et al. constructor, 16 tenors × 32 K/S, identical metric
+code in [`niftyvol/protocol.py`](niftyvol/protocol.py)):
+
+| SPY | W1 | SWD | Q99 | discrete-valid |
+|---|---|---|---|---|
+| **Exact LFM (ours, unconditional)** | **0.151** | **0.357** | 1.48 | **100%** |
+| Bajalica et al. latent FM (official, unconditional) | 0.546 | 0.924 | 7.07 | 0% |
+| Jin–Agarwal DDPM (official, conditioned on each real day) | 0.082 | 0.167 | 1.09 | 0% |
+| Han et al. ASD, VolGAN (official) | running | | | |
+
+Reading these numbers correctly ([`scripts/spy_reference_eval.py`](scripts/spy_reference_eval.py)):
+* **Only 16.6% of the real SPY cube is itself free of static arbitrage.** 65% of our decoder's projection error
+  sits on slices that violate it, so an exact generator cannot, and should not, reproduce the real cube.
+  Against the arbitrage-free projection of the same history, Exact LFM scores SWD 0.313 (resampling floor
+  0.193); the DDPM scores 0.406.
+* **Conditional one-step generators score like copying yesterday's surface:** persistence reaches SWD 0.199
+  against the real cube vs 0.235 for the DDPM.
+* **Q99 is at its noise floor for every method** (perfect resampler: NIFTY 3.94 ± 2.53, SPY 1.47 ± 1.27,
+  [`results/noise_floors.json`](results/noise_floors.json)).
+
+---
+
 ## Architecture
 
 ```mermaid
@@ -85,7 +133,11 @@ FYP/
 │   ├── generative.py          VAE, (conditional) flow matching, differentiable arbitrage penalties
 │   ├── training.py            training loops, model save / load
 │   ├── metrics.py             W1, sliced W, MMD, quantile surfaces, shape factors
-│   └── eda.py                 EDA and result figures (used by notebooks and REPORT.md)
+│   ├── eda.py                 EDA and result figures (used by notebooks and REPORT.md)
+│   ├── protocol.py            Phase 2: Bajalica et al. protocol metrics, both arbitrage batteries, noise floors
+│   ├── essvi.py               Phase 2: global eSSVI decoder (arbitrage-free for every parameter vector)
+│   ├── mixture.py             Phase 2: mixture of martingales (convex mix of call-price surfaces)
+│   └── exact_lfm.py           Phase 2: VAE with an exact eSSVI-mixture decoder
 ├── scripts/
 │   ├── download_nse.py        NSE archives → data/raw            (local, ~30 min)
 │   ├── build_surfaces.py      data/raw → data/processed           (local, ~10 min, 8 processes)
@@ -101,13 +153,29 @@ FYP/
 │   ├── build_notebooks.py     (re)generate and execute notebooks/
 │   ├── build_paper_refs.py    bibliography of the paper from the survey's
 │   ├── check_tex.py           static consistency check of the LaTeX sources
-│   └── stage_code.py          stage the package as a Kaggle dataset
+│   ├── stage_code.py          stage the package as a Kaggle dataset (Phase 1)
+│   ├── stage_kaggle_repo.py   Phase 2: stage code + data + official baselines as one Kaggle dataset (+ stage id)
+│   ├── calibrate_essvi.py     Phase 2: panel calibration of eSSVI / eSSVI mixtures (NIFTY or SPY)
+│   ├── run_exact_lfm.py       Phase 2: Exact Latent Flow Matching (train, sample, evaluate)
+│   ├── ablate_latent_fm.py    Phase 2: latent-sampler ablation on a frozen exact VAE
+│   ├── run_generative_v2.py   Phase 2: CFM / VAE on decoder parameters
+│   ├── spy_to_optionsdx_txt.py  SPY parquet → OptionsDX text files for the official cube constructor
+│   ├── spy_reference_eval.py  SPY metrics vs the real cube and vs its arbitrage-free projection
+│   └── noise_floors.py        bootstrap noise floor of every metric
+├── baselines/                 Phase 2: official baseline code run on the same SPY cube
+│   ├── run_bajalica_lfm.py    Bajalica et al. IVS_AE + latent flow matching
+│   ├── run_diffusion.py       Jin & Agarwal conditional DDPM
+│   ├── run_asd.py             Han et al. Adapted Sequential Diffusion (+ LoRA arbitrage fine-tuning)
+│   └── run_volgan.py          Vuletić & Cont VolGAN
 ├── tests/
 │   ├── validate_pricer.py     hard validation gate for the COS engine
 │   ├── diag_grad.py           autograd vs finite differences, block by block
 │   └── adversarial_calendar.py  gradient search for calendar arbitrage in each family
 ├── notebooks/                 executed notebooks 01–06 (data, EDA, calibration, generation, risk, paper)
 ├── kaggle/                    kernel launchers + metadata used for every GPU run
+│   ├── k_job/, k_job2/        Phase 2 generic GPU launchers (JOBS chains, one per T4)
+│   ├── k_cpu/                 CPU + internet launcher for smoke tests
+│   └── notebooks/<milestone>/ the exact Kaggle kernel versions behind each pushed milestone, with run logs
 ├── data/
 │   ├── raw/                   NIFTY option/future rows per year (unified schema) + index closes
 │   ├── processed/             quotes, forwards, SVI slices, grid surfaces, features, audit
@@ -195,6 +263,25 @@ python scripts/stage_code.py                                   # package → kag
 cd kaggle/code_ds && kaggle datasets version -p . -m "update" --dir-mode zip && cd ../..
 kaggle kernels push -p kaggle/k_calibrate                      # then k_generative, k_risk, k_export
 ```
+**Phase 2 workflow.** One private dataset mirrors the workspace, and the generic launchers run command chains:
+```bash
+python scripts/stage_kaggle_repo.py                       # → kaggle/repo_ds, prints a stage id
+cd kaggle/repo_ds && kaggle datasets version -p . -m "stage <id>" --dir-mode zip && cd ../..
+# wait until `kaggle datasets list --mine` shows the new lastUpdated, then set STAGE = "<id>" and
+# JOBS = [[...chain on GPU 0...], [...chain on GPU 1...]] in kaggle/k_job/run.py
+kaggle kernels push -p kaggle/k_job
+kaggle kernels output viraj24092005/niftyvol-job -p kaggle/out_job    # results_out/ mirrors results/
+```
+The launcher aborts if the mounted dataset is not the staged one. Kaggle reports a new version as ready
+before it can be mounted, and this lost two runs. The kernel versions and logs behind each milestone are
+archived in [`kaggle/notebooks/`](kaggle/notebooks/):
+
+| Milestone | Kernel | What ran |
+|---|---|---|
+| phase2b_baselines | `niftyvol-job_exactlfm-complete_ddpm` | Exact LFM NIFTY (complete days, flow 512×6); Exact LFM SPY (flow 512×6); Jin–Agarwal DDPM |
+| phase2b_baselines | `niftyvol-job2_volgan` | VolGAN launcher (that version mounted a stale dataset and did not run; rerun queued) |
+| phase2b_baselines | `niftyvol-cpu_asd-smoke` | CPU smoke test of the Han et al. ASD wrapper |
+
 Each script also runs on any CUDA machine: `python scripts/run_calibration.py --models MRSJ --device cuda:0 --steps 200` (paths are discovered with a glob, so adapt `find()` if your data are not under `/kaggle/input`).
 
 ### 4. Tables, figures, notebooks, report

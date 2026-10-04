@@ -1,0 +1,53 @@
+"""Generic Kaggle GPU job for this repository.
+
+The private dataset `niftyvol-repo` (scripts/stage_kaggle_repo.py) mirrors the workspace. This kernel
+copies it to /kaggle/working, runs the command chains in JOBS (chain i on GPU i % 2, chains in parallel,
+commands inside a chain sequentially, all from the FYP root), and keeps only the files that the jobs
+created or changed under FYP/results as kernel output (/kaggle/working/results_out).
+CPU-only twin of kaggle/k_job (internet on) for smoke tests of new code.
+Edit JOBS, then:  kaggle kernels push -p kaggle/k_cpu
+"""
+import glob
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+JOBS = [
+    ["pip install -q ema-pytorch",
+     "python -u baselines/run_asd.py --epochs 2 --seeds 1 --per_day 1 --max_cond 8 --ft_steps 1 --ft_batch 2"],
+]
+
+src = glob.glob("/kaggle/input/**/FYP/niftyvol/models.py", recursive=True)[0]
+fyp_src = os.path.dirname(os.path.dirname(src))
+work = "/kaggle/working"
+shutil.copytree(fyp_src, f"{work}/FYP", dirs_exist_ok=True)
+shutil.copytree(os.path.join(os.path.dirname(fyp_src), "baselines_src"), f"{work}/baselines_src", dirs_exist_ok=True)
+before = {p: os.path.getmtime(p) for p in glob.glob(f"{work}/FYP/results/**/*", recursive=True) if os.path.isfile(p)}
+subprocess.run("nvidia-smi --query-gpu=name,memory.total --format=csv", shell=True)
+
+procs = []
+for i, chain in enumerate(JOBS):
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(i % 2), PYTHONIOENCODING="utf-8")
+    cmd = " && ".join(c.replace("python ", f"{sys.executable} ", 1) for c in chain)
+    log = open(f"{work}/job_{i}.txt", "w")
+    print(f"[job {i}] {cmd}", flush=True)
+    procs.append(subprocess.Popen(cmd, shell=True, cwd=f"{work}/FYP", env=env, stdout=log, stderr=subprocess.STDOUT))
+t0 = time.time()
+codes = [p.wait() for p in procs]
+for i in range(len(JOBS)):
+    print(f"===== job {i} exit {codes[i]} ({(time.time()-t0)/60:.1f} min)")
+    print(open(f"{work}/job_{i}.txt", encoding="utf-8", errors="replace").read()[-15000:], flush=True)
+
+out = f"{work}/results_out"
+for p in glob.glob(f"{work}/FYP/results/**/*", recursive=True):
+    if os.path.isfile(p) and (p not in before or os.path.getmtime(p) > before[p]):
+        dst = os.path.join(out, os.path.relpath(p, f"{work}/FYP/results"))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(p, dst)
+for i in range(len(JOBS)):
+    shutil.copy2(f"{work}/job_{i}.txt", os.path.join(out, f"job_{i}_log.txt")) if os.path.isdir(out) else None
+shutil.rmtree(f"{work}/FYP", ignore_errors=True)
+shutil.rmtree(f"{work}/baselines_src", ignore_errors=True)
+print("outputs:", sorted(os.listdir(out)) if os.path.isdir(out) else "none")

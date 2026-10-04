@@ -285,6 +285,44 @@ validity at small, quantified fidelity cost, with downstream gains" — still pu
 Noise floor (bootstrap of the real cube): W1 0.089 ± 0.054, SWD 0.105 ± 0.036. Against the published SPX
 numbers (indicative, different underlying): W1 0.151 vs 0.283, SWD 0.357 vs 0.697, Q99 1.48 vs 1.56.
 
+**4 Oct 2026 — Phase 2b: NIFTY gap closed, conditional baselines, reference-aware evaluation**
+* Latent-flow ablation (frozen exact VAE, Kaggle): bootstrap of training codes W1 0.242, Bajalica trig recipe
+  0.429, CFM 256×4 0.252, **CFM 512×6 0.215 / Q99 0.69** → the NIFTY gap came from training the exact VAE
+  on 148 incomplete days the evaluation (and the grid baselines) exclude, not from the flow.
+* **Exact LFM, NIFTY, complete days only + flow 512×6** (`--complete_only`): W1 **0.148 ± 0.074** (median
+  seed 0.109; was 0.267), SWD **0.188** (0.333), MMD 0.53×10⁻³ (2.58), level 0.166, term 0.208, **skew 0.048**,
+  **curvature 0.040**, Q01 0.196, 100% arbitrage-free. Best grid generator (latent FM, 2.6–5.4% invalid):
+  0.105 / 0.173 / 0.32 / 0.147 / 0.168 / 0.078 / 0.040 / Q01 0.237. Parity within noise on W1 / SWD / level,
+  better on skew and Q01, worse on MMD and term — while every sample is exactly arbitrage-free.
+* **Noise floors of every metric** (`scripts/noise_floors.py` → `results/noise_floors.json`, perfect resampler,
+  n = 5,000, 20 reps). NIFTY: W1 0.103 ± 0.056, SWD 0.114 ± 0.042, **Q99 3.94 ± 2.53**, level 0.128, term
+  0.097, skew 0.024, curvature 0.012. SPY: W1 0.080, SWD 0.094, **Q99 1.47 ± 1.27**. Q99 cannot rank methods:
+  on NIFTY the 99% quantile rests on ~12 crash days (Mar–Jun 2020, 60–120 vol); generated tail mass is
+  calibrated (P(1W put-wing > 60.7) 1.20% vs 1.00% real; > 40: 3.90% vs 3.84%) yet Q99 moves by ±2.5.
+* SPY with the larger flow: W1 0.157, SWD 0.355 — unchanged. On SPY the decoder is the ceiling.
+* **Jin–Agarwal DDPM (official code, `baselines/run_diffusion.py`)** on the SPY cube, conditioned on every real
+  day: W1 0.082, SWD 0.167, Q99 1.09 — **0% arbitrage-free** (butterfly 0%, calendar 44%, call spread 25%).
+* **Reference-aware evaluation** (`scripts/spy_reference_eval.py`, equal n = 2,000, 5 reference draws):
+
+  | SPY | SWD vs real | SWD vs AF projection | discrete-valid |
+  |---|---|---|---|
+  | persistence (real day t as sample for t+1) | 0.199 | 0.411 | 15% |
+  | Jin–Agarwal DDPM (conditional) | 0.235 | 0.406 | 0% |
+  | eSSVI×2 projection (its own floor) | 0.409 | 0.193 | 100% |
+  | **Exact LFM (ours)** | 0.40 | **0.313** | **100%** |
+  | Bajalica LFM (official) | 0.947 | 1.019 | 0% |
+
+  Conditional one-step generators score like copying yesterday's surface; their fidelity is inherited from
+  the conditioning, not learned. Against the real cube Exact LFM sits at the projection limit (0.40 vs 0.409).
+* **Why an exact generator cannot reach the real SPY cube:** 65% of the eSSVI×2 projection error comes from
+  slices that themselves violate static arbitrage (per-slice RMSE 0.92 vol pts on violating slices vs 0.36 on
+  valid ones; 30–50% of 7–15-day slices violate). The remaining lever is expressivity on valid short slices
+  (0.5–0.8 vol pts) → eSSVI×3 queued on Kaggle for both markets.
+* Kaggle hygiene: two runs were lost because a kernel pushed right after `datasets version` mounted the
+  previous dataset version. `stage_kaggle_repo.py` now writes `stage_id.txt`; launchers abort on mismatch.
+* Running: Han et al. ASD (official, base + reduced LoRA 50 × 16; their 200 × 32 takes many hours on a T4
+  for this grid) and VolGAN (official) on `niftyvol-job2`.
+
 ## Sources
 
 * Bajalica, Brooks, Ben Tahar, Liu — Latent Flow Matching for Arbitrage-Aware IVS Generation, [arXiv:2608.00616](https://arxiv.org/abs/2608.00616); code [DusBaja/ivs_path_generation](https://github.com/DusBaja/ivs_path_generation)

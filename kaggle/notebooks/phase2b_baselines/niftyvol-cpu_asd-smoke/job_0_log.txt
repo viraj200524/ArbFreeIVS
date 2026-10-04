@@ -1,0 +1,36 @@
+windows (987, 22, 2, 16, 32), device cpu
+/kaggle/working/baselines_src/volatility-surface-simulation/adapted_sequential_diffusion/sequential_diffusion.py:485: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.encoder = nn.TransformerEncoder(encoder_layer, depth)
+/kaggle/working/baselines_src/volatility-surface-simulation/adapted_sequential_diffusion/sequential_diffusion.py:1588: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  self.warmup_scheduler.step(epoch)
+/kaggle/working/baselines_src/volatility-surface-simulation/adapted_sequential_diffusion/sequential_diffusion.py:1588: UserWarning: The epoch parameter in `scheduler.step()` was not necessary and is being deprecated where possible. Please use `scheduler.step()` to step the scheduler. During the deprecation, if epoch is different from None, the closed form is used instead of the new chainable form, where available. Please open an issue if you are unable to replicate your use case: https://github.com/pytorch/pytorch/issues/new/choose.
+  self.warmup_scheduler.step(epoch)
+Epoch 1/2:   0%|          | 0/3 [00:00<?, ?it/s]/usr/local/lib/python3.13/dist-packages/torch/utils/data/dataloader.py:775: UserWarning: 'pin_memory' argument is set as true but no accelerator is found, then device pinned memory won't be used.
+  super().__init__(loader)
+/usr/local/lib/python3.13/dist-packages/torch/nn/modules/transformer.py:431: UserWarning: Support for mismatched src_key_padding_mask and mask is deprecated. Use same type for both instead.
+  src_key_padding_mask = F._canonical_mask(
+Epoch 1/2:   0%|          | 0/3 [00:08<?, ?it/s, grad_norm=0.196, loss=2.13]Epoch 1/2: 100%|██████████| 3/3 [00:08<00:00,  2.78s/it, grad_norm=0.196, loss=2.13]                                                                                    Epoch 1/2 completed with avg loss 2.1319 and avg grad norm 0.1339
+Epoch 1/2: 100%|██████████| 3/3 [00:08<00:00,  2.78s/it, grad_norm=0.196, loss=2.13]Epoch 1/2: 100%|██████████| 3/3 [00:08<00:00,  2.78s/it, grad_norm=0.196, loss=2.13]
+Epoch 2/2:   0%|          | 0/3 [00:00<?, ?it/s]Epoch 2/2:   0%|          | 0/3 [00:07<?, ?it/s, grad_norm=0.198, loss=3.82]Epoch 2/2: 100%|██████████| 3/3 [00:07<00:00,  2.48s/it, grad_norm=0.198, loss=3.82]                                                                                    Epoch 2/2 completed with avg loss 3.8187 and avg grad norm 0.1860
+Epoch 2/2: 100%|██████████| 3/3 [00:07<00:00,  2.48s/it, grad_norm=0.198, loss=3.82]Epoch 2/2: 100%|██████████| 3/3 [00:07<00:00,  2.48s/it, grad_norm=0.198, loss=3.82]
+Training complete
+trained 6 steps in 0.3 min
+0 ASD_base {'W1': 1.426, 'SWD': 3.224, 'MMD': 0.329, 'Q99': 24.676, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+ft 1: reward -7.6711 kl 0.0000 (8.1 min)
+0 ASD_LoRA {'W1': 1.426, 'SWD': 3.224, 'MMD': 0.329, 'Q99': 24.676, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+{
+ "ASD_base": {
+  "W1": 1.426,
+  "SWD": 3.224,
+  "MMD": 0.329,
+  "Q99": 24.676,
+  "discrete_all": 0.0
+ },
+ "ASD_LoRA": {
+  "W1": 1.426,
+  "SWD": 3.224,
+  "MMD": 0.329,
+  "Q99": 24.676,
+  "discrete_all": 0.0
+ }
+}

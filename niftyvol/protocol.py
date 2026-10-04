@@ -129,12 +129,17 @@ def compliance(iv, tau, m, fwd_carry=None):
     return out
 
 
-def bootstrap_noise_floor(real, n_gen=5000, reps=20, seed=0):
-    """Metrics of a perfect generator: n_gen surfaces resampled from the real set itself."""
+def bootstrap_noise_floor(real, n_gen=5000, reps=20, seed=0, m=None, tau=None):
+    """Metrics of a perfect generator: n_gen surfaces resampled from the real set itself.
+    Without the grid (m, tau) only W1 and SWD; with it, every metric of `report`."""
     rng = np.random.default_rng(seed)
-    out = {"W1": [], "SWD": []}
+    out = {}
     for r in range(reps):
         s = real[rng.integers(0, len(real), n_gen)]
-        out["W1"].append(w1(real, s) * 100)
-        out["SWD"].append(swd(real, s, n_proj=100, seed=r) * 100)
+        if m is None:
+            row = {"W1": w1(real, s) * 100, "SWD": swd(real, s, n_proj=100, seed=r) * 100}
+        else:
+            row = {k: v for k, v in report(real, s, m, tau).items() if k != "n"}
+        for k, v in row.items():
+            out.setdefault(k, []).append(v)
     return {k: (float(np.mean(v)), float(np.std(v))) for k, v in out.items()}

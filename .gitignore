@@ -21,3 +21,5 @@ kaggle/out_*/
 
 # third-party data (OptionsDX-derived, not redistributable)
 data/external/
+kaggle/repo_ds/
+kaggle/.stage_id
