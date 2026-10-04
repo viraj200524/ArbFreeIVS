@@ -1,0 +1,174 @@
+spy: 1008 days, grid 16x32, device cuda
+step     0  RMSE 1.976 vol pts  smooth 9.149e-01
+step   500  RMSE 0.522 vol pts  smooth 2.683e-01
+step  1000  RMSE 0.429 vol pts  smooth 2.358e-01
+step  1500  RMSE 0.397 vol pts  smooth 2.234e-01
+step  2000  RMSE 0.383 vol pts  smooth 2.171e-01
+step  2500  RMSE 0.378 vol pts  smooth 2.149e-01
+step  2999  RMSE 0.376 vol pts  smooth 2.144e-01
+{
+ "market": "spy",
+ "gamma": 3e-05,
+ "rmse_all": 0.3764780438356476,
+ "rmse_train": 0.3512991300015141,
+ "rmse_test": 0.4441801686048318,
+ "rmse_by_tenor": {
+  "7": 0.7556644532114736,
+  "9": 0.6705726895332169,
+  "12": 0.5498892215107737,
+  "15": 0.45636125821619383,
+  "20": 0.3587884809335608,
+  "26": 0.31972187996269735,
+  "34": 0.3183892369958171,
+  "44": 0.2997636042567622,
+  "58": 0.24979978862627603,
+  "75": 0.2248163915759272,
+  "98": 0.19884469892081078,
+  "127": 0.18555171834381562,
+  "166": 0.1724946338881669,
+  "215": 0.175004253812213,
+  "280": 0.17390342524678487,
+  "365": 0.1916135725694459
+ },
+ "day_rmse_p50_p90_p99": [
+  0.34149939589785283,
+  0.5015648102600325,
+  0.6505698235850198
+ ],
+ "roughness": 0.02499491988642542,
+ "seconds": 917.5127975940704,
+ "fitted_compliance": {
+  "bajalica_calendar": 0.0,
+  "bajalica_call_spread": 0.5952380952380952,
+  "bajalica_butterfly": 100.0,
+  "bajalica_all": 0.0,
+  "discrete_bounds": 100.0,
+  "discrete_call_spread": 100.0,
+  "discrete_butterfly": 100.0,
+  "discrete_calendar": 100.0,
+  "discrete_all": 100.0
+ }
+}
+epoch     1  loss 26100.8156  recon (std units, summed over nodes) 26100.8153  4s
+epoch   100  loss 13.7886  recon (std units, summed over nodes) 13.6261  210s
+epoch   200  loss 10.9047  recon (std units, summed over nodes) 10.6120  419s
+epoch   300  loss 8.3236  recon (std units, summed over nodes) 8.0542  625s
+epoch   400  loss 4.9772  recon (std units, summed over nodes) 4.7051  831s
+epoch   500  loss 4.5343  recon (std units, summed over nodes) 4.2687  1038s
+epoch   600  loss 3.7659  recon (std units, summed over nodes) 3.4999  1247s
+epoch   700  loss 2.8222  recon (std units, summed over nodes) 2.5580  1454s
+epoch   800  loss 2.2686  recon (std units, summed over nodes) 2.0023  1660s
+epoch   900  loss 2.1144  recon (std units, summed over nodes) 1.8476  1860s
+epoch  1000  loss 1.7901  recon (std units, summed over nodes) 1.5227  2052s
+epoch  1100  loss 1.6833  recon (std units, summed over nodes) 1.4165  2243s
+epoch  1200  loss 1.6611  recon (std units, summed over nodes) 1.3931  2435s
+reconstruction RMSE through the exact decoder: 0.304 vol pts
+seed 0 {'W1': 0.052, 'SWD': 0.125, 'MMD': 0.001, 'Q99': 0.936, 'W1_level': 0.147, 'pass_all': 100.0}
+seed 1 {'W1': 0.141, 'SWD': 0.185, 'MMD': 0.0, 'Q99': 3.248, 'W1_level': 0.192, 'pass_all': 100.0}
+seed 2 {'W1': 0.059, 'SWD': 0.139, 'MMD': 0.001, 'Q99': 1.529, 'W1_level': 0.173, 'pass_all': 100.0}
+seed 3 {'W1': 0.152, 'SWD': 0.18, 'MMD': 0.001, 'Q99': 2.549, 'W1_level': 0.209, 'pass_all': 100.0}
+seed 4 {'W1': 0.073, 'SWD': 0.134, 'MMD': 0.001, 'Q99': 2.88, 'W1_level': 0.121, 'pass_all': 100.0}
+{
+ "SPY_ExactLFM_ESSVIx3_z6_fm512": {
+  "n": [
+   5000.0,
+   0.0
+  ],
+  "W1": [
+   0.095,
+   0.042
+  ],
+  "SWD": [
+   0.153,
+   0.025
+  ],
+  "MMD": [
+   0.001,
+   0.0
+  ],
+  "Q05": [
+   0.117,
+   0.012
+  ],
+  "Q25": [
+   0.083,
+   0.011
+  ],
+  "Q50": [
+   0.09,
+   0.008
+  ],
+  "Q75": [
+   0.089,
+   0.012
+  ],
+  "Q95": [
+   0.344,
+   0.143
+  ],
+  "Q99": [
+   2.229,
+   0.863
+  ],
+  "W1_level": [
+   0.168,
+   0.031
+  ],
+  "W1_term": [
+   0.254,
+   0.047
+  ],
+  "W1_skew": [
+   0.063,
+   0.015
+  ],
+  "W1_curvature": [
+   0.085,
+   0.014
+  ],
+  "bajalica_calendar": [
+   0.0,
+   0.0
+  ],
+  "bajalica_call_spread": [
+   0.296,
+   0.076
+  ],
+  "bajalica_butterfly": [
+   100.0,
+   0.0
+  ],
+  "bajalica_all": [
+   0.0,
+   0.0
+  ],
+  "discrete_bounds": [
+   100.0,
+   0.0
+  ],
+  "discrete_call_spread": [
+   100.0,
+   0.0
+  ],
+  "discrete_butterfly": [
+   100.0,
+   0.0
+  ],
+  "discrete_calendar": [
+   100.0,
+   0.0
+  ],
+  "discrete_all": [
+   100.0,
+   0.0
+  ],
+  "pass_all": [
+   100.0,
+   0.0
+  ],
+  "band_coverage_98": [
+   0.976,
+   0.002
+  ]
+ }
+}

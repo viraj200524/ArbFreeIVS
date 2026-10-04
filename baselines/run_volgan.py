@@ -30,6 +30,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT.parent / "baselines_src" / "VolGAN"))
 sys.path.insert(0, str(ROOT.parent / "baselines_src" / "ivs_path_generation" / "src"))
+import scipy  # noqa: E402
+
+for _n in ("arange", "array", "exp"):                 # removed from the scipy namespace in SciPy >= 1.12;
+    if not hasattr(scipy, _n):                        # their VolGAN.py still does `from scipy import arange, ...`
+        setattr(scipy, _n, getattr(np, _n))
 import VolGAN  # noqa: E402
 from constructor_surface_cube import load_cube_npz  # noqa: E402
 from niftyvol import protocol  # noqa: E402

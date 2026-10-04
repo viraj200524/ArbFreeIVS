@@ -197,11 +197,12 @@ validity at small, quantified fidelity cost, with downstream gains" — still pu
 
 | Job | Precision | Where |
 |---|---|---|
-| Training and sampling all networks (VAE, CFM, encoders, baselines) | FP32 | **local RTX 3050 (6 GB)** |
-| COS pricing of samples | complex128 | local CPU (4–5× faster than the 3050 for FP64) |
-| Panel calibrations (MRS-J v2, MoM; 1,900 + ~1,000 days; sweeps) | complex128, heavy | local CPU (est. 4–8 h per run) **or** Kaggle T4 (≈ 2.5 h, two in parallel) — decision needed |
-| eSSVI calibration and pricing | FP64, closed form | local CPU (minutes) |
-| Official baselines (VolGAN, diffusion, LFM) | FP32 | local RTX 3050 |
+| Training and sampling all networks (VAE, CFM, encoders, baselines) | FP32 | **Kaggle 2 × T4** (user decision 4 Oct: no training on the local GPU) |
+| COS pricing of samples | complex128 | Kaggle T4 |
+| Panel calibrations (MRS-J v2, eSSVI mixtures; sweeps) | FP64 | Kaggle T4 (two in parallel) |
+| Official baselines (LFM, VolGAN, Jin–Agarwal DDPM, Han et al. ASD) | FP32 | Kaggle T4 (`kaggle/k_job`, `k_job2`) |
+| Smoke tests of new code | — | Kaggle CPU kernel (`kaggle/k_cpu`, internet on) |
+| Evaluation of saved samples, tests, tables, figures | numpy | local CPU (venv `viraj`) |
 
 ---
 
@@ -322,6 +323,24 @@ numbers (indicative, different underlying): W1 0.151 vs 0.283, SWD 0.357 vs 0.69
   previous dataset version. `stage_kaggle_repo.py` now writes `stage_id.txt`; launchers abort on mismatch.
 * Running: Han et al. ASD (official, base + reduced LoRA 50 × 16; their 200 × 32 takes many hours on a T4
   for this grid) and VolGAN (official) on `niftyvol-job2`.
+
+**4 Oct 2026 — Phase 2c: eSSVI × 3 mixture, ASD baseline**
+* eSSVI × 3 calibration: **SPY 0.376 vol pts** (× 2: 0.539; p50 / p90 / p99 day 0.34 / 0.50 / 0.65); NIFTY
+  unchanged (test 0.320 vs 0.318) — the third component is unused on the 6 × 9 NIFTY grid.
+* **Exact LFM, eSSVI × 3, SPY:** W1 0.095 ± 0.042, **SWD 0.153 ± 0.025** (× 2: 0.357), MMD 0.001, level 0.168,
+  term 0.254, skew 0.063, curvature 0.085, Q99 2.23 (floor 1.47 ± 1.27), 100% discrete-valid. Beats the
+  history-conditioned Jin–Agarwal DDPM on SWD and on all four shape factors (0.22 / 0.49 / 0.12 / 0.21);
+  DDPM keeps a lower global W1 (0.082, floor 0.080) and is 0% valid.
+* NIFTY, eSSVI × 3: W1 0.128, SWD 0.174, term 0.165, skew 0.050, curvature 0.038, Q01 0.183, 100% valid —
+  within noise of the best grid generator on W1 / SWD / level, better on term, skew, curvature and Q01.
+* **Han et al. ASD (official, base):** W1 0.331, SWD 0.486, Q99 5.0, 0% valid (18,000 steps, 16 min).
+  LoRA fine-tuning at batch 16 ran out of memory on a T4; rerun at 8 × 2 accumulation, 25 updates, 150-min cap.
+  VolGAN failed on `from scipy import arange` (removed from SciPy); shimmed and rerun.
+* Reference-aware evaluation with the eSSVI × 3 fit as the arbitrage-free reference (n = 2,000): Exact LFM × 3
+  W1 0.154 / SWD 0.200 vs real (persistence 0.201 / 0.199, DDPM 0.187 / 0.235, ASD 0.336 / 0.458) and
+  **SWD 0.252 vs the reference** (persistence 0.298, DDPM 0.305, ASD 0.499).
+* Running: training-seed repeats (seeds 1, 2) of Exact LFM × 3 on both markets; Phase 3 risk
+  (`scripts/run_risk_v2.py`, smoke-tested: 100% valid scenarios); VolGAN; ASD + LoRA.
 
 ## Sources
 

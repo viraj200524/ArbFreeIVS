@@ -14,10 +14,9 @@ import subprocess
 import sys
 import time
 
-STAGE = ""  # id written by scripts/stage_kaggle_repo.py; the run aborts if the mounted dataset differs
+STAGE = "20261004-190223"  # id written by scripts/stage_kaggle_repo.py; the run aborts if the mounted dataset differs
 JOBS = [
-    ["pip install -q ema-pytorch",
-     "python -u baselines/run_asd.py --epochs 2 --seeds 1 --per_day 1 --max_cond 8 --ft_steps 1 --ft_batch 2"],
+    ["python -u scripts/run_risk_v2.py --quick --select", "python -u scripts/run_risk_v2.py --quick --part 0"],
 ]
 
 src = glob.glob("/kaggle/input/**/FYP/niftyvol/models.py", recursive=True)[0]

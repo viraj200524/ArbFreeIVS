@@ -32,6 +32,7 @@ ap.add_argument("--ot", action="store_true")
 ap.add_argument("--n_gen", type=int, default=5000)
 ap.add_argument("--seeds", type=int, default=5)
 ap.add_argument("--tag", default=None)
+ap.add_argument("--train_seed", type=int, default=0, help="seed of VAE and flow training (sampling seeds are separate)")
 ap.add_argument("--market", default="nifty", choices=["nifty", "spy"])
 ap.add_argument("--complete_only", action="store_true", help="train only on surfaces with every grid node (as the grid baselines)")
 ap.add_argument("--fm_hidden", type=int, default=256)
@@ -40,7 +41,8 @@ ap.add_argument("--fm_lr", type=float, default=1e-3)
 a = ap.parse_args()
 dev = "cuda" if torch.cuda.is_available() else "cpu"
 t0 = time.time()
-torch.manual_seed(0)
+torch.manual_seed(a.train_seed)
+np.random.seed(a.train_seed)
 
 z = np.load(a.calib, allow_pickle=True)
 U_all, dates, iv_mkt = z["U"], z["dates"], z["iv_mkt"]
@@ -99,7 +101,7 @@ rmse = float(np.sqrt(np.nanmean(np.where(mask, rec_iv - Y, np.nan) ** 2)) * 100)
 print(f"reconstruction RMSE through the exact decoder: {rmse:.3f} vol pts", flush=True)
 
 lst = Standardiser(mu)
-fm = train_cfm(lst.fwd(mu), a.fm_steps, hidden=a.fm_hidden, depth=a.fm_depth, lr=a.fm_lr, device=dev, ot=a.ot)
+fm = train_cfm(lst.fwd(mu), a.fm_steps, hidden=a.fm_hidden, depth=a.fm_depth, lr=a.fm_lr, device=dev, ot=a.ot, seed=a.train_seed)
 tag = a.tag or f"ExactLFM_ESSVIx{a.mix}_z{a.latent}{'_OT' if a.ot else ''}"
 out = ROOT / "results" / ("generation_v2" if a.market == "nifty" else "spy")
 out.mkdir(parents=True, exist_ok=True)

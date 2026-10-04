@@ -1,0 +1,12 @@
+[      1s] days 1900, train pairs 1327 (fit 1061, val 266), test pairs 24; exact-VAE reconstruction RMSE (all days) 0.609 vol pts
+[    104s] noise 0.0 {'crps': 0.5086239576339722, 'crps_return': 0.45540550351142883, 'return_98_band_coverage': 0.9887217879295349, 'mean_sample_sd': 1.0759576559066772}
+[    201s] noise 0.25 {'crps': 0.5091278553009033, 'crps_return': 0.455753356218338, 'return_98_band_coverage': 0.9887217879295349, 'mean_sample_sd': 1.0786561965942383}
+[    299s] noise 0.5 {'crps': 0.5101327896118164, 'crps_return': 0.4559558033943176, 'return_98_band_coverage': 0.9887217879295349, 'mean_sample_sd': 1.0837266445159912}
+[    397s] noise 1.0 {'crps': 0.5123251080513, 'crps_return': 0.45573121309280396, 'return_98_band_coverage': 0.9887217879295349, 'mean_sample_sd': 1.092712640762329}
+[    397s] done
+[      0s] days 1900, train pairs 1327 (fit 1061, val 266), test pairs 24; exact-VAE reconstruction RMSE (all days) 0.609 vol pts
+[      9s] trained exact-latent CFM with condition noise 0.0
+[     11s] part 0: 8/24 days; valid exact 1.0000 resid 1.0000
+[     13s] part 0: 16/24 days; valid exact 1.0000 resid 0.9972
+[     15s] part 0: 24/24 days; valid exact 1.0000 resid 0.9250
+[     15s] done

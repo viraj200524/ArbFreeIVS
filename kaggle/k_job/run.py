@@ -13,14 +13,16 @@ import subprocess
 import sys
 import time
 
-STAGE = "20261004-183029"  # id written by scripts/stage_kaggle_repo.py; the run aborts if the mounted dataset differs
+STAGE = "20261004-194143"  # id written by scripts/stage_kaggle_repo.py; the run aborts if the mounted dataset differs
 JOBS = [
-    ["python -u scripts/calibrate_essvi.py --market spy --gamma 3e-5 --mix 3 --init_from results/spy/calib_SPY_ESSVI_g3e-05.npz",
-     "python -u scripts/run_exact_lfm.py --market spy --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --anchor 0 "
-     "--fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --tag SPY_ExactLFM_ESSVIx3_z6_fm512"],
-    ["python -u scripts/calibrate_essvi.py --market nifty --gamma 3e-5 --mix 3 --init_from results/calibration/calib_NIFTY_ESSVI_g3e-05.npz",
-     "python -u scripts/run_exact_lfm.py --market nifty --calib results/calibration/calib_NIFTY_ESSVIx3_g3e-05.npz --mix 3 "
-     "--complete_only --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --tag ExactLFM_ESSVIx3_z6_complete_fm512"],
+    [
+        "python -u scripts/run_exact_lfm.py --market spy --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --anchor 0 --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --train_seed 1 --tag SPY_ExactLFM_ESSVIx3_z6_fm512_ts1",
+        "python -u scripts/run_exact_lfm.py --market spy --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --anchor 0 --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --train_seed 2 --tag SPY_ExactLFM_ESSVIx3_z6_fm512_ts2",
+    ],
+    [
+        "python -u scripts/run_exact_lfm.py --market nifty --calib results/calibration/calib_NIFTY_ESSVIx3_g3e-05.npz --mix 3 --complete_only --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --train_seed 1 --tag ExactLFM_ESSVIx3_z6_complete_fm512_ts1",
+        "python -u scripts/run_exact_lfm.py --market nifty --calib results/calibration/calib_NIFTY_ESSVIx3_g3e-05.npz --mix 3 --complete_only --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --train_seed 2 --tag ExactLFM_ESSVIx3_z6_complete_fm512_ts2",
+    ],
 ]
 
 src = glob.glob("/kaggle/input/**/FYP/niftyvol/models.py", recursive=True)[0]

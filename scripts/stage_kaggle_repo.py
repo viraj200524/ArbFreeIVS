@@ -37,7 +37,7 @@ cp(ROOT / "data/raw/index_close.parquet")
 for f in list((ROOT / "data/external/spy_optionsdx/cube").glob("*.npz")) + list((ROOT / "data/external/spy_optionsdx/cube").glob("*.csv")):
     cp(f)
 for pat in ("results/calibration/calib_*", "results/spy/*.npz", "results/spy/*.json", "results/spy/*.pt",
-            "results/spy/bajalica_lfm/*", "results/generation_v2/*.pt", "results/generation_v2/*.json",
+            "results/spy/bajalica_lfm/*", "results/spy/asd/asd_base.pt", "results/generation_v2/*.pt", "results/generation_v2/*.json",
             "results/generation/gen_results.json", "results/risk/risk_sigma.json", "results/risk/risk_results.json"):
     for f in ROOT.glob(pat):
         cp(f)

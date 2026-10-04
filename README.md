@@ -36,46 +36,61 @@ A research paper draft (LaTeX) is in [`paper/research_paper/`](paper/research_pa
 Plan, decisions and full progress log: [`docs/IMPROVEMENT_PLAN.md`](docs/IMPROVEMENT_PLAN.md).
 
 **New method — Exact Latent Flow Matching.** A VAE trained in surface space whose decoder is
-MLP → parameters of a **2-component mixture of global eSSVI surfaces** (Mingone 2022) → surface. Each eSSVI
-component is free of static arbitrage for every parameter vector, and so is any convex mixture of their
-call-price surfaces. Every generated surface is therefore exactly arbitrage-free, with no penalty and no
-rejection step. Flow matching (512 × 6 MLP) runs on the 6-dimensional latent.
+MLP → parameters of a **mixture of global eSSVI surfaces** (Mingone 2022) → surface. Each eSSVI component is
+free of static arbitrage for every parameter vector, and so is any convex mixture of their call-price surfaces
+(a mixture of martingales). Every generated surface is therefore exactly arbitrage-free, with no penalty and
+no rejection step. Flow matching (512 × 6 MLP) runs on the 6-dimensional latent.
 
-| Decoder (NIFTY, out-of-sample) | Test RMSE (vol pts) |
-|---|---|
-| MRS-J (Phase 1) | 0.68 |
-| global eSSVI | 0.49 |
-| **eSSVI × 2 mixture** | **0.32** (median day 0.18) |
-
-**NIFTY generation** (5 seeds × 5,000 surfaces; noise floor = a perfect resampler of the real set):
-
-| | W1 | SWD | level | term | skew | curvature | Q01 | arbitrage-free |
-|---|---|---|---|---|---|---|---|---|
-| **Exact LFM (ours)** | 0.148 | 0.188 | 0.166 | 0.208 | **0.048** | **0.040** | **0.196** | **100%** |
-| grid latent FM (best Phase 1 grid model) | 0.105 | 0.173 | 0.147 | 0.168 | 0.078 | 0.040 | 0.237 | 94.6–97.4% |
-| MRS-J + flow matching (Phase 1) | 0.282 | 0.428 | 0.308 | 0.555 | 0.274 | 0.199 | 0.473 | 100% |
-| noise floor | 0.103 | 0.114 | 0.128 | 0.097 | 0.024 | 0.012 | 0.038 | — |
+| Exact decoder, calibration RMSE (vol pts) | NIFTY (test) | SPY (all days) |
+|---|---|---|
+| MRS-J (Phase 1) | 0.68 | — |
+| global eSSVI | 0.49 | 1.22 |
+| eSSVI × 2 mixture | **0.32** | 0.54 |
+| eSSVI × 3 mixture | 0.32 (3rd component unused on the 6 × 9 grid) | **0.38** |
 
 **SPY head-to-head against the official code of the survey's baselines** (free OptionsDX SPY 2020–2023,
 1,008 days, cube built with the official Bajalica et al. constructor, 16 tenors × 32 K/S, identical metric
-code in [`niftyvol/protocol.py`](niftyvol/protocol.py)):
+code in [`niftyvol/protocol.py`](niftyvol/protocol.py); 5 sampling seeds × 5,000 surfaces, vol points):
 
-| SPY | W1 | SWD | Q99 | discrete-valid |
+| SPY | W1 | SWD | Q99 | level | term | skew | curvature | discrete-valid |
+|---|---|---|---|---|---|---|---|---|
+| **Exact LFM, eSSVI × 3 (ours, unconditional)** | 0.095 | **0.153** | 2.23 | **0.168** | **0.254** | **0.063** | **0.085** | **100%** |
+| Exact LFM, eSSVI × 2 (ours) | 0.151 | 0.357 | 1.48 | 0.36 | 0.76 | 0.26 | 0.25 | 100% |
+| Bajalica et al. latent FM (official, unconditional) | 0.546 | 0.924 | 7.07 | 0.60 | 1.37 | 0.41 | 0.26 | 0% |
+| Jin–Agarwal DDPM (official, conditioned on each real day) | **0.082** | 0.167 | **1.09** | 0.22 | 0.49 | 0.12 | 0.21 | 0% |
+| Han et al. ASD (official, conditioned on 21 real days) | 0.331 | 0.486 | 5.01 | 0.65 | 0.66 | 0.32 | 0.18 | 0% |
+| noise floor (perfect resampler) | 0.080 | 0.094 | 1.47 ± 1.27 | 0.13 | 0.13 | 0.06 | 0.04 | 16.6% (real cube) |
+
+VolGAN and the LoRA-fine-tuned ASD are running.
+
+Reading these numbers correctly ([`scripts/spy_reference_eval.py`](scripts/spy_reference_eval.py), equal n = 2,000):
+
+| SPY, n = 2,000 | W1 vs real | SWD vs real | SWD vs arbitrage-free reference | valid |
 |---|---|---|---|---|
-| **Exact LFM (ours, unconditional)** | **0.151** | **0.357** | 1.48 | **100%** |
-| Bajalica et al. latent FM (official, unconditional) | 0.546 | 0.924 | 7.07 | 0% |
-| Jin–Agarwal DDPM (official, conditioned on each real day) | 0.082 | 0.167 | 1.09 | 0% |
-| Han et al. ASD, VolGAN (official) | running | | | |
+| **Exact LFM × 3 (ours)** | **0.154** | 0.200 | **0.252** | **100%** |
+| persistence (real day t as the sample for t+1) | 0.201 | **0.199** | 0.298 | 15% |
+| Jin–Agarwal DDPM | 0.187 | 0.235 | 0.305 | 0% |
+| Han et al. ASD | 0.336 | 0.458 | 0.499 | 0% |
 
-Reading these numbers correctly ([`scripts/spy_reference_eval.py`](scripts/spy_reference_eval.py)):
-* **Only 16.6% of the real SPY cube is itself free of static arbitrage.** 65% of our decoder's projection error
-  sits on slices that violate it, so an exact generator cannot, and should not, reproduce the real cube.
-  Against the arbitrage-free projection of the same history, Exact LFM scores SWD 0.313 (resampling floor
-  0.193); the DDPM scores 0.406.
-* **Conditional one-step generators score like copying yesterday's surface:** persistence reaches SWD 0.199
-  against the real cube vs 0.235 for the DDPM.
+* **Only 16.6% of the real SPY cube is itself free of static arbitrage** (official constructor). 65% of the
+  eSSVI × 2 projection error sits on slices that violate it, so an exact generator cannot, and should not,
+  reproduce the real cube. The arbitrage-free reference is the eSSVI × 3 panel fit of the same history.
+* **Conditional one-step generators score like copying yesterday's surface.** The unconditional exact model
+  matches persistence against the real cube and beats every baseline against the arbitrage-free reference.
 * **Q99 is at its noise floor for every method** (perfect resampler: NIFTY 3.94 ± 2.53, SPY 1.47 ± 1.27,
   [`results/noise_floors.json`](results/noise_floors.json)).
+
+**NIFTY generation** (5 seeds × 5,000 surfaces):
+
+| | W1 | SWD | level | term | skew | curvature | Q01 | arbitrage-free |
+|---|---|---|---|---|---|---|---|---|
+| **Exact LFM, eSSVI × 3 (ours)** | 0.128 | 0.174 | 0.152 | **0.165** | **0.050** | **0.038** | **0.183** | **100%** |
+| Exact LFM, eSSVI × 2 (ours) | 0.148 | 0.188 | 0.166 | 0.208 | 0.048 | 0.040 | 0.196 | 100% |
+| grid latent FM (best Phase 1 grid model) | **0.105** | **0.173** | **0.147** | 0.168 | 0.078 | 0.040 | 0.237 | 94.6–97.4% |
+| MRS-J + flow matching (Phase 1) | 0.282 | 0.428 | 0.308 | 0.555 | 0.274 | 0.199 | 0.473 | 100% |
+| noise floor | 0.103 | 0.114 | 0.128 | 0.097 | 0.024 | 0.012 | 0.038 | — |
+
+Training-seed repeats (3 trainings per market) are running; numbers above are one training, five sampling seeds.
 
 ---
 
@@ -161,7 +176,8 @@ FYP/
 │   ├── run_generative_v2.py   Phase 2: CFM / VAE on decoder parameters
 │   ├── spy_to_optionsdx_txt.py  SPY parquet → OptionsDX text files for the official cube constructor
 │   ├── spy_reference_eval.py  SPY metrics vs the real cube and vs its arbitrage-free projection
-│   └── noise_floors.py        bootstrap noise floor of every metric
+│   ├── noise_floors.py        bootstrap noise floor of every metric
+│   └── run_risk_v2.py         Phase 3: exact-latent risk scenarios, FZ0 / Diebold–Mariano / MCS tests
 ├── baselines/                 Phase 2: official baseline code run on the same SPY cube
 │   ├── run_bajalica_lfm.py    Bajalica et al. IVS_AE + latent flow matching
 │   ├── run_diffusion.py       Jin & Agarwal conditional DDPM
@@ -281,6 +297,9 @@ archived in [`kaggle/notebooks/`](kaggle/notebooks/):
 | phase2b_baselines | `niftyvol-job_exactlfm-complete_ddpm` | Exact LFM NIFTY (complete days, flow 512×6); Exact LFM SPY (flow 512×6); Jin–Agarwal DDPM |
 | phase2b_baselines | `niftyvol-job2_volgan` | VolGAN launcher (that version mounted a stale dataset and did not run; rerun queued) |
 | phase2b_baselines | `niftyvol-cpu_asd-smoke` | CPU smoke test of the Han et al. ASD wrapper |
+| phase2b_baselines | `niftyvol-job2_asd-base` | Han et al. ASD base (both chains); VolGAN (failed: SciPy API), ASD LoRA (out of memory) |
+| phase2c_essvix3 | `niftyvol-job_essvix3` | eSSVI × 3 calibration + Exact LFM, SPY and NIFTY |
+| phase3_risk | `niftyvol-cpu_risk-v2-smoke` | CPU smoke test of the Phase 3 risk script |
 
 Each script also runs on any CUDA machine: `python scripts/run_calibration.py --models MRSJ --device cuda:0 --steps 200` (paths are discovered with a glob, so adapt `find()` if your data are not under `/kaggle/input`).
 

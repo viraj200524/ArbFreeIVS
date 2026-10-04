@@ -45,6 +45,9 @@ ap.add_argument("--epochs", type=int, default=6000, help="3 steps / epoch here (
 ap.add_argument("--ft_steps", type=int, default=0, help="their reference: 200 (hours on a T4 for this grid)")
 ap.add_argument("--ft_batch", type=int, default=32)
 ap.add_argument("--ft_kl", type=float, default=0.1)
+ap.add_argument("--ft_accum", type=int, default=1, help="micro-batches per update (their --grad_accum)")
+ap.add_argument("--ft_minutes", type=float, default=150, help="time cap for fine-tuning; steps done are recorded")
+ap.add_argument("--base_ckpt", default=None, help="load a trained base model (asd_base.pt) instead of training")
 ap.add_argument("--seeds", type=int, default=5)
 ap.add_argument("--per_day", type=int, default=5)
 ap.add_argument("--tag", default="asd", help="output folder results/spy/<tag>")
@@ -92,10 +95,15 @@ trainer = Trainer(diffusion, TensorDataset(norm), train_batch_size=min(C.BATCH_S
                   eta_min=C.COSINE_LR_MIN, cosine_steps=C.COSINE_STEPS, gradient_accumulate_every=C.GRADIENT_ACCUMULATION,
                   ema_decay=C.EMA_DECAY, split_batches=C.SPLIT_BATCHES, save_and_sample_every=10 ** 9,
                   results_folder=str(out / "tb"), param_path="", amp=C.USE_AMP)
-trainer.train()
-diffusion = trainer.accelerator.unwrap_model(trainer.model).float().eval()
-torch.save({"model": diffusion.state_dict(), "mu": mu, "sd": sd}, out / "asd_base.pt")
-print(f"trained {trainer.step} steps in {(time.time()-t0)/60:.1f} min", flush=True)
+if a.base_ckpt:
+    diffusion.load_state_dict(torch.load(ROOT / a.base_ckpt, map_location="cpu")["model"])
+    diffusion = diffusion.to(dev).float().eval()
+    print(f"loaded base model {a.base_ckpt}", flush=True)
+else:
+    trainer.train()
+    diffusion = trainer.accelerator.unwrap_model(trainer.model).float().eval()
+    torch.save({"model": diffusion.state_dict(), "mu": mu, "sd": sd}, out / "asd_base.pt")
+    print(f"trained {trainer.step} steps in {(time.time()-t0)/60:.1f} min", flush=True)
 
 real = cube
 cond = norm[:a.max_cond or None]
@@ -129,7 +137,7 @@ def evaluate(model, name):
     return {k: [float(np.mean([r[k] for r in res])), float(np.std([r[k] for r in res]))] for k in res[0]}
 
 
-agg = {"ASD_base": evaluate(diffusion, "ASD_base")}
+agg = {} if a.base_ckpt else {"ASD_base": evaluate(diffusion, "ASD_base")}
 json.dump(agg, open(out / "metrics.json", "w"), indent=1)
 
 # LoRA arbitrage fine-tuning (their fine_tune.py loop, reward on de-standardised log-IV on this grid)
@@ -140,15 +148,24 @@ if a.ft_steps > 0:
                                     kl_weight=a.ft_kl, lora_rank=8, max_grad_norm=1.0, grad_checkpoint=True,
                                     device=dev, normalize_rewards=False)
     t1 = time.time()
+    done = 0
     for step in range(1, a.ft_steps + 1):
-        st = tuner.step(a.ft_batch)
-        if step % 20 == 0 or step == 1:
+        if (time.time() - t1) / 60 > a.ft_minutes:
+            print(f"ft time cap reached after {done} steps", flush=True)
+            break
+        for micro in range(a.ft_accum):              # their fine_tune.py gradient accumulation
+            st = tuner.step(a.ft_batch, zero_grad=(micro == 0), do_step=(micro == a.ft_accum - 1),
+                            loss_scale=1.0 / a.ft_accum)
+        done = step
+        if step % 5 == 0 or step == 1:
             print(f"ft {step}: reward {st.reward_mean:.4f} kl {st.kl_loss:.4f} ({(time.time()-t1)/60:.1f} min)", flush=True)
     diffusion.eval()
     torch.save({"model": diffusion.state_dict(), "mu": mu, "sd": sd}, out / "asd_lora.pt")
     agg["ASD_LoRA"] = evaluate(diffusion, "ASD_LoRA")
 agg["minutes"] = (time.time() - t0) / 60
 agg["epochs"], agg["steps"], agg["ft_steps"] = a.epochs, trainer.step, a.ft_steps
+agg["ft_batch"], agg["ft_accum"], agg["base_ckpt"] = a.ft_batch, a.ft_accum, a.base_ckpt
+agg["ft_steps_done"] = done if a.ft_steps > 0 else 0
 json.dump(agg, open(out / "metrics.json", "w"), indent=1)
 print(json.dumps({n_: {k: round(v[0], 3) for k, v in r.items() if k in ("W1", "SWD", "MMD", "Q99", "discrete_all")}
                   for n_, r in agg.items() if isinstance(r, dict)}, indent=1))
