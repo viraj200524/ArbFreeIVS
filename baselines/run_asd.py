@@ -46,6 +46,7 @@ ap.add_argument("--ft_steps", type=int, default=0, help="their reference: 200 (h
 ap.add_argument("--ft_batch", type=int, default=32)
 ap.add_argument("--ft_kl", type=float, default=0.1)
 ap.add_argument("--ft_accum", type=int, default=1, help="micro-batches per update (their --grad_accum)")
+ap.add_argument("--ft_chunk", type=int, default=256, help="transitions per KL backward (their --transition_chunk_size)")
 ap.add_argument("--ft_minutes", type=float, default=150, help="time cap for fine-tuning; steps done are recorded")
 ap.add_argument("--base_ckpt", default=None, help="load a trained base model (asd_base.pt) instead of training")
 ap.add_argument("--seeds", type=int, default=5)
@@ -146,6 +147,7 @@ if a.ft_steps > 0:
     mu_d, sd_d = mu.to(dev), sd.to(dev)
     tuner = OnlineDDPMLoRAFineTuner(diffusion, reward_fn=lambda x: their_reward(x * sd_d + mu_d), lr=1e-4,
                                     kl_weight=a.ft_kl, lora_rank=8, max_grad_norm=1.0, grad_checkpoint=True,
+                                    transition_chunk_size=a.ft_chunk,
                                     device=dev, normalize_rewards=False)
     t1 = time.time()
     done = 0

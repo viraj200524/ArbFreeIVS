@@ -90,7 +90,11 @@ Reading these numbers correctly ([`scripts/spy_reference_eval.py`](scripts/spy_r
 | MRS-J + flow matching (Phase 1) | 0.282 | 0.428 | 0.308 | 0.555 | 0.274 | 0.199 | 0.473 | 100% |
 | noise floor | 0.103 | 0.114 | 0.128 | 0.097 | 0.024 | 0.012 | 0.038 | — |
 
-Training-seed repeats (3 trainings per market) are running; numbers above are one training, five sampling seeds.
+**Robustness over training seeds** (3 independent trainings × 5 sampling seeds; mean ± s.d. over trainings):
+NIFTY × 3 — W1 0.134 ± 0.005, SWD 0.178 ± 0.004, level 0.154, term 0.177, skew 0.049, curvature 0.036;
+SPY × 3 — W1 0.103 ± 0.036, SWD 0.159 ± 0.024, level 0.182, term 0.234, skew 0.066, curvature 0.091; 100%
+valid in every run. On SPY the SWD advantage over the DDPM (0.167, one training) is within training noise;
+the term-structure, skew and curvature advantages (about 2×) are not.
 
 ---
 
@@ -299,6 +303,8 @@ archived in [`kaggle/notebooks/`](kaggle/notebooks/):
 | phase2b_baselines | `niftyvol-cpu_asd-smoke` | CPU smoke test of the Han et al. ASD wrapper |
 | phase2b_baselines | `niftyvol-job2_asd-base` | Han et al. ASD base (both chains); VolGAN (failed: SciPy API), ASD LoRA (out of memory) |
 | phase2c_essvix3 | `niftyvol-job_essvix3` | eSSVI × 3 calibration + Exact LFM, SPY and NIFTY |
+| phase2c_essvix3 | `niftyvol-job_trainseeds` | Exact LFM × 3, training seeds 1 and 2, SPY and NIFTY |
+| phase2c_essvix3 | `niftyvol-job2_volgan-lora-oom` | VolGAN and ASD LoRA out of memory (fixed: diagnostics leak, KL chunking) |
 | phase3_risk | `niftyvol-cpu_risk-v2-smoke` | CPU smoke test of the Phase 3 risk script |
 
 Each script also runs on any CUDA machine: `python scripts/run_calibration.py --models MRSJ --device cuda:0 --steps 200` (paths are discovered with a glob, so adapt `find()` if your data are not under `/kaggle/input`).

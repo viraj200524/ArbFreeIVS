@@ -1,0 +1,184 @@
+/kaggle/working/FYP/niftyvol/models.py:264: UserWarning: Specified kernel cache directory could not be created! This disables kernel caching. Specified directory is /root/.cache/torch/kernels. This warning will appear only once per process. (Triggered internally at /pytorch/aten/src/ATen/native/cuda/jit_utils.cpp:1505.)
+  return 0.5 * torch.erfc(-x / math.sqrt(2.0))
+epoch     1  loss 1833.0984  recon (std units, summed over nodes) 1832.5063  11s
+epoch   100  loss 1.6876  recon (std units, summed over nodes) 1.3069  162s
+epoch   200  loss 1.1544  recon (std units, summed over nodes) 0.7863  314s
+epoch   300  loss 0.9382  recon (std units, summed over nodes) 0.6189  468s
+epoch   400  loss 1.0334  recon (std units, summed over nodes) 0.7483  621s
+epoch   500  loss 0.7052  recon (std units, summed over nodes) 0.4510  773s
+epoch   600  loss 0.6211  recon (std units, summed over nodes) 0.3913  922s
+epoch   700  loss 0.5868  recon (std units, summed over nodes) 0.3716  1073s
+epoch   800  loss 0.5524  recon (std units, summed over nodes) 0.3496  1226s
+epoch   900  loss 0.5377  recon (std units, summed over nodes) 0.3418  1379s
+epoch  1000  loss 0.4995  recon (std units, summed over nodes) 0.3076  1532s
+epoch  1100  loss 0.4937  recon (std units, summed over nodes) 0.3038  1685s
+epoch  1200  loss 0.4898  recon (std units, summed over nodes) 0.3003  1837s
+reconstruction RMSE through the exact decoder: 0.539 vol pts
+seed 0 {'W1': 0.141, 'SWD': 0.184, 'MMD': 0.695, 'Q01': 0.154, 'Q99': 3.51, 'W1_level': 0.163, 'pass_all': 100.0}
+seed 1 {'W1': 0.137, 'SWD': 0.167, 'MMD': 0.277, 'Q01': 0.16, 'Q99': 8.527, 'W1_level': 0.153, 'pass_all': 100.0}
+seed 2 {'W1': 0.171, 'SWD': 0.213, 'MMD': 0.463, 'Q01': 0.146, 'Q99': 5.447, 'W1_level': 0.196, 'pass_all': 100.0}
+seed 3 {'W1': 0.132, 'SWD': 0.17, 'MMD': 0.246, 'Q01': 0.157, 'Q99': 2.513, 'W1_level': 0.14, 'pass_all': 100.0}
+seed 4 {'W1': 0.104, 'SWD': 0.157, 'MMD': 0.499, 'Q01': 0.162, 'Q99': 7.53, 'W1_level': 0.13, 'pass_all': 100.0}
+{
+ "ExactLFM_ESSVIx3_z6_complete_fm512_ts1": {
+  "W1": [
+   0.137,
+   0.021
+  ],
+  "SWD": [
+   0.178,
+   0.02
+  ],
+  "MMD": [
+   0.436,
+   0.163
+  ],
+  "Q01": [
+   0.156,
+   0.006
+  ],
+  "Q99": [
+   5.505,
+   2.288
+  ],
+  "W1_level": [
+   0.157,
+   0.023
+  ],
+  "W1_term": [
+   0.183,
+   0.024
+  ],
+  "W1_skew": [
+   0.05,
+   0.006
+  ],
+  "W1_curvature": [
+   0.035,
+   0.002
+  ],
+  "pass_bounds": [
+   100.0,
+   0.0
+  ],
+  "pass_call_spread": [
+   100.0,
+   0.0
+  ],
+  "pass_butterfly": [
+   100.0,
+   0.0
+  ],
+  "pass_calendar": [
+   100.0,
+   0.0
+  ],
+  "pass_all": [
+   100.0,
+   0.0
+  ],
+  "pass_durrleman_fd": [
+   100.0,
+   0.0
+  ],
+  "pass_calendar_iv_naive": [
+   1.208,
+   0.16
+  ],
+  "band_coverage_98": [
+   0.973,
+   0.002
+  ]
+ }
+}
+epoch     1  loss 100.4870  recon (std units, summed over nodes) 99.8901  4s
+epoch   100  loss 1.3235  recon (std units, summed over nodes) 0.9248  158s
+epoch   200  loss 1.1612  recon (std units, summed over nodes) 0.7898  315s
+epoch   300  loss 0.9782  recon (std units, summed over nodes) 0.6379  473s
+epoch   400  loss 0.8135  recon (std units, summed over nodes) 0.5099  628s
+epoch   500  loss 0.7501  recon (std units, summed over nodes) 0.4743  788s
+epoch   600  loss 0.7807  recon (std units, summed over nodes) 0.5268  947s
+epoch   700  loss 0.6076  recon (std units, summed over nodes) 0.3738  1104s
+epoch   800  loss 0.5741  recon (std units, summed over nodes) 0.3523  1261s
+epoch   900  loss 0.5455  recon (std units, summed over nodes) 0.3345  1419s
+epoch  1000  loss 0.5243  recon (std units, summed over nodes) 0.3185  1578s
+epoch  1100  loss 0.5160  recon (std units, summed over nodes) 0.3126  1737s
+epoch  1200  loss 0.5476  recon (std units, summed over nodes) 0.3443  1897s
+reconstruction RMSE through the exact decoder: 0.549 vol pts
+seed 0 {'W1': 0.093, 'SWD': 0.152, 'MMD': 0.26, 'Q01': 0.18, 'Q99': 0.721, 'W1_level': 0.111, 'pass_all': 100.0}
+seed 1 {'W1': 0.231, 'SWD': 0.264, 'MMD': 0.462, 'Q01': 0.172, 'Q99': 4.284, 'W1_level': 0.258, 'pass_all': 100.0}
+seed 2 {'W1': 0.106, 'SWD': 0.161, 'MMD': 0.316, 'Q01': 0.146, 'Q99': 1.387, 'W1_level': 0.129, 'pass_all': 100.0}
+seed 3 {'W1': 0.087, 'SWD': 0.125, 'MMD': 0.295, 'Q01': 0.158, 'Q99': 1.212, 'W1_level': 0.095, 'pass_all': 100.0}
+seed 4 {'W1': 0.165, 'SWD': 0.201, 'MMD': 0.241, 'Q01': 0.17, 'Q99': 4.645, 'W1_level': 0.172, 'pass_all': 100.0}
+{
+ "ExactLFM_ESSVIx3_z6_complete_fm512_ts2": {
+  "W1": [
+   0.136,
+   0.055
+  ],
+  "SWD": [
+   0.181,
+   0.048
+  ],
+  "MMD": [
+   0.315,
+   0.078
+  ],
+  "Q01": [
+   0.165,
+   0.012
+  ],
+  "Q99": [
+   2.45,
+   1.664
+  ],
+  "W1_level": [
+   0.153,
+   0.059
+  ],
+  "W1_term": [
+   0.181,
+   0.055
+  ],
+  "W1_skew": [
+   0.045,
+   0.003
+  ],
+  "W1_curvature": [
+   0.035,
+   0.003
+  ],
+  "pass_bounds": [
+   100.0,
+   0.0
+  ],
+  "pass_call_spread": [
+   100.0,
+   0.0
+  ],
+  "pass_butterfly": [
+   100.0,
+   0.0
+  ],
+  "pass_calendar": [
+   100.0,
+   0.0
+  ],
+  "pass_all": [
+   100.0,
+   0.0
+  ],
+  "pass_durrleman_fd": [
+   100.0,
+   0.0
+  ],
+  "pass_calendar_iv_naive": [
+   2.104,
+   0.234
+  ],
+  "band_coverage_98": [
+   0.971,
+   0.001
+  ]
+ }
+}

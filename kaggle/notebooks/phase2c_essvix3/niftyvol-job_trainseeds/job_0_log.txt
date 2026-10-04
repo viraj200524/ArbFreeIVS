@@ -1,0 +1,246 @@
+epoch     1  loss 6182.8291  recon (std units, summed over nodes) 6182.8288  11s
+epoch   100  loss 12.5054  recon (std units, summed over nodes) 12.3344  225s
+epoch   200  loss 7.0334  recon (std units, summed over nodes) 6.7471  441s
+epoch   300  loss 8.4616  recon (std units, summed over nodes) 8.1860  657s
+epoch   400  loss 7.1072  recon (std units, summed over nodes) 6.8269  868s
+epoch   500  loss 5.1876  recon (std units, summed over nodes) 4.9147  1079s
+epoch   600  loss 3.5672  recon (std units, summed over nodes) 3.2956  1291s
+epoch   700  loss 2.8312  recon (std units, summed over nodes) 2.5590  1506s
+epoch   800  loss 2.5173  recon (std units, summed over nodes) 2.2442  1721s
+epoch   900  loss 1.9899  recon (std units, summed over nodes) 1.7189  1936s
+epoch  1000  loss 1.7362  recon (std units, summed over nodes) 1.4624  2154s
+epoch  1100  loss 1.6308  recon (std units, summed over nodes) 1.3575  2370s
+epoch  1200  loss 1.6128  recon (std units, summed over nodes) 1.3388  2581s
+reconstruction RMSE through the exact decoder: 0.298 vol pts
+seed 0 {'W1': 0.087, 'SWD': 0.148, 'MMD': 0.001, 'Q99': 0.875, 'W1_level': 0.194, 'pass_all': 100.0}
+seed 1 {'W1': 0.063, 'SWD': 0.125, 'MMD': 0.001, 'Q99': 0.909, 'W1_level': 0.129, 'pass_all': 100.0}
+seed 2 {'W1': 0.107, 'SWD': 0.173, 'MMD': 0.001, 'Q99': 2.93, 'W1_level': 0.239, 'pass_all': 100.0}
+seed 3 {'W1': 0.054, 'SWD': 0.125, 'MMD': 0.0, 'Q99': 0.273, 'W1_level': 0.128, 'pass_all': 100.0}
+seed 4 {'W1': 0.05, 'SWD': 0.129, 'MMD': 0.0, 'Q99': 2.573, 'W1_level': 0.101, 'pass_all': 100.0}
+{
+ "SPY_ExactLFM_ESSVIx3_z6_fm512_ts1": {
+  "n": [
+   5000.0,
+   0.0
+  ],
+  "W1": [
+   0.072,
+   0.022
+  ],
+  "SWD": [
+   0.14,
+   0.018
+  ],
+  "MMD": [
+   0.001,
+   0.0
+  ],
+  "Q05": [
+   0.117,
+   0.004
+  ],
+  "Q25": [
+   0.079,
+   0.002
+  ],
+  "Q50": [
+   0.099,
+   0.02
+  ],
+  "Q75": [
+   0.103,
+   0.039
+  ],
+  "Q95": [
+   0.32,
+   0.069
+  ],
+  "Q99": [
+   1.512,
+   1.043
+  ],
+  "W1_level": [
+   0.158,
+   0.051
+  ],
+  "W1_term": [
+   0.195,
+   0.037
+  ],
+  "W1_skew": [
+   0.06,
+   0.013
+  ],
+  "W1_curvature": [
+   0.084,
+   0.022
+  ],
+  "bajalica_calendar": [
+   0.0,
+   0.0
+  ],
+  "bajalica_call_spread": [
+   0.228,
+   0.077
+  ],
+  "bajalica_butterfly": [
+   100.0,
+   0.0
+  ],
+  "bajalica_all": [
+   0.0,
+   0.0
+  ],
+  "discrete_bounds": [
+   100.0,
+   0.0
+  ],
+  "discrete_call_spread": [
+   100.0,
+   0.0
+  ],
+  "discrete_butterfly": [
+   100.0,
+   0.0
+  ],
+  "discrete_calendar": [
+   100.0,
+   0.0
+  ],
+  "discrete_all": [
+   100.0,
+   0.0
+  ],
+  "pass_all": [
+   100.0,
+   0.0
+  ],
+  "band_coverage_98": [
+   0.976,
+   0.001
+  ]
+ }
+}
+epoch     1  loss 214624.2956  recon (std units, summed over nodes) 214624.2948  4s
+epoch   100  loss 16.7590  recon (std units, summed over nodes) 16.5779  226s
+epoch   200  loss 8.5198  recon (std units, summed over nodes) 8.2214  449s
+epoch   300  loss 6.1857  recon (std units, summed over nodes) 5.9009  672s
+epoch   400  loss 6.5698  recon (std units, summed over nodes) 6.2876  900s
+epoch   500  loss 3.9247  recon (std units, summed over nodes) 3.6448  1130s
+epoch   600  loss 3.2281  recon (std units, summed over nodes) 2.9492  1357s
+epoch   700  loss 2.5591  recon (std units, summed over nodes) 2.2817  1580s
+epoch   800  loss 2.3728  recon (std units, summed over nodes) 2.0939  1793s
+epoch   900  loss 1.8685  recon (std units, summed over nodes) 1.5912  2006s
+epoch  1000  loss 1.6457  recon (std units, summed over nodes) 1.3695  2219s
+epoch  1100  loss 1.5465  recon (std units, summed over nodes) 1.2700  2433s
+epoch  1200  loss 1.5252  recon (std units, summed over nodes) 1.2488  2646s
+reconstruction RMSE through the exact decoder: 0.288 vol pts
+seed 0 {'W1': 0.122, 'SWD': 0.183, 'MMD': 0.0, 'Q99': 3.174, 'W1_level': 0.188, 'pass_all': 100.0}
+seed 1 {'W1': 0.106, 'SWD': 0.158, 'MMD': 0.0, 'Q99': 2.187, 'W1_level': 0.188, 'pass_all': 100.0}
+seed 2 {'W1': 0.275, 'SWD': 0.266, 'MMD': 0.001, 'Q99': 4.81, 'W1_level': 0.4, 'pass_all': 100.0}
+seed 3 {'W1': 0.063, 'SWD': 0.136, 'MMD': 0.0, 'Q99': 0.743, 'W1_level': 0.131, 'pass_all': 100.0}
+seed 4 {'W1': 0.146, 'SWD': 0.187, 'MMD': 0.001, 'Q99': 3.235, 'W1_level': 0.197, 'pass_all': 100.0}
+{
+ "SPY_ExactLFM_ESSVIx3_z6_fm512_ts2": {
+  "n": [
+   5000.0,
+   0.0
+  ],
+  "W1": [
+   0.142,
+   0.072
+  ],
+  "SWD": [
+   0.186,
+   0.044
+  ],
+  "MMD": [
+   0.001,
+   0.0
+  ],
+  "Q05": [
+   0.118,
+   0.011
+  ],
+  "Q25": [
+   0.085,
+   0.007
+  ],
+  "Q50": [
+   0.102,
+   0.019
+  ],
+  "Q75": [
+   0.117,
+   0.044
+  ],
+  "Q95": [
+   0.411,
+   0.148
+  ],
+  "Q99": [
+   2.83,
+   1.339
+  ],
+  "W1_level": [
+   0.221,
+   0.092
+  ],
+  "W1_term": [
+   0.252,
+   0.093
+  ],
+  "W1_skew": [
+   0.076,
+   0.013
+  ],
+  "W1_curvature": [
+   0.103,
+   0.034
+  ],
+  "bajalica_calendar": [
+   0.0,
+   0.0
+  ],
+  "bajalica_call_spread": [
+   0.132,
+   0.037
+  ],
+  "bajalica_butterfly": [
+   100.0,
+   0.0
+  ],
+  "bajalica_all": [
+   0.0,
+   0.0
+  ],
+  "discrete_bounds": [
+   100.0,
+   0.0
+  ],
+  "discrete_call_spread": [
+   100.0,
+   0.0
+  ],
+  "discrete_butterfly": [
+   100.0,
+   0.0
+  ],
+  "discrete_calendar": [
+   100.0,
+   0.0
+  ],
+  "discrete_all": [
+   100.0,
+   0.0
+  ],
+  "pass_all": [
+   100.0,
+   0.0
+  ],
+  "band_coverage_98": [
+   0.972,
+   0.002
+  ]
+ }
+}

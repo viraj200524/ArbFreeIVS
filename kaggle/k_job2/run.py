@@ -13,13 +13,13 @@ import subprocess
 import sys
 import time
 
-STAGE = "20261004-192209"  # id written by scripts/stage_kaggle_repo.py; the run aborts if the mounted dataset differs
+STAGE = "20261004-195756"  # id written by scripts/stage_kaggle_repo.py; the run aborts if the mounted dataset differs
 JOBS = [
-    ["python -u baselines/run_volgan.py",
-     "python -u scripts/run_risk_v2.py --select", "python -u scripts/run_risk_v2.py --part 0 --nparts 1"],
+    ["python -u scripts/run_risk_v2.py --select", "python -u scripts/run_risk_v2.py --part 0 --nparts 1",
+     "python -u baselines/run_volgan.py"],
     ["pip install -q ema-pytorch",
      "python -u baselines/run_asd.py --base_ckpt results/spy/asd/asd_base.pt --ft_steps 25 --ft_batch 8 --ft_accum 2 "
-     "--ft_minutes 150 --tag asd_lora"],
+     "--ft_chunk 256 --ft_minutes 150 --tag asd_lora"],
 ]
 
 src = glob.glob("/kaggle/input/**/FYP/niftyvol/models.py", recursive=True)[0]

@@ -16,6 +16,7 @@ training day is used as a condition, 5 surfaces per day -> ~5,000 samples per se
 Run on Kaggle through kaggle/k_job. Output: results/spy/volgan/{metrics.json, samples_*.npz}
 """
 import argparse
+import inspect
 import json
 import sys
 import time
@@ -51,6 +52,14 @@ def _smallBS_tensor(m, tau, sigma, r):
 
 
 VolGAN.smallBS_tensor = _smallBS_tensor
+
+# Their TrainLoopNoVal stores per-batch diagnostics as GPU views (`fake[0].detach()`, `condition[0].detach()`),
+# each of which keeps its whole parent tensor alive; on this 512-node grid that grows to ~15 GB by epoch
+# ~3,600. The lists are never returned, so they are copied to the CPU instead (training is unchanged).
+_src = inspect.getsource(VolGAN.TrainLoopNoVal)
+_src = _src.replace("fake[0].detach()", "fake[0].detach().cpu()").replace("condition[0].detach()", "condition[0].detach().cpu()")
+assert _src.count(".detach().cpu()") == 2
+exec(compile(_src, VolGAN.__file__, "exec"), VolGAN.__dict__)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--epochs", type=int, default=10000)

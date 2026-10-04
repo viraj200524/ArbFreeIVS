@@ -1,0 +1,20 @@
+pairs 986, grid 16x32, device cuda
+
+
+
+
+  4%|▍         | 1/25 [00:01<00:34,  1.44s/it]
+alpha : 5.4618242660986765e-06 beta : 2.805491953440641e-06
+
+
+
+
+Traceback (most recent call last):
+  File "/kaggle/working/FYP/baselines/run_volgan.py", line 96, in <module>
+    gen, gen_opt, disc, disc_opt, crit = VolGAN.TrainLoopNoVal(
+                                         ~~~~~~~~~~~~~~~~~~~~~^
+        alpha, beta, gen, gen_opt, disc, disc_opt, crit, cond_t, true_t, m, tau, ms, taus, a.epochs, 1e-4, 1e-4, 100, noise_dim, dev, lk=lk, lt=lt)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/kaggle/working/baselines_src/VolGAN/VolGAN.py", line 1012, in TrainLoopNoVal
+    fake_and_cond = torch.cat((condition,fake),dim=-1)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 72.81 MiB is free. Including non-PyTorch memory, this process has 14.49 GiB memory in use. Of the allocated memory 14.10 GiB is allocated by PyTorch, and 260.69 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

@@ -342,6 +342,15 @@ numbers (indicative, different underlying): W1 0.151 vs 0.283, SWD 0.357 vs 0.69
 * Running: training-seed repeats (seeds 1, 2) of Exact LFM × 3 on both markets; Phase 3 risk
   (`scripts/run_risk_v2.py`, smoke-tested: 100% valid scenarios); VolGAN; ASD + LoRA.
 
+**Training-seed robustness (Exact LFM × 3, 3 trainings × 5 sampling seeds):** NIFTY W1 0.134 ± 0.005,
+SWD 0.178 ± 0.004, term 0.177, skew 0.049, curvature 0.036; SPY W1 0.103 ± 0.036, SWD 0.159 ± 0.024,
+level 0.182, term 0.234, skew 0.066, curvature 0.091; 100% valid throughout. SPY SWD vs DDPM (0.167) is a tie
+within training noise; term / skew / curvature (DDPM 0.485 / 0.123 / 0.211) are clear wins.
+VolGAN OOM: their TrainLoopNoVal keeps per-batch GPU views of whole tensors (~15 GB on 512 nodes by epoch
+3,600) — diagnostics copied to CPU. ASD LoRA OOM in the KL pass (transition_chunk_size 0 = all 4,400
+transitions at once) — chunked at 256 (their option; identical gradients). Queued: ablations M ∈ {1, 3},
+z ∈ {4, 6, 8} on both markets.
+
 ## Sources
 
 * Bajalica, Brooks, Ben Tahar, Liu — Latent Flow Matching for Arbitrage-Aware IVS Generation, [arXiv:2608.00616](https://arxiv.org/abs/2608.00616); code [DusBaja/ivs_path_generation](https://github.com/DusBaja/ivs_path_generation)
