@@ -1,0 +1,82 @@
+{
+ "latent": {
+  "best": 1.0,
+  "scores": {
+   "0.0": {
+    "crps_surface_volpts": 0.8043853081048425,
+    "crps_return_pct": 0.6906664388585964,
+    "return_98_band_coverage": 0.2932330827067669,
+    "surface_sample_sd_volpts": 0.14951561059040178,
+    "score": 1.4950517469634388
+   },
+   "0.1": {
+    "crps_surface_volpts": 0.6539901277736637,
+    "crps_return_pct": 0.5744146880703721,
+    "return_98_band_coverage": 0.44360902255639095,
+    "surface_sample_sd_volpts": 0.23606242063135474,
+    "score": 1.2284048158440357
+   },
+   "0.25": {
+    "crps_surface_volpts": 0.5215010517882882,
+    "crps_return_pct": 0.4729220288707554,
+    "return_98_band_coverage": 0.8082706766917294,
+    "surface_sample_sd_volpts": 0.4409731714341645,
+    "score": 0.9944230806590436
+   },
+   "0.5": {
+    "crps_surface_volpts": 0.4469174609248419,
+    "crps_return_pct": 0.4093586846576552,
+    "return_98_band_coverage": 0.943609022556391,
+    "surface_sample_sd_volpts": 0.6492896689059108,
+    "score": 0.8562761455824971
+   },
+   "1.0": {
+    "crps_surface_volpts": 0.4300378672850706,
+    "crps_return_pct": 0.3977017929290804,
+    "return_98_band_coverage": 0.981203007518797,
+    "surface_sample_sd_volpts": 0.7033561997180097,
+    "score": 0.827739660214151
+   }
+  }
+ },
+ "theta": {
+  "best": 1.0,
+  "scores": {
+   "0.0": {
+    "crps_surface_volpts": 0.9137741502451744,
+    "crps_return_pct": 0.9638012855589037,
+    "return_98_band_coverage": 0.32706766917293234,
+    "surface_sample_sd_volpts": 0.23685737404265145,
+    "score": 1.877575435804078
+   },
+   "0.1": {
+    "crps_surface_volpts": 0.5862714341458406,
+    "crps_return_pct": 0.6535324278159536,
+    "return_98_band_coverage": 0.4849624060150376,
+    "surface_sample_sd_volpts": 0.25061356564011283,
+    "score": 1.2398038619617942
+   },
+   "0.25": {
+    "crps_surface_volpts": 0.4855430154465688,
+    "crps_return_pct": 0.46132013604616445,
+    "return_98_band_coverage": 0.8007518796992481,
+    "surface_sample_sd_volpts": 0.3534627010621288,
+    "score": 0.9468631514927333
+   },
+   "0.5": {
+    "crps_surface_volpts": 0.4279981843965888,
+    "crps_return_pct": 0.39993584667264587,
+    "return_98_band_coverage": 0.924812030075188,
+    "surface_sample_sd_volpts": 0.47480770719707865,
+    "score": 0.8279340310692347
+   },
+   "1.0": {
+    "crps_surface_volpts": 0.4149552670091857,
+    "crps_return_pct": 0.39279733430940406,
+    "return_98_band_coverage": 0.9586466165413534,
+    "surface_sample_sd_volpts": 0.6159666761021189,
+    "score": 0.8077526013185898
+   }
+  }
+ }
+}

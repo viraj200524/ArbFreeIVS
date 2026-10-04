@@ -8,13 +8,16 @@ New methods, merged with the Phase 1 methods on the same 554 out-of-sample days 
   essvi_theta_CFM  the same generator on the calibrated eSSVI x 2 parameter path (the analogue of Phase 1's
                    MRS-J theta_CFM); every scenario is again exactly arbitrage-free.
   *_resid          same scenarios with the day-t calibration residual kept (sticky residual).
+  exact_pooled     equal-weight pool of exact_LFM and essvi_theta_CFM scenarios (500 + 500; forecast
+                   combination, added after run 2 showed the two fail in opposite directions; still exact).
 Generator, books, P&L and VaR / ES definitions are those of scripts/run_risk.py. Condition noise is selected on
 the validation window (last 20% of the training period) by CRPS of the decoded next-day surface (vol pts) plus
 the next-day return (%), not by CRPS in arbitrary latent units as in Phase 1: a first run with the latent
 criterion picked the largest noise and over-dispersed the calendar-spread book (results/risk_v2/run1_latent_crps/).
 The VAE latent path is also a weaker risk state than the calibrated path: decoding the realised daily latent
 moves gives a 3M-1M calendar P&L with s.d. 33 vs 20 in the market (corr 0.29); the calibrated eSSVI x 2 path
-gives s.d. 24 (corr 0.54), MRS-J 22 (corr 0.24).
+gives s.d. 24 (corr 0.54), MRS-J 22 (corr 0.24). Run 2 (results/risk_v2/run2_grid_to_1/) selected the edge
+of the 0-1 noise grid for both states, so the grid now extends to 3.
 
 Merge adds, per book and level: Kupiec and Christoffersen tests, quantile loss, the joint VaR / ES FZ0 loss
 (Fissler-Ziegel; Patton, Ziegel & Chen 2019), Diebold-Mariano tests of FZ0 against every other method
@@ -50,7 +53,7 @@ from niftyvol.models import RDT  # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument("--n_scen", type=int, default=1000)
 ap.add_argument("--cfm_steps", type=int, default=6000)
-ap.add_argument("--noise_grid", default="0,0.1,0.25,0.5,1.0")
+ap.add_argument("--noise_grid", default="0,0.1,0.25,0.5,1.0,1.5,2.0,3.0")
 ap.add_argument("--vae", default="results/generation_v2/ExactLFM_ESSVIx2_z6_complete_fm512.pt")
 ap.add_argument("--calib", default="results/calibration/calib_NIFTY_ESSVIx2_g3e-05.npz")
 ap.add_argument("--mix", type=int, default=2)
@@ -69,7 +72,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 dev = "cuda" if torch.cuda.is_available() else "cpu"
 SPLIT = np.datetime64("2024-07-01")
 ALPHAS = (0.99, 0.975)
-NEW = ("exact_LFM", "exact_LFM_resid", "essvi_theta_CFM", "essvi_theta_CFM_resid")
+NEW = ("exact_LFM", "exact_LFM_resid", "essvi_theta_CFM", "essvi_theta_CFM_resid", "exact_pooled")
 t_start = time.time()
 
 
@@ -303,14 +306,20 @@ def run_part():
         for jb, t in enumerate(batch):
             n = b0 + jb
             sl = slice(jb * ns, (jb + 1) * ns)
+            POOL = [[] for _ in BOOKS]
             for ik, kind in enumerate(STATE):                              # NEW order: kind, kind_resid
                 ret, iv_ex = out[kind][0][sl], out[kind][1][sl]
                 iv_rs = iv_m[t][None] + (iv_ex - BASE[kind][t][None])
                 VALID[n, 2 * ik] = arbitrage.check(iv_ex, tenor_days, x_grid)["all"].mean()
                 VALID[n, 2 * ik + 1] = arbitrage.check(iv_rs, tenor_days, x_grid)["all"].mean()
                 for ib, book in enumerate(BOOKS.values()):
-                    VE[n, ib, 2 * ik] = var_es(pnl(book, t, iv_ex, ret, base=BASE[kind][t]))
+                    d_ex = pnl(book, t, iv_ex, ret, base=BASE[kind][t])
+                    POOL[ib].append(d_ex[: ns // 2])                       # equal-weight pool of the exact generators
+                    VE[n, ib, 2 * ik] = var_es(d_ex)
                     VE[n, ib, 2 * ik + 1] = var_es(pnl(book, t, iv_rs, ret))
+            for ib in range(len(BOOKS)):
+                VE[n, ib, 4] = var_es(np.concatenate(POOL[ib]))
+            VALID[n, 4] = 0.5 * (VALID[n, 0] + VALID[n, 2])
         log(f"part {a.part}: {min(b0 + a.day_batch, len(days))}/{len(days)} days; valid "
             + " ".join(f"{m} {np.nanmean(VALID[:b0 + len(batch), i]):.4f}" for i, m in enumerate(NEW)))
     np.savez_compressed(OUT / f"risk_part_{a.part}.npz", days=days, VE=VE, VALID=VALID)

@@ -367,6 +367,22 @@ chose the edge of the noise grid. Run 2 (queued): adds an eSSVI × 2 parameter-s
 analogue of MRS-J θ-CFM) and selects noise by decoded-surface + return CRPS; run 1 archived in
 `results/risk_v2/run1_latent_crps/`.
 
+**Ablations (WS7; one training each, z = 6 fixed beforehand as the main configuration).** SPY recon / W1 / SWD /
+term / curvature: M = 1 1.31 / 0.339 / 0.948 / 1.315 / 0.844; M = 2 0.56 / 0.157 / 0.355 / 0.773 / 0.242;
+M = 3, z = 4 0.35 / 0.081 / 0.144 / 0.177 / 0.083; z = 6 0.30 / 0.095 / 0.153 / 0.254 / 0.085; z = 8
+0.27 / 0.056 / 0.127 / 0.180 / 0.089. NIFTY W1 / SWD / curvature: M = 1 0.163 / 0.261 / 0.186; M = 2
+0.148 / 0.188 / 0.040; M = 3 z = 4 / 6 / 8: 0.107 / 0.166 / 0.038, 0.128 / 0.174 / 0.038, 0.128 / 0.171 / 0.033.
+Mixture size is the dominant factor; latent size is within training noise. Not re-selecting z on these
+numbers (they are test metrics).
+
+**Phase 3 risk, run 2 (latent + eSSVI θ states, surface-CRPS noise selection on 0–1):** both states select
+noise 1.0 (grid edge; zero noise collapses the conditional model: return 98%-band coverage 29–33%).
+99% VaR exceedances (Kupiec p): exact_LFM straddle 0.72% (0.49), RR 1.62% (0.18), calendar 0.00% (0.001 ✗),
+tail-put 1.62% (0.18); essvi_theta_CFM 2.17% (0.02 ✗), 1.62% (0.18), **1.44% (0.32) ✓**, 2.53% (0.002 ✗).
+The two exact states fail in opposite directions. MCS (90%, FZ0) keeps all ten methods on every book: no
+significant loss differences over 554 days. Run 3 (queued): noise grid extended to 3 (grid-edge correction)
+and an equal-weight pool of the two exact generators (post hoc, labelled as such). Runs 1–2 archived.
+
 ## Sources
 
 * Bajalica, Brooks, Ben Tahar, Liu — Latent Flow Matching for Arbitrage-Aware IVS Generation, [arXiv:2608.00616](https://arxiv.org/abs/2608.00616); code [DusBaja/ivs_path_generation](https://github.com/DusBaja/ivs_path_generation)

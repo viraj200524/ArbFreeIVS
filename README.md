@@ -102,6 +102,21 @@ SPY × 3 — W1 0.103 ± 0.036, SWD 0.159 ± 0.024, level 0.182, term 0.234, ske
 valid in every run. On SPY the SWD advantage over the DDPM (0.167, one training) is within training noise;
 the term-structure, skew and curvature advantages (about 2×) are not.
 
+**Ablation: mixture size M and latent size z** (one training, 5 sampling seeds; z = 6 is the main configuration,
+fixed before these runs):
+
+| | SPY recon | SPY W1 | SPY SWD | SPY term | SPY curvature | NIFTY W1 | NIFTY SWD | NIFTY curvature |
+|---|---|---|---|---|---|---|---|---|
+| M = 1, z = 6 | 1.31 | 0.339 | 0.948 | 1.315 | 0.844 | 0.163 | 0.261 | 0.186 |
+| M = 2, z = 6 | 0.56 | 0.157 | 0.355 | 0.773 | 0.242 | 0.148 | 0.188 | 0.040 |
+| M = 3, z = 4 | 0.35 | 0.081 | 0.144 | 0.177 | 0.083 | 0.107 | 0.166 | 0.038 |
+| **M = 3, z = 6** | 0.30 | 0.095 | 0.153 | 0.254 | 0.085 | 0.128 | 0.174 | 0.038 |
+| M = 3, z = 8 | 0.27 | 0.056 | 0.127 | 0.180 | 0.089 | 0.128 | 0.171 | 0.033 |
+
+The mixture of martingales is what makes the decoder expressive: one eSSVI component cannot represent SPY
+(SWD 0.95) and misses NIFTY curvature; two fix NIFTY; three fix SPY. The latent size matters far less;
+differences between z = 4, 6, 8 are within the training-seed spread (SPY SWD ± 0.024).
+
 ---
 
 ## Architecture
@@ -312,6 +327,8 @@ archived in [`kaggle/notebooks/`](kaggle/notebooks/):
 | phase2c_essvix3 | `niftyvol-job_trainseeds` | Exact LFM × 3, training seeds 1 and 2, SPY and NIFTY |
 | phase2c_essvix3 | `niftyvol-job2_volgan-lora-oom` | VolGAN and ASD LoRA out of memory (fixed: diagnostics leak, KL chunking) |
 | phase3_risk | `niftyvol-job2_risk-run1_volgan_asd-lora` | Phase 3 risk run 1 (latent state, latent-CRPS noise selection); VolGAN; ASD + LoRA |
+| phase3_risk | `niftyvol-job2_risk-run2` | Phase 3 risk run 2 (latent and eSSVI θ states, surface-CRPS selection, noise grid 0–1) |
+| phase3_ablations | `niftyvol-job_ablations` | Exact LFM ablations M ∈ {1, 3}, z ∈ {4, 8}, SPY and NIFTY |
 | phase3_risk | `niftyvol-cpu_risk-v2-smoke` | CPU smoke test of the Phase 3 risk script |
 
 Each script also runs on any CUDA machine: `python scripts/run_calibration.py --models MRSJ --device cuda:0 --steps 200` (paths are discovered with a glob, so adapt `find()` if your data are not under `/kaggle/input`).
