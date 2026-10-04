@@ -59,9 +59,14 @@ code in [`niftyvol/protocol.py`](niftyvol/protocol.py); 5 sampling seeds × 5,00
 | Bajalica et al. latent FM (official, unconditional) | 0.546 | 0.924 | 7.07 | 0.60 | 1.37 | 0.41 | 0.26 | 0% |
 | Jin–Agarwal DDPM (official, conditioned on each real day) | **0.082** | 0.167 | **1.09** | 0.22 | 0.49 | 0.12 | 0.21 | 0% |
 | Han et al. ASD (official, conditioned on 21 real days) | 0.331 | 0.486 | 5.01 | 0.65 | 0.66 | 0.32 | 0.18 | 0% |
+| Han et al. ASD + LoRA arbitrage fine-tuning (17 of their 200 updates) | 0.405 | 0.548 | 6.77 | 0.70 | 0.89 | 0.32 | 0.16 | 0% |
+| VolGAN raw (official, conditioned on the previous day) | 0.303 | 0.382 | 2.39 | 0.28 | 0.88 | 0.32 | 0.17 | 0% |
+| VolGAN re-weighted by arbitrage penalty (official) | 0.624 | 0.592 | 5.89 | 0.72 | 1.35 | 0.42 | 0.17 | 0% |
 | noise floor (perfect resampler) | 0.080 | 0.094 | 1.47 ± 1.27 | 0.13 | 0.13 | 0.06 | 0.04 | 16.6% (real cube) |
 
-VolGAN and the LoRA-fine-tuned ASD are running.
+No baseline produces a single surface that passes the discrete static-arbitrage test. LoRA fine-tuning halves
+ASD's arbitrage penalty (reward −0.69 → −0.39) but costs fidelity and still leaves every sample with butterfly
+violations. Re-weighting VolGAN's samples by its own penalty also lowers fidelity without making any sample valid.
 
 Reading these numbers correctly ([`scripts/spy_reference_eval.py`](scripts/spy_reference_eval.py), equal n = 2,000):
 
@@ -71,6 +76,7 @@ Reading these numbers correctly ([`scripts/spy_reference_eval.py`](scripts/spy_r
 | persistence (real day t as the sample for t+1) | 0.201 | **0.199** | 0.298 | 15% |
 | Jin–Agarwal DDPM | 0.187 | 0.235 | 0.305 | 0% |
 | Han et al. ASD | 0.336 | 0.458 | 0.499 | 0% |
+| Han et al. ASD + LoRA | 0.391 | 0.508 | 0.549 | 0% |
 
 * **Only 16.6% of the real SPY cube is itself free of static arbitrage** (official constructor). 65% of the
   eSSVI × 2 projection error sits on slices that violate it, so an exact generator cannot, and should not,
@@ -305,6 +311,7 @@ archived in [`kaggle/notebooks/`](kaggle/notebooks/):
 | phase2c_essvix3 | `niftyvol-job_essvix3` | eSSVI × 3 calibration + Exact LFM, SPY and NIFTY |
 | phase2c_essvix3 | `niftyvol-job_trainseeds` | Exact LFM × 3, training seeds 1 and 2, SPY and NIFTY |
 | phase2c_essvix3 | `niftyvol-job2_volgan-lora-oom` | VolGAN and ASD LoRA out of memory (fixed: diagnostics leak, KL chunking) |
+| phase3_risk | `niftyvol-job2_risk-run1_volgan_asd-lora` | Phase 3 risk run 1 (latent state, latent-CRPS noise selection); VolGAN; ASD + LoRA |
 | phase3_risk | `niftyvol-cpu_risk-v2-smoke` | CPU smoke test of the Phase 3 risk script |
 
 Each script also runs on any CUDA machine: `python scripts/run_calibration.py --models MRSJ --device cuda:0 --steps 200` (paths are discovered with a glob, so adapt `find()` if your data are not under `/kaggle/input`).

@@ -38,9 +38,10 @@ methods = {
     "Bajalica LFM (official)": np.load(ROOT / "results/spy/bajalica_lfm/samples.npz")["iv"],
     "Jin-Agarwal DDPM (official, conditional)": np.load(ROOT / "results/spy/diffusion/samples_ddpm.npz")["iv"],
 }
-for tag, name in (("volgan/samples_VolGAN_raw.npz", "VolGAN raw (official, conditional)"),
-                  ("volgan/samples_VolGAN_reweighted.npz", "VolGAN reweighted (official, conditional)"),
-                  ("asd/samples_ASD_base.npz", "Han et al. ASD (official, conditional)"),
+# VolGAN's saved samples from the 4 Oct run are the first 2,000 of a day-major array (5 draws for each of the
+# first 400 days, i.e. 2020-21 only), so they are not representative; baselines/run_volgan.py now saves a
+# random subset. Its protocol metrics (5 x 5,000, results/spy/volgan/metrics.json) are unaffected.
+for tag, name in (("asd/samples_ASD_base.npz", "Han et al. ASD (official, conditional)"),
                   ("asd_lora/samples_ASD_LoRA.npz", "Han et al. ASD + LoRA (official, conditional)")):
     p = ROOT / "results/spy" / tag
     if p.exists():

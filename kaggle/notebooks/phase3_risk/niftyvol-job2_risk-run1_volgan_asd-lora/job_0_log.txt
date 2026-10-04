@@ -1,0 +1,119 @@
+[      2s] days 1900, train pairs 1326 (fit 1060, val 266), test pairs 554; exact-VAE reconstruction RMSE (all days) 0.609 vol pts
+[     50s] noise 0.0 {'crps': 0.9674346446990967, 'crps_return': 0.6914323568344116, 'return_98_band_coverage': 0.2857142984867096, 'mean_sample_sd': 0.18148349225521088}
+[     89s] noise 0.25 {'crps': 0.5996613502502441, 'crps_return': 0.4746592342853546, 'return_98_band_coverage': 0.7932330965995789, 'mean_sample_sd': 0.5885990858078003}
+[    128s] noise 0.5 {'crps': 0.47273916006088257, 'crps_return': 0.40303027629852295, 'return_98_band_coverage': 0.9398496747016907, 'mean_sample_sd': 0.8186272978782654}
+[    167s] noise 1.0 {'crps': 0.46714407205581665, 'crps_return': 0.39169323444366455, 'return_98_band_coverage': 0.9924812316894531, 'mean_sample_sd': 0.8532336950302124}
+[    167s] done
+[      1s] days 1900, train pairs 1326 (fit 1060, val 266), test pairs 554; exact-VAE reconstruction RMSE (all days) 0.609 vol pts
+[     36s] trained exact-latent CFM with condition noise 1.0
+[     37s] part 0: 8/554 days; valid exact 1.0000 resid 0.9992
+[     38s] part 0: 16/554 days; valid exact 1.0000 resid 0.9982
+[     38s] part 0: 24/554 days; valid exact 1.0000 resid 0.9242
+[     39s] part 0: 32/554 days; valid exact 1.0000 resid 0.9428
+[     40s] part 0: 40/554 days; valid exact 1.0000 resid 0.9540
+[     41s] part 0: 48/554 days; valid exact 1.0000 resid 0.9609
+[     42s] part 0: 56/554 days; valid exact 1.0000 resid 0.9645
+[     43s] part 0: 64/554 days; valid exact 1.0000 resid 0.9689
+[     43s] part 0: 72/554 days; valid exact 1.0000 resid 0.9722
+[     44s] part 0: 80/554 days; valid exact 1.0000 resid 0.9749
+[     45s] part 0: 88/554 days; valid exact 1.0000 resid 0.9771
+[     46s] part 0: 96/554 days; valid exact 1.0000 resid 0.9785
+[     47s] part 0: 104/554 days; valid exact 1.0000 resid 0.9801
+[     48s] part 0: 112/554 days; valid exact 1.0000 resid 0.9815
+[     48s] part 0: 120/554 days; valid exact 1.0000 resid 0.9823
+[     49s] part 0: 128/554 days; valid exact 1.0000 resid 0.9834
+[     50s] part 0: 136/554 days; valid exact 1.0000 resid 0.9843
+[     51s] part 0: 144/554 days; valid exact 1.0000 resid 0.9782
+[     52s] part 0: 152/554 days; valid exact 1.0000 resid 0.9793
+[     52s] part 0: 160/554 days; valid exact 1.0000 resid 0.9802
+[     53s] part 0: 168/554 days; valid exact 1.0000 resid 0.9752
+[     54s] part 0: 176/554 days; valid exact 1.0000 resid 0.9763
+[     55s] part 0: 184/554 days; valid exact 1.0000 resid 0.9772
+[     56s] part 0: 192/554 days; valid exact 1.0000 resid 0.9766
+[     57s] part 0: 200/554 days; valid exact 1.0000 resid 0.9776
+[     57s] part 0: 208/554 days; valid exact 1.0000 resid 0.9783
+[     58s] part 0: 216/554 days; valid exact 1.0000 resid 0.9791
+[     59s] part 0: 224/554 days; valid exact 1.0000 resid 0.9798
+[     60s] part 0: 232/554 days; valid exact 1.0000 resid 0.9805
+[     61s] part 0: 240/554 days; valid exact 1.0000 resid 0.9811
+[     62s] part 0: 248/554 days; valid exact 1.0000 resid 0.9818
+[     62s] part 0: 256/554 days; valid exact 1.0000 resid 0.9823
+[     63s] part 0: 264/554 days; valid exact 1.0000 resid 0.9828
+[     64s] part 0: 272/554 days; valid exact 1.0000 resid 0.9796
+[     65s] part 0: 280/554 days; valid exact 1.0000 resid 0.9720
+[     66s] part 0: 288/554 days; valid exact 1.0000 resid 0.9607
+[     67s] part 0: 296/554 days; valid exact 1.0000 resid 0.9476
+[     68s] part 0: 304/554 days; valid exact 1.0000 resid 0.9489
+[     68s] part 0: 312/554 days; valid exact 1.0000 resid 0.9502
+[     69s] part 0: 320/554 days; valid exact 1.0000 resid 0.9514
+[     70s] part 0: 328/554 days; valid exact 1.0000 resid 0.9495
+[     71s] part 0: 336/554 days; valid exact 1.0000 resid 0.9415
+[     72s] part 0: 344/554 days; valid exact 1.0000 resid 0.9229
+[     73s] part 0: 352/554 days; valid exact 1.0000 resid 0.9162
+[     73s] part 0: 360/554 days; valid exact 1.0000 resid 0.9097
+[     74s] part 0: 368/554 days; valid exact 1.0000 resid 0.9033
+[     75s] part 0: 376/554 days; valid exact 1.0000 resid 0.8990
+[     76s] part 0: 384/554 days; valid exact 1.0000 resid 0.8932
+[     77s] part 0: 392/554 days; valid exact 1.0000 resid 0.8948
+[     78s] part 0: 400/554 days; valid exact 1.0000 resid 0.8952
+[     79s] part 0: 408/554 days; valid exact 1.0000 resid 0.8968
+[     79s] part 0: 416/554 days; valid exact 1.0000 resid 0.8987
+[     80s] part 0: 424/554 days; valid exact 1.0000 resid 0.9006
+[     81s] part 0: 432/554 days; valid exact 1.0000 resid 0.9023
+[     82s] part 0: 440/554 days; valid exact 1.0000 resid 0.9041
+[     83s] part 0: 448/554 days; valid exact 1.0000 resid 0.9058
+[     84s] part 0: 456/554 days; valid exact 1.0000 resid 0.9074
+[     84s] part 0: 464/554 days; valid exact 1.0000 resid 0.9090
+[     85s] part 0: 472/554 days; valid exact 1.0000 resid 0.9105
+[     86s] part 0: 480/554 days; valid exact 1.0000 resid 0.9120
+[     87s] part 0: 488/554 days; valid exact 1.0000 resid 0.9134
+[     88s] part 0: 496/554 days; valid exact 1.0000 resid 0.9148
+[     89s] part 0: 504/554 days; valid exact 1.0000 resid 0.9142
+[     89s] part 0: 512/554 days; valid exact 1.0000 resid 0.9155
+[     90s] part 0: 520/554 days; valid exact 1.0000 resid 0.9126
+[     91s] part 0: 528/554 days; valid exact 1.0000 resid 0.9120
+[     92s] part 0: 536/554 days; valid exact 1.0000 resid 0.9095
+[     93s] part 0: 544/554 days; valid exact 1.0000 resid 0.9101
+[     94s] part 0: 552/554 days; valid exact 1.0000 resid 0.9114
+[     94s] part 0: 554/554 days; valid exact 1.0000 resid 0.9117
+[     94s] done
+pairs 986, grid 16x32, device cuda
+
+
+
+
+alpha : 5.4618242660986765e-06 beta : 2.805491953440641e-06
+
+
+
+
+trained in 94.3 min
+
+
+
+0 VolGAN_raw {'W1': 0.291, 'SWD': 0.375, 'MMD': 0.004, 'Q99': 2.22, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+0 VolGAN_reweighted {'W1': 0.628, 'SWD': 0.593, 'MMD': 0.006, 'Q99': 5.911, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+1 VolGAN_raw {'W1': 0.308, 'SWD': 0.383, 'MMD': 0.004, 'Q99': 2.351, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+1 VolGAN_reweighted {'W1': 0.608, 'SWD': 0.582, 'MMD': 0.006, 'Q99': 5.875, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+2 VolGAN_raw {'W1': 0.3, 'SWD': 0.382, 'MMD': 0.005, 'Q99': 2.27, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+2 VolGAN_reweighted {'W1': 0.626, 'SWD': 0.591, 'MMD': 0.006, 'Q99': 5.931, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+3 VolGAN_raw {'W1': 0.325, 'SWD': 0.392, 'MMD': 0.004, 'Q99': 2.691, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+3 VolGAN_reweighted {'W1': 0.627, 'SWD': 0.595, 'MMD': 0.007, 'Q99': 5.685, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+4 VolGAN_raw {'W1': 0.291, 'SWD': 0.38, 'MMD': 0.005, 'Q99': 2.416, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+4 VolGAN_reweighted {'W1': 0.629, 'SWD': 0.597, 'MMD': 0.006, 'Q99': 6.04, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+{
+ "VolGAN_raw": {
+  "W1": 0.303,
+  "SWD": 0.382,
+  "MMD": 0.004,
+  "Q99": 2.39,
+  "discrete_all": 0.0
+ },
+ "VolGAN_reweighted": {
+  "W1": 0.624,
+  "SWD": 0.592,
+  "MMD": 0.006,
+  "Q99": 5.888,
+  "discrete_all": 0.0
+ }
+}

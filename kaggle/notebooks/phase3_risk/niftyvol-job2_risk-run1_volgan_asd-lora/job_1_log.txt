@@ -1,0 +1,25 @@
+windows (987, 22, 2, 16, 32), device cuda
+/kaggle/working/baselines_src/volatility-surface-simulation/adapted_sequential_diffusion/sequential_diffusion.py:485: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.encoder = nn.TransformerEncoder(encoder_layer, depth)
+loaded base model results/spy/asd/asd_base.pt
+/usr/local/lib/python3.13/dist-packages/torch/nn/modules/transformer.py:431: UserWarning: Support for mismatched src_key_padding_mask and mask is deprecated. Use same type for both instead.
+  src_key_padding_mask = F._canonical_mask(
+ft 1: reward -0.6948 kl 0.0006 (9.2 min)
+ft 5: reward -0.5293 kl 0.3720 (45.6 min)
+ft 10: reward -0.4536 kl 0.3473 (91.2 min)
+ft 15: reward -0.3913 kl 0.4066 (135.3 min)
+ft time cap reached after 17 steps
+0 ASD_LoRA {'W1': 0.405, 'SWD': 0.548, 'MMD': 0.005, 'Q99': 6.088, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+1 ASD_LoRA {'W1': 0.392, 'SWD': 0.54, 'MMD': 0.004, 'Q99': 6.723, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+2 ASD_LoRA {'W1': 0.409, 'SWD': 0.549, 'MMD': 0.005, 'Q99': 7.261, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+3 ASD_LoRA {'W1': 0.4, 'SWD': 0.543, 'MMD': 0.004, 'Q99': 6.465, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+4 ASD_LoRA {'W1': 0.421, 'SWD': 0.559, 'MMD': 0.004, 'Q99': 7.326, 'bajalica_all': 0.0, 'discrete_all': 0.0}
+{
+ "ASD_LoRA": {
+  "W1": 0.405,
+  "SWD": 0.548,
+  "MMD": 0.005,
+  "Q99": 6.772,
+  "discrete_all": 0.0
+ }
+}

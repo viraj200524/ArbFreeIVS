@@ -149,7 +149,8 @@ for sd in range(a.seeds):
         res[name].append(r)
         print(sd, name, {k: round(v, 3) for k, v in r.items() if k in ("W1", "SWD", "MMD", "Q99", "discrete_all", "bajalica_all")}, flush=True)
         if sd == 0:
-            np.savez_compressed(out / f"samples_{name}.npz", iv=g[:2000])
+            keep = np.random.default_rng(0).permutation(len(g))[:2000]    # samples are day-major: subsample at random
+            np.savez_compressed(out / f"samples_{name}.npz", iv=g[keep])
 agg = {n: {k: [float(np.mean([r[k] for r in rs])), float(np.std([r[k] for r in rs]))] for k in rs[0]} for n, rs in res.items()}
 agg["minutes"] = (time.time() - t0) / 60
 json.dump(agg, open(out / "metrics.json", "w"), indent=1)

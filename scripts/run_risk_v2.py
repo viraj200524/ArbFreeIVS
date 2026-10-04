@@ -1,13 +1,20 @@
 """Phase 3 (WS5): one-day-ahead risk of NIFTY option books with the exact latent generator, plus formal tests.
 
-New method, merged with the Phase 1 methods on the same 554 out-of-sample days (results/risk/risk_all.npz):
+New methods, merged with the Phase 1 methods on the same 554 out-of-sample days (results/risk/risk_all.npz):
   exact_LFM        conditional flow matching on (return, z_{t+1} - z_t), where z is the latent of the frozen
                    exact VAE (eSSVI x 2 decoder, results/generation_v2/ExactLFM_ESSVIx2_z6_complete_fm512.pt),
                    conditioned on (z_t, ret, rv5, rv22, VIX). Every scenario decodes to an exactly
                    arbitrage-free surface; the book is marked against the decoded surface of day t.
-  exact_LFM_resid  same scenarios with the day-t calibration residual kept (sticky residual).
-Generator, condition-noise selection (CRPS on the last 20% of the training period), books, P&L and VaR / ES
-definitions are those of scripts/run_risk.py, so the comparison with Phase 1 is like for like.
+  essvi_theta_CFM  the same generator on the calibrated eSSVI x 2 parameter path (the analogue of Phase 1's
+                   MRS-J theta_CFM); every scenario is again exactly arbitrage-free.
+  *_resid          same scenarios with the day-t calibration residual kept (sticky residual).
+Generator, books, P&L and VaR / ES definitions are those of scripts/run_risk.py. Condition noise is selected on
+the validation window (last 20% of the training period) by CRPS of the decoded next-day surface (vol pts) plus
+the next-day return (%), not by CRPS in arbitrary latent units as in Phase 1: a first run with the latent
+criterion picked the largest noise and over-dispersed the calendar-spread book (results/risk_v2/run1_latent_crps/).
+The VAE latent path is also a weaker risk state than the calibrated path: decoding the realised daily latent
+moves gives a 3M-1M calendar P&L with s.d. 33 vs 20 in the market (corr 0.29); the calibrated eSSVI x 2 path
+gives s.d. 24 (corr 0.54), MRS-J 22 (corr 0.24).
 
 Merge adds, per book and level: Kupiec and Christoffersen tests, quantile loss, the joint VaR / ES FZ0 loss
 (Fissler-Ziegel; Patton, Ziegel & Chen 2019), Diebold-Mariano tests of FZ0 against every other method
@@ -43,7 +50,7 @@ from niftyvol.models import RDT  # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument("--n_scen", type=int, default=1000)
 ap.add_argument("--cfm_steps", type=int, default=6000)
-ap.add_argument("--noise_grid", default="0,0.25,0.5,1.0")
+ap.add_argument("--noise_grid", default="0,0.1,0.25,0.5,1.0")
 ap.add_argument("--vae", default="results/generation_v2/ExactLFM_ESSVIx2_z6_complete_fm512.pt")
 ap.add_argument("--calib", default="results/calibration/calib_NIFTY_ESSVIx2_g3e-05.npz")
 ap.add_argument("--mix", type=int, default=2)
@@ -62,7 +69,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 dev = "cuda" if torch.cuda.is_available() else "cpu"
 SPLIT = np.datetime64("2024-07-01")
 ALPHAS = (0.99, 0.975)
-NEW = ("exact_LFM", "exact_LFM_resid")
+NEW = ("exact_LFM", "exact_LFM_resid", "essvi_theta_CFM", "essvi_theta_CFM_resid")
 t_start = time.time()
 
 
@@ -156,7 +163,7 @@ def var_es(d):
     return out
 
 
-# ------------------------------------------------------------------ exact VAE latents of every day
+# ------------------------------------------------------------------ exact state variables of every day
 def load_vae():
     blob = torch.load(ROOT / a.vae, map_location=dev, weights_only=False)
     base = ESSVI(tau)
@@ -169,10 +176,17 @@ def load_vae():
     return vae.eval(), np.asarray(blob["y_stats"]["mu"]), np.asarray(blob["y_stats"]["sd"])
 
 
-def decode(z):
+def decode(kind, x):
+    """Exact surfaces from latents (kind 'latent', VAE decoder) or eSSVI-mixture parameters (kind 'theta')."""
+    out = []
     with torch.no_grad():
-        zt = torch.as_tensor(z, dtype=torch.float32, device=dev)
-        return np.concatenate([vae.decode_iv(zt[i:i + 2000]).cpu().numpy() for i in range(0, len(zt), 2000)])
+        for i in range(0, len(x), 2000):
+            if kind == "latent":
+                out.append(vae.decode_iv(torch.as_tensor(x[i:i + 2000], dtype=torch.float32, device=dev)).cpu().numpy())
+            else:
+                u = torch.as_tensor(x[i:i + 2000], dtype=RDT, device=dev)
+                out.append(vae.decoder.surface_iv(u, vae.k).cpu().numpy())
+    return np.concatenate(out)
 
 
 if not a.merge:                                                           # the merge needs no model
@@ -180,24 +194,34 @@ if not a.merge:                                                           # the 
     with torch.no_grad():
         yn = torch.as_tensor(((iv_m - ymu) / ysd).reshape(len(dates), -1), dtype=torch.float32, device=dev)
         Z = vae.encode(yn)[0].double().cpu().numpy()                      # (days, latent)
-    base_all = decode(Z)                                                  # exact model surface of every day
-    rmse = float(np.sqrt(np.nanmean((base_all - iv_mkt) ** 2)) * 100)
-    log(f"days {len(dates)}, train pairs {len(tr)} (fit {len(tr_fit)}, val {len(tr_val)}), test pairs {len(te)}; "
-        f"exact-VAE reconstruction RMSE (all days) {rmse:.3f} vol pts")
-
-    Zz = Standardiser(torch.as_tensor(Z[tr], dtype=torch.float32))
+    STATE = {"latent": Z, "theta": np.asarray(cal["U"], np.float64)}     # theta: calibrated eSSVI x 2 parameters
+    BASE = {k: decode(k, v) for k, v in STATE.items()}                     # exact model surface of every day
+    for k in STATE:
+        log(f"{k}: dim {STATE[k].shape[1]}, model-surface RMSE vs market (all days) "
+            f"{np.sqrt(np.nanmean((BASE[k] - iv_mkt) ** 2)) * 100:.3f} vol pts")
+    log(f"days {len(dates)}, train pairs {len(tr)} (fit {len(tr_fit)}, val {len(tr_val)}), test pairs {len(te)}")
     Fz = Standardiser(torch.as_tensor(F[tr], dtype=torch.float32))
-    dZz = Standardiser(torch.as_tensor(Z[tr + 1] - Z[tr], dtype=torch.float32))
+    Sz = {k: Standardiser(torch.as_tensor(v[tr], dtype=torch.float32)) for k, v in STATE.items()}
+    dSz = {k: Standardiser(torch.as_tensor(v[tr + 1] - v[tr], dtype=torch.float32)) for k, v in STATE.items()}
 
 
-def cond(idx):
-    return torch.cat([Zz.fwd(torch.as_tensor(Z[idx], dtype=torch.float32)),
+def cond(kind, idx):
+    return torch.cat([Sz[kind].fwd(torch.as_tensor(STATE[kind][idx], dtype=torch.float32)),
                       Fz.fwd(torch.as_tensor(F[idx], dtype=torch.float32))], 1)
 
 
-def target(idx):
+def target(kind, idx):
     r = torch.as_tensor(F[idx + 1, :1] / RET_SCALE, dtype=torch.float32)
-    return torch.cat([r, dZz.fwd(torch.as_tensor(Z[idx + 1] - Z[idx], dtype=torch.float32))], 1)
+    d = STATE[kind][idx + 1] - STATE[kind][idx]
+    return torch.cat([r, dSz[kind].fwd(torch.as_tensor(d, dtype=torch.float32))], 1)
+
+
+def scenarios(kind, gen, idx, ns):
+    """(returns (len(idx)*ns,), exact next-day surfaces (len(idx)*ns, S, K)) for the days idx."""
+    with torch.no_grad():
+        xs = gen.sample(len(idx) * ns, c=cond(kind, idx).to(dev).repeat_interleave(ns, 0), steps=32, device=dev).cpu()
+    x1 = np.repeat(STATE[kind][idx], ns, 0) + dSz[kind].inv(xs[:, 1:]).double().numpy()
+    return xs[:, 0].numpy().astype(np.float64) * RET_SCALE, decode(kind, x1)
 
 
 def train_ccfm(c, x, steps, noise, seed=0):
@@ -225,29 +249,37 @@ def train_ccfm(c, x, steps, noise, seed=0):
     return m.eval()
 
 
-def crps(samples, y):
+def crps_np(samples, y):
+    """Sample CRPS averaged over observations and dimensions: samples (n_obs, n_s, d), y (n_obs, d)."""
     n = samples.shape[1] // 2
-    t1 = (samples - y[:, None]).abs().mean(1)
-    t2 = (samples[:, :n] - samples[:, n:2 * n]).abs().mean(1)
-    return (t1 - 0.5 * t2).mean().item()
+    t1 = np.abs(samples - y[:, None]).mean(1)
+    t2 = np.abs(samples[:, :n] - samples[:, n:2 * n]).mean(1)
+    return float(np.nanmean(t1 - 0.5 * t2))
 
 
 def select_noise():
-    cf, xf = cond(tr_fit), target(tr_fit)
-    cv, xv = cond(tr_val).to(dev), target(tr_val).to(dev)
-    scores = {}
-    for s in [float(v) for v in a.noise_grid.split(",")]:
-        m = train_ccfm(cf, xf, a.cfm_steps, s)
-        ns = 200
-        with torch.no_grad():
-            xs = m.sample(len(tr_val) * ns, c=cv.repeat_interleave(ns, 0), steps=32, device=dev).view(len(tr_val), ns, -1)
-        q = torch.quantile(xs[:, :, 0], torch.tensor([0.01, 0.99], device=dev), dim=1)
-        scores[s] = dict(crps=crps(xs, xv), crps_return=crps(xs[:, :, :1], xv[:, :1]),
-                         return_98_band_coverage=((xv[:, 0] >= q[0]) & (xv[:, 0] <= q[1])).float().mean().item(),
-                         mean_sample_sd=xs.std(1).mean().item())
-        log("noise", s, scores[s])
-    best = min(scores, key=lambda s: scores[s]["crps"])
-    res = {"exact": dict(best=best, scores={str(k): v for k, v in scores.items()})}
+    """Condition noise per state variable, chosen on the validation window by CRPS of what the books consume:
+    the next-day surface (vol points, all nodes) plus the next-day return (%). Latent units are arbitrary, so
+    a latent-space CRPS (the Phase 1 criterion) cannot see over-dispersed decoded surfaces."""
+    res, ns = {}, 100
+    y_iv = iv_mkt[tr_val + 1].reshape(len(tr_val), -1) * 100
+    y_r = F[tr_val + 1, :1] * 100
+    for kind in STATE:
+        cf, xf = cond(kind, tr_fit), target(kind, tr_fit)
+        scores = {}
+        for s in [float(v) for v in a.noise_grid.split(",")]:
+            m = train_ccfm(cf, xf, a.cfm_steps, s)
+            r, iv = scenarios(kind, m, tr_val, ns)
+            iv = iv.reshape(len(tr_val), ns, -1) * 100
+            r = r.reshape(len(tr_val), ns, 1) * 100
+            q = np.quantile(r[:, :, 0], [0.01, 0.99], axis=1)
+            scores[s] = dict(crps_surface_volpts=crps_np(iv, y_iv), crps_return_pct=crps_np(r, y_r),
+                             return_98_band_coverage=float(np.mean((y_r[:, 0] >= q[0]) & (y_r[:, 0] <= q[1]))),
+                             surface_sample_sd_volpts=float(np.nanmean(iv.std(1))))
+            scores[s]["score"] = scores[s]["crps_surface_volpts"] + scores[s]["crps_return_pct"]
+            log(kind, "noise", s, {k_: round(v_, 4) for k_, v_ in scores[s].items()})
+        best = min(scores, key=lambda s_: scores[s_]["score"])
+        res[kind] = dict(best=best, scores={str(k_): v_ for k_, v_ in scores.items()})
     json.dump(res, open(OUT / "risk_sigma.json", "w"), indent=1)
     return res
 
@@ -256,33 +288,31 @@ def run_part():
     f_sig = OUT / "risk_sigma.json"
     while a.wait and not f_sig.exists():
         time.sleep(20)
-    sig = json.load(open(f_sig))["exact"]["best"]
-    gen = train_ccfm(cond(tr), target(tr), a.cfm_steps, sig)
-    log(f"trained exact-latent CFM with condition noise {sig}")
+    sig = json.load(open(f_sig))
+    gens = {}
+    for kind in STATE:
+        gens[kind] = train_ccfm(cond(kind, tr), target(kind, tr), a.cfm_steps, sig[kind]["best"])
+        log(f"trained {kind} CFM with condition noise {sig[kind]['best']}")
     days = te[a.part::a.nparts]
-    nB = len(BOOKS)
-    VE = np.full((len(days), nB, len(NEW), 2 * len(ALPHAS)), np.nan)
-    VALID = np.full((len(days), 2), np.nan)
+    VE = np.full((len(days), len(BOOKS), len(NEW), 2 * len(ALPHAS)), np.nan)
+    VALID = np.full((len(days), len(NEW)), np.nan)
     ns = a.n_scen
     for b0 in range(0, len(days), a.day_batch):
         batch = days[b0:b0 + a.day_batch]
-        with torch.no_grad():
-            xs = gen.sample(len(batch) * ns, c=cond(batch).to(dev).repeat_interleave(ns, 0), steps=32, device=dev).cpu()
-        z1 = np.repeat(Z[batch], ns, 0) + dZz.inv(xs[:, 1:]).double().numpy()
-        iv_all = decode(z1)
+        out = {kind: scenarios(kind, gens[kind], batch, ns) for kind in STATE}
         for jb, t in enumerate(batch):
             n = b0 + jb
             sl = slice(jb * ns, (jb + 1) * ns)
-            ret = xs[sl, 0].numpy().astype(np.float64) * RET_SCALE
-            iv_ex = iv_all[sl]
-            iv_rs = iv_m[t][None] + (iv_ex - base_all[t][None])
-            VALID[n] = [arbitrage.check(iv_ex, tenor_days, x_grid)["all"].mean(),
-                        arbitrage.check(iv_rs, tenor_days, x_grid)["all"].mean()]
-            for ib, book in enumerate(BOOKS.values()):
-                VE[n, ib, 0] = var_es(pnl(book, t, iv_ex, ret, base=base_all[t]))
-                VE[n, ib, 1] = var_es(pnl(book, t, iv_rs, ret))
-        log(f"part {a.part}: {min(b0 + a.day_batch, len(days))}/{len(days)} days; valid exact "
-            f"{np.nanmean(VALID[:b0 + len(batch), 0]):.4f} resid {np.nanmean(VALID[:b0 + len(batch), 1]):.4f}")
+            for ik, kind in enumerate(STATE):                              # NEW order: kind, kind_resid
+                ret, iv_ex = out[kind][0][sl], out[kind][1][sl]
+                iv_rs = iv_m[t][None] + (iv_ex - BASE[kind][t][None])
+                VALID[n, 2 * ik] = arbitrage.check(iv_ex, tenor_days, x_grid)["all"].mean()
+                VALID[n, 2 * ik + 1] = arbitrage.check(iv_rs, tenor_days, x_grid)["all"].mean()
+                for ib, book in enumerate(BOOKS.values()):
+                    VE[n, ib, 2 * ik] = var_es(pnl(book, t, iv_ex, ret, base=BASE[kind][t]))
+                    VE[n, ib, 2 * ik + 1] = var_es(pnl(book, t, iv_rs, ret))
+        log(f"part {a.part}: {min(b0 + a.day_batch, len(days))}/{len(days)} days; valid "
+            + " ".join(f"{m} {np.nanmean(VALID[:b0 + len(batch), i]):.4f}" for i, m in enumerate(NEW)))
     np.savez_compressed(OUT / f"risk_part_{a.part}.npz", days=days, VE=VE, VALID=VALID)
 
 
@@ -376,8 +406,7 @@ def merge():
     VE = np.concatenate([old["VE"], VEn], 2)
     REAL = old["REAL"]
     methods = list(old_methods) + list(NEW)
-    out = {"n_test_days": int(len(days)), "valid_rate_exact": float(np.nanmean(VALID[:, 0])),
-           "valid_rate_exact_resid": float(np.nanmean(VALID[:, 1])),
+    out = {"n_test_days": int(len(days)), "valid_rate": {m: float(np.nanmean(VALID[:, i])) for i, m in enumerate(NEW)},
            "valid_rate_phase1": {"theta": float(np.nanmean(old["VALID"][:, 0])), "grid": float(np.nanmean(old["VALID"][:, 1])),
                                  "theta_resid": float(np.nanmean(old["VALID"][:, 2]))},
            "noise_selection": json.load(open(OUT / "risk_sigma.json")), "books": {}}
@@ -402,8 +431,8 @@ def merge():
             r_al["n_common"] = int(common.sum())
             r_al["dm_fz0_vs_exact_LFM"] = {m: dm_test(Lfz["exact_LFM"][1][common], Lfz[m][1][common])
                                            for m in methods if m != "exact_LFM"}
-            r_al["dm_fz0_vs_exact_LFM_resid"] = {m: dm_test(Lfz["exact_LFM_resid"][1][common], Lfz[m][1][common])
-                                                 for m in methods if m != "exact_LFM_resid"}
+            for ref in NEW[1:]:
+                r_al[f"dm_fz0_vs_{ref}"] = {m: dm_test(Lfz[ref][1][common], Lfz[m][1][common]) for m in methods if m != ref}
             r_al["mcs_fz0_90"] = mcs(np.stack([Lfz[m][1][common] for m in methods], 1), methods)
             out["books"][b][str(al)] = r_al
         r99 = out["books"][b]["0.99"]["methods"]

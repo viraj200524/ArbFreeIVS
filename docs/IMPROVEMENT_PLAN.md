@@ -351,6 +351,22 @@ VolGAN OOM: their TrainLoopNoVal keeps per-batch GPU views of whole tensors (~15
 transitions at once) — chunked at 256 (their option; identical gradients). Queued: ablations M ∈ {1, 3},
 z ∈ {4, 6, 8} on both markets.
 
+**All four official SPY baselines complete.** VolGAN raw W1 0.303 / SWD 0.382 / term 0.88 (re-weighted
+0.624 / 0.592); ASD + LoRA (17 updates in the 150-min cap, effective batch 16; their reference 200 × 32) W1 0.405
+/ SWD 0.548 — the penalty halves (reward −0.69 → −0.39) but every sample still violates butterfly; 0% valid for
+every baseline. VolGAN's saved sample file was the first 2,000 of a day-major array (2020–21 only) and is
+excluded from the reference evaluation; `run_volgan.py` now saves a random subset.
+
+**Phase 3 risk, run 1 (VAE latent state; noise chosen by latent CRPS → 1.0):** 99% VaR exceedances straddle
+1.08% (Kupiec p 0.85), risk reversal 1.44% (0.33), tail-put 1.62% (0.18) — pass; **calendar 3M/1M 0.00%
+(p 0.001) — fails by over-coverage** (mean VaR 155 vs realised 1% quantile −56; MRS-J failed by under-coverage,
+3.8%). Diagnosis: decoding the realised daily latent moves gives a calendar P&L with s.d. 33 vs 20 in the market
+(corr 0.29) — the VAE's 0.6-vol-pt reconstruction error wanders day to day and the 3M−1M spread amplifies it;
+the calibrated eSSVI × 2 path gives s.d. 24 (corr 0.54), MRS-J 22 (corr 0.24). The latent-CRPS selection also
+chose the edge of the noise grid. Run 2 (queued): adds an eSSVI × 2 parameter-space generator (exact, the
+analogue of MRS-J θ-CFM) and selects noise by decoded-surface + return CRPS; run 1 archived in
+`results/risk_v2/run1_latent_crps/`.
+
 ## Sources
 
 * Bajalica, Brooks, Ben Tahar, Liu — Latent Flow Matching for Arbitrage-Aware IVS Generation, [arXiv:2608.00616](https://arxiv.org/abs/2608.00616); code [DusBaja/ivs_path_generation](https://github.com/DusBaja/ivs_path_generation)
