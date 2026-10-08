@@ -1,0 +1,75 @@
+\documentclass[preprint,12pt]{elsarticle}
+\input{preamble}
+\biboptions{numbers,sort&compress}
+\journal{Journal of Computational Science}
+\date{}
+
+\begin{document}
+\begin{frontmatter}
+
+\title{Constraint-Aware Generative Modelling of Implied Volatility Surfaces: A Computational Survey and Reproducible Evaluation Framework}
+
+\author[inst1]{Kavya Rambhia\corref{cor1}\fnref{orcid-kavya}}
+\ead{knrambhia_b23@ce.vjti.ac.in}
+\author[inst1]{Mihir Katakdhond\fnref{orcid-mihir}}
+\ead{mnkatakdhond_b23@ce.vjti.ac.in}
+\author[inst1]{Swayam Shah\fnref{orcid-swayam}}
+\ead{skshah_b23@ce.vjti.ac.in}
+\author[inst1]{Viraj Vora\fnref{orcid-viraj}}
+\ead{vrvorra_b23@ce.vjti.ac.in}
+\author[inst1]{Sandeep Shingade\fnref{orcid-sandeep}}
+\ead{stshingade@it.vjti.ac.in}
+
+\cortext[cor1]{Corresponding author.}
+\fntext[orcid-kavya]{ORCID: \href{https://orcid.org/0009-0007-9049-9827}{0009-0007-9049-9827}.}
+\fntext[orcid-mihir]{ORCID: \href{https://orcid.org/0009-0009-0818-0353}{0009-0009-0818-0353}.}
+\fntext[orcid-swayam]{ORCID: \href{https://orcid.org/0009-0005-8092-547X}{0009-0005-8092-547X}.}
+\fntext[orcid-viraj]{ORCID: \href{https://orcid.org/0009-0005-3855-0686}{0009-0005-3855-0686}.}
+\fntext[orcid-sandeep]{ORCID: \href{https://orcid.org/0000-0001-9625-6948}{0000-0001-9625-6948}.}
+
+\affiliation[inst1]{organization={Department of Computer Engineering and Information Technology, Veermata Jijabai Technological Institute (VJTI)},
+            city={Mumbai},
+            state={Maharashtra},
+            country={India}}
+
+\begin{abstract}
+Generative models can fill gaps in an implied volatility surface, predict future surfaces, and create market scenarios. These outputs are useful only if they also respect no-arbitrage conditions. Existing studies are hard to compare because they address different tasks, use different data and surface representations, and apply financial constraints at different stages. This survey organises the literature using five computational dimensions. It separates four main ways to enforce constraints: soft penalties, repair after generation, constrained network designs, and structural parameterisations with admissible pricing models. We compare how these choices affect fit, calibration, sampling speed, numerical checks, and reproducibility. The evidence does not support a simple trade-off between flexibility and validity. A method may shift cost or error from training to calibration, pricing, interpolation, repair, or final testing. We therefore propose an evaluation workflow that reports statistical accuracy, structural validity, and downstream decision performance separately. We close with research priorities for common benchmarks, faster calibration, controllable tail behaviour, hybrid methods, consistent market dynamics, and verifiable scenario generation.
+\end{abstract}
+
+\begin{keyword}
+arbitrage constraints \sep computational finance \sep generative modelling \sep implied volatility surface \sep option pricing \sep risk management \sep scientific machine learning
+\end{keyword}
+
+\end{frontmatter}
+
+\input{sections/01_introduction}
+\input{sections/02_methodology}
+\input{sections/03_foundations}
+\input{sections/04_taxonomy}
+\input{sections/05_constraints}
+\input{sections/06_computational_comparison}
+\input{sections/07_evaluation}
+\input{sections/08_model_selection}
+\input{sections/09_limitations}
+\input{sections/10_future_work}
+\input{sections/11_conclusion}
+
+\section*{CRediT authorship contribution statement}
+\textbf{Kavya Rambhia:} Conceptualization, Investigation, Methodology, Writing -- original draft.
+\textbf{Mihir Katakdhond:} Methodology, Software, Validation.
+\textbf{Swayam Shah:} Investigation, Formal analysis, Visualization, Writing -- review and editing.
+\textbf{Viraj Vora:} Data curation, Resources, Software, Writing -- review and editing.
+\textbf{Sandeep Shingade:} Project administration, Supervision, Validation, Writing -- review and editing.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Acknowledgments}
+The authors thank the Department of Computer Engineering and Information Technology at VJTI for its academic support.
+
+\section*{Data availability}
+No new market data were generated for this study. The analysis is based on the publications cited in the reference list.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+\end{document}

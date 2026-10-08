@@ -1,0 +1,21 @@
+\begin{figure*}[t]
+\centering
+\resizebox{0.94\textwidth}{!}{%
+\begin{tikzpicture}[node distance=8mm,font=\footnotesize]
+  \node[data] (audit) {Raw/clean\\data audit};
+  \node[process,right=of audit] (matched) {Matched split, grid,\\conditioning, tolerance};
+  \node[method,right=of matched] (models) {Grid and structural\\generators};
+  \node[decision,right=of models] (cal) {Calibration\\stable?};
+  \node[process,right=of cal] (metrics) {Validity, fidelity,\\tails, dynamics, cost};
+  \node[process,right=of metrics] (down) {VaR/ES and\\hedging tests};
+  \draw[arrow] (audit)--(matched);\draw[arrow](matched)--(models);\draw[arrow](models)--(cal);
+  \draw[arrow] (cal)--node[above,font=\scriptsize]{yes}(metrics);\draw[arrow](metrics)--(down);
+  \node[repair,below=11mm of cal,align=center,inner sep=5pt] (fallback) {Fallback: SVI/SSVI,\\smaller domain, or replication};
+  \draw[arrow,SurveyOrange] (cal)--node[right,font=\scriptsize]{no}(fallback);
+  \draw[arrow,SurveyOrange] (fallback.west) -| (matched.south);
+  \draw[SurveyGray,dashed] ($(matched.south west)+(-0.2,-2.0)$) -- ($(down.south east)+(0.2,-2.0)$);
+  \node[SurveyGray,anchor=west,font=\scriptsize] at ($(matched.south west)+(-0.2,-2.25)$) {Project gate: do not train a novel density model on unstable parameters.};
+\end{tikzpicture}}
+\caption{Reproducible benchmark and project decision gate. If calibration is unstable, the workflow returns to a simpler representation before generative modelling.}
+\label{fig:evaluation-gate}
+\end{figure*}

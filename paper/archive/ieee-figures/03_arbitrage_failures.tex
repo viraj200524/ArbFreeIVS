@@ -1,0 +1,31 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[at={(0,0)},anchor=south west,width=0.31\textwidth,height=4.4cm,
+  title={\textbf{(a) Call-price convexity}},title style={font=\scriptsize},
+  xlabel={strike $K$},ylabel={$C(K,T)$},tick label style={font=\scriptsize},label style={font=\scriptsize},
+  xmin=80,xmax=130,ymin=0,ymax=26,grid=major,legend style={font=\tiny,draw=none,at={(0.98,0.98)},anchor=north east}]
+  \addplot[SurveyTeal,very thick,smooth] coordinates {(80,24)(90,17)(100,11)(110,6.5)(120,3.3)(130,1.5)};
+  \addlegendentry{valid}
+  \addplot[SurveyOrange,very thick,dashed,smooth] coordinates {(80,24)(90,17)(100,11)(110,4.1)(120,3.3)(130,1.5)};
+  \addlegendentry{local dip}
+\end{axis}
+\begin{axis}[at={(0.335\textwidth,0)},anchor=south west,width=0.31\textwidth,height=4.4cm,
+  title={\textbf{(b) Implied density}},title style={font=\scriptsize},
+  xlabel={strike $K$},ylabel={$\partial_{KK}C$},tick label style={font=\scriptsize},label style={font=\scriptsize},
+  xmin=80,xmax=130,ymin=-0.12,ymax=0.28,grid=major]
+  \addplot[SurveyTeal,very thick,smooth] coordinates {(80,0.02)(90,0.10)(100,0.23)(110,0.18)(120,0.07)(130,0.02)};
+  \addplot[SurveyOrange,very thick,dashed,smooth] coordinates {(80,0.02)(90,0.10)(100,0.22)(108,-0.09)(114,0.25)(120,0.07)(130,0.02)};
+  \draw[densely dotted] (axis cs:80,0) -- (axis cs:130,0);
+\end{axis}
+\begin{axis}[at={(0.67\textwidth,0)},anchor=south west,width=0.31\textwidth,height=4.4cm,
+  title={\textbf{(c) Calendar monotonicity}},title style={font=\scriptsize},
+  xlabel={maturity $T$},ylabel={$w(k,T)$},tick label style={font=\scriptsize},label style={font=\scriptsize},
+  xmin=0,xmax=2.1,ymin=0,ymax=0.15,grid=major]
+  \addplot[SurveyTeal,very thick] coordinates {(0.1,0.012)(0.25,0.025)(0.5,0.045)(1,0.075)(2,0.125)};
+  \addplot[SurveyOrange,very thick,dashed] coordinates {(0.1,0.012)(0.25,0.031)(0.5,0.051)(1,0.043)(2,0.125)};
+\end{axis}
+\end{tikzpicture}
+\caption{Three views of static failure. A local concavity in calls (a) creates a negative region in the density proxy (b); a fall in total variance with maturity (c) fails the stated calendar test. Curves are schematic, not market estimates.}
+\label{fig:arbitrage-failures}
+\end{figure*}

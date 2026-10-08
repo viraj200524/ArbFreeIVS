@@ -1,0 +1,28 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=0.92cm,y=1cm,font=\scriptsize]
+  \draw[SurveyGray,very thick,-{Latex[length=2mm]}] (0,0) -- (16.4,0);
+  \foreach \x/\year/\label/\up in {
+    0.5/1978/{State prices}/1,
+    2.6/1993/{Stochastic vol.}/0,
+    4.7/2009/{Constrained smoothing}/1,
+    6.8/2014/{Arbitrage-restricted SVI}/0,
+    8.9/2020/{Neural penalties}/1,
+    11.0/2023/{Structural VAE}/0,
+    13.1/2025/{GANs, diffusion, control}/1,
+    15.2/2026/{Latent flows, operators}/0}
+  {
+    \fill[SurveyBlue] (\x,0) circle (2.2pt);
+    \node[font=\bfseries\scriptsize,anchor=south] at (\x,0.12) {\year};
+    \ifnum\up=1
+      \draw[SurveyGray] (\x,0.08) -- (\x,0.78);
+      \node[align=center,anchor=south,text width=2.05cm] at (\x,0.82) {\label};
+    \else
+      \draw[SurveyGray] (\x,-0.08) -- (\x,-0.7);
+      \node[align=center,anchor=north,text width=2.05cm] at (\x,-0.74) {\label};
+    \fi
+  }
+\end{tikzpicture}
+\caption{Five decades of IVS modelling. The programmes overlap: classical parameterizations, constrained learning, grid generators, and structural models remain active because they solve different parts of the problem.}
+\label{fig:timeline}
+\end{figure*}

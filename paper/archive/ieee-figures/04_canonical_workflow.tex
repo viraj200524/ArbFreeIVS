@@ -1,0 +1,24 @@
+\begin{figure*}[t]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[node distance=8mm and 7mm,font=\footnotesize]
+  \node[data] (raw) {Raw quotes\\spot, rates, time};
+  \node[process,right=of raw] (clean) {Clean and\\normalize};
+  \node[process,right=of clean] (repr) {Choose\\representation};
+  \node[method,right=of repr] (learn) {Learn fit, density,\\or dynamics};
+  \node[soft,right=of learn,align=center,inner sep=5pt] (constraint) {Constraint handling\\M1--M4};
+  \node[process,right=of constraint] (decode) {Decode and\\price};
+  \node[decision,right=of decode] (audit) {Audit};
+  \node[process,right=of audit] (decision) {Risk, hedge,\\or forecast};
+  \draw[arrow] (raw) -- (clean);
+  \draw[arrow] (clean) -- (repr);
+  \draw[arrow] (repr) -- (learn);
+  \draw[arrow] (learn) -- (constraint);
+  \draw[arrow] (constraint) -- (decode);
+  \draw[arrow] (decode) -- (audit);
+  \draw[arrow] (audit) -- node[above,font=\scriptsize]{pass} (decision);
+  \draw[arrow,SurveyOrange] (audit.south) -- ++(0,-0.7) -| node[pos=0.25,below,font=\scriptsize]{fail: report, repair, or reject} (constraint.south);
+\end{tikzpicture}}
+\caption{Canonical IVS workflow. Papers differ most in representation, learned object, and constraint handling. The final audit is still required: it checks numerical pricing, interpolation, and implementation even when the model supplies a theorem-level argument.}
+\label{fig:canonical-workflow}
+\end{figure*}

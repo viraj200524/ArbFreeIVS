@@ -1,0 +1,24 @@
+\section{Review Methodology and Scope}
+\label{sec:methodology}
+
+\subsection{Corpus construction}
+
+We began with a core set of papers on arbitrage-aware surface modelling. We then searched their references and papers that cited them under four themes: static-arbitrage conditions, constrained neural fitting, generative IVS models, and dynamic option-market models. We used primary articles and preprints rather than secondary accounts whenever possible. Classical sources were included when newer models depend on their price-shape conditions, parameter restrictions, or numerical pricing results \cite{BreedenLitzenberger1978,Roper2010,FangOosterlee2008,GatheralJacquier2014}.
+
+The search terms followed the language used in the starting papers; they were not fixed by a registered protocol. We combined ``implied volatility surface'' and ``arbitrage'' with terms such as ``neural'', ``generative'', ``variational autoencoder'', ``generative adversarial network'', ``normalising flow'', ``diffusion'', ``neural SDE'', and ``operator''. Citation searches linked recent learning papers to the analytical and numerical results behind their constraints. We stopped adding sources when new papers repeated an existing task, representation, enforcement point, or evaluation practice. Papers that introduced a distinct choice in one of these areas were retained.
+
+A study was included when its inputs, outputs, constrained financial object, and evaluation task could be identified. We excluded pointwise prediction without strike--maturity structure, broad pricing work without surface learning, and secondary accounts when a primary source was available. Equity, foreign-exchange, and digital-asset studies were retained, while market-specific findings remained separate. English-language availability and access to verifiable full text also shaped the final set.
+
+For each learning paper, we recorded its task, market, representation, conditioning data, constraint mechanism, guarantee domain, dataset, metrics, computational evidence, code status, and comparability. Architecture and performance claims were linked to the source that reported them, and analytical conditions were traced to the original result where possible. Unstated runtime, hardware, interpolation, or code details remained unspecified. Apparent disagreements were checked for differences in coordinates, filters, maturities, and tolerances.
+
+\subsection{Evidence labels}
+
+We distinguish theoretical, numerical, empirical, and preprint evidence. Theoretical results are reported with their assumptions and domain; numerical certificates apply to the tested discretisation and tolerance; empirical results retain their data and procedure; and recent preprints are marked as preliminary. Claims were checked against the most direct source available by 28 September 2026, without filling gaps by estimation.
+
+The labels describe the type of support, not its quality. A theorem may have narrow assumptions, while an empirical test can reveal behaviour outside those assumptions. A penalty term records a design choice but does not prove global validity. Conversely, an admissible parameterisation does not show that generated surfaces match the market distribution unless that question is tested.
+
+\subsection{Why headline metrics are not pooled}
+
+Reported values depend on the grid, quote filters, pricing conventions, interpolation, tolerance, market regime, and task. Even the same named distance may use different scales or features. We therefore keep each result with its experimental setting and compare mechanisms, guarantee domains, costs, and evaluation practice rather than pooling headline values.
+
+This is a structured computational survey, not a registered systematic review or meta-analysis. It maps the main design choices but does not claim exhaustive bibliometric coverage. Section~\ref{sec:limitations} discusses that boundary in more detail.

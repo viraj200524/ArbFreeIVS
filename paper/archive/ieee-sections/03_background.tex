@@ -1,0 +1,104 @@
+\section{Financial and Mathematical Background}
+\label{sec:background}
+
+\subsection{Notation and the pricing map}
+
+Let $S_t$ be the spot price at observation time $t$, $T>t$ an expiry, $K>0$ a strike, $D_t(T)$ the discount factor, and $F_t(T)$ the forward. A European call price $C_t(K,T)$ can be expressed through the Black--Scholes map
+\begin{equation}
+  C_t(K,T)=C_{\mathrm{BS}}\!\left(F_t(T),K,T-t,\sigma_t(k,T)\right),
+  \label{eq:bs-inversion}
+\end{equation}
+where $k=\log(K/F_t(T))$ is forward log-moneyness and $\sigma_t(k,T)$ is the implied volatility obtained by numerical inversion. The associated total implied variance is
+\begin{equation}
+  w_t(k,T)=(T-t)\,\sigma_t^2(k,T).
+  \label{eq:total-variance}
+\end{equation}
+Black--Scholes supplies a quotation convention, not a claim that returns are lognormal. A non-flat $\sigma_t(k,T)$ records the market's departure from that benchmark.
+
+The coordinates matter. Conditions that are simple in call-price space become nonlinear differential restrictions on implied variance; tests at fixed strike differ from tests at fixed log-moneyness. A paper should therefore state the transformation, forward and discount curves, and interpolation before claiming compliance.
+
+\begin{table}[t]
+\centering
+\caption{Core notation. The observation time $t$ is suppressed when no ambiguity arises.}
+\label{tab:notation}
+\begin{tabularx}{\columnwidth}{@{}lX@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$S_t, F_t(T)$ & spot and forward for expiry $T$ \\
+$D_t(T)$ & discount factor from $T$ to $t$ \\
+$C_t(K,T)$ & European call price \\
+$k$ & forward log-moneyness $\log(K/F_t(T))$ \\
+$\sigma_t(k,T)$ & Black--Scholes implied volatility \\
+$w_t(k,T)$ & total implied variance $(T-t)\sigma_t^2(k,T)$ \\
+$\theta$ & parameters of a surface or risk-neutral model \\
+$\mathcal{P}(\theta)$ & pricing map from parameters to a surface \\
+$\mathcal{A}$ & set satisfying the stated no-arbitrage tests \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Static arbitrage in price space}
+
+For a fixed maturity and under the usual frictionless assumptions, a call-price curve must satisfy bounds, decrease with strike, and remain convex. In a differentiable idealization,
+\begin{align}
+  D_t(T)\bigl(F_t(T)-K\bigr)^+ &\le C_t(K,T) \le D_t(T)F_t(T), \\
+  -D_t(T) \le \partial_K C_t(K,T) &\le 0, \\
+  \partial_{KK} C_t(K,T) &\ge 0.
+  \label{eq:price-shape}
+\end{align}
+The slope bounds exclude vertical-spread arbitrage. Convexity excludes butterfly arbitrage. Breeden and Litzenberger identify the curvature with the discounted risk-neutral density,
+\begin{equation}
+  \partial_{KK}C_t(K,T)=D_t(T)q_t(K\mid T),
+  \label{eq:breeden-litzenberger}
+\end{equation}
+under regularity assumptions \cite{BreedenLitzenberger1978}. A negative second derivative is therefore more than an unattractive bend: it implies a negative density in this representation.
+
+Across maturities, later option values cannot be chosen independently of earlier ones. In forward-normalized coordinates and under the relevant rate/dividend assumptions, calendar-spread validity is commonly checked through non-decreasing total variance,
+\begin{equation}
+  \partial_T w_t(k,T)\ge 0.
+  \label{eq:calendar}
+\end{equation}
+The exact statement depends on coordinates and boundary behavior, which is why Roper's continuous conditions and price-domain results remain important references \cite{Roper2010,CarrMadan2005,DavisHobson2007}. A finite grid only approximates these conditions. Coarse differences can miss a narrow violation, while noisy quotes can create one that disappears inside the bid--ask spread.
+
+The three local failure modes in Fig.~\ref{fig:arbitrage-failures} summarize how these inequalities appear in diagnostics: the wrong strike slope, negative strike curvature, or a term structure that runs backward in total variance.
+
+\input{figures/03_arbitrage_failures}
+
+For twice-differentiable total variance $w(k)$ at one expiry, the familiar SVI butterfly diagnostic can be written
+\begin{equation}
+\begin{split}
+g(k)={}&\left(1-\frac{k w'(k)}{2w(k)}\right)^2
+-\frac{w'(k)^2}{4}\left(\frac{1}{w(k)}+\frac{1}{4}\right)\\
+&+\frac{w''(k)}{2}.
+\end{split}
+\label{eq:svi-butterfly}
+\end{equation}
+Together with appropriate tail conditions, $g(k)\ge 0$ rules out butterfly arbitrage for the parameterized smile \cite{GatheralJacquier2014,Lee2004}. The formula also shows why a small pointwise volatility error can become a large validity error: differentiation amplifies local roughness.
+
+\subsection{Static validity is not dynamic consistency}
+
+A sequence of individually valid snapshots need not define an arbitrage-consistent stochastic evolution. Once option prices are modelled dynamically, discounted prices must also satisfy martingale and compatibility restrictions. Neural-SDE market models address this stronger question by constraining the dynamics of a low-dimensional option-price representation \cite{CohenReisingerWang2023}. This survey keeps the two levels separate:
+\begin{itemize}
+  \item \emph{static validity} asks whether one cross-section supports a static arbitrage;
+  \item \emph{dynamic consistency} asks whether the time evolution can coexist with an equivalent martingale measure and the traded underlying.
+\end{itemize}
+Most generative IVS papers test only the first. A forecasting model can pass every cross-sectional test and still generate implausible increments, correlations, or path-dependent hedging behavior.
+
+\subsection{How structural pricing supplies a guarantee}
+
+Suppose a parameter vector $\theta$ defines a risk-neutral model under which the discounted asset is a martingale, and call prices are computed as
+\begin{equation}
+  C_t(K,T;\theta)=D_t(T)\,\mathbb{E}^{\mathbb{Q}_{\theta}}
+  \left[(S_T-K)^+\mid\mathcal{F}_t\right].
+  \label{eq:structural-price}
+\end{equation}
+Then the payoff ordering and convexity transfer to prices. A generator whose outputs remain inside an admissible parameter set $\Theta$ is arbitrage-free within that model domain, subject to numerical pricing and inversion error. This is the logic behind parameter-space generation in ArbFreeIV-VAE \cite{NingEtAl2023}.
+
+The qualification is essential. The theorem does not say the model can fit every market surface, that calibration identifies a unique $\theta$, or that a truncated Fourier pricer cannot create small numerical violations. The COS method offers rapid Fourier pricing for many models \cite{FangOosterlee2008}, but truncation range, expansion order, and short maturities still require convergence checks. Structural validity trades an unconstrained output space for the smaller image $\mathcal{P}(\Theta)$.
+
+\subsection{Representative model families}
+
+Classical construction spans several levels of structure. Constrained splines and SVI/SSVI parameterizations work directly with a price or variance surface \cite{Fengler2009,GatheralJacquier2014,GuoEtAl2016}. Local volatility uses a surface-consistent diffusion, while Heston introduces a small set of interpretable stochastic-variance parameters \cite{Dupire1994,Heston1993}. Jump models improve short-dated smiles; rough-volatility models reproduce observed short-time scaling but make calibration heavier \cite{BayerFrizGatheral2016,ElEuchRosenbaum2019}. Signature-based families are more expressive and retain tractable pricing structure, at the cost of a larger and potentially weakly identified parameter space \cite{CuchieroEtAl2023,CuchieroEtAl2025,AbiJaberGerard2025}.
+
+These families are not interchangeable backbones. A generative model trained on five Heston parameters learns a different support from one trained on a flexible jump or signature representation. The downstream surface can be valid in both cases while only one lies within quoted bid--ask spreads.

@@ -1,0 +1,29 @@
+\documentclass[tikz,border=6pt]{standalone}
+\input{../figure_preamble}
+\begin{document}
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[label,text=SurveyNavy,font=\sffamily\bfseries] (h0) {Family};
+  \node[label,text=SurveyNavy,font=\sffamily\bfseries,right=13mm of h0] (h1) {Representation};
+  \node[label,text=SurveyNavy,font=\sffamily\bfseries,right=20mm of h1] (h2) {Learned map};
+  \node[label,text=SurveyNavy,font=\sffamily\bfseries,right=20mm of h2] (h3) {Constraint path};
+  \node[label,text=SurveyNavy,font=\sffamily\bfseries,right=20mm of h3] (h4) {Output and audit};
+
+  \foreach \name/\title/\repr/\map/\constraint/\out/\color [count=\i] in {
+    direct/Direct neural/price or IV grid/smoother or forecaster/penalty or shape layer/surface plus tests/SurveyBlue,
+    vae/VAE/grid or parameters/encoder--latent--decoder/penalty\, constrained decoder\, or structural map/samples plus tests/SurveyGold,
+    gan/GAN/usually a grid/generator vs. discriminator/penalty\, filter\, or reweighting/scenarios plus tests/SurveyRed,
+    flow/Flow/latent or factor state/invertible map or ODE/latent restriction or penalty/density or fast samples/SurveyTeal,
+    diff/Diffusion--operator/grid or function/denoiser or neural operator/penalty\, projection\, or constrained head/conditional output plus tests/SurveyNavy}{
+      \pgfmathsetmacro\yy{-1.25*\i}
+      \node[box,draw=\color,text width=2.2cm] (\name-a) at (0,\yy) {\title};
+      \node[muted,text width=2.5cm] (\name-b) at (3.05,\yy) {\repr};
+      \node[learned,text width=2.8cm] (\name-c) at (6.45,\yy) {\map};
+      \node[structural,text width=3.2cm] (\name-d) at (10.35,\yy) {\constraint};
+      \node[audit,text width=2.8cm] (\name-e) at (14.05,\yy) {\out};
+      \draw[arrow] (\name-a)--(\name-b);
+      \draw[arrow] (\name-b)--(\name-c);
+      \draw[arrow] (\name-c)--(\name-d);
+      \draw[arrow] (\name-d)--(\name-e);
+  }
+\end{tikzpicture}
+\end{document}

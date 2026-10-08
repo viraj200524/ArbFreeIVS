@@ -1,0 +1,59 @@
+\section{Critical Comparison}
+\label{sec:comparison}
+
+\subsection{The central trade-off}
+
+No method dominates all relevant dimensions. Grid methods have a large reachable set and can follow empirical irregularities, but their validity mechanism is usually approximate. Structural methods restrict generation to the image of an admissible pricing family, but that image may not contain the market surface within bid--ask error. The practical frontier is therefore three-dimensional: validity, fidelity, and cost. Figure~\ref{fig:tradeoff} is a conceptual synthesis of that frontier, not a plot of measured scores.
+
+\input{figures/08_tradeoff}
+
+The mistake is to equate a strong guarantee with a good model. A structurally valid Heston surface can be systematically wrong at very short maturities. Conversely, a direct generator can reproduce the empirical distribution closely while producing a small but operationally troublesome invalid tail. A fair experiment must report both calibration error and violations, not use one to stand in for the other.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Comparison of representative learned IVS methods. Percentages are reported by the cited authors under their own test batteries. The studies use different tasks, data, grids, horizons, and tolerances; their numbers are not a common benchmark.}
+\label{tab:method-comparison}
+\begin{tabularx}{\textwidth}{@{}p{2.1cm}p{1.55cm}p{2.05cm}p{1.6cm}p{2.15cm}p{2.15cm}X@{}}
+\toprule
+Work & Task & Data & Constraint & Guarantee domain & Metrics & Comparability \\
+\midrule
+Bergeron \emph{et al.} \cite{BergeronEtAl2022} & completion & proprietary FX & learned manifold & none formal & reconstruction and latent fit & different task; incomplete quotes \\
+Ackerer \emph{et al.} \cite{AckererEtAl2020} & fitting & synthetic and S\&P 500 & M1 penalty & tested surface region & fit, uncertainty, violations & prior-model and penalty dependent \\
+Zhang \emph{et al.} \cite{ZhangLiZhang2023} & forecasting & SPX time series & M3 decoder & reconstructed grid & forecast error and violations & two-stage one-step task \\
+Ning \emph{et al.} \cite{NingEtAl2023} & generation & SPX-derived calibration series & M4 pricing model & admissible SDE family; numerical tolerance & Wasserstein and portfolio tails & calibration projection changes target \\
+VolGAN \cite{VuleticCont2025} & dynamic simulation & OptionMetrics SPX, 2000--2023 & M1 penalty and reweighting & sampled scenarios under penalty & PCA, VIX, increments, hedging & proprietary data and path task \\
+Jin--Agarwal \cite{JinAgarwal2025} & forecasting & author equity-index data & M1 SNR penalty & tested grid and schedule & forecast error, stylized facts, violations & 2025 preprint; conditioned forecast \\
+Wang \emph{et al.} \cite{WangLiuVuik2025} & controlled generation & author dataset & M2 latent repair & repaired sampled grid & feature accuracy, diversity, violations & repair may shift residual distribution \\
+Brooks \emph{et al.} \cite{BrooksEtAl2026} & generation & author equity-index data & M1 latent/surface penalties & tested grid and tolerance & Wasserstein, Q01/Q99, reported 90.8\% compliance & 2026 preprint; unmatched protocol \\
+Hao--Ji \cite{HaoJi2026} & forecasting & CSI 300, 2020--2024 & M1 plus refinement & refined representative grid & intervals, fit, residual violations & daily/minute protocols; different market \\
+Singh \emph{et al.} \cite{SinghReddyChopra2026} & completion & 6034 hourly BTC/ETH surfaces & M3 hybrid routing & listed-strike hybrid output & masked RMSE and violations & six-month crypto window \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Validity and fidelity}
+
+M1 penalties expose a tunable Pareto frontier. Increasing the penalty can smooth away the very tail shapes the generator was intended to learn; decreasing it improves fit while admitting more violations. The latent flow-matching result makes this visible: the reported $90.8\%$ compliance accompanies strong distributional and Q99 performance \cite{BrooksEtAl2026}. M2 repair moves samples after generation, so fidelity should be measured both before and after projection. M3 architectures can certify the encoded nodes but may become less expressive or harder to train. M4 removes residual structural invalidity within the model domain, yet its calibration residual is an expressiveness diagnostic that must be shown by tenor and moneyness.
+
+An aggregate RMSE hides where the model fails. For trading and risk, an error at a liquid at-the-money quote, a deep wing, and a zero-day option are not equivalent. Results should include bid--ask-normalized errors, heat maps by region, and the proportion of quotes whose model price lies inside the spread. A structural generator that is exact but consistently outside the spread at short maturities has not solved the market-model problem.
+
+\subsection{Interpretability and control}
+
+Parameter-space generation provides named scenarios. A shift in long-run variance, jump intensity, or crisis-regime probability can be reviewed and stress-tested. The same is not automatically true of a latent grid direction. Controllable VAEs address this gap by reserving dimensions for level, slope, curvature, and term structure \cite{WangLiuVuik2025}. They should be evaluated on conditional accuracy, residual diversity, and the degree to which validity repair changes the requested feature.
+
+Interpretability also has a failure mode: parameters may have economic names but be weakly identified. Two very different $\theta$ values can produce nearly identical surfaces. The generative model then learns optimizer noise or label switching rather than market dynamics. Ordering constraints, temporal regularization, posterior calibration, and repeated-start diagnostics are not optional housekeeping; they define whether the parameter time series is a meaningful dataset.
+
+\subsection{Calibration and sampling cost}
+
+Direct generators pay most cost during training and sample quickly. Diffusion models add iterative inference; flow matching typically integrates a shorter deterministic path. Structural generators add a pricing map and, more importantly, an offline calibration for every historical surface. The conventional and amortized pipelines in Fig.~\ref{fig:calibration} show why calibration, not VAE training, often dominates project risk.
+
+\input{figures/09_calibration}
+
+Latency claims require a declared batch size, hardware, precision, and whether preprocessing is included. A millisecond network evaluation is not an end-to-end millisecond surface if forward extraction, interpolation, implied-volatility inversion, repair, or a Fourier pricer dominates the wall clock. For M4, both calibration throughput and generation throughput should be reported.
+
+\subsection{Downstream usefulness}
+
+Most papers stop at surface statistics. VolGAN evaluates hedging strategies, and neural-SDE work studies option-book VaR \cite{VuleticCont2025,CohenReisingerWang2022Risk}; these are exceptions. The missing experiment is a matched comparison in which an M4 generator and a high-fidelity M1/M2 generator feed the same option book. Invalid M1 samples should be handled in both realistic ways---discarded and repaired---before VaR, expected shortfall, and hedging results are compared.
+
+The outcome could challenge the field's priorities. If $90\%$ tested compliance and $100\%$ structural compliance produce indistinguishable risk decisions after operational filtering, exactness may be valuable mainly for governance. If the invalid tail drives coverage failures or unstable hedge ratios, the structural premium is economically measurable. At present, the literature does not settle that question.

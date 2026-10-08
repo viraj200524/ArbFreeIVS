@@ -1,0 +1,16 @@
+\section{Limitations}
+\label{sec:limitations}
+
+\subsection{Limitations of the evidence base}
+
+The evidence covers different tasks, markets, and levels of data access. Reports based on proprietary datasets may omit filters or split identifiers, while constraint tests differ in coordinates, grids, interpolation, and tolerance. Costs are also measured over different parts of the pipeline. Recent diffusion, flow-matching, controllable-latent, and neural-operator studies are mainly author-reported preprints and need independent replication \cite{JinAgarwal2025,WangLiuVuik2025,BrooksEtAl2026,Zhang2025Arbiter}.
+
+These differences rule out a fair numerical ranking. Reconstruction, forecasting, generation, and dynamic simulation use different information and objectives; violation rates and distributional distances also change with the test design. Most evidence comes from liquid index markets, so results on clean grids may not transfer directly to FX, single names, commodities, digital assets, or irregular live quotes. Missing detail is treated as unknown rather than as success or failure.
+
+\subsection{Scope and interpretation of this survey}
+
+This structured narrative review uses directed citation searches and evidence coding to compare tasks, representations, constraints, guarantee domains, and workflows. It organises the available evidence rather than claiming a bibliometric census or formal risk-of-bias score.
+
+The financial scope centres on European-style surfaces, where static conditions can be stated clearly across strike and maturity. Early exercise, illiquid single-name options, and specialised cross-asset conventions need additional assumptions and market-specific treatment. Restricting the search to English-language sources and using terminology from the starting papers may also have affected the final corpus.
+
+Hybrid models can reasonably be grouped by representation, generator, or enforcement point. We therefore compare observable features---the learned object, task, constraint, and guarantee domain---rather than relying on one family label. We also compare reported workflows instead of rerunning every model on a shared dataset. The resulting cost discussion is not a new speed benchmark, and Section~\ref{sec:future-work} presents testable priorities rather than predicted outcomes. Within this scope, the survey gives a common basis for method choice and experimental reporting.

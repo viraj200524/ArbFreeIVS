@@ -1,0 +1,26 @@
+\documentclass[tikz,border=6pt]{standalone}
+\input{../figure_preamble}
+\begin{document}
+\begin{tikzpicture}[node distance=10mm and 8mm]
+  \node[stage,text width=3cm] (data) {1.\quad Data and chronological split};
+  \node[stage,text width=3cm,right=of data] (fit) {2.\quad Fit or calibrate};
+  \node[stage,text width=3cm,right=of fit] (sample) {3.\quad Generate held-out scenarios};
+  \node[audit,text width=3cm,right=of sample] (cert) {4.\quad Independent structural certificate};
+  \draw[arrow] (data)--(fit);
+  \draw[arrow] (fit)--(sample);
+  \draw[arrow] (sample)--(cert);
+
+  \node[stage,text width=3cm,below=16mm of cert] (dist) {5.\quad Distribution and tail tests};
+  \node[stage,text width=3cm,left=of dist] (dyn) {6.\quad Temporal and conditioning tests};
+  \node[stage,text width=3cm,left=of dyn] (robust) {7.\quad Grid, regime, and tolerance stress};
+  \node[emphasis,text width=3cm,left=of robust] (decision) {8.\quad Pricing, hedging, and risk decisions};
+  \draw[arrow] (cert)--(dist);
+  \draw[arrow] (dist)--(dyn);
+  \draw[arrow] (dyn)--(robust);
+  \draw[arrow] (robust)--(decision);
+  \coordinate (feedback) at ($(cert.north)+(0,10mm)$);
+  \draw[dashedarrow] (cert.north) -- (feedback) -| (fit.north);
+  \node[label,fill=white,inner sep=2pt,text width=5.1cm] at ($(fit.north)!0.55!(feedback)+(0,4.5mm)$) {Certificate failure returns to representation or calibration};
+  \node[label,text width=12.4cm,below=8mm of $(robust)!0.5!(dyn)$] {Release split identifiers, configurations, seeds, permitted evaluation samples, and the independent certificate implementation.};
+\end{tikzpicture}
+\end{document}

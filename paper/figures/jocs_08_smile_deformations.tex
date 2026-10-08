@@ -1,0 +1,76 @@
+\documentclass[tikz,border=6pt]{standalone}
+\input{../figure_preamble}
+\begin{document}
+\begin{tikzpicture}
+  \pgfplotsset{
+    smile panel/.style={
+      anchor=south west,
+      width=7.65cm,
+      height=5.25cm,
+      xmin=-1,xmax=1,
+      ymin=0.155,ymax=0.265,
+      xtick={-1,-0.5,0,0.5,1},
+      ytick={0.16,0.20,0.24},
+      tick label style={font=\scriptsize},
+      label style={font=\scriptsize},
+      title style={font=\bfseries\normalsize,yshift=-0.8mm},
+      xlabel={$k=\log(K/F)$},
+      ylabel={$\sigma$},
+      grid=major,
+      grid style={draw=SurveyRule!42,line width=.3pt},
+      axis line style={draw=SurveyInk,line width=.45pt},
+      legend style={font=\scriptsize,draw=none,fill=none,cells={anchor=west},row sep=-1pt,at={(0.98,0.98)},anchor=north east},
+      samples=100,
+      domain=-1:1,
+    }
+  }
+
+  \begin{axis}[smile panel,at={(0,5.85cm)},title={(a) Maturity slices}]
+    \addplot[PlotNavy,line width=1.1pt]
+      {0.16+0.04*sqrt(x^2+0.04)-0.025*x+0.015*sqrt(0.25)};
+    \addlegendentry{$\tau=0.25$}
+    \addplot[PlotTeal,line width=1.1pt,dashed]
+      {0.16+0.04*sqrt(x^2+0.04)-0.025*x+0.015};
+    \addlegendentry{$\tau=1$}
+    \addplot[PlotOchre,line width=1.2pt,densely dotted]
+      {0.16+0.04*sqrt(x^2+0.04)-0.025*x+0.015*sqrt(2)};
+    \addlegendentry{$\tau=2$}
+  \end{axis}
+
+  \begin{axis}[smile panel,at={(8.25cm,5.85cm)},title={(b) Level deformation}]
+    \addplot[SurveyGray,line width=.8pt,densely dashed]
+      {0.16+0.04*sqrt(x^2+0.04)-0.025*x+0.015};
+    \addlegendentry{baseline}
+    \addplot[PlotNavy,line width=1.1pt]
+      {0.16+0.04*sqrt(x^2+0.04)-0.025*x+0.015+0.02};
+    \addlegendentry{$+0.02$}
+    \addplot[PlotOrange,line width=1.1pt,dashdotted]
+      {0.16+0.04*sqrt(x^2+0.04)-0.025*x+0.015-0.02};
+    \addlegendentry{$-0.02$}
+  \end{axis}
+
+  \begin{axis}[smile panel,at={(0,0)},title={(c) Skew deformation}]
+    \addplot[SurveyGray,line width=.8pt,densely dashed]
+      {0.16+0.04*sqrt(x^2+0.04)-0.025*x+0.015};
+    \addlegendentry{baseline}
+    \addplot[PlotTeal,line width=1.1pt]
+      {0.16+0.04*sqrt(x^2+0.04)-0.025*x+0.015+0.018*x};
+    \addlegendentry{$+0.018k$}
+    \addplot[PlotOrange,line width=1.1pt,dashdotted]
+      {0.16+0.04*sqrt(x^2+0.04)-0.025*x+0.015-0.018*x};
+    \addlegendentry{$-0.018k$}
+  \end{axis}
+
+  \begin{axis}[smile panel,at={(8.25cm,0)},title={(d) Curvature deformation}]
+    \addplot[SurveyGray,line width=.8pt,densely dashed]
+      {0.16+0.04*sqrt(x^2+0.04)-0.025*x+0.015};
+    \addlegendentry{baseline}
+    \addplot[PlotOchre,line width=1.2pt]
+      {0.16+0.04*sqrt(x^2+0.04)-0.025*x+0.015+0.018*(x^2-0.35)};
+    \addlegendentry{$+0.018(k^2-0.35)$}
+    \addplot[PlotNavy,line width=1.1pt,dashdotted]
+      {0.16+0.04*sqrt(x^2+0.04)-0.025*x+0.015-0.018*(x^2-0.35)};
+    \addlegendentry{$-0.018(k^2-0.35)$}
+  \end{axis}
+\end{tikzpicture}
+\end{document}

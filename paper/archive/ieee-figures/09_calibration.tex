@@ -1,0 +1,24 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,node distance=7mm]
+  \node[font=\bfseries,anchor=east] at (-0.25,1.1) {Repeated optimization};
+  \node[data] (s1) at (0,1.1) {$X_t$};
+  \node[process,right=of s1] (o1) {non-convex optimizer\\minutes / surface};
+  \node[data,right=of o1] (t1) {$\theta_t$};
+  \node[structural,right=of t1,align=center,inner sep=5pt] (p1) {pricer};
+  \node[data,right=of p1] (r1) {$\widehat X_t$};
+  \draw[arrow] (s1)--(o1);\draw[arrow](o1)--(t1);\draw[arrow](t1)--(p1);\draw[arrow](p1)--(r1);
+  \draw[arrow,SurveyOrange] (r1.south) -- ++(0,-0.35) -| node[pos=0.35,below,font=\scriptsize]{fit loss; repeat} (o1.south);
+
+  \node[font=\bfseries,anchor=east] at (-0.25,-1.25) {Amortized calibration};
+  \node[data] (s2) at (0,-1.25) {$X_t$};
+  \node[method,right=of s2] (e2) {encoder\\milliseconds};
+  \node[data,right=of e2] (t2) {$\theta_t$};
+  \node[structural,right=of t2,align=center,inner sep=5pt] (p2) {differentiable\\pricer};
+  \node[data,right=of p2] (r2) {$\widehat X_t$};
+  \draw[arrow] (s2)--(e2);\draw[arrow](e2)--(t2);\draw[arrow](t2)--(p2);\draw[arrow](p2)--(r2);
+  \draw[arrow,SurveyTeal] (r2.south) -- ++(0,-0.35) -| node[pos=0.35,below,font=\scriptsize]{offline end-to-end training} (e2.south);
+\end{tikzpicture}
+\caption{Calibration architectures. The conventional pipeline solves a new inverse problem for each surface. An amortized encoder pays during offline training and evaluates quickly, but must still expose uncertainty and non-identifiability.}
+\label{fig:calibration}
+\end{figure*}

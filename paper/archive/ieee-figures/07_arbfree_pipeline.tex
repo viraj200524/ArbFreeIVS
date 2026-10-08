@@ -1,0 +1,22 @@
+\begin{figure*}[t]
+\centering
+\resizebox{0.95\textwidth}{!}{%
+\begin{tikzpicture}[node distance=9mm,font=\footnotesize]
+  \node[data] (surf) {Historical\\surfaces $X_t$};
+  \node[process,right=of surf] (calib) {Constrained\\calibration};
+  \node[data,right=of calib] (theta) {Parameter series\\$\theta_t\in\Theta$};
+  \node[method,right=of theta] (gen) {VAE / conditional VAE\\or flow matching};
+  \node[data,right=of gen] (draw) {Generated\\$\widehat\theta\in\Theta$};
+  \node[structural,right=of draw,align=center,inner sep=5pt] (price) {Pricing map\\$\mathcal P(\widehat\theta)$};
+  \node[decision,right=of price] (audit) {Dense-grid\\audit};
+  \draw[arrow] (surf) -- (calib);
+  \draw[arrow] (calib) -- (theta);
+  \draw[arrow] (theta) -- (gen);
+  \draw[arrow] (gen) -- (draw);
+  \draw[arrow] (draw) -- (price);
+  \draw[arrow] (price) -- (audit);
+  \draw[SurveyOrange,thick,dashed] (calib.south) -- ++(0,-0.8) -| node[pos=0.25,below,font=\scriptsize]{dominant cost and model bias} (theta.south);
+\end{tikzpicture}}
+\caption{Structural ArbFreeIV-VAE pipeline. Validity is inherited within the admissible parameter domain and qualified by pricing/inversion numerics. The historical calibration step is the principal bottleneck and can limit fidelity before the latent model is trained.}
+\label{fig:arbfree-pipeline}
+\end{figure*}

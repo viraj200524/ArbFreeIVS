@@ -1,0 +1,69 @@
+\section{Constraint-Enforcement Mechanisms}
+\label{sec:constraints}
+
+The main difference between methods is where they enforce financial constraints. We group them by that point in the computation rather than by neural-network family.
+
+Figure~\ref{fig:constraint-taxonomy} shows the four mechanisms and the boundary of each guarantee. Every route still ends with an independent check.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{jocs_05_constraint_taxonomy.pdf}
+  \caption{Constraint mechanisms used by penalty methods, shape-constrained networks, repair models, and structural generators \cite{AckererEtAl2020,ChataignerEtAl2021,WangLiuVuik2025,NingEtAl2023}. Each route still requires an independent audit.}
+  \label{fig:constraint-taxonomy}
+\end{figure}
+
+\subsection{M1: penalties and reweighting}
+
+A soft method adds a differentiable violation term to a data or distributional objective,
+\begin{equation}
+  \mathcal{L}=\mathcal{L}_{\mathrm{fit}}+\lambda_{\mathrm{arb}}\mathcal{L}_{\mathrm{arb}}.
+  \label{eq:soft-objective-jocs}
+\end{equation}
+This term can be added to a neural smoother, GAN, VAE, or diffusion model \cite{AckererEtAl2020,NaZhangWan2023,VuleticCont2025,JinAgarwal2025,BrooksEtAl2026}. Its weight creates a clear trade-off. A large value can harm fit or make training difficult; a small value can leave rare but important violations. Testing more points improves coverage, but a sampled penalty is still not a proof over a continuous domain.
+
+The value of $\lambda_{\mathrm{arb}}$ is only part of the issue. Price, volatility, and curvature errors can differ greatly across maturities and moneyness. One global weight may focus training on liquid central quotes and neglect the wings or short maturities. Adaptive weights and training schedules can help, but they add choices that must be reported. A useful ablation keeps the data, representation, and compute budget fixed while changing only the enforcement term.
+
+Samples can also be reweighted after training to reduce the influence of invalid scenarios. This can be practical when the base model already captures market dynamics. However, reweighting changes the output distribution and may reduce diversity. A post-filter violation rate does not reveal that loss of diversity.
+
+\subsection{M2: repair, projection, and rejection}
+
+A repair operator maps a generated object $x$ to a feasible approximation
+\begin{equation}
+  \Pi_{\mathcal{A}}(x)=\arg\min_{y\in\mathcal{A}} d(x,y),
+\end{equation}
+where $\mathcal{A}$ is an admissible set on a chosen grid or basis. Projection makes the admissible set explicit, and rejection is simple when violations are rare. Both can distort the learned distribution. A small repair in volatility space may produce a large change in option price or risk sensitivity. Rejection may also remove the stressed scenarios that a risk system most needs. Controllable latent models with optional repair show why requested features and post-repair validity must be tested together \cite{WangLiuVuik2025}.
+
+Projection may not be unique when several numerical approximations define the admissible set. The result also depends on the distance measure. Studies should report repair distance before and after interpolation, the share of samples changed or rejected, and the effect on distribution and tail statistics. Without these values, repair can improve the certificate simply by replacing difficult outputs with a narrower sample.
+
+\subsection{M3: constrained architectures}
+
+Architectural methods restrict the decoder, basis, or output transformation so that represented outputs satisfy selected inequalities. Monotone and convex network components, positive basis coefficients, and integrated positive functions can give stronger control than a penalty on the same grid \cite{ChataignerEtAl2021,ZhangLiZhang2023,WieseEtAl2021}. The guarantee still belongs to the encoded representation. A decoder that preserves discrete price convexity does not automatically certify a cubic interpolant added later.
+
+Sampling is often fast because each sample does not need a new optimiser run. The cost appears during model design and training. A restrictive architecture may exclude valid shapes or produce poorly conditioned gradients near a constraint boundary.
+
+Coverage also matters. An admissible decoder may cover only a small part of the valid surface set, so a low violation rate can occur together with too little variation. A constraint imposed in one coordinate system may also fail after a change of numeraire, grid, or interpolation. An architectural guarantee therefore needs a clear mathematical domain and an empirical coverage test.
+
+\subsection{M4: structural parameterisation}
+
+Structural methods generate parameters for a model whose pricing map respects the desired relations within an admissible domain. Restricted SVI is one example \cite{GatheralJacquier2014,GuoEtAl2016}. ArbFreeIV-VAE calibrates a structural stochastic-volatility model to each historical surface, learns the parameter distribution, and converts generated parameters back to implied volatilities through pricing and inversion \cite{NingEtAl2023}. The generator and the financial structure are separate parts of the pipeline.
+
+The extra cost appears before training. Historical calibration may be slow, parameters may not be uniquely identified, and the chosen model family may introduce bias. If several parameter vectors fit the same surface, the generator may learn the optimiser's habits rather than economic variation. Calibration errors must be reported before the generator itself is assessed.
+
+The solver shapes the dataset used for learning. Bounds, initial values, local minima, and failed calibrations determine which parameter vectors reach the generator. A narrow parameter domain may make training stable but remove stressed observations. A wide domain may lead to unstable prices. Studies should explain how failures are handled and compare generated prices with both the calibration targets and an independent pricing implementation.
+
+Figure~\ref{fig:arbfree-vae-pipeline} redraws the ArbFreeIV-VAE pipeline to show this upstream dependency and the numerical audit that follows generation.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{jocs_04_arbfree_vae_pipeline.pdf}
+  \caption{ArbFreeIV-VAE workflow redrawn from Ning et al. \cite{NingEtAl2023}. Its structural guarantee remains subject to calibration, pricing, inversion, and interpolation numerics.}
+  \label{fig:arbfree-vae-pipeline}
+\end{figure*}
+
+\subsection{How the mechanism changes the working pipeline}
+
+The four mechanisms move work to different stages. Penalties require choices about test points, scaling, and loss weights; repair requires a distance, solver, and rejection policy; constrained architectures require coverage tests; and structural generation adds calibration and numerical pricing. These choices determine what must be monitored and where a fallback is needed. Rejection has uncertain latency, projection can alter risk, and structural models can fail during pricing or inversion. The failure policy should therefore be chosen with the constraint mechanism and reported as part of the method.
+
+\subsection{Certification remains a separate stage}
+
+No enforcement method removes the need to test the implementation. A certificate should state the coordinates, domain, interpolation rule, tolerances, numerical precision, and tests used. Structural models also need checks for pricing and inversion stability. Dynamic models need tests across time, not only checks on individual surfaces. Construction and certification should remain separate.

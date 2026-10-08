@@ -1,0 +1,56 @@
+\section{Implications for ArbFreeIV-VAE}
+\label{sec:project}
+
+The survey supports a focused final-year project: reproduce the structural pipeline of Ning \emph{et al.}, then replace the VAE density model in parameter space with conditional flow matching. The contribution is not ``flow matching for volatility'' in the abstract; flow matching already appears on surface latents \cite{BrooksEtAl2026}. The testable claim is narrower: modern transport in an admissible, interpretable parameter space can improve distributional and tail fidelity while retaining structural validity within the chosen pricing family.
+
+\subsection{Stage 1: data and audit}
+
+Choose one market and one reproducible source. European crypto options are operationally attractive because they avoid early exercise and provide public APIs, while an equity-index study may align more closely with the source paper but require licensed data. Preserve raw quotes, estimate forwards consistently, invert IVs with failure logs, and build a fixed log-moneyness--tenor grid. Before any model training, run the full validity battery on raw and cleaned data. This establishes whether the target distribution itself contains measured violations.
+
+\subsection{Stage 2: pricing and calibration}
+
+Implement or reproduce the selected regime-switching or L\'evy pricing model and verify it against limiting cases and an independent pricer. For the COS implementation, increase truncation range and expansion order until prices and arbitrage diagnostics stabilize \cite{FangOosterlee2008}. Calibrate each day with warm starts, bid--ask-aware weights, parameter regularization, and explicit admissibility transforms.
+
+The parameter series is accepted only if three conditions hold: calibration error is reported by tenor and moneyness; failed days are explained rather than dropped silently; and parameters are stable enough that adjacent days do not show optimizer-driven jumps. Figure~\ref{fig:calibration} contrasts this repeated optimization with an amortized alternative.
+
+\subsection{Stage 3: generative baselines}
+
+Train a plain VAE and a conditional VAE on the calibrated $\theta_t$ series. Conditioning variables should be available at generation time and fixed across baselines: recent returns, realized volatility, a volatility index or market proxy, and lagged parameters. Evaluate reconstruction, posterior collapse, latent sensitivity, Wasserstein distance, Q01/Q99 parameters, and the decoded surface metrics from Section~\ref{sec:evaluation}.
+
+A direct grid baseline is necessary. Without it, the project can confirm the source paper but cannot measure the cost of the structural bottleneck. Use a small VAE or diffusion baseline with the same historical window, grid, and conditioning data; report invalid outputs rather than tuning them away off-record.
+
+\subsection{Stage 4: conditional flow matching in $\theta$-space}
+
+Let $u\in\R^d$ be an unconstrained network output and $T(u)=\theta\in\Theta$ an explicit transform. Positivity can use softplus or exponentials; probabilities can use logistic or simplex maps; ordered regime parameters can use cumulative positive increments. A conditional velocity field $v_{\psi}(x,s,c)$ then learns a path from a Gaussian base distribution to the transformed parameter data:
+\begin{equation}
+  \min_{\psi}\;\mathbb{E}_{s,x_0,x_1}
+  \left\|v_{\psi}(x_s,s,c)-\dot{x}_s\right\|_2^2,
+  \label{eq:flow-matching}
+\end{equation}
+where $c$ contains the same market information used by the conditional VAE \cite{LipmanEtAl2023}. At sampling time, the ODE is integrated in $u$-space and mapped through $T$ before pricing.
+
+The transform is part of the contribution and must be ablated. Clipping an invalid $\theta$ after sampling is M2 repair, not structural generation. Compare a transform-aware flow with naive unconstrained flow plus rejection and with the VAE baseline. Report rejection rates, boundary concentration, solver steps, and whether the transform reduces tail coverage.
+
+\subsection{Decision gates and fallback}
+
+Calibration is the project killer because every later model learns from its output. The roadmap in Fig.~\ref{fig:evaluation-gate} therefore has a hard mid-project gate. If daily fits do not stabilize by the end of the calibration phase, stop expanding the generator. Move to an arbitrage-restricted SVI/SSVI representation, narrow the strike/tenor region, or submit a rigorous replication with a negative result. A smaller credible experiment is stronger than a novel density model trained on meaningless parameters.
+
+\begin{table}[t]
+\centering
+\caption{Project gates and evidence required to pass them.}
+\label{tab:project-gates}
+\begin{tabularx}{\columnwidth}{@{}lX@{}}
+\toprule
+Gate & Pass evidence \\
+\midrule
+Data & stable forwards, logged IV failures, raw/clean audit \\
+Pricer & benchmark agreement and convergence by maturity \\
+Calibration & bid--ask-aware fit and stable parameter paths \\
+Generator & no collapse; held-out distribution and tail metrics \\
+Validity & dense-grid tests with declared tolerances \\
+Value & matched VaR/ES or hedging experiment \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The final result should be framed as one of three outcomes: the flow improves parameter and decoded-surface fidelity; it matches the VAE with faster or more stable sampling; or it fails because calibration/model-family error dominates density estimation. All three are informative when the evaluation is honest.

@@ -1,0 +1,29 @@
+\documentclass[tikz,border=6pt]{standalone}
+\input{../figure_preamble}
+\begin{document}
+\begin{tikzpicture}[node distance=6mm and 12mm]
+  \node[font=\sffamily\bfseries\fontsize{10}{12}\selectfont,text=SurveyBlue] (nearh) {Near term};
+  \node[data,text width=3.7cm,below=5mm of nearh] (benchmark) {Shared benchmark and coordinate standard};
+  \node[data,text width=3.7cm,below=of benchmark] (cost) {Complete cost and constraint ablations};
+
+  \node[font=\sffamily\bfseries\fontsize{10}{12}\selectfont,text=SurveyGold,right=21mm of nearh] (midh) {Medium term};
+  \node[learned,text width=3.7cm,below=5mm of midh] (amort) {Amortized calibration with uncertainty};
+  \node[learned,text width=3.7cm,below=of amort] (tails) {Controllable tails and hybrid certification};
+  \node[learned,text width=3.7cm,below=of tails] (multi) {Multi-market and multi-asset conditioning};
+
+  \node[font=\sffamily\bfseries\fontsize{10}{12}\selectfont,text=SurveyTeal,right=21mm of midh] (longh) {Long term};
+  \node[structural,text width=3.7cm,below=5mm of longh] (dynamic) {Dynamically consistent learned processes};
+  \node[structural,text width=3.7cm,below=of dynamic] (proof) {Proof-carrying scenario batches};
+  \node[structural,text width=3.7cm,below=of proof] (decision) {Decision-aware and regime-aware governance};
+
+  \draw[arrow] (benchmark.east)--(amort.west);
+  \draw[arrow] (cost.east)--(tails.west);
+  \draw[arrow] (amort.east)--(dynamic.west);
+  \draw[arrow] (tails.east)--(proof.west);
+  \draw[arrow] (multi.east)--(decision.west);
+
+  \node[label,text width=4cm,below=8mm of cost] {Milestone: repeatable evidence};
+  \node[label,text width=4cm,below=8mm of multi] {Milestone: controllable and scalable systems};
+  \node[label,text width=4cm,below=8mm of decision] {Milestone: verifiable deployment};
+\end{tikzpicture}
+\end{document}

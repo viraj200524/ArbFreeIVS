@@ -1,0 +1,30 @@
+\documentclass[tikz,border=6pt]{standalone}
+\input{../figure_preamble}
+\begin{document}
+\begin{tikzpicture}[node distance=9mm and 9mm]
+  \node[stage,text width=2.65cm] (market) {Historical option\\quotes};
+  \node[stage,text width=3.0cm,right=of market] (calib) {Structural calibration\\for each surface};
+  \node[stage,text width=2.7cm,right=of calib] (theta) {Admissible parameters\\$\theta$};
+  \node[emphasis,text width=3.25cm,right=of theta] (vae) {VAE in\\parameter space};
+  \draw[arrow] (market)--(calib);
+  \draw[arrow] (calib)--(theta);
+  \draw[arrow] (theta)--(vae);
+
+  \node[stage,text width=3.25cm,below=14mm of vae] (pricing) {Pricing map $\mathcal{P}(\theta)$};
+  \node[stage,text width=2.7cm,left=of pricing] (invert) {Implied-volatility\\inversion $\mathcal{I}$};
+  \node[audit,text width=3.0cm,left=of invert] (audit) {Independent numerical certificate};
+  \node[emphasis,text width=2.65cm,left=of audit] (surface) {Generated IV\\surface};
+  \draw[arrow] (vae)--(pricing);
+  \draw[arrow] (pricing)--(invert);
+  \draw[arrow] (invert)--(audit);
+  \draw[arrow] (audit)--(surface);
+
+  \draw[rule] ($(market.north west)+(-2mm,5mm)$) rectangle ($(theta.south east)+(2mm,-5mm)$);
+  \node[label,anchor=south west,fill=white,inner sep=1.5pt] at ($(market.north west)+(0,3.5mm)$) {Offline data construction};
+  \draw[rule] ($(surface.north west)+(-2mm,5mm)$) rectangle ($(pricing.south east)+(2mm,-5mm)$);
+  \node[label,anchor=south west,fill=white,inner sep=1.5pt] at ($(surface.north west)+(0,3.5mm)$) {Generation and verification};
+
+  \node[label,text width=6.2cm,below=9mm of $(surface)!0.5!(audit)$] {Calibration error is inherited\\before generative learning.};
+  \node[label,text width=6.2cm,below=9mm of $(invert)!0.5!(pricing)$] {The guarantee is bounded by the structural model\\and numerical implementation.};
+\end{tikzpicture}
+\end{document}

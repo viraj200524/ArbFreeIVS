@@ -1,0 +1,14 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,node distance=12mm and 18mm]
+  \node[process,minimum width=3.2cm,minimum height=1cm] (core) {An IVS method};
+  \node[method,above left=of core,text width=3.25cm] (a1) {\textbf{1. Constraint}\\penalty, repair, architecture, structure};
+  \node[method,above right=of core,text width=3.25cm] (a2) {\textbf{2. Representation}\\grid, coefficients, SDE, factors, operator};
+  \node[method,below left=of core,text width=3.25cm] (a3) {\textbf{3. Generator}\\regressor, VAE, GAN, diffusion, flow, neural SDE};
+  \node[method,below=of core,text width=3.25cm] (a4) {\textbf{4. Task}\\fit, complete, forecast, generate, simulate};
+  \node[method,below right=of core,text width=3.25cm] (a5) {\textbf{5. Market}\\index, FX, crypto, multi-asset};
+  \foreach \n in {a1,a2,a3,a4,a5}{\draw[arrow,<->] (core) -- (\n);}
+\end{tikzpicture}
+\caption{Five-axis taxonomy. Constraint and representation determine the guarantee boundary; generator, task, and market determine which empirical comparison is meaningful.}
+\label{fig:taxonomy}
+\end{figure*}

@@ -1,0 +1,29 @@
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds,matrix}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\definecolor{SurveyNavy}{HTML}{23384D}
+\definecolor{SurveyInk}{HTML}{202124}
+\definecolor{SurveyGray}{HTML}{62676D}
+\definecolor{SurveyRule}{HTML}{A8ADB2}
+\definecolor{SurveyLight}{HTML}{F3F4F5}
+\definecolor{PlotNavy}{HTML}{264653}
+\definecolor{PlotTeal}{HTML}{2A9D8F}
+\definecolor{PlotOchre}{HTML}{D19A2A}
+\definecolor{PlotOrange}{HTML}{D6604D}
+\definecolor{PlotPale}{HTML}{E8F3F1}
+
+\tikzset{
+  font=\fontsize{9}{10.8}\selectfont,
+  stage/.style={draw=SurveyInk, line width=0.65pt, fill=white, align=center, minimum height=9mm, inner sep=4pt},
+  emphasis/.style={stage, fill=SurveyLight, draw=SurveyNavy, line width=0.9pt},
+  audit/.style={stage, densely dashed, draw=SurveyGray},
+  arrow/.style={-{Latex[length=2mm,width=1.25mm]}, line width=0.65pt, draw=SurveyInk},
+  dashedarrow/.style={arrow, dashed, draw=SurveyGray},
+  rule/.style={draw=SurveyRule, line width=0.55pt},
+  heading/.style={font=\bfseries\normalsize, text=SurveyInk, align=center},
+  label/.style={font=\fontsize{8.25}{9.8}\selectfont, text=SurveyGray, align=center}
+}

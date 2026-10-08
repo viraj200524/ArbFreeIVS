@@ -1,0 +1,44 @@
+\section{Future Research Directions}
+\label{sec:future-work}
+
+Future work should make both financial guarantees and empirical improvements easier to compare. The priorities below are grouped by the time and infrastructure needed to produce convincing evidence.
+
+\subsection{Near-term priorities}
+
+\paragraph{A shared benchmark}
+The field needs a versioned benchmark with shareable data, chronological splits, stated coordinates, classical and learned baselines, and open validity checks. Results should cover price and volatility errors without hiding stress periods.
+
+\paragraph{Complete computational accounting}
+A standard cost table should cover data construction, calibration, training, sampling, pricing, inversion, and final checks, together with hardware and batch size. This would show whether a method removes work or moves it elsewhere.
+
+\paragraph{Constraint ablations that preserve the task}
+Constraint ablations should hold the representation, data split, and compute budget fixed. Changing only the enforcement mechanism would make the effects of penalties, repair, restricted architectures, and structural generation easier to read.
+
+\subsection{Medium-term priorities}
+
+\paragraph{Amortised calibration with uncertainty}
+An encoder that returns a distribution of calibrated parameters could reduce repeated inverse solves and show parameter uncertainty. Tests should compare it with a trusted optimiser in an unseen regime, measuring pricing error, distribution coverage, and total dataset-construction time.
+
+\paragraph{Controllable tails and extrapolation}
+Risk applications need controls for short maturities and extreme moneyness, guided by results such as moment-based wing bounds \cite{Lee2004}. A useful generator would preserve a requested tail shape through interpolation, inversion, and independent checks without collapsing diversity.
+
+\paragraph{Hybrid construction and certification}
+A hybrid system could generate in a broad representation, apply a differentiable repair or structural layer, and return a machine-readable certificate. Each batch should report repair distance, certificate domain, and any change in the output distribution.
+
+\paragraph{Multi-market and multi-asset conditioning}
+Functional-factor and neural-SDE models offer routes to multi-market simulation \cite{ChoudharyJaimungalBergeron2023}. A public experiment should preserve marginal certificates, spot--surface dependence, and cross-asset dependence during stress.
+
+\subsection{Long-term priorities}
+
+\paragraph{Dynamic consistency}
+A sequence of accurate snapshots does not yet define a tradable joint process. Rough-volatility and related models provide useful structure \cite{BayerFrizGatheral2016,ElEuchRosenbaum2019,CuchieroEtAl2023,CuchieroEtAl2025}; learned simulators should pass both surface checks and multi-period compatibility tests in unseen regimes.
+
+\paragraph{Proof-carrying simulation}
+Each generated batch could carry a verifiable record of its coordinates, domain, tolerance, interpolation, and completed checks. Early proof-oriented work provides a starting point for certificates that another implementation can verify independently \cite{Zhang2025ProofCarrying}.
+
+\paragraph{Decision-aware evaluation}
+Decision tests should cover vanilla books, tail-sensitive portfolios, and stress cases rather than one portfolio. Failures should be traced back to the affected surface region and model mechanism.
+
+\paragraph{Governance under regime change}
+A live system should detect changes in data, quoting, or certificate assumptions, select a safe fallback, and record whether failure began in data preparation, generation, pricing, interpolation, or final checks.
+

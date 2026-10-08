@@ -1,0 +1,30 @@
+\section{Open Problems and Research Agenda}
+\label{sec:open-problems}
+
+\subsection{Expressiveness without abandoning structure}
+
+The structural branch needs a richer image $\mathcal{P}(\Theta)$ without turning calibration into an unidentifiable inverse problem. Rough and signature models are plausible backbones \cite{BayerFrizGatheral2016,CuchieroEtAl2023}, but their value must be judged by bid--ask-normalized fit, parameter stability, and end-to-end cost. Adding parameters until RMSE falls is not enough if the resulting series is dominated by optimizer choices.
+
+\subsection{Amortized calibration}
+
+Repeated daily optimization is the clearest obstacle to intraday structural generation. A learned encoder can map a cleaned surface to $\theta$, while a differentiable pricer reconstructs prices as the decoder. Training then minimizes price error and admissibility terms end to end. The open question is not whether neural calibration is fast; it is whether the encoder remains accurate and stable on real, irregular, regime-shifting data while respecting the parameter manifold. Uncertainty estimates are essential because a point encoder can hide non-identifiability.
+
+\subsection{Tail support and controlled extrapolation}
+
+Empirical generators are rewarded for assigning little mass to rare crises, yet stress testing needs deliberate excursions beyond the historical centre. Structural parameters offer a promising control interface: increase jump intensity, variance-of-variance, or crisis-regime probability and decode a valid scenario within the model domain. Grid models need controls that remain meaningful after repair. Both branches should report extrapolation envelopes and failure modes rather than present arbitrary latent traversal as a stress test.
+
+\subsection{Dynamic consistency}
+
+Snapshot validity does not guarantee plausible paths. Future work should connect constrained cross-sections with dynamics that respect the underlying, forward curve, and option-price martingale restrictions. Neural-SDE work provides one route \cite{CohenReisingerWang2023}; operator and proof-carrying approaches suggest another \cite{Zhang2025Arbiter,Zhang2025ProofCarrying}. A useful benchmark would include both static audits at every time step and path-level hedging or martingale diagnostics.
+
+\subsection{A shared benchmark}
+
+The field lacks a redistributable dataset with a canonical split, quote filters, grid, tolerance sweep, and reference implementations. This absence makes small differences in reported compliance or Wasserstein distance nearly impossible to interpret. A benchmark is less glamorous than a new architecture, but it would make future claims cumulative. Crypto options may be a practical starting point because public data can be redistributed, though conclusions must not be generalized to equity indices without evidence.
+
+\subsection{Does exact validity change decisions?}
+
+The most important open question may be empirical rather than architectural. Compare scenario engines at different compliance levels on the same option book, once with invalid samples discarded and once with them repaired. Backtest VaR and expected shortfall, then train identical hedging policies. If decisions are insensitive, the field should prioritize fidelity, calibration, and governance. If the invalid tail drives material failures, exact structural validity has a measurable economic value. At present, this premise is asserted more often than tested.
+
+\subsection{Governance and auditability}
+
+Production use requires provenance for every surface: input state, random seed, model version, constraint mechanism, test tolerance, repair action, and pricer configuration. A compact validity certificate would make the output reviewable without rerunning the entire pipeline. This is especially valuable for M1/M2 systems, where a binary ``passed'' flag hides how close the sample came to a boundary, and for M4 systems, where numerical settings qualify the theorem-level argument.

@@ -1,0 +1,266 @@
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{Fengler2009}
+M.~R. Fengler, Arbitrage-free smoothing of the implied volatility surface,
+  Quantitative Finance 9~(4) (2009) 417--428.
+\newblock \href {https://doi.org/10.1080/14697680802595601}
+  {\path{doi:10.1080/14697680802595601}}.
+
+\bibitem{GatheralJacquier2014}
+J.~Gatheral, A.~Jacquier, Arbitrage-free {SVI} volatility surfaces,
+  Quantitative Finance 14~(1) (2014) 59--71.
+\newblock \href {https://doi.org/10.1080/14697688.2013.819986}
+  {\path{doi:10.1080/14697688.2013.819986}}.
+
+\bibitem{GuoEtAl2016}
+G.~Guo, A.~Jacquier, C.~Martini, L.~Neufcourt, Generalized arbitrage-free {SVI}
+  volatility surfaces, SIAM Journal on Financial Mathematics 7~(1) (2016)
+  619--641.
+\newblock \href {https://doi.org/10.1137/120900320}
+  {\path{doi:10.1137/120900320}}.
+
+\bibitem{AckererEtAl2020}
+D.~Ackerer, N.~Tagasovska, T.~Vatter,
+  \href{https://proceedings.neurips.cc/paper/2020/hash/858e47701162578e5e627cd93ab0938a-Abstract.html}{Deep
+  smoothing of the implied volatility surface}, in: Advances in Neural
+  Information Processing Systems, Vol.~33, 2020.
+\newline\urlprefix\url{https://proceedings.neurips.cc/paper/2020/hash/858e47701162578e5e627cd93ab0938a-Abstract.html}
+
+\bibitem{ChataignerEtAl2021}
+M.~Chataigner, A.~Cousin, S.~Cr\'epey, M.~Dixon, D.~Gueye, Short communication:
+  Beyond surrogate modeling: Learning the local volatility via shape
+  constraints, SIAM Journal on Financial Mathematics 12~(4) (2021) SC58--SC69.
+\newblock \href {https://doi.org/10.1137/20M1381538}
+  {\path{doi:10.1137/20M1381538}}.
+
+\bibitem{BergeronEtAl2022}
+M.~Bergeron, N.~Fung, Z.~Poulos, J.~C. Hull, A.~Veneris,
+  \href{https://arxiv.org/abs/2102.03945}{Variational autoencoders: A hands-off
+  approach to volatility}, Journal of Financial Data Science 4~(2) (2022)
+  125--138.
+\newline\urlprefix\url{https://arxiv.org/abs/2102.03945}
+
+\bibitem{ZhangLiZhang2023}
+W.~Zhang, L.~Li, G.~Zhang, \href{https://arxiv.org/abs/2106.07177}{A two-step
+  framework for arbitrage-free prediction of the implied volatility surface},
+  Quantitative Finance 23~(1) (2023) 1--21.
+\newline\urlprefix\url{https://arxiv.org/abs/2106.07177}
+
+\bibitem{NingEtAl2023}
+B.~X. Ning, S.~Jaimungal, X.~Zhang, M.~Bergeron, Arbitrage-free implied
+  volatility surface generation with variational autoencoders, SIAM Journal on
+  Financial Mathematics 14~(4) (2023) 1004--1027.
+\newblock \href {https://doi.org/10.1137/21M1443546}
+  {\path{doi:10.1137/21M1443546}}.
+
+\bibitem{CohenReisingerWang2023}
+S.~N. Cohen, C.~Reisinger, S.~Wang, Arbitrage-free neural-{SDE} market models,
+  Applied Mathematical Finance (2023).
+\newblock \href {https://doi.org/10.1080/1350486X.2023.2257217}
+  {\path{doi:10.1080/1350486X.2023.2257217}}.
+
+\bibitem{ChoudharyJaimungalBergeron2023}
+V.~Choudhary, S.~Jaimungal, M.~Bergeron,
+  \href{https://arxiv.org/abs/2303.00859}{{FuNVol}: A multi-asset implied
+  volatility market simulator using functional principal components and neural
+  {SDEs}} (2023).
+\newblock \href {http://arxiv.org/abs/2303.00859} {\path{arXiv:2303.00859}}.
+\newline\urlprefix\url{https://arxiv.org/abs/2303.00859}
+
+\bibitem{VuleticCont2025}
+M.~Vuleti\'c, R.~Cont, {VolGAN}: A generative model for arbitrage-free implied
+  volatility surfaces, Applied Mathematical Finance 31~(4) (2025) 203--238.
+\newblock \href {https://doi.org/10.1080/1350486X.2025.2471317}
+  {\path{doi:10.1080/1350486X.2025.2471317}}.
+
+\bibitem{JinAgarwal2025}
+C.~Jin, A.~Agarwal, \href{https://arxiv.org/abs/2511.07571}{Forecasting implied
+  volatility surface with generative diffusion models} (2025).
+\newblock \href {http://arxiv.org/abs/2511.07571} {\path{arXiv:2511.07571}}.
+\newline\urlprefix\url{https://arxiv.org/abs/2511.07571}
+
+\bibitem{WangLiuVuik2025}
+J.~Wang, S.~Liu, C.~Vuik, \href{https://arxiv.org/abs/2509.01743}{Controllable
+  generation of implied volatility surfaces with variational autoencoders}
+  (2025).
+\newblock \href {http://arxiv.org/abs/2509.01743} {\path{arXiv:2509.01743}}.
+\newline\urlprefix\url{https://arxiv.org/abs/2509.01743}
+
+\bibitem{BrooksEtAl2026}
+O.~Brooks, D.~Bajalica, Y.~Lui, I.~B. Tahar,
+  \href{https://arxiv.org/abs/2608.00616}{Latent flow matching for
+  arbitrage-aware implied volatility surface generation} (2026).
+\newblock \href {http://arxiv.org/abs/2608.00616} {\path{arXiv:2608.00616}}.
+\newline\urlprefix\url{https://arxiv.org/abs/2608.00616}
+
+\bibitem{Zhang2025Arbiter}
+J.~Zhang, \href{https://arxiv.org/abs/2511.06451}{{ARBITER}: A risk-neutral
+  neural operator for arbitrage-free {SPX--VIX} term structures} (2025).
+\newblock \href {http://arxiv.org/abs/2511.06451} {\path{arXiv:2511.06451}}.
+\newline\urlprefix\url{https://arxiv.org/abs/2511.06451}
+
+\bibitem{BreedenLitzenberger1978}
+D.~T. Breeden, R.~H. Litzenberger, Prices of state-contingent claims implicit
+  in option prices, Journal of Business 51~(4) (1978) 621--651.
+\newblock \href {https://doi.org/10.1086/296025} {\path{doi:10.1086/296025}}.
+
+\bibitem{Roper2010}
+M.~Roper,
+  \href{https://www.maths.usyd.edu.au/u/pubs/publist/preprints/2010/roper-9.pdf}{Arbitrage
+  free implied volatility surfaces}, preprint, University of Sydney (2010).
+\newline\urlprefix\url{https://www.maths.usyd.edu.au/u/pubs/publist/preprints/2010/roper-9.pdf}
+
+\bibitem{FangOosterlee2008}
+F.~Fang, C.~W. Oosterlee, A novel pricing method for european options based on
+  fourier-cosine series expansions, SIAM Journal on Scientific Computing 31~(2)
+  (2008) 826--848.
+\newblock \href {https://doi.org/10.1137/080718061}
+  {\path{doi:10.1137/080718061}}.
+
+\bibitem{BlackScholes1973}
+F.~Black, M.~Scholes, The pricing of options and corporate liabilities, Journal
+  of Political Economy 81~(3) (1973) 637--654.
+\newblock \href {https://doi.org/10.1086/260062} {\path{doi:10.1086/260062}}.
+
+\bibitem{Merton1973}
+R.~C. Merton, Theory of rational option pricing, Bell Journal of Economics and
+  Management Science 4~(1) (1973) 141--183.
+\newblock \href {https://doi.org/10.2307/3003143} {\path{doi:10.2307/3003143}}.
+
+\bibitem{CarrMadan2005}
+P.~Carr, D.~Madan, A note on sufficient conditions for no arbitrage, Finance
+  Research Letters 2~(3) (2005) 125--130.
+\newblock \href {https://doi.org/10.1016/j.frl.2005.08.003}
+  {\path{doi:10.1016/j.frl.2005.08.003}}.
+
+\bibitem{KingmaWelling2014}
+D.~P. Kingma, M.~Welling, \href{https://arxiv.org/abs/1312.6114}{Auto-encoding
+  variational bayes}, in: International Conference on Learning Representations,
+  2014.
+\newline\urlprefix\url{https://arxiv.org/abs/1312.6114}
+
+\bibitem{GoodfellowEtAl2014}
+I.~Goodfellow, J.~Pouget-Abadie, M.~Mirza, B.~Xu, D.~Warde-Farley, S.~Ozair,
+  A.~Courville, Y.~Bengio, Generative adversarial nets, in: Advances in Neural
+  Information Processing Systems, Vol.~27, 2014, pp. 2672--2680.
+
+\bibitem{NaZhangWan2023}
+A.~Na, M.~Zhang, J.~Wan, \href{https://arxiv.org/abs/2304.13128}{Computing
+  volatility surfaces using generative adversarial networks with minimal
+  arbitrage violations} (2023).
+\newblock \href {http://arxiv.org/abs/2304.13128} {\path{arXiv:2304.13128}}.
+\newline\urlprefix\url{https://arxiv.org/abs/2304.13128}
+
+\bibitem{RezendeMohamed2015}
+D.~Rezende, S.~Mohamed, Variational inference with normalizing flows, in:
+  Proceedings of the 32nd International Conference on Machine Learning, 2015,
+  pp. 1530--1538.
+
+\bibitem{WieseEtAl2021}
+M.~Wiese, B.~Wood, A.~Pachoud, R.~Korn, H.~Buehler, P.~Murray, L.~Bai,
+  \href{https://arxiv.org/abs/2112.06823}{Multi-asset spot and option market
+  simulation} (2021).
+\newblock \href {http://arxiv.org/abs/2112.06823} {\path{arXiv:2112.06823}}.
+\newline\urlprefix\url{https://arxiv.org/abs/2112.06823}
+
+\bibitem{HoEtAl2020}
+J.~Ho, A.~Jain, P.~Abbeel, Denoising diffusion probabilistic models, in:
+  Advances in Neural Information Processing Systems, Vol.~33, 2020, pp.
+  6840--6851.
+
+\bibitem{LipmanEtAl2023}
+Y.~Lipman, R.~T.~Q. Chen, H.~Ben-Hamu, M.~Nickel, M.~Le,
+  \href{https://arxiv.org/abs/2210.02747}{Flow matching for generative
+  modeling}, in: International Conference on Learning Representations, 2023.
+\newline\urlprefix\url{https://arxiv.org/abs/2210.02747}
+
+\bibitem{HaoJi2026}
+L.~Hao, S.~Ji, \href{https://arxiv.org/abs/2607.29220}{Decoupled probabilistic
+  forecasting and arbitrage-aware refinement of implied volatility surfaces}
+  (2026).
+\newblock \href {http://arxiv.org/abs/2607.29220} {\path{arXiv:2607.29220}}.
+\newline\urlprefix\url{https://arxiv.org/abs/2607.29220}
+
+\bibitem{ContDaFonseca2002}
+R.~Cont, J.~da~Fonseca, Dynamics of implied volatility surfaces, Quantitative
+  Finance 2~(1) (2002) 45--60.
+\newblock \href {https://doi.org/10.1088/1469-7688/2/1/304}
+  {\path{doi:10.1088/1469-7688/2/1/304}}.
+
+\bibitem{CohenReisingerWang2022Risk}
+S.~N. Cohen, C.~Reisinger, S.~Wang,
+  \href{https://arxiv.org/abs/2202.07148}{Estimating risks of option books
+  using neural-{SDE} market models} (2022).
+\newblock \href {http://arxiv.org/abs/2202.07148} {\path{arXiv:2202.07148}}.
+\newline\urlprefix\url{https://arxiv.org/abs/2202.07148}
+
+\bibitem{BuehlerEtAl2019}
+H.~Buehler, L.~Gonon, J.~Teichmann, B.~Wood, Deep hedging, Quantitative Finance
+  19~(8) (2019) 1271--1291.
+\newblock \href {https://doi.org/10.1080/14697688.2019.1571683}
+  {\path{doi:10.1080/14697688.2019.1571683}}.
+
+\bibitem{Kupiec1995}
+P.~H. Kupiec, Techniques for verifying the accuracy of risk measurement models,
+  Journal of Derivatives 3~(2) (1995) 73--84.
+\newblock \href {https://doi.org/10.3905/jod.1995.407942}
+  {\path{doi:10.3905/jod.1995.407942}}.
+
+\bibitem{Christoffersen1998}
+P.~F. Christoffersen, Evaluating interval forecasts, International Economic
+  Review 39~(4) (1998) 841--862.
+\newblock \href {https://doi.org/10.2307/2527341} {\path{doi:10.2307/2527341}}.
+
+\bibitem{AcerbiSzekely2014}
+C.~Acerbi, B.~Szekely, Backtesting expected shortfall, Risk 27~(11) (2014)
+  76--81.
+
+\bibitem{SinghReddyChopra2026}
+S.~Singh, A.~Reddy, M.~Chopra, \href{https://arxiv.org/abs/2606.16961}{Beyond
+  the smile: A hybrid convolutional {VAE} for crypto volatility surfaces}
+  (2026).
+\newblock \href {http://arxiv.org/abs/2606.16961} {\path{arXiv:2606.16961}}.
+\newline\urlprefix\url{https://arxiv.org/abs/2606.16961}
+
+\bibitem{Lee2004}
+R.~W. Lee, The moment formula for implied volatility at extreme strikes,
+  Mathematical Finance 14~(3) (2004) 469--480.
+\newblock \href {https://doi.org/10.1111/j.0960-1627.2004.00200.x}
+  {\path{doi:10.1111/j.0960-1627.2004.00200.x}}.
+
+\bibitem{BayerFrizGatheral2016}
+C.~Bayer, P.~Friz, J.~Gatheral, Pricing under rough volatility, Quantitative
+  Finance 16~(6) (2016) 887--904.
+\newblock \href {https://doi.org/10.1080/14697688.2015.1099717}
+  {\path{doi:10.1080/14697688.2015.1099717}}.
+
+\bibitem{ElEuchRosenbaum2019}
+O.~E. Euch, M.~Rosenbaum, The characteristic function of rough {Heston} models,
+  Mathematical Finance 29~(1) (2019) 3--38.
+\newblock \href {https://doi.org/10.1111/mafi.12173}
+  {\path{doi:10.1111/mafi.12173}}.
+
+\bibitem{CuchieroEtAl2023}
+C.~Cuchiero, G.~Gazzani, S.~Svaluto-Ferro, Signature-based models: Theory and
+  calibration, SIAM Journal on Financial Mathematics 14~(3) (2023) 910--957.
+\newblock \href {https://doi.org/10.1137/22M1512338}
+  {\path{doi:10.1137/22M1512338}}.
+
+\bibitem{CuchieroEtAl2025}
+C.~Cuchiero, G.~Gazzani, J.~M\"oller, S.~Svaluto-Ferro, Joint calibration to
+  {SPX} and {VIX} options with signature-based models, Mathematical Finance
+  35~(1) (2025) 161--213.
+
+\bibitem{Zhang2025ProofCarrying}
+J.~Zhang, \href{https://arxiv.org/abs/2511.09175}{Proof-carrying no-arbitrage
+  surfaces: Constructive {PCA--Smolyak} meets chain-consistent diffusion with
+  {c-EMOT} certificates} (2025).
+\newblock \href {http://arxiv.org/abs/2511.09175} {\path{arXiv:2511.09175}}.
+\newline\urlprefix\url{https://arxiv.org/abs/2511.09175}
+
+\end{thebibliography}

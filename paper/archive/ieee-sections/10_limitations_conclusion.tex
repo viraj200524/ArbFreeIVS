@@ -1,0 +1,17 @@
+\section{Limitations}
+\label{sec:limitations}
+
+This is a structured narrative survey rather than an exhaustive systematic review. Its taxonomy is designed to clarify method comparisons, not to prove that every possible hybrid falls into exactly one mechanism; a model may combine M1 with M3, or use M2 only as a fallback. The evidence comes from published descriptions and author-reported experiments. The models were not rerun on a common dataset, so numerical claims are not independent replications.
+
+Several works from 2025--2026 are preprints as of the 28 September 2026 search cutoff \cite{JinAgarwal2025,WangLiuVuik2025,Zhang2025Arbiter,Zhang2025ProofCarrying,HaoJi2026,SinghReddyChopra2026,BrooksEtAl2026}. Their text, authorship, or venue status may change. Data access also biases the literature toward SPX and proprietary vendor histories, while public crypto data cover a shorter and structurally different market. Finally, conceptual figures in this paper explain mechanisms and trade-offs; they are not measurements from a new experiment.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Generative modelling of implied volatility surfaces is a constrained-distribution problem. A useful model must reproduce levels, skews, tails, and dynamics, but its outputs also have to support coherent option prices. That requirement changes the meaning of a generative error: a local loss of convexity can imply a negative state price, not merely a rough-looking sample.
+
+The literature is best understood through the mechanism that enforces the constraint. Soft penalties and reweighting move probability toward the valid set; repair projects selected samples; constrained architectures certify a declared grid or basis; structural methods restrict generation to an admissible pricing family. VAE, GAN, diffusion, and flow matching choices then determine how well and how efficiently probability is learned inside that envelope. They do not determine the envelope by themselves.
+
+The evidence does not support a universal winner. Direct grid methods offer flexibility, rapid sampling, and increasingly strong tail fidelity. Structural methods offer validity within an admissible model domain and interpretable controls, but calibration and family bias can dominate their error. The defensible next step is not another unmatched headline score. It is a common benchmark that reports fit, constraint scope, tails, dynamics, latency, and a downstream decision under the same data and test battery.
+
+For the associated project, conditional flow matching in parameter space is a reasonable extension because it changes the density model without surrendering the structural pricing map. Its success depends less on the novelty of the flow network than on the quality of the calibrated parameter series. The project should therefore treat calibration stability as a hard gate, preserve a simpler surface-parameter fallback, and evaluate whether exact structural validity changes VaR or hedging outcomes. A negative answer would be as informative as a positive one: it would reveal which distinctions in this technically sophisticated literature actually matter in use.

@@ -1,0 +1,9 @@
+\documentclass[tikz,border=5pt]{standalone}
+\input{../../figure_preamble}
+\begin{document}
+\begin{tikzpicture}[node distance=16mm]
+  \node[data] (input) {Input};
+  \node[audit, right=of input] (check) {Verified output};
+  \draw[arrow] (input) -- (check);
+\end{tikzpicture}
+\end{document}

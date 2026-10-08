@@ -1,0 +1,64 @@
+\section{Evolution of the Literature}
+\label{sec:literature}
+
+The literature did not move in a straight line from simple models to deep networks. Each wave solved a different failure: parametric models supplied economic structure but could be rigid; nonparametric smoothers improved fit but needed explicit shape control; generative networks captured distributions but made validity harder; structural hybrids restored strong guarantees at the price of calibration. The timeline in Fig.~\ref{fig:timeline} should therefore be read as overlapping programmes, not a sequence in which each new method replaced the last.
+
+\input{figures/02_timeline}
+
+\subsection{Classical construction: shape before generation}
+
+Early IVS work concentrated on building one usable surface from incomplete quotes. Constrained smoothing treats option prices or implied variances as a regression object with monotonicity and convexity restrictions. Fengler's approach is representative: fit is balanced against smoothness while the optimizer enforces a feasible discrete surface \cite{Fengler2009}. Kahale constructs an interpolation that respects the option-price geometry \cite{Kahale2004}. These methods remain relevant because every learned generator ultimately produces an object that must be interpolated, priced, and differentiated.
+
+SVI compresses a smile into a small number of coefficients. Gatheral and Jacquier derived parameter restrictions and a surface construction that controls butterfly and calendar arbitrage \cite{GatheralJacquier2014}; generalized SVI extends the admissible family \cite{GuoEtAl2016}. The benefit is a cheap, interpretable representation. The limitation is family bias: a surface can satisfy every SVI restriction and still miss a short-dated or event-driven shape. Homescu's review documents the wider construction toolbox and the practical dependence on interpolation and extrapolation choices \cite{Homescu2011}.
+
+Risk-neutral models add dynamics and a pricing interpretation. Heston's five-parameter stochastic-volatility model remains a useful backbone, while jumps, rough volatility, and signature expansions address increasingly demanding smiles and joint SPX--VIX calibration \cite{Heston1993,BayerFrizGatheral2016,CuchieroEtAl2025}. Greater expressiveness, however, expands the calibration search space. That trade-off later becomes the central cost of structural generative methods.
+
+\subsection{Neural fitting and completion}
+
+Neural networks first entered this literature primarily as flexible smoothers and regressors. Ackerer \emph{et al.} multiply a standard model by a neural correction and penalize violations of IVS conditions \cite{AckererEtAl2020}. The design is practical: the prior model supplies reasonable extrapolation, while the network learns residual structure. Its soft penalties reduce violations in the authors' experiments but leave an empirical trade-off between fit and constraint weight.
+
+Chataigner \emph{et al.} study no-arbitrage interpolation in price and volatility coordinates, contrasting penalized and shape-constrained approaches that also recover local volatility \cite{ChataignerEtAl2021}. Their results highlight a recurring difficulty: hard constraints can be clean mathematically and awkward to optimize. The method must be evaluated not only on the final feasible set but also on whether training reaches it reliably.
+
+Bergeron \emph{et al.} shift the focus from fitting to completion \cite{BergeronEtAl2022}. A VAE learns a low-dimensional manifold of historical FX surfaces; at inference time, its latent variables are optimized to match the quotes that are available. This demonstrates that a learned surface manifold can fill holes without hand-designed interpolation. It does not, by itself, establish a general no-arbitrage guarantee. The distinction between ``looks like the training set'' and ``satisfies a pricing theorem'' becomes explicit here.
+
+The two-step framework of Zhang, Li, and Zhang separates forecasting from reconstruction \cite{ZhangLiZhang2023}. PCA, sampled points, or a VAE first represent the surface; an LSTM forecasts those features; a constrained DNN reconstructs the future surface. This modularity is valuable because forecast error and surface validity can be diagnosed separately. It also illustrates why task labels matter: a one-step predictor conditioned on the past is not directly comparable to an unconditional scenario generator.
+
+\subsection{Grid-based generative models}
+
+Direct grid generation retains the flexibility of the data representation and supports fast sampling. The challenge is that validity occupies a structured subset of the ambient grid space. Figure~\ref{fig:constraint-geometry} depicts the four ways surveyed methods try to keep samples near or inside that subset.
+
+\input{figures/06_constraint_geometry}
+
+Na, Zhang, and Wan apply a GAN with no-arbitrage regularizers to volatility-surface computation \cite{NaZhangWan2023}. The discriminator promotes distributional realism, while penalties discourage violations. VolGAN goes further by learning joint daily scenarios for the SPX surface and underlying return \cite{VuleticCont2025}. Its training objective includes financial smoothness, and generated scenarios can be reweighted according to an arbitrage penalty. The paper evaluates covariance structure, non-Gaussian increments, VIX behavior, and hedging. This broader dynamic evaluation is a strength, but scenario reweighting is M1: it lowers the mass assigned to problematic outputs rather than changing the support of the generator.
+
+Diffusion models replace adversarial training with iterative denoising. Jin and Agarwal condition a DDPM on exponentially weighted surface history, returns, squared returns, and risk indicators \cite{JinAgarwal2025}. Their SNR-dependent constraint weight recognizes that the role of an arbitrage penalty should change across the denoising trajectory. The authors report improved forecasting and stylized-fact reproduction relative to their baselines. Sampling requires many network evaluations, and the constraint remains a biasing penalty rather than a hard support restriction.
+
+Control is a separate requirement from realism. Wang, Liu, and Vuik disentangle named shape features---level, slope, curvature, and term structure---from residual latent variables in a VAE \cite{WangLiuVuik2025}. A latent-space repair adjusts the residual component when a generated surface fails the selected tests. This is closer to how a scenario designer works: request a steep left skew or a high-volatility regime rather than sample an anonymous code. It also creates a two-object evaluation problem: the repaired surface must preserve both the financial constraints and the requested feature.
+
+Brooks \emph{et al.} combine a penalty-regularized surface VAE with flow matching in latent space \cite{BrooksEtAl2026}. Flow matching learns a continuous transport from a simple prior to the empirical latent distribution, avoiding the many stochastic steps of a conventional diffusion sampler. The authors report strong tail fidelity and $90.8\%$ of generated surfaces passing all their static tests. That result is important within their setup, especially at the reported Q99 surface, but it should not be read as a universal comparison with M4 methods because data, grids, and test tolerances differ.
+
+Two 2026 preprints broaden the task and market axes. Hao and Ji decouple a conditional diffusion forecast from a surface-aware attention refiner on daily and minute-level CSI 300 data \cite{HaoJi2026}. Singh, Reddy, and Chopra study masked completion on a common BTC/ETH delta--tenor grid and report benefits from joint training across the two assets \cite{SinghReddyChopra2026}. The first is primarily forecasting; the second is completion. Their evidence is useful precisely because neither should be collapsed into the unconditional SPX-generation column.
+
+\subsection{Structural generation in parameter space}
+
+ArbFreeIV-VAE takes the opposite route to grid penalties. For each historical surface, Ning \emph{et al.} calibrate an admissible continuous-time model---a regime-switching model or a L\'evy additive process---and obtain a parameter vector $\theta_t$. A VAE learns the empirical distribution of those vectors. Generation proceeds as
+\begin{equation}
+ z\sim p(z),\qquad \widehat{\theta}=D_{\phi}(z),\qquad
+ \widehat{\sigma}=\mathcal{P}(\widehat{\theta}),
+ \label{eq:arbfree-pipeline}
+\end{equation}
+with parameter transforms keeping $\widehat{\theta}$ in the admissible set \cite{NingEtAl2023}. A conditional version incorporates market features. Figure~\ref{fig:arbfree-pipeline} shows the full route from quotes to calibrated parameters and back to audited surfaces.
+
+\input{figures/07_arbfree_pipeline}
+
+This architecture changes where the hard problem lives. Generation is low-dimensional and cheap once the VAE is trained; validity comes from the pricing model within its admissible domain. The expensive step is the historical projection $X_t\mapsto\theta_t$. Each day requires a non-convex calibration, often warm-started from the previous solution. A poor fit cannot be repaired by a better latent generator because the information was already lost during projection.
+
+The structural idea also appears in dynamic market models. Cohen, Reisinger, and Wang learn neural-SDE dynamics for option-price factors while imposing compatibility conditions, then use the model for VaR estimation \cite{CohenReisingerWang2023,CohenReisingerWang2022Risk}. FuNVol combines functional principal components with neural SDEs to simulate multiple assets jointly \cite{ChoudharyJaimungalBergeron2023}. These methods target paths rather than independent snapshots, so their natural tests include increment distributions, cross-asset dependence, and hedging P\&L.
+
+\subsection{Operators, certificates, and adjacent directions}
+
+Recent work explores architectures that make the constraint map itself more explicit. ARBITER uses constrained neural-operator outputs for joint SPX--VIX term structures and proposes specialized feasibility and stability metrics \cite{Zhang2025Arbiter}. Proof-carrying constructions combine approximation, diffusion, and optimal-transport certificates \cite{Zhang2025ProofCarrying}. Both are recent preprints, but they point to an important direction: generated objects should carry enough evidence to explain which constraints hold, where, and to what tolerance.
+
+Normalizing-flow market simulators, deep hedging, and generic time-series GANs provide adjacent tools rather than direct substitutes \cite{WieseEtAl2021,WieseEtAl2020,BuehlerEtAl2019}. They supply likelihoods, invertible conditioning, or downstream decision tests that the IVS literature can reuse. The canonical workflow in Fig.~\ref{fig:canonical-workflow} makes these interfaces explicit: clean quotes, choose a representation, learn a distribution or dynamics, enforce constraints, reconstruct prices, audit, and finally test a financial decision.
+
+\input{figures/04_canonical_workflow}

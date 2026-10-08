@@ -1,0 +1,16 @@
+\section{Practical Model-Selection Guidance}
+\label{sec:model-selection}
+
+Model choice should start with the required output and the failure modes that the application can tolerate. The same architecture may be suitable for research but unsafe in an automated risk system because one rare invalid surface can have very different consequences.
+
+A VAE, GAN, or flow-based decoder can work well when scenarios must be generated quickly on a stable, standardised grid. The study should still report a certificate and measure how repair changes the distribution. If every surface must stay inside a stated structural domain, generation in parameter space or a constrained decoder is easier to control, provided the calibration error remains acceptable.
+
+Exploratory work may flag and remove invalid scenarios, provided the rejection rate, tail effect, and effective sample size are reported. Intraday pricing needs predictable latency and a fixed fallback. Structural generation offers more control when invalid output cannot enter the system, although pricing, inversion, and parameter-domain checks still apply.
+
+Forecasting and dynamic risk models must use only information available at prediction time. Two-stage factor forecasts, conditional diffusion, and neural-SDE models suit this task better than an unconditional generator \cite{ZhangLiZhang2023,CohenReisingerWang2023,JinAgarwal2025}. Chronological, multi-step tests should cover leakage, path dependence, joint spot--surface behaviour, regime persistence, and loss stability.
+
+Masked autoencoders, convolutional hybrids, and constrained interpolation suit sparse-market completion. Tests should use realistic block masks and irregular grids, allow uncertain completions to be refused, and include strong classical interpolation or smoothing baselines \cite{Fengler2009,BergeronEtAl2022,SinghReddyChopra2026}.
+
+Multi-asset simulation adds a separate dependence problem. Valid marginal surfaces do not define how assets move together, so independent generation is not enough for portfolio stress. Functional-factor or joint SDE models are suitable candidates when cross-asset dynamics matter \cite{ChoudharyJaimungalBergeron2023}. Their evaluation must combine marginal certificates with tests of dependence, leverage, and shared market regimes.
+
+Pricing and risk systems may need a hybrid design: a flexible generator proposes scenarios, a structural layer enforces the operating domain, and an independent check decides what enters the risk set. The task, failure policy, and required evidence should be defined before choosing the generator family. Extra work in projection or checking is part of the method, not hidden post-processing.

@@ -1,0 +1,20 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth,height=5.8cm,
+  xlabel={distributional flexibility},ylabel={validity strength},
+  xmin=0,xmax=10,ymin=0,ymax=10,xtick=\empty,ytick=\empty,
+  axis lines=left,grid=both,
+  label style={font=\scriptsize},
+  clip=false]
+  \addplot[only marks,mark=*,mark size=3.6pt,SurveyOrange] coordinates {(8.2,4.0)} node[above right,font=\scriptsize,align=left]{M1 penalty};
+  \addplot[only marks,mark=square*,mark size=3.6pt,SurveyBlue] coordinates {(7.1,6.1)} node[above right,font=\scriptsize,align=left]{M2 repair};
+  \addplot[only marks,mark=triangle*,mark size=4pt,SurveyTeal] coordinates {(5.8,8.0)} node[above right,font=\scriptsize,align=left]{M3 constrained};
+  \addplot[only marks,mark=diamond*,mark size=4pt,black] coordinates {(3.7,9.0)} node[above right,font=\scriptsize,align=left]{M4 structural};
+  \draw[SurveyGray,dashed,-{Latex}] (axis cs:2.2,2.0) -- node[below right,font=\tiny]{greater calibration/model cost} (axis cs:4.0,7.8);
+\end{axis}
+\end{tikzpicture}
+\caption{Conceptual synthesis of the validity--flexibility trade-off; positions are schematic, not measured. Any specific model can move substantially with its data, architecture, and structural family.}
+\label{fig:tradeoff}
+\end{figure}
