@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arbfreeivs"
+version = "1.0.0"
+description = "Arbitrage-Free Generative Modelling of Implied Volatility Surfaces via Exact Latent Flow Matching and eSSVI Mixtures"
+authors = [
+    { name = "Viraj", email = "virajv2005@gmail.com" }
+]
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Office/Business :: Financial :: Investment"
+]
+dependencies = [
+    "torch>=2.0.0",
+    "numpy>=1.22.0",
+    "scipy>=1.9.0",
+    "pandas>=1.5.0",
+    "matplotlib>=3.6.0"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0"
+]
+
+[project.scripts]
+arbfreeivs-eval = "niftyvol.metrics:main"
+arbfreeivs-risk = "scripts.run_risk_v2:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["niftyvol*", "arbfreeivs*"]

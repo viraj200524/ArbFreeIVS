@@ -46,7 +46,7 @@ from niftyvol import arbitrage  # noqa: E402
 from niftyvol.black import black_otm  # noqa: E402
 from niftyvol.essvi import ESSVI  # noqa: E402
 from niftyvol.exact_lfm import ExactVAE  # noqa: E402
-from niftyvol.generative import CFM, Standardiser  # noqa: E402
+from niftyvol.generative import CFM, CausalHistoryEncoder, Standardiser  # noqa: E402
 from niftyvol.mixture import Mixture  # noqa: E402
 from niftyvol.models import RDT  # noqa: E402
 
@@ -55,6 +55,8 @@ ap.add_argument("--n_scen", type=int, default=1000)
 ap.add_argument("--cfm_steps", type=int, default=6000)
 ap.add_argument("--noise_grid", default="0,0.1,0.25,0.5,1.0,1.5,2.0,3.0")
 ap.add_argument("--vae", default="results/generation_v2/ExactLFM_ESSVIx2_z6_complete_fm512.pt")
+ap.add_argument("--checkpoint", default=None, help="Path to trained history-conditioned CFM checkpoint")
+ap.add_argument("--cond_history", action="store_true", help="enable 21-day causal temporal history conditioning")
 ap.add_argument("--calib", default="results/calibration/calib_NIFTY_ESSVIx2_g3e-05.npz")
 ap.add_argument("--mix", type=int, default=2)
 ap.add_argument("--select", action="store_true")
@@ -85,7 +87,7 @@ cal = np.load(ROOT / a.calib, allow_pickle=True)
 dates, iv_fit, iv_mkt = cal["dates"], cal["iv_fit"], cal["iv_mkt"]
 tenor_days, x_grid = cal["tenor_days"], cal["x_grid"]
 feat = pd.read_parquet(ROOT / "data/processed/features_NIFTY.parquet").set_index("date").reindex(pd.to_datetime(dates))
-F = feat[["ret", "rv5", "rv22", "vix"]].values.astype(np.float64)
+F = feat[["ret", "rv5", "rv22", "vix"]].bfill().values.astype(np.float64)
 spot = feat["spot"].values
 S_, K_ = len(tenor_days), len(x_grid)
 miss = ~np.isfinite(iv_mkt)
@@ -95,6 +97,7 @@ ok = (gap <= (400 if a.quick else 5)) & np.all(np.isfinite(F[:-1]), 1) & np.isfi
 t_idx = np.where(ok)[0]
 is_test = dates[t_idx] >= SPLIT
 tr, te = t_idx[~is_test], t_idx[is_test]
+tr = tr[tr >= 20]
 if a.quick:
     te = te[:24]
 n_fit = int(0.8 * len(tr))
@@ -206,6 +209,13 @@ if not a.merge:                                                           # the 
     Fz = Standardiser(torch.as_tensor(F[tr], dtype=torch.float32))
     Sz = {k: Standardiser(torch.as_tensor(v[tr], dtype=torch.float32)) for k, v in STATE.items()}
     dSz = {k: Standardiser(torch.as_tensor(v[tr + 1] - v[tr], dtype=torch.float32)) for k, v in STATE.items()}
+    X_all = torch.cat([Sz["latent"].fwd(torch.as_tensor(STATE["latent"], dtype=torch.float32)),
+                       Fz.fwd(torch.as_tensor(F, dtype=torch.float32))], dim=1)  # (1900, 10)
+
+
+def extract_history_batch(idx_array, hist_len=21):
+    windows = [X_all[t - hist_len + 1 : t + 1] for t in idx_array]
+    return torch.stack(windows, dim=0)
 
 
 def cond(kind, idx):
@@ -219,10 +229,15 @@ def target(kind, idx):
     return torch.cat([r, dSz[kind].fwd(torch.as_tensor(d, dtype=torch.float32))], 1)
 
 
-def scenarios(kind, gen, idx, ns):
+def scenarios(kind, gen, idx, ns, encoder=None):
     """(returns (len(idx)*ns,), exact next-day surfaces (len(idx)*ns, S, K)) for the days idx."""
+    c_b = cond(kind, idx).to(dev)
+    if encoder is not None:
+        H_b = extract_history_batch(idx, hist_len=21).to(dev)
+        h_b = encoder(H_b)
+        c_b = torch.cat([c_b, h_b], dim=-1)
     with torch.no_grad():
-        xs = gen.sample(len(idx) * ns, c=cond(kind, idx).to(dev).repeat_interleave(ns, 0), steps=32, device=dev).cpu()
+        xs = gen.sample(len(idx) * ns, c=c_b.repeat_interleave(ns, 0), steps=32, device=dev).cpu()
     x1 = np.repeat(STATE[kind][idx], ns, 0) + dSz[kind].inv(xs[:, 1:]).double().numpy()
     return xs[:, 0].numpy().astype(np.float64) * RET_SCALE, decode(kind, x1)
 
@@ -291,18 +306,48 @@ def run_part():
     f_sig = OUT / "risk_sigma.json"
     while a.wait and not f_sig.exists():
         time.sleep(20)
-    sig = json.load(open(f_sig))
+    sig = json.load(open(f_sig)) if f_sig.exists() else {}
     gens = {}
-    for kind in STATE:
-        gens[kind] = train_ccfm(cond(kind, tr), target(kind, tr), a.cfm_steps, sig[kind]["best"])
-        log(f"trained {kind} CFM with condition noise {sig[kind]['best']}")
+    history_encoder = None
+
+    if a.checkpoint:
+        ckpt_path = ROOT / a.checkpoint if not os.path.isabs(a.checkpoint) else Path(a.checkpoint)
+        log(f"loading history-conditioned checkpoint: {ckpt_path}")
+        blob = torch.load(ckpt_path, map_location=dev, weights_only=False)
+        cfg = blob.get("config", {})
+        hist_hidden = cfg.get("hist_hidden", 64)
+        hist_layers = cfg.get("hist_layers", 2)
+        if "encoder" in blob:
+            history_encoder = CausalHistoryEncoder(input_dim=10, hidden_dim=hist_hidden, num_layers=hist_layers).to(dev)
+            history_encoder.load_state_dict(blob["encoder"])
+            history_encoder.eval()
+            log(f"loaded CausalHistoryEncoder (hidden={hist_hidden}, layers={hist_layers})")
+
+        sig_latent = sig.get("latent", {}).get("best", 1.0)
+        with torch.no_grad():
+            H_tr = extract_history_batch(tr, hist_len=21).to(dev)
+            h_tr = history_encoder(H_tr)
+        c_lat_tr = torch.cat([cond("latent", tr).to(dev), h_tr], dim=-1)
+        gens["latent"] = train_ccfm(c_lat_tr, target("latent", tr), a.cfm_steps, sig_latent)
+        log(f"trained latent CFM with 21-day history conditioning and condition noise {sig_latent}")
+
+        sig_theta = sig.get("theta", {}).get("best", 1.0)
+        gens["theta"] = train_ccfm(cond("theta", tr), target("theta", tr), a.cfm_steps, sig_theta)
+        log(f"trained theta CFM with condition noise {sig_theta}")
+    else:
+        for kind in STATE:
+            gens[kind] = train_ccfm(cond(kind, tr), target(kind, tr), a.cfm_steps, sig[kind]["best"])
+            log(f"trained {kind} CFM with condition noise {sig[kind]['best']}")
     days = te[a.part::a.nparts]
     VE = np.full((len(days), len(BOOKS), len(NEW), 2 * len(ALPHAS)), np.nan)
     VALID = np.full((len(days), len(NEW)), np.nan)
     ns = a.n_scen
     for b0 in range(0, len(days), a.day_batch):
         batch = days[b0:b0 + a.day_batch]
-        out = {kind: scenarios(kind, gens[kind], batch, ns) for kind in STATE}
+        out = {
+            "latent": scenarios("latent", gens["latent"], batch, ns, encoder=history_encoder),
+            "theta": scenarios("theta", gens["theta"], batch, ns, encoder=None)
+        }
         for jb, t in enumerate(batch):
             n = b0 + jb
             sl = slice(jb * ns, (jb + 1) * ns)

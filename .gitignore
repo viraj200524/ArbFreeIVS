@@ -23,3 +23,4 @@ kaggle/out_*/
 data/external/
 kaggle/repo_ds/
 kaggle/.stage_id
+*.egg-info/

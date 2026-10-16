@@ -76,6 +76,14 @@ $\mathcal L=\mathbb E\|v_\xi(x_t,t)-(x_1-x_0)\|^2$ \cite{fm23,rectified23}, usin
 the weights. Samples are drawn with 128 Heun steps and decoded through $\Sigma$. Validity holds for any
 $z$, so it does not depend on how well the flow or the VAE is trained.
 
+\subsection{Causal Temporal Conditioning}
+\label{sec:causal_conditioning}
+Single-step memoryless conditioning $v_\xi(x_t, t, c_t)$ lacks awareness of multi-day term-structure curvature momentum, which can induce inter-day reconstruction jitter. To preserve inter-temporal term dynamics without lookahead leakage, we augment the velocity field with an autoregressive rolling sequence context $\mathcal{H}_{t, H} = \{(\Delta S_{t-\ell}, \text{RV}_{t-\ell}, \text{VIX}_{t-\ell}, u_{t-\ell})\}_{\ell=1}^H$ over the preceding $H = 21$ trading days (one full trading month). A 2-layer causal Gated Recurrent Unit (CausalGRU) maps this sequence into a temporal context vector:
+\begin{equation}
+\mathbf{h}_t = \text{CausalGRU}(\mathcal{H}_{t, 21}) \in \mathbb{R}^{d_h}.
+\end{equation}
+The augmented conditioning vector $\tilde{c}_t = [c_t, \mathbf{h}_t]$ enters the flow-matching vector field $v_\xi(x_t, t, \tilde{c}_t)$. Because $\mathbf{h}_t$ depends strictly on past observations $\ell \ge 1$, $\partial \mathbf{h}_t / \partial x_{t+1} = 0$, guaranteeing zero future leakage while enforcing smooth term-structure continuity across trading sessions.
+
 \subsection{Panel calibration}
 \label{sec:calib}
 For a history of market surfaces $\sigma^{\text{mkt}}_t$ and any decoder $\Sigma$ we solve one problem

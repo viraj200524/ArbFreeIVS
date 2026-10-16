@@ -96,20 +96,72 @@ class ResBlock(nn.Module):
         return x + self.l2(F.silu(y))
 
 
-class Velocity(nn.Module):
-    def __init__(self, dim, hidden=256, depth=4, cond_dim=0, temb=32):
+class CausalHistoryEncoder(nn.Module):
+    """Causal GRU sequence encoder for 21-day historical trajectory conditioning.
+    
+    Processes rolling sequence H_{t, 21} in R^(B x 21 x 10) in chronological order
+    from t - 20 to t, producing a 64-dimensional history embedding h_t in R^(B x 64).
+    """
+    def __init__(self, input_dim: int = 10, hidden_dim: int = 64, num_layers: int = 2, dropout: float = 0.0):
         super().__init__()
+        self.input_dim = input_dim
+        self.hidden_dim = hidden_dim
+        self.num_layers = num_layers
+        
+        # Causal unidirectional GRU
+        self.gru = nn.GRU(
+            input_size=input_dim,
+            hidden_size=hidden_dim,
+            num_layers=num_layers,
+            batch_first=True,
+            dropout=dropout if num_layers > 1 else 0.0,
+        )
+        # Post-GRU LayerNorm and projection
+        self.norm = nn.LayerNorm(hidden_dim)
+        self.proj = nn.Sequential(
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.SiLU(),
+            nn.Linear(hidden_dim, hidden_dim)
+        )
+        # Residual skip connection projection
+        self.skip = nn.Linear(hidden_dim, hidden_dim)
+
+    def forward(self, H: torch.Tensor) -> torch.Tensor:
+        """
+        Args:
+            H: (B, seq_len=21, input_dim=10) tensor in chronological order.
+               H[:, 0, :] is state at t - 20; H[:, 20, :] is contemporaneous state at t.
+        Returns:
+            h_t: (B, hidden_dim=64) normalized temporal summary vector.
+        """
+        out, _ = self.gru(H)
+        h_last = out[:, -1, :]
+        h_norm = self.norm(h_last)
+        return self.proj(h_norm) + self.skip(h_norm)
+
+
+class Velocity(nn.Module):
+    def __init__(self, dim, hidden=256, depth=4, cond_dim=0, temb=32, history_encoder=None):
+        super().__init__()
+        self.history_encoder = history_encoder
+        self.base_cond_dim = cond_dim
+        enc_dim = history_encoder.hidden_dim if history_encoder is not None else 0
+        self.cond_dim = cond_dim + enc_dim
         self.te = TimeEmb(temb)
-        e = temb + cond_dim
+        e = temb + self.cond_dim
         self.emb = nn.Sequential(nn.Linear(e, hidden), nn.SiLU(), nn.Linear(hidden, hidden))
         self.inp = nn.Linear(dim, hidden)
         self.blocks = nn.ModuleList([ResBlock(hidden, hidden) for _ in range(depth)])
         self.out = nn.Sequential(nn.LayerNorm(hidden), nn.Linear(hidden, dim))
-        self.cond_dim = cond_dim
 
-    def forward(self, x, t, c=None):
+    def forward(self, x, t, c=None, H=None):
         e = self.te(t)
+        if self.history_encoder is not None and H is not None:
+            h = self.history_encoder(H)
+            c = h if c is None else torch.cat([c, h], -1)
         if self.cond_dim:
+            if c is None:
+                raise ValueError("Conditioning tensor c must be provided when cond_dim > 0")
             e = torch.cat([e, c], -1)
         e = self.emb(e)
         h = self.inp(x)
@@ -121,14 +173,14 @@ class Velocity(nn.Module):
 class CFM(nn.Module):
     """Conditional flow matching with the straight (rectified) path x_t = (1-t) x0 + t x1."""
 
-    def __init__(self, dim, hidden=256, depth=4, cond_dim=0, sigma_min=1e-4):
+    def __init__(self, dim, hidden=256, depth=4, cond_dim=0, sigma_min=1e-4, history_encoder=None):
         super().__init__()
-        self.v = Velocity(dim, hidden, depth, cond_dim)
-        self.dim, self.cond_dim, self.sigma_min = dim, cond_dim, sigma_min
+        self.v = Velocity(dim, hidden, depth, cond_dim, history_encoder=history_encoder)
+        self.dim, self.cond_dim, self.sigma_min = dim, self.v.cond_dim, sigma_min
 
-    def loss(self, x1, c=None, ot=False):
+    def loss(self, x1, c=None, H=None, ot=False):
         x0 = torch.randn_like(x1)
-        if ot and c is None:
+        if ot and c is None and H is None:
             # minibatch optimal-transport coupling (Pooladian et al. 2023; Tong et al. 2024): pair noise and
             # data by an exact assignment on squared distances -> straighter paths, lower-variance loss
             from scipy.optimize import linear_sum_assignment
@@ -138,17 +190,17 @@ class CFM(nn.Module):
             x1 = x1[torch.as_tensor(col, device=x1.device)]
         t = torch.rand(x1.shape[0], device=x1.device)
         xt = (1 - t[:, None]) * x0 + t[:, None] * x1 + self.sigma_min * torch.randn_like(x1)
-        return ((self.v(xt, t, c) - (x1 - x0)) ** 2).sum(-1).mean()
+        return ((self.v(xt, t, c=c, H=H) - (x1 - x0)) ** 2).sum(-1).mean()
 
     @torch.no_grad()
-    def sample(self, n, c=None, steps=64, device="cpu", x0=None):
+    def sample(self, n, c=None, H=None, steps=64, device="cpu", x0=None):
         x = torch.randn(n, self.dim, device=device) if x0 is None else x0
         h = 1.0 / steps
         for i in range(steps):                                   # Heun (2nd order)
             t = torch.full((n,), i * h, device=device)
-            v1 = self.v(x, t, c)
+            v1 = self.v(x, t, c=c, H=H)
             xe = x + h * v1
-            v2 = self.v(xe, t + h, c)
+            v2 = self.v(xe, t + h, c=c, H=H)
             x = x + 0.5 * h * (v1 + v2)
         return x
 

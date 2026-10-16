@@ -13,17 +13,17 @@ import subprocess
 import sys
 import time
 
-STAGE = "20261004-195756"  # id written by scripts/stage_kaggle_repo.py; the run aborts if the mounted dataset differs
+STAGE = "20261016-165749"  # id written by scripts/stage_kaggle_repo.py; the run aborts if the mounted dataset differs
 JOBS = [
     [
-        "python -u scripts/run_exact_lfm.py --market spy --anchor 0 --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --calib results/spy/calib_SPY_ESSVI_g3e-05.npz --mix 1 --latent 6 --tag SPY_ExactLFM_ESSVI_z6_fm512",
-        "python -u scripts/run_exact_lfm.py --market spy --anchor 0 --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --latent 4 --tag SPY_ExactLFM_ESSVIx3_z4_fm512",
-        "python -u scripts/run_exact_lfm.py --market spy --anchor 0 --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --latent 8 --tag SPY_ExactLFM_ESSVIx3_z8_fm512",
+        # GPU 0 (CUDA_VISIBLE_DEVICES=0): SPY Benchmarks with 21-day Causal History
+        "python -u scripts/run_exact_lfm.py --market spy --anchor 0 --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --calib results/spy/calib_SPY_ESSVIx2_g3e-05.npz --mix 2 --latent 6 --cond_history --hist_len 21 --hist_hidden 64 --hist_layers 2 --tag SPY_ExactLFM_ESSVIx2_z6_hist21_fm512",
+        "python -u scripts/run_exact_lfm.py --market spy --anchor 0 --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --latent 6 --cond_history --hist_len 21 --hist_hidden 64 --hist_layers 2 --tag SPY_ExactLFM_ESSVIx3_z6_hist21_fm512",
     ],
     [
-        "python -u scripts/run_exact_lfm.py --market nifty --complete_only --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --calib results/calibration/calib_NIFTY_ESSVI_g3e-05.npz --mix 1 --latent 6 --tag ExactLFM_ESSVI_z6_complete_fm512",
-        "python -u scripts/run_exact_lfm.py --market nifty --complete_only --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --calib results/calibration/calib_NIFTY_ESSVIx3_g3e-05.npz --mix 3 --latent 4 --tag ExactLFM_ESSVIx3_z4_complete_fm512",
-        "python -u scripts/run_exact_lfm.py --market nifty --complete_only --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --calib results/calibration/calib_NIFTY_ESSVIx3_g3e-05.npz --mix 3 --latent 8 --tag ExactLFM_ESSVIx3_z8_complete_fm512",
+        # GPU 1 (CUDA_VISIBLE_DEVICES=1): NIFTY Primary Target Models (Gate G4 Resolution)
+        "python -u scripts/run_exact_lfm.py --market nifty --complete_only --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --calib results/calibration/calib_NIFTY_ESSVIx2_g3e-05.npz --mix 2 --latent 6 --cond_history --hist_len 21 --hist_hidden 64 --hist_layers 2 --tag ExactLFM_ESSVIx2_z6_hist21_complete_fm512",
+        "python -u scripts/run_exact_lfm.py --market nifty --complete_only --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --calib results/calibration/calib_NIFTY_ESSVIx3_g3e-05.npz --mix 3 --latent 6 --cond_history --hist_len 21 --hist_hidden 64 --hist_layers 2 --tag ExactLFM_ESSVIx3_z6_hist21_complete_fm512",
     ],
 ]
 

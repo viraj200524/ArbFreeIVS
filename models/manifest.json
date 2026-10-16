@@ -1,11 +1,33 @@
 {
- "theta_VAE_MRSJ": "MRSJ parameters, 34 dims",
- "theta_CFM_MRSJ": "MRSJ parameters, 34 dims",
- "theta_VAE_NJZB": "NJZB parameters, 54 dims",
- "theta_CFM_NJZB": "NJZB parameters, 54 dims",
- "grid_VAE_penalty": "54-node IV grid",
- "grid_latentFM": "6-d latent of grid_VAE_penalty",
- "grid_CFM": "54-node IV grid",
- "cond_theta_CFM_MRSJ": "one-day-ahead joint (return, theta change), condition noise 1.0",
- "cond_grid_CFM": "one-day-ahead joint (return, grid change), condition noise 0.5"
+  "theta_VAE_MRSJ": "MRSJ parameters, 34 dims",
+  "theta_CFM_MRSJ": "MRSJ parameters, 34 dims",
+  "theta_VAE_NJZB": "NJZB parameters, 54 dims",
+  "theta_CFM_NJZB": "NJZB parameters, 54 dims",
+  "grid_VAE_penalty": "54-node IV grid",
+  "grid_latentFM": "6-d latent of grid_VAE_penalty",
+  "grid_CFM": "54-node IV grid",
+  "cond_theta_CFM_MRSJ": "one-day-ahead joint (return, theta change), condition noise 1.0",
+  "cond_grid_CFM": "one-day-ahead joint (return, grid change), condition noise 0.5",
+  "ExactLFM_ESSVIx2_z6_hist21_complete_fm512": "21-day causal temporal history conditioned Exact LFM (eSSVI x 2, z=6, fm_hidden=512, fm_depth=6)",
+  "ExactLFM_ESSVIx3_z6_hist21_complete_fm512": "21-day causal temporal history conditioned Exact LFM (eSSVI x 3, z=6, fm_hidden=512, fm_depth=6)",
+  "ExactLFM_ESSVIx2_z6_hist21_complete_fm512.pt": {
+    "description": "NIFTY Exact Latent Flow Matching with 21-day causal temporal sequence conditioning (Kaggle dual-T4 trained)",
+    "cond_history": true,
+    "hist_len": 21,
+    "hist_hidden": 64,
+    "hist_layers": 2,
+    "fm_hidden": 512,
+    "fm_depth": 6,
+    "size_mb": 20.303028106689453
+  },
+  "SPY_ExactLFM_ESSVIx2_z6_hist21_fm512.pt": {
+    "description": "SPY Exact Latent Flow Matching with 21-day causal temporal sequence conditioning (Kaggle dual-T4 trained)",
+    "cond_history": true,
+    "hist_len": 21,
+    "hist_hidden": 64,
+    "hist_layers": 2,
+    "fm_hidden": 512,
+    "fm_depth": 6,
+    "size_mb": 20.813185691833496
+  }
 }
