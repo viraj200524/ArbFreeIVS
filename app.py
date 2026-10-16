@@ -441,7 +441,7 @@ with st.sidebar:
             data=pdf_bytes,
             file_name="ArbFreeIVS_Research_Paper_VJTI.pdf",
             mime="application/pdf",
-            use_container_width=True,
+            width="stretch",
         )
     else:
         st.info("Paper PDF: `paper/research_paper/main.pdf`")
@@ -571,7 +571,7 @@ with tabs[0]:
             height=540,
             paper_bgcolor="rgba(0,0,0,0)",
         )
-        st.plotly_chart(fig_3d, use_container_width=True)
+        st.plotly_chart(fig_3d, width="stretch")
 
     with col_slice:
         st.markdown("#### 1D Cross-Sectional Slice Inspector")
@@ -599,7 +599,7 @@ with tabs[0]:
                 paper_bgcolor="rgba(0,0,0,0)",
                 plot_bgcolor="#0f172a",
             )
-            st.plotly_chart(fig_slice, use_container_width=True)
+            st.plotly_chart(fig_slice, width="stretch")
             st.caption("Demonstrating steep out-of-the-money put skew and convex smile curvature preserved across all expiries.")
         else:
             fig_term = go.Figure()
@@ -626,7 +626,7 @@ with tabs[0]:
                 paper_bgcolor="rgba(0,0,0,0)",
                 plot_bgcolor="#0f172a",
             )
-            st.plotly_chart(fig_term, use_container_width=True)
+            st.plotly_chart(fig_term, width="stretch")
             st.caption("Monotonic term structure evolution without maturity crossings.")
 
     # Live Arbitrage Verification Summary Card
@@ -699,7 +699,7 @@ with tabs[1]:
             height=460,
             paper_bgcolor="rgba(0,0,0,0)",
         )
-        st.plotly_chart(fig_exact, use_container_width=True)
+        st.plotly_chart(fig_exact, width="stretch")
         st.markdown(
             '<div style="text-align: center;"><span class="badge-pass" style="font-size: 0.9rem; padding: 6px 14px;">✅ 100.0% ARBITRAGE COMPLIANT (0 Violations)</span></div>',
             unsafe_allow_html=True,
@@ -774,7 +774,7 @@ with tabs[1]:
             height=460,
             paper_bgcolor="rgba(0,0,0,0)",
         )
-        st.plotly_chart(fig_comp, use_container_width=True)
+        st.plotly_chart(fig_comp, width="stretch")
         st.markdown(
             f'<div style="text-align: center;"><span class="badge-fail" style="font-size: 0.9rem; padding: 6px 14px;">❌ ARBITRAGE LEAK DETECTED (Valid: {comp_summary["all"]*100:.1f}%)</span></div>',
             unsafe_allow_html=True,
@@ -794,7 +794,7 @@ with tabs[1]:
         {"Model": "VolGAN (Vuletić & Cont 2025)", "Type": "Conditional WGAN-GP", "Static Validity (%)": "0.0%", "W₁ Distance (vol pts)": "0.303", "SWD (vol pts)": "0.382", "MMD (×10³)": "4.39", "Q99 Tail Error": "2.39", "Term Error": "0.88", "Skew Error": "0.31"},
         {"Model": "Empirical Noise Floor (Resampler)", "Type": "Perfect Generator Limit", "Static Validity (%)": "16.6%", "W₁ Distance (vol pts)": "0.080", "SWD (vol pts)": "0.094", "MMD (×10³)": "0.26", "Q99 Tail Error": "1.47", "Term Error": "0.13", "Skew Error": "0.06"},
     ])
-    st.dataframe(df_spy, use_container_width=True, hide_index=True)
+    st.dataframe(df_spy, width="stretch", hide_index=True)
 
     st.markdown(
         """
@@ -894,7 +894,7 @@ with tabs[2]:
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="#0f172a",
         )
-        st.plotly_chart(fig_risk, use_container_width=True)
+        st.plotly_chart(fig_risk, width="stretch")
 
     st.markdown("---")
     st.markdown("#### 🎯 Gate G4 Resolution: The Calendar Spread Dilemma")
@@ -902,7 +902,7 @@ with tabs[2]:
     g4_c1, g4_c2 = st.columns([1.2, 1.0])
     with g4_c1:
         st.markdown(
-            """
+            r"""
             **Why Gate G4 Mattered:**
             In Phase 1, unconditioned structural models failed the 99% VaR Kupiec test on the **3M/1M Calendar Spread** 
             ($p = 0.001 < 0.05$, zero exceptions), behaving overly conservatively because independent daily parameter draws 
@@ -1065,7 +1065,7 @@ with tabs[3]:
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="#0f172a",
         )
-        st.plotly_chart(fig_jensen, use_container_width=True)
+        st.plotly_chart(fig_jensen, width="stretch")
 
         if g_lin < 0:
             st.markdown(
@@ -1130,7 +1130,7 @@ with tabs[4]:
     else:
         df_filtered = df_lit
 
-    st.dataframe(df_filtered, use_container_width=True, hide_index=True)
+    st.dataframe(df_filtered, width="stretch", hide_index=True)
 
     st.markdown("---")
     st.markdown("#### 📄 Academic Research Paper Preview")
@@ -1163,7 +1163,7 @@ with tabs[4]:
                 data=pdf_bytes,
                 file_name="ArbFreeIVS_VJTI_Research_Paper.pdf",
                 mime="application/pdf",
-                use_container_width=True,
+                width="stretch",
             )
             st.success("✅ Complete 10-page compiled PDF ready for faculty review.")
         else:
