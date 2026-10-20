@@ -14,7 +14,7 @@ Tests:
    - Exact mathematical derivation & verification against scipy.stats.chi2
    - Edge cases: x=0, x=1, x=6, x=20, x=N
    - Exact verification of LR = 0.038 and p = 0.846318 at x=6, N=554, p=0.01
-   - Complete acceptance region determination [x_min, x_max] for Gate G4.
+   - Formula acceptance region only; not a model backtest.
 """
 
 import json
@@ -94,7 +94,7 @@ def run_kupiec_challenge():
             "pval_erfc": pval_erfc,
             "pval_scipy": pval_scipy,
             "erfc_scipy_rel_diff": rel_diff,
-            "passes_gate_g4": pval_erfc > 0.05
+            "pof_not_rejected": pval_erfc > 0.05
         }
         print(f"Hits x={hits:3d}/{n}: LR = {lr:10.5f}, p-val = {pval_erfc:.8f} (scipy: {pval_scipy:.8f}, diff={rel_diff:.2e}) -> {'PASS' if pval_erfc > 0.05 else 'FAIL'}")
 

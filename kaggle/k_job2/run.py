@@ -4,7 +4,8 @@ The private dataset `niftyvol-repo` (scripts/stage_kaggle_repo.py) mirrors the w
 copies it to /kaggle/working, runs the command chains in JOBS (chain i on GPU i % 2, chains in parallel,
 commands inside a chain sequentially, all from the FYP root), and keeps only the files that the jobs
 created or changed under FYP/results as kernel output (/kaggle/working/results_out).
-Edit JOBS, then:  kaggle kernels push -p kaggle/k_job
+Set STAGE to the freshly mounted dataset version, then: kaggle kernels push -p kaggle/k_job2
+This causal risk chain uses one GPU sequentially so both runs share one representation.
 """
 import glob
 import os
@@ -15,7 +16,8 @@ import time
 
 STAGE = "20261004-230852"  # id written by scripts/stage_kaggle_repo.py; the run aborts if the mounted dataset differs
 JOBS = [
-    ["python -u scripts/run_risk_v2.py --select", "python -u scripts/run_risk_v2.py --part 0 --nparts 1"],
+    ["python -u scripts/run_risk_v2.py train --out results/verified/kaggle_memoryless_seed0 --device cuda",
+     "python -u scripts/run_risk_v2.py train --out results/verified/kaggle_history_seed0 --device cuda --cond-history --representation results/verified/kaggle_memoryless_seed0/representation.pt"],
 ]
 
 src = glob.glob("/kaggle/input/**/FYP/niftyvol/models.py", recursive=True)[0]

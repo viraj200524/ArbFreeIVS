@@ -45,6 +45,8 @@ ap.add_argument("--hist_hidden", type=int, default=64, help="hidden dimension of
 ap.add_argument("--hist_layers", type=int, default=2, help="number of layers in CausalHistoryEncoder")
 ap.add_argument("--load_vae", default=None, help="path to existing VAE checkpoint to skip VAE training")
 a = ap.parse_args()
+print('DESCRIPTIVE/RETROSPECTIVE pipeline: panel calibration may use future dates. '
+      'For causal risk training use scripts/run_risk_v2.py train.', flush=True)
 dev = "cuda" if torch.cuda.is_available() else "cpu"
 t0 = time.time()
 torch.manual_seed(a.train_seed)
@@ -132,7 +134,7 @@ else:
             spydf = pd.read_csv(spy_csv).set_index("QUOTE_DATE")
             spydf.index = pd.to_datetime(spydf.index)
             spydf = spydf.reindex(pd.to_datetime(dates))
-            close = spydf["close"].ffill().bfill().values
+            close = spydf["close"].ffill().values
             ret = np.zeros_like(close)
             ret[1:] = np.diff(np.log(close))
             ret_s = pd.Series(ret)
@@ -141,7 +143,7 @@ else:
             vix = np.nanmean(iv_mkt, axis=(1, 2))
             F_vals = np.column_stack([ret, rv5, rv22, vix]).astype(np.float64)
         else:
-            F_vals = np.zeros((len(dates), 4), dtype=np.float64)
+            raise FileNotFoundError('History training requires aligned SPY underlying observations')
 
     # 2. Encode all dates into latent states Z_all
     with torch.no_grad():
@@ -154,7 +156,7 @@ else:
     gap = np.diff(dates.astype("datetime64[D]").astype(np.int64))
     ok_days = []
     for t_i in range(a.hist_len - 1, len(dates) - 1):
-        if a.market == "nifty" and dates[t_i] >= np.datetime64("2024-07-01"):
+        if a.market == "nifty" and dates[t_i+1] >= np.datetime64("2024-07-01"):
             continue
         if gap[t_i - a.hist_len + 1 : t_i + 1].max() <= (400 if a.market != "nifty" else 5):
             if np.all(np.isfinite(F_vals[t_i - a.hist_len + 1 : t_i + 2])):

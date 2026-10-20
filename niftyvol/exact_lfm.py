@@ -35,11 +35,15 @@ class ExactVAE(nn.Module):
         self.register_buffer("u_std", torch.as_tensor(u_std, dtype=torch.float32))
 
     def encode(self, y):
+        weight = self.enc[0].weight
+        y = torch.as_tensor(y, dtype=weight.dtype, device=weight.device)
         mu, logv = self.enc(y).chunk(2, -1)
         return mu, logv.clamp(-12, 6)
 
     def to_params(self, z):
-        return (self.u_mean + self.u_std * self.dec(torch.as_tensor(z, dtype=torch.float32, device=self.u_mean.device))).double()
+        weight = self.dec[0].weight
+        z = torch.as_tensor(z, dtype=weight.dtype, device=weight.device)
+        return (self.u_mean + self.u_std * self.dec(z)).double()
 
     def decode_iv(self, z):
         return self.decoder.surface_iv(self.to_params(z), self.k)          # (B, T, K) float64

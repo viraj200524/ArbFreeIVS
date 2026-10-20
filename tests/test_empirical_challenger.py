@@ -14,7 +14,14 @@ import sys
 import unittest
 import torch
 
-torch.set_default_dtype(torch.float64)
+class Float64TestCase(unittest.TestCase):
+    """Restore process state so discovery order cannot alter other models."""
+    def setUp(self):
+        self.previous_dtype = torch.get_default_dtype()
+        torch.set_default_dtype(torch.float64)
+
+    def tearDown(self):
+        torch.set_default_dtype(self.previous_dtype)
 
 
 def black_call(k: torch.Tensor, w: torch.Tensor, F: float = 1.0) -> torch.Tensor:
@@ -62,7 +69,7 @@ def essvi_total_var(k: torch.Tensor, theta: float, rho: float, phi: float) -> to
     return (theta / 2.0) * (1.0 + rho * phi * k + term)
 
 
-class TestEmpiricalChallenger(unittest.TestCase):
+class TestEmpiricalChallenger(Float64TestCase):
 
     def test_01_durrleman_algebraic_identity_vs_autodiff(self):
         """Verify that d^2C/dK^2 == phi(d2)/(K*sqrt(w)) * g(k) to high precision across a grid."""

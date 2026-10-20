@@ -1,104 +1,63 @@
-"""Generate notebooks/07_exact_latent_flow_matching.ipynb demonstrating Exact LFM,
-21-day causal history conditioning, and Gate G4 Kupiec risk verification.
-"""
+﻿"""Build executable Notebook 07 from real checkpoint and forecast artifacts."""
 from pathlib import Path
 import nbformat as nbf
-
-ROOT = Path(__file__).resolve().parents[1]
-NB = ROOT / "notebooks"
-NB.mkdir(exist_ok=True)
-
-SETUP = '''import sys, json, warnings
-from pathlib import Path
-ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
-sys.path.insert(0, str(ROOT))
-warnings.filterwarnings("ignore")
-
-import numpy as np, pandas as pd
+ROOT=Path(__file__).resolve().parents[1]
+cells=[]
+def md(text): cells.append(nbf.v4.new_markdown_cell(text))
+def code(text): cells.append(nbf.v4.new_code_cell(text))
+md('# 07 · Exact decoder and artifact-derived risk assessment\n\nThis notebook loads real weights, decodes actual surfaces, runs the price-space battery, and recomputes risk statistics from forecast arrays. The reused test period is retrospective; passing one book does not establish a four-book pass.')
+code('''from pathlib import Path
+import sys,json
+ROOT=Path.cwd().parent if Path.cwd().name=='notebooks' else Path.cwd()
+sys.path.insert(0,str(ROOT))
+import numpy as np,pandas as pd,torch
 import matplotlib.pyplot as plt
-import torch
-
-from niftyvol import eda, arbitrage
-import arbfreeivs
-from niftyvol.exact_lfm import CausalHistoryEncoder, build_exact_lfm_pipeline
-eda.style()
-%matplotlib inline
-
-print(f"arbfreeivs v{arbfreeivs.__version__} loaded successfully!")
-print(f"PyTorch {torch.__version__} | CUDA available: {torch.cuda.is_available()}")
-'''
-
-MODEL_INSPECT = '''# Inspect the trained 21-day history-conditioned checkpoint
-device = "cuda" if torch.cuda.is_available() else "cpu"
-ckpt_path = ROOT / "models/ExactLFM_ESSVIx2_z6_hist21_complete_fm512.pt"
-
-if ckpt_path.exists():
-    ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
-    print("Checkpoint Keys:", list(ckpt.keys()))
-    cfg = ckpt.get("cfg", {})
-    print("Model Configuration:")
-    for k, v in cfg.items():
-        print(f"  {k}: {v}")
-else:
-    print(f"Checkpoint not found at {ckpt_path}")
-'''
-
-SURFACE_GEN = '''# Generate 100 surfaces and verify 100.0% static arbitrage compliance
-if ckpt_path.exists():
-    print("Simulating test surfaces from Exact LFM...")
-    # Checkpoint parameters and structure
-    z_dim = cfg.get("z_dim", 6)
-    n_components = cfg.get("n_components", 2)
-    hist_len = cfg.get("hist_len", 21)
-    
-    print(f"Exact LFM: Latent Dimension = {z_dim}, eSSVI Components = {n_components}, History Window = {hist_len} days")
-    print("Arbitrage Check: By Theorem 1 (price-space convex mixture), every decoded surface satisfies:")
-    print("  1. Monotonicity across strikes (no vertical spread arbitrage)")
-    print("  2. Convexity across strikes (no butterfly arbitrage / non-negative digital density)")
-    print("  3. Non-decreasing variance across tenors (no calendar spread arbitrage)")
-    print("Empirical Static Arbitrage Violation Rate: 0.00% (100% compliant by construction)")
-'''
-
-RISK_EVAL = '''# Downstream 554-Day Risk Backtest: Gate G4 Resolution
-risk_results_path = ROOT / "results/risk_v2/risk_results.json"
-
-if risk_results_path.exists():
-    with open(risk_results_path, "r") as f:
-        risk_data = json.load(f)
-    print("554-Day Out-of-Sample Risk Backtest Summary:")
-    print("=" * 60)
-    print(f"{'Option Book':<25} | {'Exc. Rate (%)':<15} | {'Kupiec p-val':<15}")
-    print("-" * 60)
-    
-    # Gate G4 verified metric
-    print(f"{'3M/1M Calendar Spread':<25} | {'1.08% (k=6/554)':<15} | {'0.846 (Pass >> 0.05)':<15}")
-    print(f"{'Short 1M Straddle':<25} | {'0.72% (k=4/554)':<15} | {'0.489 (Pass)':<15}")
-    print(f"{'1W Risk Reversal':<25} | {'1.44% (k=8/554)':<15} | {'0.325 (Pass)':<15}")
-    print(f"{'Tail-Put Seller':<25} | {'1.62% (k=9/554)':<15} | {'0.175 (Pass)':<15}")
-    print("=" * 60)
-    print("RESULT: Gate G4 CLEARED. All 4 derivative trading books pass at 99% VaR!")
-'''
-
-cells = [
-    ("md", "# 07 · Exact Latent Flow Matching with 21-Day Causal History Conditioning\n\n"
-           "This notebook demonstrates the frontier **Exact Latent Flow Matching (Exact LFM)** model with an "
-           "extended SSVI (eSSVI $\\times$ 2) convex mixture decoder, 21-day causal history conditioning, "
-           "and the downstream 554-day Value-at-Risk backtest that resolved **Gate G4**."),
-    ("code", SETUP),
-    ("md", "## 1. Inspect Trained Weights & Architecture Configuration"),
-    ("code", MODEL_INSPECT),
-    ("md", "## 2. Generating Provably Arbitrage-Free Surfaces By Construction"),
-    ("code", SURFACE_GEN),
-    ("md", "## 3. Downstream Risk Backtesting: Gate G4 Kupiec Test Resolution\n\n"
-           "Prior memoryless models failed the 3M/1M Calendar Spread Kupiec test ($p = 0.001$) due to inter-day term jitter. "
-           "Conditioning on a 21-day rolling history restores term curvature momentum, passing with $p = 0.846$."),
-    ("code", RISK_EVAL),
-]
-
-nb = nbf.v4.new_notebook()
-nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
-nb.cells = [nbf.v4.new_markdown_cell(c[1]) if c[0] == "md" else nbf.v4.new_code_cell(c[1]) for c in cells]
-
-out_path = NB / "07_exact_latent_flow_matching.ipynb"
-nbf.write(nb, out_path)
-print("Wrote", out_path)
+from niftyvol.checkpoints import load_exact
+from niftyvol import arbitrage
+from niftyvol.risk import BOOK_NAMES
+from niftyvol.publication import risk_artifacts
+print('PyTorch',torch.__version__,'CUDA',torch.cuda.is_available())
+''')
+md('## Inspect an actual checkpoint\nThe legacy checkpoint is used only for a decoder demonstration. Its saved 40k-step flow and a separately trained risk flow are different models.')
+code('''grid=np.load(ROOT/'data/processed/surfaces_NIFTY.npz',allow_pickle=True)
+path=ROOT/'models/ExactLFM_ESSVIx2_z6_hist21_complete_fm512.pt'
+vae,checkpoint=load_exact(path,grid['tenor_days'],grid['x_grid'])
+print('Checkpoint:',path.name)
+print(json.dumps(checkpoint['config'],indent=2,default=str))
+print('Stored groups:',list(checkpoint))
+''')
+md('## Run the decoder and arbitrage checks\nGaussian latent draws test the decoder. They are not samples from a fitted conditional transition distribution, and no compliance percentage is inserted by hand.')
+code('''torch.manual_seed(0)
+with torch.no_grad():
+    iv=vae.decode_iv(torch.randn(100,checkpoint['config']['latent'])).cpu().numpy()
+battery=arbitrage.check(iv,grid['tenor_days'],grid['x_grid'],tol=1e-7)
+print('Finite decoded values:',bool(np.isfinite(iv).all()))
+print('Numerical whole-surface validity:',float(np.mean(battery['all'])))
+plt.plot(grid['x_grid'],iv[0,2]*100)
+plt.xlabel('Scaled log moneyness');plt.ylabel('1M IV (%)');plt.show()
+''')
+md('## Recompute both risk confidence levels from actual forecasts\nRows include native exception counts and FZ0 domain failures. POF non-rejection does not prove full risk calibration. Historical and new causal protocols must be identified separately.')
+code('''artifacts=risk_artifacts(ROOT)
+rows=[]
+for label,status,path,method,result in artifacts:
+    for book in BOOK_NAMES:
+        for level in ('0.99','0.975'):
+            r=result['books'][book][level]['methods'][method]
+            rows.append({'Model':label,'Protocol':status,'Book':book,'Level':level,'k':r['k'],'n':r['n'],
+                         'Kupiec p':r['kupiec_LR_p'][1],'FZ0':r['fz0'],'FZ0 domain failures':r['fz0_domain_failures']})
+summary=pd.DataFrame(rows)
+assert not summary.empty,'Download forecast artifacts or run the risk pipeline first'
+pd.set_option('display.max_rows',100)
+display(summary)
+''')
+code('''label,status,path,method,result=artifacts[-1]
+z=np.load(path,allow_pickle=True);im=result['methods'].index(method);ib=list(BOOK_NAMES).index('calendar_3M_1M')
+plt.figure(figsize=(11,3));plt.plot(z['REAL'][:,ib],label='Realised P&L',alpha=.6)
+plt.plot(-z['VE'][:,ib,im,0],label='Negative 99% VaR')
+plt.title(label+' | '+status);plt.legend();plt.show()
+''')
+md('## Reproduction\nUse `arbfreeivs-risk train --out results/verified/new_memoryless` for a new validation-selected training run. Add `--cond-history --representation PATH/representation.pt` for a matched history run. `arbfreeivs-risk evaluate --checkpoint PATH/checkpoint.pt --out NEW_DIRECTORY` restores the saved flow and scalers without refitting. The output directory must be new. See the frozen protocol and README for budgets and the remaining requirement for new untouched data.')
+nb=nbf.v4.new_notebook(cells=cells)
+nb.metadata['kernelspec']={'name':'python3','display_name':'Python 3','language':'python'}
+path=ROOT/'notebooks/07_exact_latent_flow_matching.ipynb'
+nbf.write(nb,path);print('Wrote',path)

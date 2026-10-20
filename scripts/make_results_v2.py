@@ -79,7 +79,7 @@ def decoders():
                     + (f"{b['rmse_all']:.2f} & {b['day_rmse_p50_p90_p99'][0]:.2f} & {b['day_rmse_p50_p90_p99'][2]:.2f}" if b else "-- & -- & --")
                     + r" & 100.0 \\")
     table("tab_decoders.tex",
-          r"Panel calibration of the exact decoders (implied-volatility RMSE, vol points). NIFTY: out-of-sample "
+          r"Panel calibration of the exact decoders (implied-volatility RMSE, vol points). NIFTY: retrospective fit on the "
           r"test period, 6 tenors $\times$ 9 nodes; SPY: all 1{,}008 days, 16 tenors $\times$ 32 nodes. Every fitted "
           r"surface passes the discrete static battery (last column). $N$ is the number of tenors.",
           "tab:decoders", r"@{}X rr rrr r@{}",
@@ -96,7 +96,7 @@ def spy():
     entries = [
         (r"\textbf{Exact LFM, eSSVI$\times$3 (ours)}", "U", "3 trainings", None),
         (r"Exact LFM, eSSVI$\times$2 (ours)", "U", None, SPY["SPY_ExactLFM_ESSVIx2_z6_fm512"]),
-        (r"Latent FM \cite{lfm26}", "U", None, J("spy/bajalica_lfm/metrics.json")),
+        (r"Adapted latent FM \cite{lfm26}", "U", None, J("spy/bajalica_lfm/metrics.json")),
         (r"DDPM \cite{diffusion25}", "C", None, J("spy/diffusion/metrics.json")["JinAgarwal_DDPM"]),
         (r"ASD \cite{han26}", "C", None, J("spy/asd/metrics.json")["ASD_base"]),
         (r"ASD + LoRA penalty \cite{han26}", "C", None, J("spy/asd_lora/metrics.json")["ASD_LoRA"]),
@@ -111,12 +111,12 @@ def spy():
                 v = ours[k]["mean_over_trainings"] if k in ours else m(o_all, k)
                 s = ours[k]["sd_over_trainings"] if k in ours else 0.0
                 if k == "MMD":
-                    v, s = m(o_all, k, 1e3), 0.0
+                    v, s = v * 1e3, s * 1e3
                 cells.append(f"{v:.{d}f}" + (f"$\\pm${s:.{d}f}" if k in ("W1", "SWD") else ""))
             else:
                 sc = 1e3 if k == "MMD" else 1.0
                 cells.append(f"{m(r, k, sc):.{d}f}")
-        valid = 100.0 if tag else m(r, "discrete_all")
+        valid = ours['pass_all']['mean_over_trainings'] if tag else m(r, "discrete_all")
         rows.append(f"{lab} & {cond} & " + " & ".join(cells) + f" & {valid:.1f}" + r" \\")
         if lab.startswith("Exact LFM, eSSVI$\\times$2"):
             rows.append(r"\midrule")
@@ -141,7 +141,7 @@ def spyref():
              ("Jin-Agarwal DDPM (official, conditional)", r"DDPM \cite{diffusion25}"),
              ("Han et al. ASD (official, conditional)", r"ASD \cite{han26}"),
              ("Han et al. ASD + LoRA (official, conditional)", r"ASD + LoRA \cite{han26}"),
-             ("Bajalica LFM (official)", r"Latent FM \cite{lfm26}"),
+             ("Bajalica LFM (official)", r"Adapted latent FM \cite{lfm26}"),
              ("eSSVIx3 projection (bootstrap; the AF reference itself)", r"AF reference, resampled (floor)")]
     rows = []
     for k, lab in order:
@@ -150,7 +150,7 @@ def spyref():
                     f"{r['vs_projection_SWD'][0]:.3f} & {r['discrete_all']:.1f}" + r" \\")
     table("tab_spyref.tex",
           r"Reference-aware evaluation on SPY (equal $n=2{,}000$ per method, 5 reference draws). `AF reference' is the "
-          r"eSSVI$\times$3 panel fit of the same history, the closest arbitrage-free version of the market "
+          r"eSSVI$\times$3 panel fit of the same history, a fitted member of the arbitrage-free decoder family "
           r"(0.38 vol pts from it); only 16.6\% of the real cube is itself arbitrage-free.",
           "tab:spyref", r"@{}X rr rr r@{}",
           [r"\hdr & \multicolumn{2}{c}{\textbf{vs real cube}} & \multicolumn{2}{c}{\textbf{vs AF reference}} & \\",
@@ -167,12 +167,14 @@ def nifty():
     cells = []
     for k, d in K:
         cells.append(f"{ours[k]['mean_over_trainings']:.{d}f}" + (f"$\\pm${ours[k]['sd_over_trainings']:.{d}f}" if k in ("W1", "SWD") else ""))
-    rows.append(r"\textbf{Exact LFM, eSSVI$\times$3 (ours)} & exact & " + " & ".join(cells) + r" & 100.0 \\")
+    rows.append(r"\textbf{Exact LFM, eSSVI$\times$3 (ours)} & exact & " + " & ".join(cells)
+                + f" & {ours['pass_all']['mean_over_trainings']:.1f}" + r" \\")
     r = NIF["ExactLFM_ESSVIx2_z6_complete_fm512"]
-    rows.append(r"Exact LFM, eSSVI$\times$2 (ours) & exact & " + " & ".join(f"{m(r, k):.{d}f}" for k, d in K) + r" & 100.0 \\")
+    rows.append(r"Exact LFM, eSSVI$\times$2 (ours) & exact & " + " & ".join(f"{m(r, k):.{d}f}" for k, d in K)
+                + f" & {m(r,'pass_all'):.1f}" + r" \\")
     for key, lab, mech in (("theta_CFM_MRSJ", r"MRS-J + CFM (Phase 1)", "exact"),
                            ("theta_VAE_NJZB", r"NJZB + VAE \cite{arbfree23}", r"--$^\ast$"),
-                           ("grid_latentFM_Brooks", r"Latent FM \cite{lfm26}", "penalty"),
+                           ("grid_latentFM_Brooks", r"Adapted latent FM \cite{lfm26}", "penalty"),
                            ("grid_CFM", r"Grid FM, no penalty", "none"),
                            ("grid_VAE_penalty", r"Grid VAE + penalty", "penalty")):
         r = P1[key]
@@ -226,63 +228,8 @@ METH = [("exact_LFM", r"Exact LFM, latent state (ours)"), ("essvi_theta_CFM", r"
 
 
 def risk():
-    R = J("risk_v2/risk_results.json")
-    v = R["valid_rate"]
-    rows = []
-    for b, bl in BOOKS.items():
-        for i, (k, lab) in enumerate(METH):
-            a, q = R["books"][b]["0.99"]["methods"][k], R["books"][b]["0.975"]["methods"][k]
-            dm = R["books"][b]["0.975"]["dm_fz0_vs_exact_pooled"].get(k)
-            dms = "--" if dm is None else f"{dm[0]:+.2f} ({dm[1]:.2f})"
-            rows.append((bl if i == 0 else "") + f" & {lab} & {100*a['exceed_rate']:.2f} & {a['kupiec_LR_p'][1]:.3f} & "
-                        f"{a['christoffersen_LR_p'][1]:.2f} & {a['fz0']:.2f} & {100*q['exceed_rate']:.2f} & "
-                        f"{q['kupiec_LR_p'][1]:.3f} & {q['fz0']:.2f} & {dms}" + r" \\")
-        rows.append(r"\midrule")
-    rows = rows[:-1]
-    table("tab_risk.tex",
-          r"One-day VaR / ES backtest of four NIFTY option books, " + str(R["n_test_days"]) + r" out-of-sample days, "
-          r"1{,}000 scenarios per day. Valid scenarios: exact generators 100\%, MRS-J 100\%, grid-CFM 85.0\%. "
-          r"Kupiec and Christoffersen columns are $p$-values; FZ0 is the joint VaR/ES loss \cite{pzc19} (lower is "
-          r"better); DM is the Diebold--Mariano statistic ($p$) of FZ0 at 97.5\% against the pool (negative: the "
-          r"method has lower loss). The 90\% model confidence set \cite{hln11} contains every method on every book.",
-          "tab:risk", r"@{}l X rrrr rrr r@{}",
-          [r"\hdr & & \multicolumn{4}{c}{\textbf{99\%}} & \multicolumn{3}{c}{\textbf{97.5\%}} & \\",
-           r"\hdr \textbf{Book} & \textbf{Generator} & Exc.\ (\%) & Kupiec & Chr. & FZ0 & Exc.\ (\%) & Kupiec & FZ0 & DM vs pool \\"],
-          rows)
-
-    S = J("risk_v2/risk_sigma.json")
-    rows = []
-    for s_ in S["latent"]["scores"]:
-        lt, th = S["latent"]["scores"][s_], S["theta"]["scores"][s_]
-        ml = r"$^\ast$" if float(s_) == float(S["latent"]["best"]) else ""
-        mt = r"$^\ast$" if float(s_) == float(S["theta"]["best"]) else ""
-        rows.append(f"{float(s_):.2f} & {lt['crps_surface_volpts']:.3f}{ml} & {100*lt['return_98_band_coverage']:.1f} & "
-                    f"{th['crps_surface_volpts']:.3f}{mt} & {100*th['return_98_band_coverage']:.1f}" + r" \\")
-    table("tab_noise.tex",
-          r"Condition-noise selection for the exact risk generators on the validation window (last 20\% of training): "
-          r"CRPS of the decoded next-day surface (vol pts) and coverage of the 1--99\% return band (target 98\%). "
-          r"$^\ast$selected by surface + return CRPS.",
-          "tab:noise", r"@{}X rr rr@{}",
-          [r"\hdr & \multicolumn{2}{c}{\textbf{latent state}} & \multicolumn{2}{c}{\textbf{$\theta$ state}} \\",
-           r"\hdr \textbf{Noise s.d.} & CRPS & Cover.\ (\%) & CRPS & Cover.\ (\%) \\"],
-          rows, star=False, width=r"\columnwidth")
-
-    z = np.load(RES / "risk_v2/risk_all_v2.npz", allow_pickle=True)
-    meths = list(z["methods"])
-    cal = np.load(RES / "calibration/calib_NIFTY_ESSVIx2_g3e-05.npz", allow_pickle=True)
-    d = pd.to_datetime(cal["dates"][z["days"]])
-    fig, axes = plt.subplots(2, 1, figsize=(10.5, 4.6), sharex=True)
-    for a, b in zip(axes, ("short_1M_straddle", "calendar_3M_1M")):
-        ib = list(BOOKS).index(b)
-        a.bar(d, z["REAL"][:, ib], width=1.0, color="#c3c2b7", label="realised P&L")
-        for k, col, lab in (("exact_LFM", BLUE, "Exact LFM (latent)"), ("essvi_theta_CFM", PURPLE, r"eSSVI $\theta$ state"),
-                            ("theta_CFM", ORANGE, r"MRS-J $\theta$-CFM"), ("grid_CFM_keep", AQUA, "grid-CFM")):
-            a.plot(d, -z["VE"][:, ib, meths.index(k), 0], color=col, lw=1.0, label=r"$-$VaR$_{99}$, " + lab)
-        a.set_ylabel("index points")
-        a.set_title(BOOKS[b] + ": realised one-day P&L and 99% VaR, test period", loc="left", fontsize=9)
-    axes[0].legend(ncol=5, fontsize=7, loc="lower left")
-    fig.tight_layout()
-    fig.savefig(FIG / "fig_risk.png")
+    from niftyvol.publication import generate_risk_assets
+    print('Risk artifacts:',generate_risk_assets(ROOT))
 
 
 # ------------------------------------------------------------------ SPY shapes figure

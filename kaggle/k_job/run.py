@@ -21,7 +21,7 @@ JOBS = [
         "python -u scripts/run_exact_lfm.py --market spy --anchor 0 --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --latent 6 --cond_history --hist_len 21 --hist_hidden 64 --hist_layers 2 --tag SPY_ExactLFM_ESSVIx3_z6_hist21_fm512",
     ],
     [
-        # GPU 1 (CUDA_VISIBLE_DEVICES=1): NIFTY Primary Target Models (Gate G4 Resolution)
+        # GPU 1: descriptive NIFTY history experiments, not proof of risk calibration.
         "python -u scripts/run_exact_lfm.py --market nifty --complete_only --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --calib results/calibration/calib_NIFTY_ESSVIx2_g3e-05.npz --mix 2 --latent 6 --cond_history --hist_len 21 --hist_hidden 64 --hist_layers 2 --tag ExactLFM_ESSVIx2_z6_hist21_complete_fm512",
         "python -u scripts/run_exact_lfm.py --market nifty --complete_only --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --calib results/calibration/calib_NIFTY_ESSVIx3_g3e-05.npz --mix 3 --latent 6 --cond_history --hist_len 21 --hist_hidden 64 --hist_layers 2 --tag ExactLFM_ESSVIx3_z6_hist21_complete_fm512",
     ],

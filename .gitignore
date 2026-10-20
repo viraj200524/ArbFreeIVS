@@ -24,3 +24,13 @@ data/external/
 kaggle/repo_ds/
 kaggle/.stage_id
 *.egg-info/
+build/
+dist/
+.pytest_cache/
+# Raw agent conversations are local forensic material, not release artifacts.
+docs/independent_audit/evidence/alpha_audit_records.json
+docs/independent_audit/evidence/beta_relevant_records.json
+docs/independent_audit/evidence/beta_worker_records.json
+docs/independent_audit/evidence/paper_page_*.png
+docs/independent_audit/evidence/paper_contact_sheet.png
+.verification/

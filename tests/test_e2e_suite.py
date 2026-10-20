@@ -8,7 +8,7 @@ Tier 1: Feature Coverage (Features F1-F10 in isolation)
     - F2: 21-day causal temporal sequence conditioning (CausalHistoryEncoder)
     - F3: Kaggle staging & anti-stale hash verification contract
     - F4: Downstream risk evaluation (Kupiec POF likelihood ratio test)
-    - F5: Theorem 1 price-space mixture convexity preservation vs total variance failure
+    - F5: Proposition 2 price-space mixture convexity preservation vs total variance failure
     - F6: Distributional surface metrics (W1, Sliced Wasserstein, MMD)
     - F7: Black-Scholes analytical pricing & implied volatility inversion accuracy
     - F8: Library packaging structure and exports
@@ -138,8 +138,8 @@ class TestTier1FeatureCoverage(unittest.TestCase):
         self.assertTrue(torch.all(w_std > 0), "Total variance must be strictly positive")
 
     def test_F02_price_mixture_convexity_and_jensen_counterexample(self):
-        """F1 & F5: Theorem 1 price-space mixture convexity preservation vs total variance failure."""
-        # 1. Theorem 1: Price-space mixture preserves Breeden-Litzenberger density positivity
+        """F1 & F5: Proposition 2 price-space mixture convexity preservation vs total variance failure."""
+        # 1. Proposition 2: Price-space mixture preserves Breeden-Litzenberger density positivity
         k_val = torch.tensor([0.1], dtype=RDT, requires_grad=True)
         K = torch.exp(k_val)
         w1 = torch.tensor([0.04], dtype=RDT)
@@ -634,7 +634,7 @@ class TestTier4RealWorldWorkloads(unittest.TestCase):
                 self.assertLessEqual(pval, 0.05,
                                      f"Hits={hits} should reject Kupiec test at 5% level, got pval={pval:.4f}")
 
-        # Test exact Kupiec value at k=6 hits
+        # Formula regression example only; actual model results are checked in test_risk_protocol.py
         lr_6, pval_6 = ref_kupiec_pof(6, N, p)
         self.assertAlmostEqual(lr_6, 0.03756, places=4)
         self.assertAlmostEqual(pval_6, 0.8463, places=3)

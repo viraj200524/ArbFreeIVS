@@ -31,6 +31,8 @@ ap.add_argument("--lr", type=float, default=0.02)
 ap.add_argument("--mix", type=int, default=1, help="number of eSSVI components (mixture of martingales)")
 ap.add_argument("--init_from", default=None, help="single-eSSVI calibration npz used to warm-start a mixture")
 a = ap.parse_args()
+print('RETROSPECTIVE PANEL CALIBRATION: the symmetric temporal penalty can use future '
+      'observations. Do not use these fits as causal forecast inputs.', flush=True)
 dev = "cuda" if torch.cuda.is_available() else "cpu"
 t0 = time.time()
 
