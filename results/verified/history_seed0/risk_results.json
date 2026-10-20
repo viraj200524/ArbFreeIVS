@@ -1,0 +1,211 @@
+{
+  "n_test_days": 554,
+  "methods": [
+    "history_refit_causal"
+  ],
+  "books": {
+    "short_1M_straddle": {
+      "0.99": {
+        "methods": {
+          "history_refit_causal": {
+            "k": 252,
+            "n": 554,
+            "exceed_rate": 0.4548736462093863,
+            "kupiec_LR_p": [
+              1563.5878822777004,
+              0.0
+            ],
+            "fz0": null,
+            "fz0_domain_failures": 266,
+            "n_common": 554,
+            "k_common": 252,
+            "kupiec_common": [
+              1563.5878822777004,
+              0.0
+            ]
+          }
+        }
+      },
+      "0.975": {
+        "methods": {
+          "history_refit_causal": {
+            "k": 263,
+            "n": 554,
+            "exceed_rate": 0.4747292418772563,
+            "kupiec_LR_p": [
+              1188.4942466141092,
+              1.9312136849775572e-260
+            ],
+            "fz0": null,
+            "fz0_domain_failures": 283,
+            "n_common": 554,
+            "k_common": 263,
+            "kupiec_common": [
+              1188.4942466141092,
+              1.9312136849775572e-260
+            ]
+          }
+        }
+      }
+    },
+    "risk_reversal_1W": {
+      "0.99": {
+        "methods": {
+          "history_refit_causal": {
+            "k": 187,
+            "n": 554,
+            "exceed_rate": 0.33754512635379064,
+            "kupiec_LR_p": [
+              1021.2623423356954,
+              4.2918769275908938e-224
+            ],
+            "fz0": null,
+            "fz0_domain_failures": 178,
+            "n_common": 554,
+            "k_common": 187,
+            "kupiec_common": [
+              1021.2623423356954,
+              4.2918769275908938e-224
+            ]
+          }
+        }
+      },
+      "0.975": {
+        "methods": {
+          "history_refit_causal": {
+            "k": 197,
+            "n": 554,
+            "exceed_rate": 0.3555956678700361,
+            "kupiec_LR_p": [
+              750.3625642191128,
+              3.346317038678515e-165
+            ],
+            "fz0": null,
+            "fz0_domain_failures": 200,
+            "n_common": 554,
+            "k_common": 197,
+            "kupiec_common": [
+              750.3625642191128,
+              3.346317038678515e-165
+            ]
+          }
+        }
+      }
+    },
+    "calendar_3M_1M": {
+      "0.99": {
+        "methods": {
+          "history_refit_causal": {
+            "k": 271,
+            "n": 554,
+            "exceed_rate": 0.4891696750902527,
+            "kupiec_LR_p": [
+              1733.9436029655067,
+              0.0
+            ],
+            "fz0": null,
+            "fz0_domain_failures": 316,
+            "n_common": 554,
+            "k_common": 271,
+            "kupiec_common": [
+              1733.9436029655067,
+              0.0
+            ]
+          }
+        }
+      },
+      "0.975": {
+        "methods": {
+          "history_refit_causal": {
+            "k": 279,
+            "n": 554,
+            "exceed_rate": 0.5036101083032491,
+            "kupiec_LR_p": [
+              1304.3413348438812,
+              1.2876267407463166e-285
+            ],
+            "fz0": null,
+            "fz0_domain_failures": 331,
+            "n_common": 554,
+            "k_common": 279,
+            "kupiec_common": [
+              1304.3413348438812,
+              1.2876267407463166e-285
+            ]
+          }
+        }
+      }
+    },
+    "tail_put_seller": {
+      "0.99": {
+        "methods": {
+          "history_refit_causal": {
+            "k": 244,
+            "n": 554,
+            "exceed_rate": 0.4404332129963899,
+            "kupiec_LR_p": [
+              1493.4287044555501,
+              0.0
+            ],
+            "fz0": null,
+            "fz0_domain_failures": 313,
+            "n_common": 554,
+            "k_common": 244,
+            "kupiec_common": [
+              1493.4287044555501,
+              0.0
+            ]
+          }
+        }
+      },
+      "0.975": {
+        "methods": {
+          "history_refit_causal": {
+            "k": 253,
+            "n": 554,
+            "exceed_rate": 0.4566787003610108,
+            "kupiec_LR_p": [
+              1117.9713119471517,
+              4.101580859256359e-245
+            ],
+            "fz0": null,
+            "fz0_domain_failures": 330,
+            "n_common": 554,
+            "k_common": 253,
+            "kupiec_common": [
+              1117.9713119471517,
+              4.101580859256359e-245
+            ]
+          }
+        }
+      }
+    }
+  },
+  "schema": "arbfreeivs-risk-results-v1",
+  "evaluation_status": "retrospective_reused_holdout",
+  "static_valid_rate": 1.0,
+  "checkpoint_sha256": "a349afca5c79b93f22a4adc39873fed0d8865ad92779dcb1e06b1053b353871e",
+  "forecast_sha256": "c747ffe62b662db615cf2d8374dcb1fdbd6b632e0e0e331e51ae2e96db9e573b",
+  "input_hashes": {
+    "surfaces": "ca6fcf2fe2c9b7572a9cc5bec8dc56b27cf6a4b1fac27635bac841a89c49b7ad",
+    "features": "6b888a0c10fdba94d991f9017259d664eaf288cef1a49dc5077ce65e220b811b"
+  },
+  "protocol": {
+    "test_start": "2024-07-01",
+    "validation_start": "2023-06-09",
+    "representation_train_end": "2023-06-08",
+    "fit_target_end": "2023-06-08",
+    "train_target_end": "2024-06-28",
+    "noise_selection": "pretest_validation_surface_and_return_CRPS",
+    "selected_noise": 1.5,
+    "state_policy": "observed_IV_with_fit_mean_fill",
+    "calibration_policy": "independent_training_dates_only",
+    "new_untouched_holdout_available": false
+  },
+  "sampling": {
+    "n_scen": 1000,
+    "seed": 100,
+    "day_batch": 8,
+    "ode_steps": 32
+  }
+}

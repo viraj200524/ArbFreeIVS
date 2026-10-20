@@ -1,3 +1,5 @@
+> Historical development/audit note. Superseded for current claims by [README](../../README.md), [REPORT](../../REPORT.md), and [remediation notes](../REMEDIATION.md). Statements below describe the earlier snapshot and are not current validated results.
+
 # Theoretical Foundations, Literature Benchmark Matrix, and Evaluation Standards for Arbitrage-Free Implied Volatility Surface Generation
 
 **Document Type:** Formal Research Survey & Publication-Quality Literature Benchmark Matrix  

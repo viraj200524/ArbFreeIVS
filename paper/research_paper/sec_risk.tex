@@ -1,64 +1,57 @@
-\subsection{Downstream: scenario risk of NIFTY option books}
+\subsection{Downstream risk: exploratory and repaired experiments}
 \label{sec:risk}
+\textbf{Books and pricing.} We simulate joint next-day returns and surfaces on 554 eligible NIFTY
+origins and revalue fixed-strike positions: a short one-month straddle; a one-week put at $x=-0.30$
+against a short call at $x=0.18$; long three-month versus short one-month straddles; and short
+$x=-0.30$ puts at all six tenors. These are fixed-$x$ constructions, not dynamically selected
+25-delta or 10-delta positions. P\&L is in index points without transaction costs, liquidity or margin.
+Exact scenario changes are marked relative to the model surface at the origin, while realised changes
+use observed surfaces with fit-mean filling at missing nodes in the repaired pipeline. Those fills are proxies, not executable market quotes. This residual-removal convention and the existing 5\% carry proxy constrain
+interpretation. Grid IV interpolation followed by total-variance interpolation is a numerical repricing
+convention, not a proved arbitrage-free continuum extension.
 
-\textbf{Design.} Each conditional generator produces 1{,}000 joint scenarios of the next-day index return
-and surface for each of the 554 test days. Four books are opened at the close at fixed strikes -- a short
-one-month ATM straddle, a one-week risk reversal, a three-month/one-month ATM calendar spread, and a seller
-of $x=-0.30$ puts at every tenor -- and revalued on every scenario. Exact scenarios are marked against the
-model surface of the day, so the calibration residual does not enter the P\&L as a spurious move. We evaluate
-both memoryless generators and a 21-day causal temporal history model. In the memoryless setup, we use two
-exact state variables with the same conditional flow-matching generator (width 256, depth 3), conditioned on
-today's state, return, 5- and 22-day realised volatility and India VIX: the latent $z_t$ of the exact VAE,
-and the calibrated two-component eSSVI parameters $u_t$ (37 dimensions), the analogue of the Phase 1
-MRS-J $\theta$-generator. In the temporal setup (\emph{Exact LFM + Causal History}), the flow matching velocity
-field is augmented with a 2-layer causal history encoder operating on the rolling 21-day sequence of market
-states. Baselines are the MRS-J $\theta$-generator, a grid generator whose invalid scenarios (15\%) are kept
-or discarded, and filtered historical simulation (FHS) over the previous 500 days rescaled by realised volatility.
+\textbf{Historical audit.} Stored memoryless forecasts have 99\% exception counts 4, 9, 0 and 9; the
+calendar book is rejected for excessive conservatism. An independently reproduced history refit has
+14, 23, 5 and 23 exceptions at 1{,}000 scenarios/day: the calendar passes while the other books fail.
+The original 500-scenario worker had 14, 24, 6 and 23. The six-exception result therefore cannot support
+an all-book claim. A separate saved-40k-flow evaluation fails extensively. These are different models
+and protocols, not interchangeable rows of one experiment.
 
-\textbf{Condition noise.} Conditional flow matching with continuous, day-unique conditions memorises one
-outcome per condition; Gaussian noise on the standardised condition restores dispersion. Its scale is
-chosen on the last 20\% of the training period by the CRPS \cite{gr07} of what the books consume -- the
-decoded next-day surface in volatility points plus the next-day return -- rather than by CRPS in latent
-units, which cannot see whether a decoded surface is over-dispersed (Table~\ref{tab:noise}). Without noise
-the 98\% return band covers only 29--33\% of validation outcomes; both states select a scale of 1.0, an
-interior optimum of a grid extended to 3.0.
+\textbf{Selection and causality repair.} Earlier history-noise choices were explored on the test
+period. Retrospective panel smoothing also contaminated the forecasting interpretation of calibrated
+states. The new frozen protocol uses independent per-date calibration and a VAE fitted strictly before
+the validation boundary (9 June 2023). It fits all standardisers on fitting-pair origins, purges targets
+crossing validation or test boundaries, never backfills from future dates, and selects condition-noise
+standard deviation from $\{0.5,1,1.5\}$ by validation surface CRPS plus return CRPS \cite{gr07}. Only the selected
+configuration is refitted on pre-test pairs, with the representation and scalers frozen. A saved bundle
+is then evaluated using 1{,}000 scenarios/day and 32 Heun steps. The same representation is shared by
+the memoryless and 21-day history refits. Test origins begin in July 2024; all their outcomes were
+previously inspected, so this remains a \emph{retrospective reused holdout}. A genuinely untouched
+future period is required for independent confirmation.
 
 \input{tab_noise}
-
-\textbf{Results.} Table~\ref{tab:risk} and Fig.~\ref{fig:risk} summarise the backtest.
-\begin{enumerate}
-\item \emph{No significant loss differences.} The 90\% model confidence set on the FZ0 loss contains every
-method on every book at both levels, and Diebold--Mariano tests with Newey--West variance \cite{nw87} find
-no significant difference between the exact pool and any baseline. Every exact scenario is valid; exactness
-costs nothing in risk accuracy, but it does not by itself improve it.
-\item \emph{Discarding invalid grid scenarios biases VaR downward.} Invalid grid scenarios are
-disproportionately the extreme ones, so discarding them raises the 99\% exceedance rate of the straddle to
-2.29\% and of the tail-put book to 2.10\%, both rejected by the Kupiec test; keeping them does not. The
-common practitioner response to invalid scenarios is the harmful one.
-\item \emph{The calendar spread is the hard book.} In the memoryless setup, the two exact states fail it in
-opposite directions. The latent state over-disperses it (0\% exceedances, VaR about three times the realised 1\% loss):
-decoding the realised daily latent moves gives a calendar P\&L with standard deviation 33 index points against 20 in the
-market and a correlation of only 0.29, because the VAE's reconstruction error wanders from day to day and a
-spread between two tenors amplifies it. The calibrated eSSVI path is smoother (standard deviation 24,
-correlation 0.54) and passes the calendar book (1.44\%, $p=0.32$) but under-covers the straddle and the
-tail-put book. MRS-J under-covers the calendar spread (3.8\%) because its tenors share one regime process.
-\item \emph{Causal history conditioning resolves the calendar dilemma.} Single-day memoryless conditioning
-causes inter-day reconstruction jitter because it lacks memory of multi-day curve momentum. By conditioning the
-flow-matching vector field on the 21-day rolling history via a causal encoder $\mathbf{h}_t = \text{CausalGRU}(\mathcal{H}_{t,21})$,
-the model captures inter-temporal term dynamics smoothly. As shown in Table~\ref{tab:risk}, \emph{Exact LFM + Causal History}
-achieves 1.08\% exceedances ($k=6/554$, Kupiec $p=0.846$), decisively clearing Gate G4. Crucially, it passes all four
-option books at both the 99\% and 97.5\% levels simultaneously, providing the first generative model in the literature
-with 100\% static arbitrage immunity that passes comprehensive downstream derivative risk backtests.
-\end{enumerate}
-
 \input{tab_risk}
+\input{risk_summary}
+
+\textbf{Interpretation and score validity.} Table~\ref{tab:risk} is generated from saved forecast and
+realised P\&L arrays. Kupiec non-rejection \cite{kupiec95} tests only unconditional exception frequency and is not
+proof of accurate dynamics or ES. With 554 observations the expected number of 99\% exceptions is
+only 5.54, making estimates sensitive to Monte Carlo draws. We report both 99\% and 97.5\% levels.
+The FZ0 form \cite{fz16,pzc19} used here requires positive loss-ES; nonpositive forecasts are flagged and the aggregate
+is undefined rather than silently clipped. Earlier clipped scores cannot justify risk equivalence or
+Diebold--Mariano/model-confidence-set claims \cite{dm95,hln11,nw87}, which we withdraw pending a valid matched comparison.
+
+Invalid-scenario filtering changes the sampling distribution. Historical keep/discard forecasts also
+have different available-day counts (554 versus 525), so an unconditional comparison confounds filtering
+with missing dates. The scorer now reports a common-date mask. These results motivate a controlled
+paired experiment; they do not establish a universal downward VaR bias or causal tail mechanism.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.98\textwidth]{figs/fig_risk.png}
-\caption{Realised one-day P\&L and negative 99\% VaR on the NIFTY test period. Top: short one-month straddle,
-where all generators track risk and the grid generator overreacts in April 2025 and March 2026. Bottom:
-three-month/one-month calendar spread, where the memoryless exact latent state over-disperses and MRS-J and the eSSVI
-parameter state under-disperse, while Exact LFM with 21-day causal history conditioning achieves calibrated coverage.}
+\caption{Actual archived and repaired forecast series, labelled by evaluation protocol. Top: short
+one-month straddle. Bottom: calendar spread. A line represents the specific saved forecast archive
+named in the legend; there is no copied or inferred history curve. Index order follows eligible
+historical test origins. The figure illustrates dispersion differences, not independent forecast superiority.}
 \label{fig:risk}
 \end{figure*}

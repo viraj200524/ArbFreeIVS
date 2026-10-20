@@ -1,20 +1,17 @@
 \begin{table}[t]
 \footnotesize
-\caption{Condition-noise selection for the exact risk generators on the validation window (last 20\% of training): CRPS of the decoded next-day surface (vol pts) and coverage of the 1--99\% return band (target 98\%). $^\ast$selected by surface + return CRPS.}
+\caption{Pre-test validation CRPS used by the causal refits. Surface units are volatility points; returns are percent. $^\ast$minimises their sum. No test-book statistic enters selection.}
 \label{tab:noise}
-\begin{tabularx}{\columnwidth}{@{}X rr rr@{}}
+\begin{tabularx}{\columnwidth}{@{}X rrr@{}}
 \toprule
-\hdr & \multicolumn{2}{c}{\textbf{latent state}} & \multicolumn{2}{c}{\textbf{$\theta$ state}} \\
-\hdr \textbf{Noise s.d.} & CRPS & Cover.\ (\%) & CRPS & Cover.\ (\%) \\
+\hdr Model & Noise & Surface & Return \\
 \midrule
-0.00 & 0.804 & 29.3 & 0.914 & 32.7 \\
-0.10 & 0.654 & 44.4 & 0.586 & 48.5 \\
-0.25 & 0.522 & 80.8 & 0.486 & 80.1 \\
-0.50 & 0.447 & 94.4 & 0.428 & 92.5 \\
-1.00 & 0.430$^\ast$ & 98.1 & 0.415$^\ast$ & 95.9 \\
-1.50 & 0.431 & 97.7 & 0.419 & 95.9 \\
-2.00 & 0.434 & 98.5 & 0.420 & 95.9 \\
-3.00 & 0.435 & 98.5 & 0.422 & 98.1 \\
+Memoryless & 0.5 & 0.565 & 0.416 \\
+Memoryless & 1.0$^\ast$ & 0.552 & 0.405 \\
+Memoryless & 1.5 & 0.551 & 0.409 \\
+History & 0.5 & 0.765 & 0.642 \\
+History & 1.0 & 0.763 & 0.608 \\
+History & 1.5$^\ast$ & 0.752 & 0.618 \\
 \bottomrule
 \end{tabularx}
 \end{table}

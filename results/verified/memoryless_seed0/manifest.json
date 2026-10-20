@@ -1,0 +1,50 @@
+{
+  "source_commit": "6773990d66a4846af7ccb3e98aa180ce8125e3ef",
+  "source_dirty": true,
+  "python": "3.13.0",
+  "torch": "2.14.0+cu130",
+  "numpy": "2.5.3",
+  "device": "cuda",
+  "checkpoint_sha256": "0573a07cde994e6c53703e7ee79d161c6b522ddd1f3c9fd5d8f44afd8bfa0369",
+  "source_hashes": {
+    "risk.py": "c800ad91e32e6afae5d76965e1e6e45f55a45690239481fb7e4df7cb26bab5cc",
+    "risk_pipeline.py": "bbf8359269edd88e549fd4185c076278341ebed2131b84cac058b901205e7e99",
+    "causal.py": "95b6d49ea7c941b6830ad37edc3a3327803a067748d4c630533dce67022f241f",
+    "checkpoints.py": "d6dbd7fcb8d7664954db361d83350b9a347edce4b44ed35ce14ff8cd09866bf9",
+    "exact_lfm.py": "b2d693e6387f955e92cef9e6a146ef602494931250249a9d41bc501d21f474e6",
+    "generative.py": "49b13068e444c54651fb32cbabf4a127facb86b06a917e11f7cb78a950a46008"
+  },
+  "input_hashes": {
+    "surfaces": "ca6fcf2fe2c9b7572a9cc5bec8dc56b27cf6a4b1fac27635bac841a89c49b7ad",
+    "features": "6b888a0c10fdba94d991f9017259d664eaf288cef1a49dc5077ce65e220b811b"
+  },
+  "evaluation_status": "retrospective_reused_holdout",
+  "arguments": {
+    "command": "train",
+    "root": "D:\\VIRAJ\\VJTI\\FYP\\FYP",
+    "out": "results\\verified\\memoryless_seed0",
+    "n_scen": 1000,
+    "sample_seed": 100,
+    "day_batch": 8,
+    "ode_steps": 32,
+    "device": "cuda",
+    "test_start": "2024-07-01",
+    "max_days": 0,
+    "representation": null,
+    "epochs": 1200,
+    "vae_device": "cpu",
+    "calibration_steps": 1500,
+    "cfm_steps": 6000,
+    "mix": 2,
+    "latent": 6,
+    "fm_hidden": 256,
+    "fm_depth": 3,
+    "cond_history": false,
+    "hist_hidden": 64,
+    "hist_len": 21,
+    "noise_grid": "0.5,1.0,1.5",
+    "seed": 0,
+    "validation_scenarios": 100,
+    "checkpoint": "results\\verified\\memoryless_seed0\\checkpoint.pt"
+  }
+}

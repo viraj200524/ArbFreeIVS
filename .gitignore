@@ -33,4 +33,7 @@ docs/independent_audit/evidence/beta_relevant_records.json
 docs/independent_audit/evidence/beta_worker_records.json
 docs/independent_audit/evidence/paper_page_*.png
 docs/independent_audit/evidence/paper_contact_sheet.png
+# Full PDF text extractions remain local; published notes link to the papers.
+docs/independent_audit/evidence/Reference_paper.txt
+docs/independent_audit/evidence/ArbFreeIVS_Survey_preview.txt
 .verification/

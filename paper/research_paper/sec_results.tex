@@ -2,12 +2,11 @@
 
 \subsection{Exact decoders}
 Table~\ref{tab:decoders} reports the panel calibration of the exact decoders. A single global eSSVI
-surface fits NIFTY to 0.49 volatility points out of sample, already better than the 34-parameter MRS-J
+surface fits test-date NIFTY observations retrospectively to 0.49 volatility points, already better than the 34-parameter MRS-J
 (0.68) and the 54-parameter NJZB family of \cite{arbfree23} (0.71), but it cannot represent SPY (1.22),
 whose 32-node smiles carry wing and curvature dynamics that three parameters per maturity do not span.
 Mixtures close most of that gap: two components reach 0.32 on NIFTY (median day 0.18) and 0.54 on SPY,
-three reach 0.38 on SPY (median day 0.34, 99th percentile 0.65). On the coarser NIFTY grid the third
-component is not used. Every fitted surface of every decoder passes the discrete battery.
+three reach 0.38 on SPY (median day 0.34, 99th percentile 0.65). On the coarser NIFTY grid the third component adds little panel-fit benefit; this alone does not identify its learned mixture weight. Every fitted surface of every decoder passes the discrete battery.
 
 \input{tab_decoders}
 
@@ -27,22 +26,20 @@ not an input to calibration.}
 \label{fig:calib}
 \end{figure*}
 
-\subsection{SPY: head-to-head with official code}
+\subsection{SPY: head-to-head with adapted public code}
 Table~\ref{tab:spy} is the main result and Fig.~\ref{fig:spyshapes} shows the shape-factor distributions.
 
-\textbf{No baseline produces a valid surface.} Under the discrete price-space battery the share of
+\textbf{No inspected SPY baseline subset passes the strict battery.} Under the discrete price-space battery the share of
 arbitrage-free samples is 0\% for every baseline, conditional or not, and with or without its own
 arbitrage mechanism. The mechanisms work on their own penalties -- LoRA fine-tuning halves the
 ASD arbitrage reward (from $-0.69$ to $-0.39$) -- but every sample keeps butterfly violations, and both
-fine-tuning and VolGAN's re-weighting cost fidelity. This is not a symptom of an unfavourable grid: the
-generators reproduce what they are trained on, and 83\% of the training cube is itself invalid.
+fine-tuning and VolGAN's re-weighting cost fidelity. The noisy grid and the conjunctive whole-surface criterion materially affect this observation: 83\% of the training cube fails. It is not a universal compliance rate for these methods.
 
 \textbf{Exact LFM is the most accurate unconditional generator by a wide margin.} Against the official
 latent flow matching of \cite{lfm26}, the only other unconditional method, it reduces $\mathcal W_1$ from
 0.546 to $0.103\pm0.036$ and SWD from 0.924 to $0.159\pm0.024$ (three independent trainings), the 99\%
 quantile error from 7.07 to 2.19 and the shape-factor errors by factors of 2.9 to 6.1. Our runs of the
-official code do not reproduce the numbers published on SPX (SWD 0.70, 90.8\% compliance); the published
-values still lie far behind ours, but the comparison that matters is the same-data one.
+official code do not reproduce the numbers published on SPX (SWD 0.70, 90.8\% compliance); cross-paper metrics on different markets and batteries cannot support a superiority claim.
 
 \textbf{Against conditional generators.} The DDPM of \cite{diffusion25}, conditioned on the real surface
 of the previous day, reaches the lowest global $\mathcal W_1$ (0.082, at the noise floor of 0.080) and
@@ -58,7 +55,7 @@ structure and curvature collapse onto narrow modes.
 \centering
 \includegraphics[width=0.98\textwidth]{figs/fig_spy_shapes.png}
 \caption{SPY shape-factor distributions of the real cube and 2{,}000 samples of three generators. Exact LFM
-follows all four; the official latent FM collapses term structure and curvature onto narrow modes; the
+follows all four; the adapted latent FM collapses term structure and curvature onto narrow modes; the
 conditional DDPM is close in level but wider in term structure.}
 \label{fig:spyshapes}
 \end{figure*}
@@ -68,7 +65,7 @@ generator evaluated by conditioning on every real day is scored against the days
 the persistence reference, which copies yesterday's surface, reaches SWD 0.199 against the real cube,
 better than the DDPM (0.235), so that score measures closeness to the conditioning data rather than
 learned dynamics. Second, the real cube is mostly not arbitrage-free, so it is the wrong target for an
-exact generator. Against the arbitrage-free reference, Exact LFM is the best of all methods (SWD 0.252,
+exact generator. Against this decoder-family reference, Exact LFM has the smallest reported distances among these reruns (SWD 0.252,
 against 0.298 for persistence, 0.305 for the DDPM and 0.499 for ASD), and against the real cube it has
 the lowest $\mathcal W_1$ (0.154) and ties persistence on SWD.
 
@@ -82,14 +79,12 @@ generators on the NIFTY training surfaces. Exact LFM reduces every error of the 
 \cite{lfm26}, it is within noise on SWD (0.178 against 0.173), level, term structure and curvature,
 behind on $\mathcal W_1$ (0.134 against 0.105, floor 0.103) and MMD, and better on the 1\% quantile (0.17
 against 0.24) and skew (0.05 against 0.08), while every sample is valid and 2.6\% of latent-FM samples
-are not. The NIFTY gap to the noise floor is set by the decoder: the
-VAE reconstructs the surfaces through the exact decoder with an error of 0.55 volatility points.
+are not. Reconstruction remains a possible bottleneck: the VAE reconstructs through the exact decoder with an error of 0.55 volatility points, above the panel fit. This does not isolate all sources of generative error.
 
 \input{tab_nifty}
 
 \subsection{Ablations and robustness}
-Table~\ref{tab:ablation} varies the two architectural choices. The number of mixture components decides
-fidelity: one eSSVI component cannot represent SPY (SWD 0.95) and misses NIFTY curvature (0.19), two
+Table~\ref{tab:ablation} varies the two architectural choices. Within these runs, changing the mixture count has a larger observed effect than changing the latent dimension: one eSSVI component cannot represent SPY (SWD 0.95) and misses NIFTY curvature (0.19), two
 components fix NIFTY, and three fix SPY. The latent size matters far less; differences between
 $z=4$, 6 and 8 are within the spread between independent trainings, so we keep $z=6$, which was fixed
 before these runs. Over three trainings the main configuration varies by 0.004 in NIFTY SWD and 0.024 in

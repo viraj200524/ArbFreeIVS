@@ -1,45 +1,43 @@
 \section{Discussion}
+The main supported result is competitive descriptive surface generation with a hard static decoder.
+Global eSSVI supplies admissible component slices, and shared price mixtures improve the flexibility
+of this family. The convexity proof is elementary prior mathematics, while its integration with a
+surface-trained VAE and latent flow model is the project's architectural contribution. We do not infer
+universal approximation from a finite three-component ablation.
 
-\textbf{Exactness without a stochastic model.} The structural approach to surface generation has been
-identified with generating the parameters of a stochastic-volatility or jump model, and its fidelity gap
-with the rigidity of such models. Our results separate the two. What makes a generator exact is a decoder
-whose every output is arbitrage-free; global eSSVI is such a decoder, and Proposition 2 makes it as
-expressive as needed by mixing. With three components the decoder represents SPY to 0.38 volatility points,
-and the generator built on it is the most accurate unconditional method we could run, while being the only
-one whose samples can all be priced.
+The benchmark highlights the importance of input validity, numerical tests and conditioning tasks.
+On SPY the strict battery rejects most real inputs and all inspected baseline samples; on NIFTY the
+local grid baselines retain 94.6--97.4\% validity. A fitted eSSVI reference is one family-dependent
+projection, not the globally closest arbitrage-free surface. Conditional and unconditional sample
+metrics are not a matched forecasting competition. The SPY SWD gap between Exact LFM and DDPM is within
+training variation and is not evidence of significant superiority.
 
-\textbf{What the benchmark measures.} Two features of the published protocol work against exact generators
-and in favour of conditional ones. Training and evaluation use a cube that is itself arbitrage-free on one
-day in six, and conditional generators are scored against the days they condition on. We recommend that
-generative IVS papers report, besides their fidelity metrics, the static-arbitrage rate of their training
-data under a price-space battery, a perfect-resampler noise floor for every metric, a persistence reference
-for conditional methods, and an arbitrage-free reference.
-
-\textbf{Where the remaining error comes from.} On SPY the remaining gap is set by the decoder: more
-components keep reducing the calibration error, and the fidelity follows it (Table~\ref{tab:ablation}). On
-NIFTY it is set by the VAE's reconstruction through the decoder (0.55 volatility points). In the risk task
-the same reconstruction error makes the latent state too noisy for spreads between tenors; a generator
-conditioned on a history of states, or a decoder trained jointly with the dynamics, is the natural next step.
+In the risk study, repairing preprocessing and evaluation contracts makes the experiments auditable;
+it does not guarantee statistical success. Temporal conditioning may change the relative dispersion
+of calendar and vega/tail exposures. A credible next experiment must assess all books at both levels,
+use valid ES scores, compare matched information sets, and reserve a new out-of-time period before
+any further selection.
 
 \section{Limitations}
-The SPY data are end-of-day chains for 2020--2023 and the benchmark uses the published constructor with its
-short-tenor artefacts; results on the SPX data of \cite{lfm26} may differ, and we could not reproduce the
-published SPX numbers of that method on SPY. Baselines were run with their published settings, adapted to the
-grid; the LoRA fine-tuning of ASD ran 17 of the 200 updates of its reference configuration within our
-compute budget. Exactness is guaranteed at the decoder's maturities; between them it depends on the
-interpolation used downstream (linear in total variance at fixed moneyness preserves it). NIFTY data are
-closing prices rather than bid--ask quotes, and the grid starts at seven days, excluding the zero-to-two-day
-expiries that dominate NIFTY volume. The risk study uses four stylised books and one test window, and the
-pooled generator was added after inspecting earlier runs.
+The SPY study uses one 2020--2023 cube with short-tenor interpolation artefacts. Baseline wrappers adapt
+features, padding and losses to this cube, and use unequal budgets; ASD LoRA received 17 of the reference
+200 updates. Local reruns are not the authors' published SPX results. The decoder-family projection
+reference is method-dependent. Generation ablations use few training seeds and partly in-sample
+descriptive targets. Historical symmetric calibration is not a causal forecast. NIFTY uses asynchronous
+closing prices and omits sub-week tenors; raw-source redistribution is subject to source terms.
+
+Analytic validity is at represented maturities and for admissible parameters in exact arithmetic.
+Interpolation, finite precision and extreme latent values require additional testing. The four risk
+books are stylised fixed-moneyness positions under simplified repricing. Earlier test-set tuning means
+no current risk evaluation is an untouched confirmation, even after the pipeline repair. Neither a
+single POF non-rejection nor a small SWD difference establishes financial deployment readiness.
 
 \section{Conclusion}
-A generative model of implied volatility surfaces can be exact without giving up fidelity. Convex mixtures
-of globally parameterised eSSVI surfaces are arbitrage-free for every parameter vector, expressive enough to
-represent SPY and NIFTY surfaces closely, and differentiable, so they can terminate a VAE trained in surface
-space, with flow matching in its latent space. On one SPY cube and one metric code, this generator is the
-only one of five whose samples are all arbitrage-free, it is far more accurate than the official latent flow
-matching, and it matches or beats conditional generators that see the real history, most clearly on term
-structure, skew and curvature. On NIFTY it is within noise of the best grid generator. Downstream, exactness
-does not change VaR accuracy, and calendar-spread risk needs a richer temporal model. The dataset
-construction code, models, Kaggle kernels and evaluation harness are released to make these comparisons
-reproducible.
+Shared mixtures of globally constrained eSSVI call prices provide an expressive static decoder for
+latent surface generation. Recorded NIFTY and SPY results support competitive fidelity together with
+strong grid compliance in ordinary samples. The project also supplies a structural martingale baseline,
+a two-market evaluation and a reproducible audit of failures in downstream risk claims. We withdraw
+unsupported all-book success and universal priority claims. The repaired risk pipeline separates
+fit-only preprocessing, validation selection and saved-weight evaluation, but independent risk evidence
+requires new data. The appropriate outcome is a reproducible research prototype with explicit limits,
+not a proven production risk model.

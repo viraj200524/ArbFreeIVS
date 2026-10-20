@@ -1,47 +1,31 @@
 \begin{table*}[t]
 \footnotesize
-\caption{One-day VaR / ES backtest of four NIFTY option books, 554 out-of-sample days, 1{,}000 scenarios per day. Valid scenarios: exact generators 100\%, MRS-J 100\%, grid-CFM 85.0\%. Exact LFM + Causal History passes all four books at both 99\% and 97.5\% levels without post-hoc filtering. Kupiec and Christoffersen columns are $p$-values; FZ0 is the joint VaR/ES loss \cite{pzc19} (lower is better); DM is the Diebold--Mariano statistic ($p$) of FZ0 at 97.5\% against the pool (negative: the method has lower loss). The 90\% model confidence set \cite{hln11} contains every method on every book.}
+\caption{Artifact-derived exceptions $k/n$ and Kupiec $p$-values (in parentheses). Historical rows use the archived audit protocol; causal rows use the new fit-only representation and validation-selected flow. All use the previously inspected 554-day period; these are retrospective comparisons, not independent holdout evidence. The historical saved-flow row evaluates its stored weights, while refit rows train a distinct risk flow.}
 \label{tab:risk}
-\begin{tabularx}{\textwidth}{@{}l X rrrr rrr r@{}}
+\begin{tabularx}{\textwidth}{@{}X r rrrr@{}}
 \toprule
-\hdr & & \multicolumn{4}{c}{\textbf{99\%}} & \multicolumn{3}{c}{\textbf{97.5\%}} & \\
-\hdr \textbf{Book} & \textbf{Generator} & Exc.\ (\%) & Kupiec & Chr. & FZ0 & Exc.\ (\%) & Kupiec & FZ0 & DM vs pool \\
+\hdr Method & VaR (\%) & Straddle & Risk reversal & Calendar & Tail puts \\
 \midrule
-Short 1M straddle & Exact LFM + Causal History (ours) & 0.72 & 0.489 & 0.81 & 5.62 & 1.62 & 0.159 & 5.34 & -0.12 (0.90) \\
- & Exact LFM, latent state (ours) & 0.72 & 0.489 & 0.81 & 5.65 & 1.62 & 0.159 & 5.36 & -0.10 (0.92) \\
- & eSSVI$\times$2 $\theta$ state (ours) & 2.17 & 0.017 & 0.47 & 5.92 & 3.43 & 0.184 & 5.48 & -1.13 (0.26) \\
- & pool of the two (ours, post hoc) & 1.26 & 0.549 & 0.67 & 5.64 & 2.89 & 0.568 & 5.35 & -- \\
- & MRS-J $\theta$-CFM (Phase 1) & 1.81 & 0.087 & 0.54 & 5.49 & 3.43 & 0.184 & 5.22 & +1.20 (0.23) \\
- & grid-CFM, keep invalid & 1.81 & 0.087 & 0.54 & 5.83 & 3.25 & 0.280 & 5.40 & -0.59 (0.56) \\
- & grid-CFM, discard invalid & 2.29 & 0.011 & 0.45 & 6.03 & 3.81 & 0.074 & 5.59 & -1.30 (0.19) \\
- & FHS & 0.90 & 0.815 & 0.76 & 5.79 & 2.71 & 0.757 & 5.44 & -1.12 (0.26) \\
-\midrule
-1W risk reversal & Exact LFM + Causal History (ours) & 1.44 & 0.325 & 0.63 & 5.08 & 2.53 & 0.846 & 4.41 & +0.55 (0.58) \\
- & Exact LFM, latent state (ours) & 1.62 & 0.175 & 0.59 & 5.10 & 2.71 & 0.757 & 4.43 & +0.61 (0.54) \\
- & eSSVI$\times$2 $\theta$ state (ours) & 1.62 & 0.175 & 0.59 & 5.14 & 2.71 & 0.757 & 4.45 & +0.21 (0.84) \\
- & pool of the two (ours, post hoc) & 1.44 & 0.325 & 0.63 & 5.14 & 2.71 & 0.757 & 4.46 & -- \\
- & MRS-J $\theta$-CFM (Phase 1) & 1.44 & 0.325 & 0.63 & 4.89 & 2.35 & 0.815 & 4.37 & +1.30 (0.19) \\
- & grid-CFM, keep invalid & 1.62 & 0.175 & 0.59 & 4.84 & 2.71 & 0.757 & 4.28 & +1.89 (0.06) \\
- & grid-CFM, discard invalid & 1.90 & 0.064 & 0.53 & 5.18 & 3.05 & 0.437 & 4.48 & +0.39 (0.69) \\
- & FHS & 1.08 & 0.846 & 0.72 & 4.90 & 2.35 & 0.815 & 4.42 & +0.42 (0.67) \\
-\midrule
-3M/1M calendar & Exact LFM + Causal History (ours) & 1.08 & 0.846 & 0.85 & 4.68 & 2.35 & 0.815 & 4.36 & +0.48 (0.63) \\
- & Exact LFM, latent state (ours) & 0.00 & 0.001 & 1.00 & 5.04 & 0.18 & 0.000 & 4.63 & -10.14 (0.00) \\
- & eSSVI$\times$2 $\theta$ state (ours) & 1.44 & 0.325 & 0.63 & 4.70 & 3.97 & 0.041 & 4.44 & -0.52 (0.60) \\
- & pool of the two (ours, post hoc) & 0.18 & 0.017 & 0.95 & 4.77 & 0.72 & 0.002 & 4.33 & -- \\
- & MRS-J $\theta$-CFM (Phase 1) & 3.79 & 0.000 & 0.82 & 5.49 & 6.50 & 0.000 & 4.97 & -1.20 (0.23) \\
- & grid-CFM, keep invalid & 0.54 & 0.235 & 0.86 & 4.57 & 1.44 & 0.084 & 4.22 & +1.14 (0.25) \\
- & grid-CFM, discard invalid & 1.14 & 0.748 & 0.71 & 4.53 & 2.10 & 0.541 & 4.21 & +1.20 (0.23) \\
- & FHS & 0.36 & 0.082 & 0.90 & 4.63 & 0.90 & 0.006 & 4.29 & +1.15 (0.25) \\
-\midrule
-Tail-put seller & Exact LFM + Causal History (ours) & 1.62 & 0.175 & 0.15 & 6.20 & 2.71 & 0.757 & 5.76 & +0.40 (0.69) \\
- & Exact LFM, latent state (ours) & 1.62 & 0.175 & 0.13 & 6.23 & 2.89 & 0.568 & 5.79 & +0.44 (0.66) \\
- & eSSVI$\times$2 $\theta$ state (ours) & 2.53 & 0.002 & 0.36 & 7.20 & 4.15 & 0.023 & 6.20 & -1.46 (0.14) \\
- & pool of the two (ours, post hoc) & 2.17 & 0.017 & 0.25 & 6.48 & 3.43 & 0.184 & 5.84 & -- \\
- & MRS-J $\theta$-CFM (Phase 1) & 1.62 & 0.175 & 0.59 & 6.42 & 4.51 & 0.006 & 5.76 & +0.31 (0.76) \\
- & grid-CFM, keep invalid & 1.44 & 0.325 & 0.63 & 6.35 & 2.71 & 0.757 & 5.78 & +0.35 (0.73) \\
- & grid-CFM, discard invalid & 2.10 & 0.028 & 0.49 & 7.36 & 4.38 & 0.012 & 6.32 & -1.55 (0.12) \\
- & FHS & 1.26 & 0.549 & 0.07 & 7.02 & 3.61 & 0.116 & 6.25 & -1.26 (0.21) \\
+Historical memoryless & 99 & 4/554 (0.489) & 9/554 (0.175) & 0/554 (0.000847) & 9/554 (0.175) \\
+Historical memoryless & 97.5 & 9/554 (0.159) & 15/554 (0.757) & 1/554 (5.24e-06) & 16/554 (0.568) \\
+Historical history refit & 99 & 14/554 (0.00246) & 23/554 (2.42e-08) & 5/554 (0.815) & 23/554 (2.42e-08) \\
+Historical history refit & 97.5 & 25/554 (0.0063) & 34/554 (3.48e-06) & 13/554 (0.815) & 35/554 (1.29e-06) \\
+Historical saved 40k flow & 99 & 281/554 (0) & 265/554 (0) & 306/554 (0) & 249/554 (0) \\
+Historical saved 40k flow & 97.5 & 284/554 (1.2e-293) & 269/554 (8.69e-270) & 313/554 (0) & 252/554 (1.34e-243) \\
+Historical parameter CFM & 99 & 12/554 (0.0169) & 9/554 (0.175) & 8/554 (0.325) & 14/554 (0.00246) \\
+Historical parameter CFM & 97.5 & 19/554 (0.184) & 15/554 (0.757) & 22/554 (0.0408) & 23/554 (0.0227) \\
+Historical MRS-J CFM & 99 & 10/554 (0.087) & 8/554 (0.325) & 21/554 (4.46e-07) & 9/554 (0.175) \\
+Historical MRS-J CFM & 97.5 & 19/554 (0.184) & 13/554 (0.815) & 36/554 (4.66e-07) & 25/554 (0.0063) \\
+Historical grid keep & 99 & 10/554 (0.087) & 9/554 (0.175) & 3/554 (0.235) & 8/554 (0.325) \\
+Historical grid keep & 97.5 & 18/554 (0.28) & 15/554 (0.757) & 8/554 (0.0842) & 15/554 (0.757) \\
+Historical grid discard & 99 & 12/525 (0.0112) & 10/525 (0.064) & 6/525 (0.748) & 11/525 (0.0279) \\
+Historical grid discard & 97.5 & 20/525 (0.074) & 16/525 (0.437) & 11/525 (0.541) & 23/525 (0.0124) \\
+Historical FHS & 99 & 5/554 (0.815) & 6/554 (0.846) & 2/554 (0.0819) & 7/554 (0.549) \\
+Historical FHS & 97.5 & 15/554 (0.757) & 13/554 (0.815) & 5/554 (0.00566) & 20/554 (0.116) \\
+Causal memoryless & 99 & 7/554 (0.549) & 10/554 (0.087) & 4/554 (0.489) & 11/554 (0.0398) \\
+Causal memoryless & 97.5 & 13/554 (0.815) & 17/554 (0.408) & 8/554 (0.0842) & 15/554 (0.757) \\
+Causal history & 99 & 252/554 (0) & 187/554 (4.29e-224) & 271/554 (0) & 244/554 (0) \\
+Causal history & 97.5 & 263/554 (1.93e-260) & 197/554 (3.35e-165) & 279/554 (1.29e-285) & 253/554 (4.1e-245) \\
 \bottomrule
 \end{tabularx}
 \end{table*}

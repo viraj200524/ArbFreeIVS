@@ -33,8 +33,8 @@ against an \emph{arbitrage-free reference}: the panel fit of the same history by
 mixture decoder, which is 0.38 volatility points from the market and 100\% valid. Both reference
 evaluations use 2{,}000 samples per method and five draws of the reference set.
 
-\subsection{Baselines (official code)}
-All baselines run the authors' public code on the SPY cube; only data loading and the grid were adapted.
+\subsection{Baselines (adapted public code)}
+The SPY baselines use adapted author-code wrappers; data, features and some loss/conditioning conventions differ from the original tasks. The NIFTY grid LFM is a local implementation inspired by the method, not an exact replication.
 \textbf{Latent FM} \cite{lfm26}: their IVS autoencoder ($z=6$, $\beta=0.01$, calendar and butterfly
 penalties) and trigonometric latent flow matching with their training settings. \textbf{VolGAN}
 \cite{volgan}: their generator, discriminator, gradient-matching and training loop with their condition
@@ -75,7 +75,6 @@ Autograd vs central differences (all blocks) & $<10^{-8}$ relative \\
 \end{table}
 
 \subsection{Compute}
-All training and calibration ran on Kaggle notebooks with two T4 GPUs; the exact decoders are evaluated in
+Recorded large generation jobs ran as separate processes on the two T4 GPUs available to the Kaggle notebook, not as one distributed model. The repaired risk experiment uses a local RTX 3050 for calibration, flows and evaluation, with CPU VAE optimisation after timing-only profiling; this execution change was recorded before any replacement-run validation or test output. The exact decoders are evaluated in
 float64. One Exact LFM run (VAE, flow and 25{,}000 samples) takes 30--55 minutes; the eSSVI$\times$3 panel
-calibration takes 15 minutes for the SPY history and 4 minutes for NIFTY on one T4. Code, kernels and logs of every run are released with
-the paper.
+calibration takes 15 minutes for the SPY history and 4 minutes for NIFTY on one T4. The two history $M=2$ Kaggle jobs saved weights after 1{,}200 VAE epochs and 40{,}000 flow steps, then crashed in dtype-mismatched evaluation; a chained $M=3$ history job did not execute. Saved checkpoints are training evidence, not successful evaluation evidence. Released manifests list only existing artifacts.

@@ -1,3 +1,5 @@
+> Historical development/audit note. Superseded for current claims by [README](../../README.md), [REPORT](../../REPORT.md), and [remediation notes](../REMEDIATION.md). Statements below describe the earlier snapshot and are not current validated results.
+
 # Comprehensive Forensic Audit: Current State, Engineering Archaeology, and Empirical Performance of the Arbitrage-Free IVS Project
 
 **Target Artifact:** `current_state_audit.md`  

@@ -1,0 +1,31 @@
+{
+  "audit_date": "2026-10-20",
+  "git_head": "8819006f77cd00e4f508f2c33ce6accd8f55a11c",
+  "python": "3.13.0 (tags/v3.13.0:60403a5, Oct  7 2024, 09:38:07) [MSC v.1941 64 bit (AMD64)]",
+  "executable": "D:\\VIRAJ\\VJTI\\FYP\\viraj\\Scripts\\python.exe",
+  "torch": "2.14.0+cu130",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "pandas": "2.2.3",
+  "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "hashes": {
+    "scripts/run_risk_v2.py": "e6834fca5e1377bf50745197b4f05090de96c9da93fe73f2001b609df273cb80",
+    "scripts/run_exact_lfm.py": "a080197e7e69062f9b89e3b685ee15e0c72c6649c6e3dbd0e8f2b76516a98b73",
+    "niftyvol/exact_lfm.py": "1faef1a4a38386da68131425ff40b3967d2d50995c0297b3979cc32a7e43e0e4",
+    "niftyvol/generative.py": "49b13068e444c54651fb32cbabf4a127facb86b06a917e11f7cb78a950a46008",
+    "data/processed/features_NIFTY.parquet": "6b888a0c10fdba94d991f9017259d664eaf288cef1a49dc5077ce65e220b811b",
+    "results/calibration/calib_NIFTY_ESSVIx2_g3e-05.npz": "e06cd97352b742108f46b2d1002e9a4467e75dca93bdbbe0734102478b8508d8",
+    "models/ExactLFM_ESSVIx2_z6_hist21_complete_fm512.pt": "cff35098ae23f98f0c1918fbda73d24026ff75dc33875f53b420f86a6ced2a48",
+    "results/generation_v2/ExactLFM_ESSVIx2_z6_complete_fm512.pt": "663beaaad827d3960a43c7fe06d511ab640f9934596d6dbd555b33aa3ae5311d",
+    "docs/independent_audit/evidence/alpha_c5a5ee1_scores.json": "a132337bcace9c72a938c351809f88553361ca2c6866131007626d1e446d4d27",
+    "docs/independent_audit/evidence/beta_441868e_scores.json": "ee2b31a44d633a6608a6f52d0b54386e673df61d4c3db019e74b9b6c83cfd81f",
+    "docs/independent_audit/evidence/history-refit_scores.json": "4969769b1d1cca820aa49ebfa949e4d4e0feda45ee140ad82737517aba334c69",
+    "docs/independent_audit/evidence/memoryless_scores.json": "d1d5da8aafff46295320c041874a8b00783d628d33236e6ddcd6145e8afe96e6",
+    "docs/independent_audit/evidence/saved-history_riskfill_scores.json": "911caa152d027205996b9fcba8637df97756f537ebb883e22a379dfeb30c69ca",
+    "docs/independent_audit/evidence/saved-history_scores.json": "911caa152d027205996b9fcba8637df97756f537ebb883e22a379dfeb30c69ca",
+    "docs/independent_audit/evidence/history-refit_forecast.npz": "0806a5b1efd111416c077d99402a265012b4e0c4c441c5c402655a14b769b2e0",
+    "docs/independent_audit/evidence/memoryless_forecast.npz": "990bc8a3e317ea4e6501008ca26e67f1ca70f7517975e84101c38777118efd64",
+    "docs/independent_audit/evidence/saved-history_forecast.npz": "1cc01fb5a4f865b643938d62883df2f780d6775534b190c30dd6ca0cf2eeb451",
+    "docs/independent_audit/evidence/task713_original.py": "d90621ffeeea7bcf11b0e7625ead56171fffdfd82a4048a0b9d7f67d8710a5cf"
+  }
+}

@@ -1,3 +1,5 @@
+> Historical development/audit note. Superseded for current claims by [README](../../README.md), [REPORT](../../REPORT.md), and [remediation notes](../REMEDIATION.md). Statements below describe the earlier snapshot and are not current validated results.
+
 # Research Novelty Roadmap, Methodological Hypotheses, and Academic Publication Strategy for Arbitrage-Free Generative Implied Volatility Surface Modeling
 
 **Document Type:** Formal Research Proposal, Mathematical Novelty Specification & Publication Strategy  

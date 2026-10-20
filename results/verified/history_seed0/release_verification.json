@@ -1,0 +1,16 @@
+{
+  "schema": "arbfreeivs-release-evidence-v1",
+  "verified_at_utc": "2026-10-20T15:33:52.554765+00:00",
+  "files": {
+    "checkpoint.pt": "a349afca5c79b93f22a4adc39873fed0d8865ad92779dcb1e06b1053b353871e",
+    "forecasts.npz": "c747ffe62b662db615cf2d8374dcb1fdbd6b632e0e0e331e51ae2e96db9e573b",
+    "risk_results.json": "cefb2967c21e327a60c5125387de432358afa4391f06e979bbbb16e5422d8e21",
+    "manifest.json": "5710c4d5302f005e9a6f90497b012c12f6b813b1ac135c943784448b81f07df9",
+    "selection.json": "adef35fa2c439b2adcb8c0d46cec55e278bac840938ec35721a43c506fc17164",
+    "protocol.json": "529fc6982d71ee2b310a2b5f62017a972db12caf5fb9149544237bdbdee110ff"
+  },
+  "all_checkpoint_tensors_finite": true,
+  "saved_bundle_replay": "first 8 days bit-for-bit",
+  "scores": "all full-period book and confidence-level statistics recomputed from arrays",
+  "status": "retrospective_reused_holdout"
+}

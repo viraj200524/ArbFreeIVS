@@ -6,16 +6,15 @@ We use the freely distributed OptionsDX end-of-day chains of SPY options for Jan
 the OptionsDX text layout and passed unchanged through the official surface constructor of
 \cite{lfm26}, which fits an SVI slice per expiry, interpolates total variance across maturities and
 evaluates the surface on their benchmark grid: 32 moneyness nodes $K/S\in[0.8,1.2]$ and 16 tenors
-log-spaced between 7 and 365 days. Every SPY result in this paper uses this one cube.
+log-spaced between 7 and 365 days. Every SPY result in this paper uses this one cube. SPY options allow American exercise and reflect dividends; European Black inversion and treating $K/S$ as forward moneyness under the benchmark zero-carry battery are approximations. Numerical violations do not by themselves establish executable arbitrage after exercise, spread and trading costs.
 
 \textbf{The benchmark cube is itself not arbitrage-free.} Under the discrete battery of
 Section~\ref{sec:battery}, only 16.6\% of the 1{,}008 surfaces pass all conditions (butterfly 46.2\%,
-call spread 28.4\%, calendar 100\%). The violations are genuine and concentrated at short tenors: 30--50\%
+call spread 28.4\%, calendar 100\%). The computed violations under this convention concentrate at short tenors: 30--50\%
 of the 7--15-day slices violate convexity or the call-spread bounds, a consequence of the soft-penalty
 SVI fit and of nearest-neighbour filling of sparse short expiries. Under the test suite published with
 the constructor, whose calendar test requires implied volatility itself to be non-decreasing in
-maturity, 0\% of real surfaces pass, because on a fixed $K/S$ grid short-dated wing volatilities always
-exceed long-dated ones. Two consequences shape the evaluation in Section~\ref{sec:exp}: an exact
+maturity, 0\% of real surfaces pass, because on a fixed $K/S$ grid the sampled short-dated wing volatilities exceed long-dated ones. Two consequences shape the evaluation in Section~\ref{sec:exp}: an exact
 generator cannot reproduce the real cube and should not, and published compliance rates are not
 comparable across test suites.
 
@@ -33,7 +32,7 @@ scaling moneyness by $\sqrt\tau$ keeps the weekly slice inside its quoted range.
 chronologically: training until 30 June 2024, testing afterwards. Fig.~\ref{fig:data} shows the level
 of the surface against India VIX and its shape on a calm and a crisis day.
 
-Table~\ref{tab:audit} audits the input. The raw quotes are heavily contaminated because closing prices
+The raw panel contains 1{,}909 dates; 1{,}900 have at least 45 observed nodes and enter the retained calibration/risk panel; 1{,}752 have all 54 nodes before the training-date restriction. These are different populations. Table~\ref{tab:audit} audits the input. The raw quotes are heavily contaminated because closing prices
 are not synchronous across strikes (85\% of expiry slices violate a discrete condition); smoothing
 removes most of it, but 6.6\% of complete gridded surfaces still fail at least one condition, rising to
 14\% in 2025 (Fig.~\ref{fig:audit}). These are the training data of every grid generator.

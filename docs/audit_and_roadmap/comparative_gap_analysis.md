@@ -1,3 +1,5 @@
+> Historical development/audit note. Superseded for current claims by [README](../../README.md), [REPORT](../../REPORT.md), and [remediation notes](../REMEDIATION.md). Statements below describe the earlier snapshot and are not current validated results.
+
 # Comparative Gap Analysis: Benchmarking Arbitrage-Free Generative Models of Implied Volatility Surfaces
 
 **Document Type:** Formal Research Gap Analysis & Empirical Benchmark Synthesis  

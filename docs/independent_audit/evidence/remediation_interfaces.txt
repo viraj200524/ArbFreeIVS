@@ -1,0 +1,9 @@
+[IPKernelApp] WARNING | Could not set permissions on C:\Users\viraj\.ipython\profile_default\security
+[IPKernelApp] WARNING | Could not set permissions on C:\Users\viraj\.ipython\profile_default\pid
+[IPKernelApp] WARNING | Could not set permissions on C:\Users\viraj\.ipython\profile_default\security
+[IPKernelApp] WARNING | Could not set permissions on C:\Users\viraj\.ipython\profile_default\pid
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+2026-10-20 21:03:10.506 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+Notebook executed: 5 code cells
+Streamlit AppTest: no exceptions; tabs 5
+[IPKernelApp] WARNING | Parent appears to have exited, shutting down.

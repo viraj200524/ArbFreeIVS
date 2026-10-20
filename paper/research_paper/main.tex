@@ -9,38 +9,35 @@
 {\Large\bfseries Exactly Arbitrage-Free Implied Volatility Surface Generation:\\
 Mixture-of-Martingale Decoders and Latent Flow Matching, Benchmarked on SPY and NIFTY\par}
 \vspace{7pt}
-{\normalsize Author One\textsuperscript{1}, Author Two\textsuperscript{2}, Author Three\textsuperscript{3}, Author Four\textsuperscript{4}\par}
+{\normalsize [Author One], [Author Two], [Author Three], [Author Four]\par}
 \vspace{3pt}
-{\small \textsuperscript{1,2,3,4}Dept. of Computer Engineering, Veermata Jijabai Technological Institute, Mumbai, India\par}
+{\small Department of Computer Engineering, Veermata Jijabai Technological Institute, Mumbai, India\par}
 \vspace{2pt}
-{\small Corresponding Author: Supervisor Name (email@ce.vjti.ac.in)\par}
+{\small Supervisor: [Supervisor Name]\quad Corresponding email: [email]\par}
 \vspace{10pt}
 
 \noindent{\large\bfseries Abstract}
 
 \vspace{3pt}
 \small
-\noindent Generative models of implied volatility surfaces feed stress tests, scenario risk and deep
-hedging, but a surface that admits static arbitrage cannot be priced. Published generators control
-arbitrage with soft penalties. Re-running the official code of four of them -- latent flow matching,
-VolGAN, a conditional DDPM and adapted sequential diffusion -- on one SPY surface cube and scoring
-them with one discrete price-space battery, we find that none produces a single arbitrage-free
-surface. We propose \emph{Exact Latent Flow Matching}: a variational autoencoder trained in surface
-space whose decoder outputs the parameters of a convex mixture of global eSSVI surfaces, a family that
-is free of butterfly, call-spread and calendar arbitrage for every parameter vector, with flow matching
-on its six-dimensional latent. Every generated surface is arbitrage-free by construction. On SPY
-2020--2023 the unconditional generator reaches a sliced Wasserstein distance of $0.159\pm0.024$
-volatility points over three trainings, against 0.924 for the official latent flow matching and 0.167
-for a DDPM conditioned on the previous real day, and reduces the DDPM's term-structure, skew and
-curvature errors roughly by half. We show that the published protocol favours conditional generators that stay close
-to yesterday's surface -- copying it scores at least as well -- and that only 16.6\% of the real cube is itself
-arbitrage-free; scored against the closest arbitrage-free fit of the same history, our generator is
-best (0.252 against 0.305). On a new dataset of 1{,}900 NIFTY surfaces (2019--2026) it is within noise
-of the best grid generator while every sample stays valid, and an ablation shows that the number of
-mixture components, not the latent size, controls fidelity. A one-day VaR and ES backtest of four NIFTY
-option books over 554 days finds that exactness costs nothing in risk accuracy -- joint FZ0 losses are
-statistically indistinguishable from grid and historical-simulation baselines -- while calendar-spread
-risk remains beyond a single latent or parameter state.
+\noindent We investigate implied volatility surface generation with a decoder that enforces static
+no-arbitrage analytically at its represented maturities. Exact Latent Flow Matching combines a
+surface-trained variational autoencoder, shared-weight convex mixtures of globally constrained eSSVI
+call prices, and flow matching in a six-dimensional latent space. Convex preservation of admissible
+prices is an established result; our contribution is the integrated decoder and its empirical evaluation.
+On a common SPY cube, saved samples from adapted public-code grid baselines have zero whole-surface
+compliance under a strict $10^{-7}$ price-space battery, while only 16.6\% of the real cube passes.
+This dataset-specific result does not imply universal failure of those methods. Recorded three-training
+sliced Wasserstein distances are $0.159\pm0.024$ volatility points on SPY and $0.178\pm0.004$ on NIFTY.
+The SPY DDPM comparison (0.167) is within training variability; NIFTY grid baselines retain
+94.6--97.4\% compliance. We provide persistence and decoder-family projection references, distinguish
+conditional from unconditional tasks, and examine four option-book risk forecasts. An independent audit
+rejects an earlier claim of simultaneous four-book coverage: a historical history-conditioned refit
+improves the calendar book but under-covers the other three. A repaired forecasting pipeline uses
+fit-only preprocessing, independent daily calibration, pre-test validation selection and explicit
+saved-weight evaluation. All risk results remain retrospective because the test period was previously
+inspected. Static validity therefore remains a supported architectural result, while reliable joint
+multi-book risk calibration and independent out-of-time validation remain open.
 
 \vspace{6pt}
 \noindent\textbf{Keywords:} Implied volatility surface, Static arbitrage, Flow matching, eSSVI, Mixture of

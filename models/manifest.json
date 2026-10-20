@@ -1,33 +1,470 @@
 {
-  "theta_VAE_MRSJ": "MRSJ parameters, 34 dims",
-  "theta_CFM_MRSJ": "MRSJ parameters, 34 dims",
-  "theta_VAE_NJZB": "NJZB parameters, 54 dims",
-  "theta_CFM_NJZB": "NJZB parameters, 54 dims",
-  "grid_VAE_penalty": "54-node IV grid",
-  "grid_latentFM": "6-d latent of grid_VAE_penalty",
-  "grid_CFM": "54-node IV grid",
-  "cond_theta_CFM_MRSJ": "one-day-ahead joint (return, theta change), condition noise 1.0",
-  "cond_grid_CFM": "one-day-ahead joint (return, grid change), condition noise 0.5",
-  "ExactLFM_ESSVIx2_z6_hist21_complete_fm512": "21-day causal temporal history conditioned Exact LFM (eSSVI x 2, z=6, fm_hidden=512, fm_depth=6)",
-  "ExactLFM_ESSVIx3_z6_hist21_complete_fm512": "21-day causal temporal history conditioned Exact LFM (eSSVI x 3, z=6, fm_hidden=512, fm_depth=6)",
-  "ExactLFM_ESSVIx2_z6_hist21_complete_fm512.pt": {
-    "description": "NIFTY Exact Latent Flow Matching with 21-day causal temporal sequence conditioning (Kaggle dual-T4 trained)",
-    "cond_history": true,
-    "hist_len": 21,
-    "hist_hidden": 64,
-    "hist_layers": 2,
-    "fm_hidden": 512,
-    "fm_depth": 6,
-    "size_mb": 20.303028106689453
-  },
-  "SPY_ExactLFM_ESSVIx2_z6_hist21_fm512.pt": {
-    "description": "SPY Exact Latent Flow Matching with 21-day causal temporal sequence conditioning (Kaggle dual-T4 trained)",
-    "cond_history": true,
-    "hist_len": 21,
-    "hist_hidden": 64,
-    "hist_layers": 2,
-    "fm_hidden": 512,
-    "fm_depth": 6,
-    "size_mb": 20.813185691833496
-  }
+  "schema": "arbfreeivs-checkpoint-inventory-v1",
+  "verified_existing_files": [
+    {
+      "path": "models/cond_grid_CFM.pt",
+      "bytes": 2862207,
+      "sha256": "f53199c5f13dd50cfcf0d3d0ac59cb5ceaec0f2f72173c08ff38644c74eb302b",
+      "config": {
+        "dim": 55,
+        "hidden": 256,
+        "depth": 3,
+        "cond_dim": 58,
+        "space": "cond_grid",
+        "cond_noise": 0.5,
+        "ret_scale": 0.01,
+        "cond_layout": "[standardised surface_t, (ret, rv5, rv22, vix)]",
+        "target_layout": "[ret_{t+1}/0.01, standardised change]",
+        "sample_steps": 32,
+        "train_end": "2024-06-30",
+        "tenor_days": [
+          7,
+          14,
+          30,
+          60,
+          91,
+          182
+        ],
+        "x_grid": [
+          -0.4,
+          -0.3,
+          -0.22,
+          -0.15,
+          -0.08,
+          0.0,
+          0.06,
+          0.12,
+          0.18
+        ]
+      },
+      "stored_groups": [
+        "kind",
+        "config",
+        "state_dict",
+        "standardisers"
+      ],
+      "status": "legacy_retrospective_checkpoint",
+      "evaluation_note": "Historical research checkpoint; use matching original transforms"
+    },
+    {
+      "path": "models/cond_theta_CFM_MRSJ.pt",
+      "bytes": 2800723,
+      "sha256": "257f9a52ff1f987398cd5da478a8d11833219a68467b40fed28761ceea32b5c5",
+      "config": {
+        "dim": 35,
+        "hidden": 256,
+        "depth": 3,
+        "cond_dim": 38,
+        "space": "cond_theta",
+        "cond_noise": 1.0,
+        "ret_scale": 0.01,
+        "cond_layout": "[standardised u_t, (ret, rv5, rv22, vix)]",
+        "target_layout": "[ret_{t+1}/0.01, standardised change]",
+        "sample_steps": 32,
+        "train_end": "2024-06-30",
+        "tenor_days": [
+          7,
+          14,
+          30,
+          60,
+          91,
+          182
+        ],
+        "x_grid": [
+          -0.4,
+          -0.3,
+          -0.22,
+          -0.15,
+          -0.08,
+          0.0,
+          0.06,
+          0.12,
+          0.18
+        ]
+      },
+      "stored_groups": [
+        "kind",
+        "config",
+        "state_dict",
+        "standardisers"
+      ],
+      "status": "legacy_retrospective_checkpoint",
+      "evaluation_note": "Historical research checkpoint; use matching original transforms"
+    },
+    {
+      "path": "models/ExactLFM_ESSVIx2_z6_hist21_complete_fm512.pt",
+      "bytes": 21289268,
+      "sha256": "cff35098ae23f98f0c1918fbda73d24026ff75dc33875f53b420f86a6ced2a48",
+      "config": {
+        "calib": "results/calibration/calib_NIFTY_ESSVIx2_g3e-05.npz",
+        "mix": 2,
+        "latent": 6,
+        "epochs": 1200,
+        "anchor": 0.01,
+        "fm_steps": 40000,
+        "ot": false,
+        "n_gen": 5000,
+        "seeds": 5,
+        "tag": "ExactLFM_ESSVIx2_z6_hist21_complete_fm512",
+        "train_seed": 0,
+        "market": "nifty",
+        "complete_only": true,
+        "fm_hidden": 512,
+        "fm_depth": 6,
+        "fm_lr": 0.0003,
+        "cond_history": true,
+        "hist_len": 21,
+        "hist_hidden": 64,
+        "hist_layers": 2,
+        "load_vae": null
+      },
+      "stored_groups": [
+        "vae",
+        "encoder",
+        "cfm",
+        "fm",
+        "latent_std",
+        "Sz",
+        "dSz",
+        "F_std",
+        "config",
+        "y_stats",
+        "hist_len",
+        "ret_scale"
+      ],
+      "status": "legacy_retrospective_checkpoint",
+      "evaluation_note": "History x2 trained and saved, then Kaggle evaluation crashed; not proof of risk coverage"
+    },
+    {
+      "path": "models/grid_CFM.pt",
+      "bytes": 3592977,
+      "sha256": "9b8295d950df24f969d887b4558b387e53ec8d87ffcfbe4847a7514f96cbb208",
+      "config": {
+        "dim": 54,
+        "hidden": 256,
+        "depth": 4,
+        "space": "grid",
+        "sample_steps": 64,
+        "train_end": "2024-06-30",
+        "tenor_days": [
+          7,
+          14,
+          30,
+          60,
+          91,
+          182
+        ],
+        "x_grid": [
+          -0.4,
+          -0.3,
+          -0.22,
+          -0.15,
+          -0.08,
+          0.0,
+          0.06,
+          0.12,
+          0.18
+        ]
+      },
+      "stored_groups": [
+        "kind",
+        "config",
+        "state_dict",
+        "standardisers"
+      ],
+      "status": "legacy_retrospective_checkpoint",
+      "evaluation_note": "Historical research checkpoint; use matching original transforms"
+    },
+    {
+      "path": "models/grid_latentFM.pt",
+      "bytes": 702201,
+      "sha256": "00afe36e1947e46a08d746c8241f6b117947cd673df575b75c01452461b96352",
+      "config": {
+        "dim": 6,
+        "hidden": 128,
+        "depth": 3,
+        "space": "grid_latent",
+        "decoder": "grid_VAE_penalty.pt",
+        "sample_steps": 100,
+        "train_end": "2024-06-30",
+        "tenor_days": [
+          7,
+          14,
+          30,
+          60,
+          91,
+          182
+        ],
+        "x_grid": [
+          -0.4,
+          -0.3,
+          -0.22,
+          -0.15,
+          -0.08,
+          0.0,
+          0.06,
+          0.12,
+          0.18
+        ]
+      },
+      "stored_groups": [
+        "kind",
+        "config",
+        "state_dict",
+        "standardisers"
+      ],
+      "status": "legacy_retrospective_checkpoint",
+      "evaluation_note": "Historical research checkpoint; use matching original transforms"
+    },
+    {
+      "path": "models/grid_VAE_penalty.pt",
+      "bytes": 1191493,
+      "sha256": "cff6f380559b93d72107cb8e2773eec4a201325e200ce830b9b2491abde67210",
+      "config": {
+        "dim": 54,
+        "latent": 6,
+        "hidden": 256,
+        "beta": 0.01,
+        "space": "grid",
+        "train_end": "2024-06-30",
+        "tenor_days": [
+          7,
+          14,
+          30,
+          60,
+          91,
+          182
+        ],
+        "x_grid": [
+          -0.4,
+          -0.3,
+          -0.22,
+          -0.15,
+          -0.08,
+          0.0,
+          0.06,
+          0.12,
+          0.18
+        ]
+      },
+      "stored_groups": [
+        "kind",
+        "config",
+        "state_dict",
+        "standardisers"
+      ],
+      "status": "legacy_retrospective_checkpoint",
+      "evaluation_note": "Historical research checkpoint; use matching original transforms"
+    },
+    {
+      "path": "models/SPY_ExactLFM_ESSVIx2_z6_hist21_fm512.pt",
+      "bytes": 21824207,
+      "sha256": "3a5eff48b14646cf75de0a64dc4e6e3a8068e8fb82fae7f93ecca95a7a68c98e",
+      "config": {
+        "calib": "results/spy/calib_SPY_ESSVIx2_g3e-05.npz",
+        "mix": 2,
+        "latent": 6,
+        "epochs": 1200,
+        "anchor": 0.0,
+        "fm_steps": 40000,
+        "ot": false,
+        "n_gen": 5000,
+        "seeds": 5,
+        "tag": "SPY_ExactLFM_ESSVIx2_z6_hist21_fm512",
+        "train_seed": 0,
+        "market": "spy",
+        "complete_only": false,
+        "fm_hidden": 512,
+        "fm_depth": 6,
+        "fm_lr": 0.0003,
+        "cond_history": true,
+        "hist_len": 21,
+        "hist_hidden": 64,
+        "hist_layers": 2,
+        "load_vae": null
+      },
+      "stored_groups": [
+        "vae",
+        "encoder",
+        "cfm",
+        "fm",
+        "latent_std",
+        "Sz",
+        "dSz",
+        "F_std",
+        "config",
+        "y_stats",
+        "hist_len",
+        "ret_scale"
+      ],
+      "status": "legacy_retrospective_checkpoint",
+      "evaluation_note": "History x2 trained and saved, then Kaggle evaluation crashed; not proof of risk coverage"
+    },
+    {
+      "path": "models/theta_CFM_MRSJ.pt",
+      "bytes": 3552189,
+      "sha256": "90ef4f9ceaacefe75c93ab64c12c1bc95eded191acb59659fee34a0230275eef",
+      "config": {
+        "dim": 34,
+        "hidden": 256,
+        "depth": 4,
+        "family": "MRSJ",
+        "space": "theta",
+        "sample_steps": 64,
+        "train_end": "2024-06-30",
+        "tenor_days": [
+          7,
+          14,
+          30,
+          60,
+          91,
+          182
+        ],
+        "x_grid": [
+          -0.4,
+          -0.3,
+          -0.22,
+          -0.15,
+          -0.08,
+          0.0,
+          0.06,
+          0.12,
+          0.18
+        ]
+      },
+      "stored_groups": [
+        "kind",
+        "config",
+        "state_dict",
+        "standardisers"
+      ],
+      "status": "legacy_retrospective_checkpoint",
+      "evaluation_note": "Historical research checkpoint; use matching original transforms"
+    },
+    {
+      "path": "models/theta_CFM_NJZB.pt",
+      "bytes": 3593341,
+      "sha256": "a3f9d8e0a3e99742f1832e127cacfc458796462a104712d1935a17481c3a6fcd",
+      "config": {
+        "dim": 54,
+        "hidden": 256,
+        "depth": 4,
+        "family": "NJZB",
+        "space": "theta",
+        "sample_steps": 64,
+        "train_end": "2024-06-30",
+        "tenor_days": [
+          7,
+          14,
+          30,
+          60,
+          91,
+          182
+        ],
+        "x_grid": [
+          -0.4,
+          -0.3,
+          -0.22,
+          -0.15,
+          -0.08,
+          0.0,
+          0.06,
+          0.12,
+          0.18
+        ]
+      },
+      "stored_groups": [
+        "kind",
+        "config",
+        "state_dict",
+        "standardisers"
+      ],
+      "status": "legacy_retrospective_checkpoint",
+      "evaluation_note": "Historical research checkpoint; use matching original transforms"
+    },
+    {
+      "path": "models/theta_VAE_MRSJ.pt",
+      "bytes": 1156501,
+      "sha256": "a0d6b6d71c1c28fdb4c701b6b7a0904aa7f2decaa6f6f89e3dc9de87a3bf8c15",
+      "config": {
+        "dim": 34,
+        "latent": 8,
+        "hidden": 256,
+        "beta": 0.1,
+        "family": "MRSJ",
+        "space": "theta",
+        "train_end": "2024-06-30",
+        "tenor_days": [
+          7,
+          14,
+          30,
+          60,
+          91,
+          182
+        ],
+        "x_grid": [
+          -0.4,
+          -0.3,
+          -0.22,
+          -0.15,
+          -0.08,
+          0.0,
+          0.06,
+          0.12,
+          0.18
+        ]
+      },
+      "stored_groups": [
+        "kind",
+        "config",
+        "state_dict",
+        "standardisers"
+      ],
+      "status": "legacy_retrospective_checkpoint",
+      "evaluation_note": "Historical research checkpoint; use matching original transforms"
+    },
+    {
+      "path": "models/theta_VAE_NJZB.pt",
+      "bytes": 1219157,
+      "sha256": "efba1ab1c86cbf095071aa6eef25cb7ba9da5755d82d75a94b5c785b821ba781",
+      "config": {
+        "dim": 54,
+        "latent": 15,
+        "hidden": 256,
+        "beta": 0.1,
+        "family": "NJZB",
+        "space": "theta",
+        "train_end": "2024-06-30",
+        "tenor_days": [
+          7,
+          14,
+          30,
+          60,
+          91,
+          182
+        ],
+        "x_grid": [
+          -0.4,
+          -0.3,
+          -0.22,
+          -0.15,
+          -0.08,
+          0.0,
+          0.06,
+          0.12,
+          0.18
+        ]
+      },
+      "stored_groups": [
+        "kind",
+        "config",
+        "state_dict",
+        "standardisers"
+      ],
+      "status": "legacy_retrospective_checkpoint",
+      "evaluation_note": "Historical research checkpoint; use matching original transforms"
+    }
+  ],
+  "missing_history_x3": "No history x3 checkpoint was produced by the failed chained job. Unconditional x3 results are separate.",
+  "causal_risk_bundles": "See results/verified/*/manifest.json and checkpoint.pt; never substitute legacy transforms"
 }

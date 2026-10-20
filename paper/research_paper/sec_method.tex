@@ -6,8 +6,7 @@ $\kappa=K/F_T$ and $w(k,T)=\sigma^2(k,T)\,T$ for total implied variance at $k=\l
 free of static arbitrage when (i) $(1-\kappa)^+\le c\le1$, (ii) $-1\le\partial_\kappa c\le0$ (call
 spread), (iii) $c$ is convex in $\kappa$ (butterfly), and (iv) $c(\kappa,T)$ is non-decreasing in $T$
 at fixed $\kappa$ (calendar), equivalently $w(k,T)$ non-decreasing in $T$ at fixed $k$
-\cite{roper10,cm05}. By Kellerer's theorem \cite{kellerer72} these are exactly the conditions under which
-the slices are the marginals of a martingale. All four conditions are linear inequalities in $c$.
+\cite{roper10,cm05}. With compatible boundary limits, unit first moments and appropriate regularity, increasing convex order admits martingale marginals \cite{kellerer72}. The four inequalities alone, without these boundary and moment assumptions, are not a complete existence statement. All four conditions are linear inequalities in $c$.
 
 \subsection{Global eSSVI}
 An eSSVI slice \cite{hm17} has total variance
@@ -15,20 +14,29 @@ An eSSVI slice \cite{hm17} has total variance
 w(k)=\tfrac12\Big(\theta+\rho\psi k+\sqrt{(\psi k+\theta\rho)^2+\theta^2(1-\rho^2)}\Big)
 \label{eq:essvi}
 \end{equation}
-with ATM total variance $\theta$, correlation $\rho$ and $\psi=\theta\varphi$. Mingone \cite{mingone22}
-gives a parameterisation of $N$ slices by free parameters $\rho_i\in(-1,1)$, $\theta_1>0$, $a_i>0$ and
-$c_i\in(0,1)$: with $p_i=\max\{(1+\rho_{i-1})/(1+\rho_i),(1-\rho_{i-1})/(1-\rho_i)\}$,
-$\theta_i=\theta_{i-1}p_i+a_i$, the Gatheral--Jacquier bound $f_i=\min\{4/(1+|\rho_i|),
-\sqrt{4\theta_i/(1+|\rho_i|)}\}$ \cite{svi14}, and $\psi_i=A_i+c_i(C_i-A_i)$ between the lower and
-upper bounds $A_i=\psi_{i-1}p_i$ and $C_i=\min\{\psi_{i-1}\theta_i/\theta_{i-1},f_i,
-f_{i+1}/p_{i+1},\dots\}$.
+with ATM total variance $\theta$, correlation $\rho$ and $\psi=\theta\varphi$.
+We implement Proposition 3.1 of Mingone \cite{mingone22}. For $i\ge2$, define
+$p_i=\max\{(1+\rho_{i-1})/(1+\rho_i),(1-\rho_{i-1})/(1-\rho_i)\}$ and
+$\theta_i=\theta_{i-1}p_i+a_i$. Let
+$f_i=\min\{4/(1+|\rho_i|),\sqrt{4\theta_i/(1+|\rho_i|)}\}$ \cite{svi14}.
+The complete backward-bound recursion is
+\begin{align}
+ b_N&=f_N, &b_i&=\min(f_i,b_{i+1}/p_{i+1}),\\
+ A_1&=0, &C_1&=b_1,\\
+ A_i&=\psi_{i-1}p_i, &C_i&=\min(\psi_{i-1}\theta_i/\theta_{i-1},b_i),\\
+ \psi_i&=A_i+c_i(C_i-A_i).
+\end{align}
+Here $\rho_i\in(-1,1)$, $\theta_1,a_i>0$ and $0<c_i<1$. In code,
+$\rho=0.999\tanh u$, $\theta_1=\exp(\operatorname{clip}(u,-12,3))$,
+$a=\exp(\operatorname{clip}(u,-14,2))$, and
+$c=10^{-6}+(1-2\cdot10^{-6})\operatorname{sigmoid}(u)$.
 
 \noindent\textbf{Proposition 1} (\cite{mingone22}). \emph{For every admissible free parameter vector the
 surface (\ref{eq:essvi}) is free of butterfly arbitrage at every $k$ and of calendar arbitrage between
 the $N$ maturities.}
 
 We map an unconstrained $u\in\mathbb R^{3N}$ onto the free parameters by $\tanh$, $\exp$ and a logistic
-function, so that every $u$ decodes to an arbitrage-free surface. On 60{,}000 random $u$ every surface
+function, so that finite admissible parameters define an arbitrage-free analytic construction at the listed maturities. Floating-point overflow, saturation and IV inversion remain implementation limitations. On 60{,}000 random $u$ every surface
 passes the discrete battery of Section~\ref{sec:battery}; the finite-difference Durrleman test used by
 most generative papers flags 30\% of these provably valid surfaces, which is why we test in price space.
 
@@ -49,8 +57,7 @@ The weights must be shared across maturities: weights that varied with $T$ could
 mixture decoder therefore maps $u\in\mathbb R^{M\cdot3N+M-1}$ to $M$ eSSVI component vectors and a
 softmax weight vector, prices every component by Black's formula, mixes the prices and inverts to
 implied volatility. Components are ordered by their first-maturity variance (the next component adds a
-positive increment), which removes label switching without affecting validity. On 5{,}000 random
-three-component mixtures every surface passes the discrete battery.
+positive increment), which removes label switching without affecting validity. On 5{,}000 ordinary random three-component mixtures every surface passes the discrete battery. An independent 10-sigma latent stress has two numerical failures among 200 cases; the analytic statement is not an unconditional floating-point guarantee. Proposition 2 applies on a common domain where each component is admissible, including its boundary behaviour. It does not prove an arbitrary interpolation between represented maturities is admissible.
 
 \subsection{Exact Latent Flow Matching}
 Let $D_\vartheta:\mathbb R^z\to\mathbb R^{M\cdot3N+M-1}$ be an MLP and $\Sigma(u)$ the mixture
@@ -76,13 +83,24 @@ $\mathcal L=\mathbb E\|v_\xi(x_t,t)-(x_1-x_0)\|^2$ \cite{fm23,rectified23}, usin
 the weights. Samples are drawn with 128 Heun steps and decoded through $\Sigma$. Validity holds for any
 $z$, so it does not depend on how well the flow or the VAE is trained.
 
-\subsection{Causal Temporal Conditioning}
+\subsection{Temporal conditioning and information timing}
 \label{sec:causal_conditioning}
-Single-step memoryless conditioning $v_\xi(x_t, t, c_t)$ lacks awareness of multi-day term-structure curvature momentum, which can induce inter-day reconstruction jitter. To preserve inter-temporal term dynamics without lookahead leakage, we augment the velocity field with an autoregressive rolling sequence context $\mathcal{H}_{t, H} = \{(\Delta S_{t-\ell}, \text{RV}_{t-\ell}, \text{VIX}_{t-\ell}, u_{t-\ell})\}_{\ell=1}^H$ over the preceding $H = 21$ trading days (one full trading month). A 2-layer causal Gated Recurrent Unit (CausalGRU) maps this sequence into a temporal context vector:
+For an after-close forecast of day $t+1$, the actual history inputs are the VAE posterior means $z_s$
+and observed features $f_s=(r_s,RV5_s,RV22_s,VIX_s)$, not calibrated eSSVI vectors $u_s$. A two-layer
+GRU, hidden width 64, receives the chronological window
 \begin{equation}
-\mathbf{h}_t = \text{CausalGRU}(\mathcal{H}_{t, 21}) \in \mathbb{R}^{d_h}.
+ h_t=\operatorname{GRU}([(z_s,f_s)]_{s=t-20}^{t}),\qquad
+ \widetilde c_t=[\operatorname{std}(z_t,f_t),h_t].
 \end{equation}
-The augmented conditioning vector $\tilde{c}_t = [c_t, \mathbf{h}_t]$ enters the flow-matching vector field $v_\xi(x_t, t, \tilde{c}_t)$. Because $\mathbf{h}_t$ depends strictly on past observations $\ell \ge 1$, $\partial \mathbf{h}_t / \partial x_{t+1} = 0$, guaranteeing zero future leakage while enforcing smooth term-structure continuity across trading sessions.
+The window includes day $t$. The conditional flow generates the joint next-day return and latent
+increment; decoding $z_t+\Delta z_{t+1}$ gives a scenario surface. A unidirectional GRU excludes
+future inputs, but neither guarantees smooth transitions nor proves end-to-end absence of leakage.
+That requires causal preprocessing, information availability and independent model selection.
+
+The repaired risk experiment uses a separate 256-wide, depth-3 flow trained for 6{,}000 steps jointly
+with its GRU. It does not silently reuse the saved 512-wide, depth-6 Kaggle flow. Its saved bundle
+contains the exact VAE, encoder, flow, scalers, input hashes and temporal boundaries. Evaluation restores
+these objects without training. Historical saved-flow and refit results are reported separately.
 
 \subsection{Panel calibration}
 \label{sec:calib}
@@ -94,8 +112,7 @@ for the whole history,
 \label{eq:panel}
 \end{equation}
 where the bar is a mean over the valid nodes of day $t$. All days are optimised simultaneously on a GPU
-with Adam (3{,}000 steps for eSSVI mixtures, $\gamma=3\times10^{-5}$). A mixture is initialised from the
-single-eSSVI solution plus small perturbations of the extra components.
+with Adam (3{,}000 steps for eSSVI mixtures, $\gamma=3\times10^{-5}$). A mixture is initialised from the single-eSSVI solution plus small perturbations of the extra components. Equation~(\ref{eq:panel}) uses symmetric temporal smoothing and is retrospective: a fitted $u_t$ can depend on future observations. Its test-date calibration errors are descriptive fits, not out-of-sample forecasts. The repaired risk representation instead fits training dates independently, without a temporal penalty, and freezes its calibration scaling and VAE strictly before validation; it never fills test inputs from a retrospectively smoothed panel.
 
 \subsection{An exact structural baseline: MRS-J}
 For comparison with the structural approach of \cite{arbfree23} we also generate the parameters of a
@@ -109,17 +126,16 @@ $\psi_{s,j}(u)=-\tfrac12\sigma_{s,j}^2(u^2+iu)+\lambda_j\kappa_s(e^{ium_J-\frac1
 with $\bar\kappa=e^{m_J+s_J^2/2}-1$ (34 parameters).
 
 \noindent\textbf{Proposition 3.} \emph{Under MRS-J, $e^{X_t}$ is a martingale, so every parameter vector
-gives a surface free of all static arbitrage.} Each exponent satisfies $\psi_{s,j}(-i)=0$; conditional on
+gives a surface free of all static arbitrage.} On a finite horizon with finite regime intensities, finite variances and Gaussian jumps with finite exponential moments, each exponent satisfies $\psi_{s,j}(-i)=0$; conditional on
 the regime path $X$ is additive with unit exponential moment, and the tower property removes the
 conditioning; Jensen's inequality then gives (iv).
 
 \noindent\textbf{Proposition 4.} \emph{Under the per-maturity normalisation of NJZB each slice is free of
-butterfly and call-spread arbitrage, but calendar arbitrage is not excluded.} With two equally likely
-states, no switching, $\sigma\to0$ and drifts $(+a,-a)$ on $(0,T_1]$ and $(-a,+a)$ on $(T_1,2T_1]$,
+butterfly and call-spread arbitrage, but calendar arbitrage is not excluded.} This concerns the implemented normalized regime-switching branch, not every model of \cite{arbfree23}. A simple unconstrained illustration uses two equally likely states, no switching, $\sigma\to0$ and drifts $(+a,-a)$ on $(0,T_1]$ and $(-a,+a)$ on $(T_1,2T_1]$,
 $S_{2T_1}=F$ almost surely while $S_{T_1}$ has a two-point law, so $C(F,T_1)>0=C(F,2T_1)$.
 
 An adversarial search inside the drift-ordered NJZB family of the original code finds calendar arbitrage
-from 66\% of 64 random starts, confirmed with the authors' quadrature pricer, and two calibrated NIFTY days
+from 66\% of 64 random starts, providing admissible numerical evidence beyond that illustrative construction, confirmed with the authors' quadrature pricer, and two calibrated NIFTY days
 realise it. MRS-J is priced by a batched, differentiable COS engine \cite{cos08} (validated in
 Table~\ref{tab:pricer}), calibrated with (\ref{eq:panel}), and its parameters are generated by flow
 matching as in \cite{arbfree23} with the VAE replaced by the flow above.

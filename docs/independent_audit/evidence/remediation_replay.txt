@@ -1,0 +1,13 @@
+Forecast 8 / 8
+short_1M_straddle 99%: {'k': 0, 'n': 8, 'exceed_rate': 0.0, 'kupiec_LR_p': [0.1608053736560232, 0.6884161088743255], 'fz0': 5.131882964034654, 'fz0_domain_failures': 0, 'n_common': 8, 'k_common': 0, 'kupiec_common': [0.1608053736560232, 0.6884161088743255]}
+risk_reversal_1W 99%: {'k': 0, 'n': 8, 'exceed_rate': 0.0, 'kupiec_LR_p': [0.1608053736560232, 0.6884161088743255], 'fz0': 3.5969879439502446, 'fz0_domain_failures': 0, 'n_common': 8, 'k_common': 0, 'kupiec_common': [0.1608053736560232, 0.6884161088743255]}
+calendar_3M_1M 99%: {'k': 0, 'n': 8, 'exceed_rate': 0.0, 'kupiec_LR_p': [0.1608053736560232, 0.6884161088743255], 'fz0': 4.472344335984005, 'fz0_domain_failures': 0, 'n_common': 8, 'k_common': 0, 'kupiec_common': [0.1608053736560232, 0.6884161088743255]}
+tail_put_seller 99%: {'k': 0, 'n': 8, 'exceed_rate': 0.0, 'kupiec_LR_p': [0.1608053736560232, 0.6884161088743255], 'fz0': 5.327304230076397, 'fz0_domain_failures': 0, 'n_common': 8, 'k_common': 0, 'kupiec_common': [0.1608053736560232, 0.6884161088743255]}
+Forecast 8 / 8
+short_1M_straddle 99%: {'k': 2, 'n': 8, 'exceed_rate': 0.25, 'kupiec_LR_p': [9.543922460293444, 0.0020061256350985828], 'fz0': 98.81207277777196, 'fz0_domain_failures': 0, 'n_common': 8, 'k_common': 2, 'kupiec_common': [9.543922460293444, 0.0020061256350985828]}
+risk_reversal_1W 99%: {'k': 3, 'n': 8, 'exceed_rate': 0.375, 'kupiec_LR_p': [17.146512663935845, 3.460441559265456e-05], 'fz0': None, 'fz0_domain_failures': 5, 'n_common': 8, 'k_common': 3, 'kupiec_common': [17.146512663935845, 3.460441559265456e-05]}
+calendar_3M_1M 99%: {'k': 3, 'n': 8, 'exceed_rate': 0.375, 'kupiec_LR_p': [17.146512663935845, 3.460441559265456e-05], 'fz0': None, 'fz0_domain_failures': 4, 'n_common': 8, 'k_common': 3, 'kupiec_common': [17.146512663935845, 3.460441559265456e-05]}
+tail_put_seller 99%: {'k': 0, 'n': 8, 'exceed_rate': 0.0, 'kupiec_LR_p': [0.1608053736560232, 0.6884161088743255], 'fz0': None, 'fz0_domain_failures': 2, 'n_common': 8, 'k_common': 0, 'kupiec_common': [0.1608053736560232, 0.6884161088743255]}
+memoryless_seed0 : saved-bundle replay identical; all book/level statistics match forecasts
+history_seed0 : saved-bundle replay identical; all book/level statistics match forecasts
+Both pipelines reject accidental output overwrites

@@ -1,0 +1,7077 @@
+[
+  {
+    "path": "models\\cond_grid_CFM.pt",
+    "bytes": 2862207,
+    "sha256": "f53199c5f13dd50cfcf0d3d0ac59cb5ceaec0f2f72173c08ff38644c74eb302b",
+    "keys": [
+      "kind",
+      "config",
+      "state_dict",
+      "standardisers"
+    ],
+    "config": {
+      "dim": 55,
+      "hidden": 256,
+      "depth": 3,
+      "cond_dim": 58,
+      "space": "cond_grid",
+      "cond_noise": 0.5,
+      "ret_scale": 0.01,
+      "cond_layout": "[standardised surface_t, (ret, rv5, rv22, vix)]",
+      "target_layout": "[ret_{t+1}/0.01, standardised change]",
+      "sample_steps": 32,
+      "train_end": "2024-06-30",
+      "tenor_days": [
+        7,
+        14,
+        30,
+        60,
+        91,
+        182
+      ],
+      "x_grid": [
+        -0.4,
+        -0.3,
+        -0.22,
+        -0.15,
+        -0.08,
+        0.0,
+        0.06,
+        0.12,
+        0.18
+      ]
+    }
+  },
+  {
+    "path": "models\\cond_theta_CFM_MRSJ.pt",
+    "bytes": 2800723,
+    "sha256": "257f9a52ff1f987398cd5da478a8d11833219a68467b40fed28761ceea32b5c5",
+    "keys": [
+      "kind",
+      "config",
+      "state_dict",
+      "standardisers"
+    ],
+    "config": {
+      "dim": 35,
+      "hidden": 256,
+      "depth": 3,
+      "cond_dim": 38,
+      "space": "cond_theta",
+      "cond_noise": 1.0,
+      "ret_scale": 0.01,
+      "cond_layout": "[standardised u_t, (ret, rv5, rv22, vix)]",
+      "target_layout": "[ret_{t+1}/0.01, standardised change]",
+      "sample_steps": 32,
+      "train_end": "2024-06-30",
+      "tenor_days": [
+        7,
+        14,
+        30,
+        60,
+        91,
+        182
+      ],
+      "x_grid": [
+        -0.4,
+        -0.3,
+        -0.22,
+        -0.15,
+        -0.08,
+        0.0,
+        0.06,
+        0.12,
+        0.18
+      ]
+    }
+  },
+  {
+    "path": "models\\ExactLFM_ESSVIx2_z6_hist21_complete_fm512.pt",
+    "bytes": 21289268,
+    "sha256": "cff35098ae23f98f0c1918fbda73d24026ff75dc33875f53b420f86a6ced2a48",
+    "keys": [
+      "vae",
+      "encoder",
+      "cfm",
+      "fm",
+      "latent_std",
+      "Sz",
+      "dSz",
+      "F_std",
+      "config",
+      "y_stats",
+      "hist_len",
+      "ret_scale"
+    ],
+    "config": {
+      "calib": "results/calibration/calib_NIFTY_ESSVIx2_g3e-05.npz",
+      "mix": 2,
+      "latent": 6,
+      "epochs": 1200,
+      "anchor": 0.01,
+      "fm_steps": 40000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "ExactLFM_ESSVIx2_z6_hist21_complete_fm512",
+      "train_seed": 0,
+      "market": "nifty",
+      "complete_only": true,
+      "fm_hidden": 512,
+      "fm_depth": 6,
+      "fm_lr": 0.0003,
+      "cond_history": true,
+      "hist_len": 21,
+      "hist_hidden": 64,
+      "hist_layers": 2,
+      "load_vae": null
+    },
+    "vae": {
+      "parameters_and_buffers": 198971,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          37
+        ],
+        "u_std": [
+          37
+        ],
+        "enc.0.weight": [
+          256,
+          54
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          12,
+          64
+        ],
+        "enc.6.bias": [
+          12
+        ],
+        "dec.0.weight": [
+          256,
+          6
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          37,
+          256
+        ],
+        "dec.6.bias": [
+          37
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 5060103,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          106
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          7
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          7,
+          512
+        ],
+        "v.out.1.bias": [
+          7
+        ]
+      }
+    },
+    "cfm": {
+      "parameters_and_buffers": 5060103,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          106
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          7
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          7,
+          512
+        ],
+        "v.out.1.bias": [
+          7
+        ]
+      }
+    },
+    "encoder": {
+      "parameters_and_buffers": 52160,
+      "finite": true,
+      "shapes": {
+        "gru.weight_ih_l0": [
+          192,
+          10
+        ],
+        "gru.weight_hh_l0": [
+          192,
+          64
+        ],
+        "gru.bias_ih_l0": [
+          192
+        ],
+        "gru.bias_hh_l0": [
+          192
+        ],
+        "gru.weight_ih_l1": [
+          192,
+          64
+        ],
+        "gru.weight_hh_l1": [
+          192,
+          64
+        ],
+        "gru.bias_ih_l1": [
+          192
+        ],
+        "gru.bias_hh_l1": [
+          192
+        ],
+        "norm.weight": [
+          64
+        ],
+        "norm.bias": [
+          64
+        ],
+        "proj.0.weight": [
+          64,
+          64
+        ],
+        "proj.0.bias": [
+          64
+        ],
+        "proj.2.weight": [
+          64,
+          64
+        ],
+        "proj.2.bias": [
+          64
+        ],
+        "skip.weight": [
+          64,
+          64
+        ],
+        "skip.bias": [
+          64
+        ]
+      }
+    }
+  },
+  {
+    "path": "models\\grid_CFM.pt",
+    "bytes": 3592977,
+    "sha256": "9b8295d950df24f969d887b4558b387e53ec8d87ffcfbe4847a7514f96cbb208",
+    "keys": [
+      "kind",
+      "config",
+      "state_dict",
+      "standardisers"
+    ],
+    "config": {
+      "dim": 54,
+      "hidden": 256,
+      "depth": 4,
+      "space": "grid",
+      "sample_steps": 64,
+      "train_end": "2024-06-30",
+      "tenor_days": [
+        7,
+        14,
+        30,
+        60,
+        91,
+        182
+      ],
+      "x_grid": [
+        -0.4,
+        -0.3,
+        -0.22,
+        -0.15,
+        -0.08,
+        0.0,
+        0.06,
+        0.12,
+        0.18
+      ]
+    }
+  },
+  {
+    "path": "models\\grid_latentFM.pt",
+    "bytes": 702201,
+    "sha256": "00afe36e1947e46a08d746c8241f6b117947cd673df575b75c01452461b96352",
+    "keys": [
+      "kind",
+      "config",
+      "state_dict",
+      "standardisers"
+    ],
+    "config": {
+      "dim": 6,
+      "hidden": 128,
+      "depth": 3,
+      "space": "grid_latent",
+      "decoder": "grid_VAE_penalty.pt",
+      "sample_steps": 100,
+      "train_end": "2024-06-30",
+      "tenor_days": [
+        7,
+        14,
+        30,
+        60,
+        91,
+        182
+      ],
+      "x_grid": [
+        -0.4,
+        -0.3,
+        -0.22,
+        -0.15,
+        -0.08,
+        0.0,
+        0.06,
+        0.12,
+        0.18
+      ]
+    }
+  },
+  {
+    "path": "models\\grid_VAE_penalty.pt",
+    "bytes": 1191493,
+    "sha256": "cff6f380559b93d72107cb8e2773eec4a201325e200ce830b9b2491abde67210",
+    "keys": [
+      "kind",
+      "config",
+      "state_dict",
+      "standardisers"
+    ],
+    "config": {
+      "dim": 54,
+      "latent": 6,
+      "hidden": 256,
+      "beta": 0.01,
+      "space": "grid",
+      "train_end": "2024-06-30",
+      "tenor_days": [
+        7,
+        14,
+        30,
+        60,
+        91,
+        182
+      ],
+      "x_grid": [
+        -0.4,
+        -0.3,
+        -0.22,
+        -0.15,
+        -0.08,
+        0.0,
+        0.06,
+        0.12,
+        0.18
+      ]
+    }
+  },
+  {
+    "path": "models\\SPY_ExactLFM_ESSVIx2_z6_hist21_fm512.pt",
+    "bytes": 21824207,
+    "sha256": "3a5eff48b14646cf75de0a64dc4e6e3a8068e8fb82fae7f93ecca95a7a68c98e",
+    "keys": [
+      "vae",
+      "encoder",
+      "cfm",
+      "fm",
+      "latent_std",
+      "Sz",
+      "dSz",
+      "F_std",
+      "config",
+      "y_stats",
+      "hist_len",
+      "ret_scale"
+    ],
+    "config": {
+      "calib": "results/spy/calib_SPY_ESSVIx2_g3e-05.npz",
+      "mix": 2,
+      "latent": 6,
+      "epochs": 1200,
+      "anchor": 0.0,
+      "fm_steps": 40000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "SPY_ExactLFM_ESSVIx2_z6_hist21_fm512",
+      "train_seed": 0,
+      "market": "spy",
+      "complete_only": false,
+      "fm_hidden": 512,
+      "fm_depth": 6,
+      "fm_lr": 0.0003,
+      "cond_history": true,
+      "hist_len": 21,
+      "hist_hidden": 64,
+      "hist_layers": 2,
+      "load_vae": null
+    },
+    "vae": {
+      "parameters_and_buffers": 331759,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          97
+        ],
+        "u_std": [
+          97
+        ],
+        "enc.0.weight": [
+          256,
+          512
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          12,
+          64
+        ],
+        "enc.6.bias": [
+          12
+        ],
+        "dec.0.weight": [
+          256,
+          6
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          97,
+          256
+        ],
+        "dec.6.bias": [
+          97
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 5060103,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          106
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          7
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          7,
+          512
+        ],
+        "v.out.1.bias": [
+          7
+        ]
+      }
+    },
+    "cfm": {
+      "parameters_and_buffers": 5060103,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          106
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          7
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          7,
+          512
+        ],
+        "v.out.1.bias": [
+          7
+        ]
+      }
+    },
+    "encoder": {
+      "parameters_and_buffers": 52160,
+      "finite": true,
+      "shapes": {
+        "gru.weight_ih_l0": [
+          192,
+          10
+        ],
+        "gru.weight_hh_l0": [
+          192,
+          64
+        ],
+        "gru.bias_ih_l0": [
+          192
+        ],
+        "gru.bias_hh_l0": [
+          192
+        ],
+        "gru.weight_ih_l1": [
+          192,
+          64
+        ],
+        "gru.weight_hh_l1": [
+          192,
+          64
+        ],
+        "gru.bias_ih_l1": [
+          192
+        ],
+        "gru.bias_hh_l1": [
+          192
+        ],
+        "norm.weight": [
+          64
+        ],
+        "norm.bias": [
+          64
+        ],
+        "proj.0.weight": [
+          64,
+          64
+        ],
+        "proj.0.bias": [
+          64
+        ],
+        "proj.2.weight": [
+          64,
+          64
+        ],
+        "proj.2.bias": [
+          64
+        ],
+        "skip.weight": [
+          64,
+          64
+        ],
+        "skip.bias": [
+          64
+        ]
+      }
+    }
+  },
+  {
+    "path": "models\\theta_CFM_MRSJ.pt",
+    "bytes": 3552189,
+    "sha256": "90ef4f9ceaacefe75c93ab64c12c1bc95eded191acb59659fee34a0230275eef",
+    "keys": [
+      "kind",
+      "config",
+      "state_dict",
+      "standardisers"
+    ],
+    "config": {
+      "dim": 34,
+      "hidden": 256,
+      "depth": 4,
+      "family": "MRSJ",
+      "space": "theta",
+      "sample_steps": 64,
+      "train_end": "2024-06-30",
+      "tenor_days": [
+        7,
+        14,
+        30,
+        60,
+        91,
+        182
+      ],
+      "x_grid": [
+        -0.4,
+        -0.3,
+        -0.22,
+        -0.15,
+        -0.08,
+        0.0,
+        0.06,
+        0.12,
+        0.18
+      ]
+    }
+  },
+  {
+    "path": "models\\theta_CFM_NJZB.pt",
+    "bytes": 3593341,
+    "sha256": "a3f9d8e0a3e99742f1832e127cacfc458796462a104712d1935a17481c3a6fcd",
+    "keys": [
+      "kind",
+      "config",
+      "state_dict",
+      "standardisers"
+    ],
+    "config": {
+      "dim": 54,
+      "hidden": 256,
+      "depth": 4,
+      "family": "NJZB",
+      "space": "theta",
+      "sample_steps": 64,
+      "train_end": "2024-06-30",
+      "tenor_days": [
+        7,
+        14,
+        30,
+        60,
+        91,
+        182
+      ],
+      "x_grid": [
+        -0.4,
+        -0.3,
+        -0.22,
+        -0.15,
+        -0.08,
+        0.0,
+        0.06,
+        0.12,
+        0.18
+      ]
+    }
+  },
+  {
+    "path": "models\\theta_VAE_MRSJ.pt",
+    "bytes": 1156501,
+    "sha256": "a0d6b6d71c1c28fdb4c701b6b7a0904aa7f2decaa6f6f89e3dc9de87a3bf8c15",
+    "keys": [
+      "kind",
+      "config",
+      "state_dict",
+      "standardisers"
+    ],
+    "config": {
+      "dim": 34,
+      "latent": 8,
+      "hidden": 256,
+      "beta": 0.1,
+      "family": "MRSJ",
+      "space": "theta",
+      "train_end": "2024-06-30",
+      "tenor_days": [
+        7,
+        14,
+        30,
+        60,
+        91,
+        182
+      ],
+      "x_grid": [
+        -0.4,
+        -0.3,
+        -0.22,
+        -0.15,
+        -0.08,
+        0.0,
+        0.06,
+        0.12,
+        0.18
+      ]
+    }
+  },
+  {
+    "path": "models\\theta_VAE_NJZB.pt",
+    "bytes": 1219157,
+    "sha256": "efba1ab1c86cbf095071aa6eef25cb7ba9da5755d82d75a94b5c785b821ba781",
+    "keys": [
+      "kind",
+      "config",
+      "state_dict",
+      "standardisers"
+    ],
+    "config": {
+      "dim": 54,
+      "latent": 15,
+      "hidden": 256,
+      "beta": 0.1,
+      "family": "NJZB",
+      "space": "theta",
+      "train_end": "2024-06-30",
+      "tenor_days": [
+        7,
+        14,
+        30,
+        60,
+        91,
+        182
+      ],
+      "x_grid": [
+        -0.4,
+        -0.3,
+        -0.22,
+        -0.15,
+        -0.08,
+        0.0,
+        0.06,
+        0.12,
+        0.18
+      ]
+    }
+  },
+  {
+    "path": "results\\generation_v2\\ESSVIx2_CFM.pt",
+    "bytes": 3558119,
+    "sha256": "166bec7ccccacda50e8642979d7f6954cfe2b14a9f4f1bece00824561d8d08fd",
+    "keys": [
+      "kind",
+      "config",
+      "state_dict",
+      "standardisers"
+    ],
+    "config": {
+      "dim": 37,
+      "hidden": 256,
+      "depth": 4,
+      "latent": 8,
+      "decoder": "ESSVI x2",
+      "ot": false,
+      "tenor_days": [
+        7,
+        14,
+        30,
+        60,
+        91,
+        182
+      ],
+      "x_grid": [
+        -0.4,
+        -0.3,
+        -0.22,
+        -0.15,
+        -0.08,
+        0.0,
+        0.06,
+        0.12,
+        0.18
+      ]
+    }
+  },
+  {
+    "path": "results\\generation_v2\\ESSVIx2_CFM_OT.pt",
+    "bytes": 3558269,
+    "sha256": "aa6f0d1b406bb1cafe44e7373b9722b2beebec55d062752b1566a5ea5d4c63e2",
+    "keys": [
+      "kind",
+      "config",
+      "state_dict",
+      "standardisers"
+    ],
+    "config": {
+      "dim": 37,
+      "hidden": 256,
+      "depth": 4,
+      "latent": 8,
+      "decoder": "ESSVI x2",
+      "ot": true,
+      "tenor_days": [
+        7,
+        14,
+        30,
+        60,
+        91,
+        182
+      ],
+      "x_grid": [
+        -0.4,
+        -0.3,
+        -0.22,
+        -0.15,
+        -0.08,
+        0.0,
+        0.06,
+        0.12,
+        0.18
+      ]
+    }
+  },
+  {
+    "path": "results\\generation_v2\\ExactLFM_ESSVI_z6_complete_fm512.pt",
+    "bytes": 20891373,
+    "sha256": "71a62e30e6e415655b3718361d0830ce43244b3652e02d920169fdb09ff54bfd",
+    "keys": [
+      "vae",
+      "latent_std",
+      "fm",
+      "config",
+      "y_stats"
+    ],
+    "config": {
+      "calib": "results/calibration/calib_NIFTY_ESSVI_g3e-05.npz",
+      "mix": 1,
+      "latent": 6,
+      "epochs": 1200,
+      "anchor": 0.01,
+      "fm_steps": 40000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "ExactLFM_ESSVI_z6_complete_fm512",
+      "train_seed": 0,
+      "market": "nifty",
+      "complete_only": true,
+      "fm_hidden": 512,
+      "fm_depth": 6,
+      "fm_lr": 0.0003
+    },
+    "vae": {
+      "parameters_and_buffers": 194050,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          18
+        ],
+        "u_std": [
+          18
+        ],
+        "enc.0.weight": [
+          256,
+          54
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          12,
+          64
+        ],
+        "enc.6.bias": [
+          12
+        ],
+        "dec.0.weight": [
+          256,
+          6
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          18,
+          256
+        ],
+        "dec.6.bias": [
+          18
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 5021190,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          32
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          6
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          6,
+          512
+        ],
+        "v.out.1.bias": [
+          6
+        ]
+      }
+    }
+  },
+  {
+    "path": "results\\generation_v2\\ExactLFM_ESSVIx2_z6.pt",
+    "bytes": 4297945,
+    "sha256": "8651c82fe61d126c90d92e3f03e477e8724a07b22464389f04951bbb4041ec94",
+    "keys": [
+      "vae",
+      "latent_std",
+      "fm",
+      "config",
+      "y_stats"
+    ],
+    "config": {
+      "calib": "results/calibration/calib_NIFTY_ESSVIx2_g3e-05.npz",
+      "mix": 2,
+      "latent": 6,
+      "epochs": 1200,
+      "anchor": 0.01,
+      "fm_steps": 20000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": null
+    },
+    "vae": {
+      "parameters_and_buffers": 198971,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          37
+        ],
+        "u_std": [
+          37
+        ],
+        "enc.0.weight": [
+          256,
+          54
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          12,
+          64
+        ],
+        "enc.6.bias": [
+          12
+        ],
+        "dec.0.weight": [
+          256,
+          6
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          37,
+          256
+        ],
+        "dec.6.bias": [
+          37
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 869638,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          256,
+          32
+        ],
+        "v.emb.0.bias": [
+          256
+        ],
+        "v.emb.2.weight": [
+          256,
+          256
+        ],
+        "v.emb.2.bias": [
+          256
+        ],
+        "v.inp.weight": [
+          256,
+          6
+        ],
+        "v.inp.bias": [
+          256
+        ],
+        "v.blocks.0.n.weight": [
+          256
+        ],
+        "v.blocks.0.n.bias": [
+          256
+        ],
+        "v.blocks.0.l1.weight": [
+          256,
+          256
+        ],
+        "v.blocks.0.l1.bias": [
+          256
+        ],
+        "v.blocks.0.l2.weight": [
+          256,
+          256
+        ],
+        "v.blocks.0.l2.bias": [
+          256
+        ],
+        "v.blocks.0.e.weight": [
+          256,
+          256
+        ],
+        "v.blocks.0.e.bias": [
+          256
+        ],
+        "v.blocks.1.n.weight": [
+          256
+        ],
+        "v.blocks.1.n.bias": [
+          256
+        ],
+        "v.blocks.1.l1.weight": [
+          256,
+          256
+        ],
+        "v.blocks.1.l1.bias": [
+          256
+        ],
+        "v.blocks.1.l2.weight": [
+          256,
+          256
+        ],
+        "v.blocks.1.l2.bias": [
+          256
+        ],
+        "v.blocks.1.e.weight": [
+          256,
+          256
+        ],
+        "v.blocks.1.e.bias": [
+          256
+        ],
+        "v.blocks.2.n.weight": [
+          256
+        ],
+        "v.blocks.2.n.bias": [
+          256
+        ],
+        "v.blocks.2.l1.weight": [
+          256,
+          256
+        ],
+        "v.blocks.2.l1.bias": [
+          256
+        ],
+        "v.blocks.2.l2.weight": [
+          256,
+          256
+        ],
+        "v.blocks.2.l2.bias": [
+          256
+        ],
+        "v.blocks.2.e.weight": [
+          256,
+          256
+        ],
+        "v.blocks.2.e.bias": [
+          256
+        ],
+        "v.blocks.3.n.weight": [
+          256
+        ],
+        "v.blocks.3.n.bias": [
+          256
+        ],
+        "v.blocks.3.l1.weight": [
+          256,
+          256
+        ],
+        "v.blocks.3.l1.bias": [
+          256
+        ],
+        "v.blocks.3.l2.weight": [
+          256,
+          256
+        ],
+        "v.blocks.3.l2.bias": [
+          256
+        ],
+        "v.blocks.3.e.weight": [
+          256,
+          256
+        ],
+        "v.blocks.3.e.bias": [
+          256
+        ],
+        "v.out.0.weight": [
+          256
+        ],
+        "v.out.0.bias": [
+          256
+        ],
+        "v.out.1.weight": [
+          6,
+          256
+        ],
+        "v.out.1.bias": [
+          6
+        ]
+      }
+    }
+  },
+  {
+    "path": "results\\generation_v2\\ExactLFM_ESSVIx2_z6_complete_fm512.pt",
+    "bytes": 20911189,
+    "sha256": "663beaaad827d3960a43c7fe06d511ab640f9934596d6dbd555b33aa3ae5311d",
+    "keys": [
+      "vae",
+      "latent_std",
+      "fm",
+      "config",
+      "y_stats"
+    ],
+    "config": {
+      "calib": "results/calibration/calib_NIFTY_ESSVIx2_g3e-05.npz",
+      "mix": 2,
+      "latent": 6,
+      "epochs": 1200,
+      "anchor": 0.01,
+      "fm_steps": 40000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "ExactLFM_ESSVIx2_z6_complete_fm512",
+      "market": "nifty",
+      "complete_only": true,
+      "fm_hidden": 512,
+      "fm_depth": 6,
+      "fm_lr": 0.0003
+    },
+    "vae": {
+      "parameters_and_buffers": 198971,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          37
+        ],
+        "u_std": [
+          37
+        ],
+        "enc.0.weight": [
+          256,
+          54
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          12,
+          64
+        ],
+        "enc.6.bias": [
+          12
+        ],
+        "dec.0.weight": [
+          256,
+          6
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          37,
+          256
+        ],
+        "dec.6.bias": [
+          37
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 5021190,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          32
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          6
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          6,
+          512
+        ],
+        "v.out.1.bias": [
+          6
+        ]
+      }
+    }
+  },
+  {
+    "path": "results\\generation_v2\\ExactLFM_ESSVIx2_z6_hist21_complete_fm512.pt",
+    "bytes": 21289332,
+    "sha256": "2522d0e9de5ecfb2785618d29b955ef11092b11b6339c45824c34bef993c1735",
+    "keys": [
+      "vae",
+      "encoder",
+      "cfm",
+      "fm",
+      "latent_std",
+      "Sz",
+      "dSz",
+      "F_std",
+      "config",
+      "y_stats",
+      "hist_len",
+      "ret_scale"
+    ],
+    "config": {
+      "calib": "results/calibration/calib_NIFTY_ESSVIx2_g3e-05.npz",
+      "mix": 2,
+      "latent": 6,
+      "epochs": 1200,
+      "anchor": 0.01,
+      "fm_steps": 40000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "ExactLFM_ESSVIx2_z6_hist21_complete_fm512",
+      "train_seed": 0,
+      "market": "nifty",
+      "complete_only": true,
+      "fm_hidden": 512,
+      "fm_depth": 6,
+      "fm_lr": 0.0003,
+      "cond_history": true,
+      "hist_len": 21,
+      "hist_hidden": 64,
+      "hist_layers": 2,
+      "load_vae": "results/generation_v2/ExactLFM_ESSVIx2_z6_complete_fm512.pt"
+    },
+    "vae": {
+      "parameters_and_buffers": 198971,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          37
+        ],
+        "u_std": [
+          37
+        ],
+        "enc.0.weight": [
+          256,
+          54
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          12,
+          64
+        ],
+        "enc.6.bias": [
+          12
+        ],
+        "dec.0.weight": [
+          256,
+          6
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          37,
+          256
+        ],
+        "dec.6.bias": [
+          37
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 5060103,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          106
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          7
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          7,
+          512
+        ],
+        "v.out.1.bias": [
+          7
+        ]
+      }
+    },
+    "cfm": {
+      "parameters_and_buffers": 5060103,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          106
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          7
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          7,
+          512
+        ],
+        "v.out.1.bias": [
+          7
+        ]
+      }
+    },
+    "encoder": {
+      "parameters_and_buffers": 52160,
+      "finite": true,
+      "shapes": {
+        "gru.weight_ih_l0": [
+          192,
+          10
+        ],
+        "gru.weight_hh_l0": [
+          192,
+          64
+        ],
+        "gru.bias_ih_l0": [
+          192
+        ],
+        "gru.bias_hh_l0": [
+          192
+        ],
+        "gru.weight_ih_l1": [
+          192,
+          64
+        ],
+        "gru.weight_hh_l1": [
+          192,
+          64
+        ],
+        "gru.bias_ih_l1": [
+          192
+        ],
+        "gru.bias_hh_l1": [
+          192
+        ],
+        "norm.weight": [
+          64
+        ],
+        "norm.bias": [
+          64
+        ],
+        "proj.0.weight": [
+          64,
+          64
+        ],
+        "proj.0.bias": [
+          64
+        ],
+        "proj.2.weight": [
+          64,
+          64
+        ],
+        "proj.2.bias": [
+          64
+        ],
+        "skip.weight": [
+          64,
+          64
+        ],
+        "skip.bias": [
+          64
+        ]
+      }
+    }
+  },
+  {
+    "path": "results\\generation_v2\\ExactLFM_ESSVIx2_z8_e3000_OT.pt",
+    "bytes": 4305917,
+    "sha256": "20aba2ed155ba41e348bf729fe9cb5a400f8ee48dad230e5faa8fed7043cf91b",
+    "keys": [
+      "vae",
+      "latent_std",
+      "fm",
+      "config",
+      "y_stats"
+    ],
+    "config": {
+      "calib": "results/calibration/calib_NIFTY_ESSVIx2_g3e-05.npz",
+      "mix": 2,
+      "latent": 8,
+      "epochs": 3000,
+      "anchor": 0.0,
+      "fm_steps": 20000,
+      "ot": true,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "ExactLFM_ESSVIx2_z8_e3000_OT"
+    },
+    "vae": {
+      "parameters_and_buffers": 199743,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          37
+        ],
+        "u_std": [
+          37
+        ],
+        "enc.0.weight": [
+          256,
+          54
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          16,
+          64
+        ],
+        "enc.6.bias": [
+          16
+        ],
+        "dec.0.weight": [
+          256,
+          8
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          37,
+          256
+        ],
+        "dec.6.bias": [
+          37
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 870664,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          256,
+          32
+        ],
+        "v.emb.0.bias": [
+          256
+        ],
+        "v.emb.2.weight": [
+          256,
+          256
+        ],
+        "v.emb.2.bias": [
+          256
+        ],
+        "v.inp.weight": [
+          256,
+          8
+        ],
+        "v.inp.bias": [
+          256
+        ],
+        "v.blocks.0.n.weight": [
+          256
+        ],
+        "v.blocks.0.n.bias": [
+          256
+        ],
+        "v.blocks.0.l1.weight": [
+          256,
+          256
+        ],
+        "v.blocks.0.l1.bias": [
+          256
+        ],
+        "v.blocks.0.l2.weight": [
+          256,
+          256
+        ],
+        "v.blocks.0.l2.bias": [
+          256
+        ],
+        "v.blocks.0.e.weight": [
+          256,
+          256
+        ],
+        "v.blocks.0.e.bias": [
+          256
+        ],
+        "v.blocks.1.n.weight": [
+          256
+        ],
+        "v.blocks.1.n.bias": [
+          256
+        ],
+        "v.blocks.1.l1.weight": [
+          256,
+          256
+        ],
+        "v.blocks.1.l1.bias": [
+          256
+        ],
+        "v.blocks.1.l2.weight": [
+          256,
+          256
+        ],
+        "v.blocks.1.l2.bias": [
+          256
+        ],
+        "v.blocks.1.e.weight": [
+          256,
+          256
+        ],
+        "v.blocks.1.e.bias": [
+          256
+        ],
+        "v.blocks.2.n.weight": [
+          256
+        ],
+        "v.blocks.2.n.bias": [
+          256
+        ],
+        "v.blocks.2.l1.weight": [
+          256,
+          256
+        ],
+        "v.blocks.2.l1.bias": [
+          256
+        ],
+        "v.blocks.2.l2.weight": [
+          256,
+          256
+        ],
+        "v.blocks.2.l2.bias": [
+          256
+        ],
+        "v.blocks.2.e.weight": [
+          256,
+          256
+        ],
+        "v.blocks.2.e.bias": [
+          256
+        ],
+        "v.blocks.3.n.weight": [
+          256
+        ],
+        "v.blocks.3.n.bias": [
+          256
+        ],
+        "v.blocks.3.l1.weight": [
+          256,
+          256
+        ],
+        "v.blocks.3.l1.bias": [
+          256
+        ],
+        "v.blocks.3.l2.weight": [
+          256,
+          256
+        ],
+        "v.blocks.3.l2.bias": [
+          256
+        ],
+        "v.blocks.3.e.weight": [
+          256,
+          256
+        ],
+        "v.blocks.3.e.bias": [
+          256
+        ],
+        "v.out.0.weight": [
+          256
+        ],
+        "v.out.0.bias": [
+          256
+        ],
+        "v.out.1.weight": [
+          8,
+          256
+        ],
+        "v.out.1.bias": [
+          8
+        ]
+      }
+    }
+  },
+  {
+    "path": "results\\generation_v2\\ExactLFM_ESSVIx3_z4_complete_fm512.pt",
+    "bytes": 20919509,
+    "sha256": "fbc1a47b4c5e2e33ac69da06f1f38ebec20b55477e21cf3106543416c801a3f5",
+    "keys": [
+      "vae",
+      "latent_std",
+      "fm",
+      "config",
+      "y_stats"
+    ],
+    "config": {
+      "calib": "results/calibration/calib_NIFTY_ESSVIx3_g3e-05.npz",
+      "mix": 3,
+      "latent": 4,
+      "epochs": 1200,
+      "anchor": 0.01,
+      "fm_steps": 40000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "ExactLFM_ESSVIx3_z4_complete_fm512",
+      "train_seed": 0,
+      "market": "nifty",
+      "complete_only": true,
+      "fm_hidden": 512,
+      "fm_depth": 6,
+      "fm_lr": 0.0003
+    },
+    "vae": {
+      "parameters_and_buffers": 203120,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          56
+        ],
+        "u_std": [
+          56
+        ],
+        "enc.0.weight": [
+          256,
+          54
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          8,
+          64
+        ],
+        "enc.6.bias": [
+          8
+        ],
+        "dec.0.weight": [
+          256,
+          4
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          56,
+          256
+        ],
+        "dec.6.bias": [
+          56
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 5019140,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          32
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          4
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          4,
+          512
+        ],
+        "v.out.1.bias": [
+          4
+        ]
+      }
+    }
+  },
+  {
+    "path": "results\\generation_v2\\ExactLFM_ESSVIx3_z6_complete_fm512.pt",
+    "bytes": 20930837,
+    "sha256": "bd7108e16d6eb2274340af18a697284a847d8f5d244fd0e4a0d6f8e60288c1f8",
+    "keys": [
+      "vae",
+      "latent_std",
+      "fm",
+      "config",
+      "y_stats"
+    ],
+    "config": {
+      "calib": "results/calibration/calib_NIFTY_ESSVIx3_g3e-05.npz",
+      "mix": 3,
+      "latent": 6,
+      "epochs": 1200,
+      "anchor": 0.01,
+      "fm_steps": 40000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "ExactLFM_ESSVIx3_z6_complete_fm512",
+      "market": "nifty",
+      "complete_only": true,
+      "fm_hidden": 512,
+      "fm_depth": 6,
+      "fm_lr": 0.0003
+    },
+    "vae": {
+      "parameters_and_buffers": 203892,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          56
+        ],
+        "u_std": [
+          56
+        ],
+        "enc.0.weight": [
+          256,
+          54
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          12,
+          64
+        ],
+        "enc.6.bias": [
+          12
+        ],
+        "dec.0.weight": [
+          256,
+          6
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          56,
+          256
+        ],
+        "dec.6.bias": [
+          56
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 5021190,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          32
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          6
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          6,
+          512
+        ],
+        "v.out.1.bias": [
+          6
+        ]
+      }
+    }
+  },
+  {
+    "path": "results\\generation_v2\\ExactLFM_ESSVIx3_z6_complete_fm512_ts1.pt",
+    "bytes": 20931237,
+    "sha256": "63eb6aaf85132b1991903004f4609091deace1551567964ceed03af7fc75ad50",
+    "keys": [
+      "vae",
+      "latent_std",
+      "fm",
+      "config",
+      "y_stats"
+    ],
+    "config": {
+      "calib": "results/calibration/calib_NIFTY_ESSVIx3_g3e-05.npz",
+      "mix": 3,
+      "latent": 6,
+      "epochs": 1200,
+      "anchor": 0.01,
+      "fm_steps": 40000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "ExactLFM_ESSVIx3_z6_complete_fm512_ts1",
+      "train_seed": 1,
+      "market": "nifty",
+      "complete_only": true,
+      "fm_hidden": 512,
+      "fm_depth": 6,
+      "fm_lr": 0.0003
+    },
+    "vae": {
+      "parameters_and_buffers": 203892,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          56
+        ],
+        "u_std": [
+          56
+        ],
+        "enc.0.weight": [
+          256,
+          54
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          12,
+          64
+        ],
+        "enc.6.bias": [
+          12
+        ],
+        "dec.0.weight": [
+          256,
+          6
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          56,
+          256
+        ],
+        "dec.6.bias": [
+          56
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 5021190,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          32
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          6
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          6,
+          512
+        ],
+        "v.out.1.bias": [
+          6
+        ]
+      }
+    }
+  },
+  {
+    "path": "results\\generation_v2\\ExactLFM_ESSVIx3_z6_complete_fm512_ts2.pt",
+    "bytes": 20931237,
+    "sha256": "22902149c5b125712eb688ba0516f3c27f258e0b936eb3d68f848b0550daf0fa",
+    "keys": [
+      "vae",
+      "latent_std",
+      "fm",
+      "config",
+      "y_stats"
+    ],
+    "config": {
+      "calib": "results/calibration/calib_NIFTY_ESSVIx3_g3e-05.npz",
+      "mix": 3,
+      "latent": 6,
+      "epochs": 1200,
+      "anchor": 0.01,
+      "fm_steps": 40000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "ExactLFM_ESSVIx3_z6_complete_fm512_ts2",
+      "train_seed": 2,
+      "market": "nifty",
+      "complete_only": true,
+      "fm_hidden": 512,
+      "fm_depth": 6,
+      "fm_lr": 0.0003
+    },
+    "vae": {
+      "parameters_and_buffers": 203892,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          56
+        ],
+        "u_std": [
+          56
+        ],
+        "enc.0.weight": [
+          256,
+          54
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          12,
+          64
+        ],
+        "enc.6.bias": [
+          12
+        ],
+        "dec.0.weight": [
+          256,
+          6
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          56,
+          256
+        ],
+        "dec.6.bias": [
+          56
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 5021190,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          32
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          6
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          6,
+          512
+        ],
+        "v.out.1.bias": [
+          6
+        ]
+      }
+    }
+  },
+  {
+    "path": "results\\generation_v2\\ExactLFM_ESSVIx3_z8_complete_fm512.pt",
+    "bytes": 20942101,
+    "sha256": "45890c7c534fbaa1d7c76b4d668e38f66f4608d38c729bbc5dcb06fc8f3e6fab",
+    "keys": [
+      "vae",
+      "latent_std",
+      "fm",
+      "config",
+      "y_stats"
+    ],
+    "config": {
+      "calib": "results/calibration/calib_NIFTY_ESSVIx3_g3e-05.npz",
+      "mix": 3,
+      "latent": 8,
+      "epochs": 1200,
+      "anchor": 0.01,
+      "fm_steps": 40000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "ExactLFM_ESSVIx3_z8_complete_fm512",
+      "train_seed": 0,
+      "market": "nifty",
+      "complete_only": true,
+      "fm_hidden": 512,
+      "fm_depth": 6,
+      "fm_lr": 0.0003
+    },
+    "vae": {
+      "parameters_and_buffers": 204664,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          56
+        ],
+        "u_std": [
+          56
+        ],
+        "enc.0.weight": [
+          256,
+          54
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          16,
+          64
+        ],
+        "enc.6.bias": [
+          16
+        ],
+        "dec.0.weight": [
+          256,
+          8
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          56,
+          256
+        ],
+        "dec.6.bias": [
+          56
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 5023240,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          32
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          8
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          8,
+          512
+        ],
+        "v.out.1.bias": [
+          8
+        ]
+      }
+    }
+  },
+  {
+    "path": "results\\spy\\SPY_ExactLFM_ESSVI_z6_fm512.pt",
+    "bytes": 21395273,
+    "sha256": "247b0b76af7c15377423ea0ffadcd56338bc3c933346f5dc9cad121e91b5fc05",
+    "keys": [
+      "vae",
+      "latent_std",
+      "fm",
+      "config",
+      "y_stats"
+    ],
+    "config": {
+      "calib": "results/spy/calib_SPY_ESSVI_g3e-05.npz",
+      "mix": 1,
+      "latent": 6,
+      "epochs": 1200,
+      "anchor": 0.0,
+      "fm_steps": 40000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "SPY_ExactLFM_ESSVI_z6_fm512",
+      "train_seed": 0,
+      "market": "spy",
+      "complete_only": false,
+      "fm_hidden": 512,
+      "fm_depth": 6,
+      "fm_lr": 0.0003
+    },
+    "vae": {
+      "parameters_and_buffers": 319068,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          48
+        ],
+        "u_std": [
+          48
+        ],
+        "enc.0.weight": [
+          256,
+          512
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          12,
+          64
+        ],
+        "enc.6.bias": [
+          12
+        ],
+        "dec.0.weight": [
+          256,
+          6
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          48,
+          256
+        ],
+        "dec.6.bias": [
+          48
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 5021190,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          32
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          6
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          6,
+          512
+        ],
+        "v.out.1.bias": [
+          6
+        ]
+      }
+    }
+  },
+  {
+    "path": "results\\spy\\SPY_ExactLFM_ESSVIx2_z6.pt",
+    "bytes": 4833897,
+    "sha256": "3d358ec04ea37623d969a21db00ebe3159ce186b7cfe8ae6ba6cf4eab4565c24",
+    "keys": [
+      "vae",
+      "latent_std",
+      "fm",
+      "config",
+      "y_stats"
+    ],
+    "config": {
+      "calib": "results/spy/calib_SPY_ESSVIx2_g3e-05.npz",
+      "mix": 2,
+      "latent": 6,
+      "epochs": 1200,
+      "anchor": 0.0,
+      "fm_steps": 20000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "SPY_ExactLFM_ESSVIx2_z6",
+      "market": "spy"
+    },
+    "vae": {
+      "parameters_and_buffers": 331759,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          97
+        ],
+        "u_std": [
+          97
+        ],
+        "enc.0.weight": [
+          256,
+          512
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          12,
+          64
+        ],
+        "enc.6.bias": [
+          12
+        ],
+        "dec.0.weight": [
+          256,
+          6
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          97,
+          256
+        ],
+        "dec.6.bias": [
+          97
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 869638,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          256,
+          32
+        ],
+        "v.emb.0.bias": [
+          256
+        ],
+        "v.emb.2.weight": [
+          256,
+          256
+        ],
+        "v.emb.2.bias": [
+          256
+        ],
+        "v.inp.weight": [
+          256,
+          6
+        ],
+        "v.inp.bias": [
+          256
+        ],
+        "v.blocks.0.n.weight": [
+          256
+        ],
+        "v.blocks.0.n.bias": [
+          256
+        ],
+        "v.blocks.0.l1.weight": [
+          256,
+          256
+        ],
+        "v.blocks.0.l1.bias": [
+          256
+        ],
+        "v.blocks.0.l2.weight": [
+          256,
+          256
+        ],
+        "v.blocks.0.l2.bias": [
+          256
+        ],
+        "v.blocks.0.e.weight": [
+          256,
+          256
+        ],
+        "v.blocks.0.e.bias": [
+          256
+        ],
+        "v.blocks.1.n.weight": [
+          256
+        ],
+        "v.blocks.1.n.bias": [
+          256
+        ],
+        "v.blocks.1.l1.weight": [
+          256,
+          256
+        ],
+        "v.blocks.1.l1.bias": [
+          256
+        ],
+        "v.blocks.1.l2.weight": [
+          256,
+          256
+        ],
+        "v.blocks.1.l2.bias": [
+          256
+        ],
+        "v.blocks.1.e.weight": [
+          256,
+          256
+        ],
+        "v.blocks.1.e.bias": [
+          256
+        ],
+        "v.blocks.2.n.weight": [
+          256
+        ],
+        "v.blocks.2.n.bias": [
+          256
+        ],
+        "v.blocks.2.l1.weight": [
+          256,
+          256
+        ],
+        "v.blocks.2.l1.bias": [
+          256
+        ],
+        "v.blocks.2.l2.weight": [
+          256,
+          256
+        ],
+        "v.blocks.2.l2.bias": [
+          256
+        ],
+        "v.blocks.2.e.weight": [
+          256,
+          256
+        ],
+        "v.blocks.2.e.bias": [
+          256
+        ],
+        "v.blocks.3.n.weight": [
+          256
+        ],
+        "v.blocks.3.n.bias": [
+          256
+        ],
+        "v.blocks.3.l1.weight": [
+          256,
+          256
+        ],
+        "v.blocks.3.l1.bias": [
+          256
+        ],
+        "v.blocks.3.l2.weight": [
+          256,
+          256
+        ],
+        "v.blocks.3.l2.bias": [
+          256
+        ],
+        "v.blocks.3.e.weight": [
+          256,
+          256
+        ],
+        "v.blocks.3.e.bias": [
+          256
+        ],
+        "v.out.0.weight": [
+          256
+        ],
+        "v.out.0.bias": [
+          256
+        ],
+        "v.out.1.weight": [
+          6,
+          256
+        ],
+        "v.out.1.bias": [
+          6
+        ]
+      }
+    }
+  },
+  {
+    "path": "results\\spy\\SPY_ExactLFM_ESSVIx2_z6_fm512.pt",
+    "bytes": 21446193,
+    "sha256": "f5058393158a29b53f2a4b9cf0d1bd4ce5d422788a0d7d624f2068f909c3d414",
+    "keys": [
+      "vae",
+      "latent_std",
+      "fm",
+      "config",
+      "y_stats"
+    ],
+    "config": {
+      "calib": "results/spy/calib_SPY_ESSVIx2_g3e-05.npz",
+      "mix": 2,
+      "latent": 6,
+      "epochs": 1200,
+      "anchor": 0.0,
+      "fm_steps": 40000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "SPY_ExactLFM_ESSVIx2_z6_fm512",
+      "market": "spy",
+      "complete_only": false,
+      "fm_hidden": 512,
+      "fm_depth": 6,
+      "fm_lr": 0.0003
+    },
+    "vae": {
+      "parameters_and_buffers": 331759,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          97
+        ],
+        "u_std": [
+          97
+        ],
+        "enc.0.weight": [
+          256,
+          512
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          12,
+          64
+        ],
+        "enc.6.bias": [
+          12
+        ],
+        "dec.0.weight": [
+          256,
+          6
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          97,
+          256
+        ],
+        "dec.6.bias": [
+          97
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 5021190,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          32
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          6
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          6,
+          512
+        ],
+        "v.out.1.bias": [
+          6
+        ]
+      }
+    }
+  },
+  {
+    "path": "results\\spy\\SPY_ExactLFM_ESSVIx3_z4_fm512.pt",
+    "bytes": 21485617,
+    "sha256": "24abd7fcd3b43ece6f52b7a57c6a6b1d16bc2a94b1f25c75b90d0d694c2b943b",
+    "keys": [
+      "vae",
+      "latent_std",
+      "fm",
+      "config",
+      "y_stats"
+    ],
+    "config": {
+      "calib": "results/spy/calib_SPY_ESSVIx3_g3e-05.npz",
+      "mix": 3,
+      "latent": 4,
+      "epochs": 1200,
+      "anchor": 0.0,
+      "fm_steps": 40000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "SPY_ExactLFM_ESSVIx3_z4_fm512",
+      "train_seed": 0,
+      "market": "spy",
+      "complete_only": false,
+      "fm_hidden": 512,
+      "fm_depth": 6,
+      "fm_lr": 0.0003
+    },
+    "vae": {
+      "parameters_and_buffers": 343678,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          146
+        ],
+        "u_std": [
+          146
+        ],
+        "enc.0.weight": [
+          256,
+          512
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          8,
+          64
+        ],
+        "enc.6.bias": [
+          8
+        ],
+        "dec.0.weight": [
+          256,
+          4
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          146,
+          256
+        ],
+        "dec.6.bias": [
+          146
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 5019140,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          32
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          4
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          4,
+          512
+        ],
+        "v.out.1.bias": [
+          4
+        ]
+      }
+    }
+  },
+  {
+    "path": "results\\spy\\SPY_ExactLFM_ESSVIx3_z6_fm512.pt",
+    "bytes": 21496945,
+    "sha256": "da859753274fcf904eeff9ef28212925564fbcd10b0aede372b539ecfb18110d",
+    "keys": [
+      "vae",
+      "latent_std",
+      "fm",
+      "config",
+      "y_stats"
+    ],
+    "config": {
+      "calib": "results/spy/calib_SPY_ESSVIx3_g3e-05.npz",
+      "mix": 3,
+      "latent": 6,
+      "epochs": 1200,
+      "anchor": 0.0,
+      "fm_steps": 40000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "SPY_ExactLFM_ESSVIx3_z6_fm512",
+      "market": "spy",
+      "complete_only": false,
+      "fm_hidden": 512,
+      "fm_depth": 6,
+      "fm_lr": 0.0003
+    },
+    "vae": {
+      "parameters_and_buffers": 344450,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          146
+        ],
+        "u_std": [
+          146
+        ],
+        "enc.0.weight": [
+          256,
+          512
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          12,
+          64
+        ],
+        "enc.6.bias": [
+          12
+        ],
+        "dec.0.weight": [
+          256,
+          6
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          146,
+          256
+        ],
+        "dec.6.bias": [
+          146
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 5021190,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          32
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          6
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          6,
+          512
+        ],
+        "v.out.1.bias": [
+          6
+        ]
+      }
+    }
+  },
+  {
+    "path": "results\\spy\\SPY_ExactLFM_ESSVIx3_z6_fm512_ts1.pt",
+    "bytes": 21497281,
+    "sha256": "7d7c76c3fc1822ef6c5f26d2ae8a17e7166fddd61ad0ee12aee3c1afe2cd7b82",
+    "keys": [
+      "vae",
+      "latent_std",
+      "fm",
+      "config",
+      "y_stats"
+    ],
+    "config": {
+      "calib": "results/spy/calib_SPY_ESSVIx3_g3e-05.npz",
+      "mix": 3,
+      "latent": 6,
+      "epochs": 1200,
+      "anchor": 0.0,
+      "fm_steps": 40000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "SPY_ExactLFM_ESSVIx3_z6_fm512_ts1",
+      "train_seed": 1,
+      "market": "spy",
+      "complete_only": false,
+      "fm_hidden": 512,
+      "fm_depth": 6,
+      "fm_lr": 0.0003
+    },
+    "vae": {
+      "parameters_and_buffers": 344450,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          146
+        ],
+        "u_std": [
+          146
+        ],
+        "enc.0.weight": [
+          256,
+          512
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          12,
+          64
+        ],
+        "enc.6.bias": [
+          12
+        ],
+        "dec.0.weight": [
+          256,
+          6
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          146,
+          256
+        ],
+        "dec.6.bias": [
+          146
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 5021190,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          32
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          6
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          6,
+          512
+        ],
+        "v.out.1.bias": [
+          6
+        ]
+      }
+    }
+  },
+  {
+    "path": "results\\spy\\SPY_ExactLFM_ESSVIx3_z6_fm512_ts2.pt",
+    "bytes": 21497281,
+    "sha256": "56d6573a14648424ea268467d8b0e5f2f9e3d96eb848bbd25ff76f269746a991",
+    "keys": [
+      "vae",
+      "latent_std",
+      "fm",
+      "config",
+      "y_stats"
+    ],
+    "config": {
+      "calib": "results/spy/calib_SPY_ESSVIx3_g3e-05.npz",
+      "mix": 3,
+      "latent": 6,
+      "epochs": 1200,
+      "anchor": 0.0,
+      "fm_steps": 40000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "SPY_ExactLFM_ESSVIx3_z6_fm512_ts2",
+      "train_seed": 2,
+      "market": "spy",
+      "complete_only": false,
+      "fm_hidden": 512,
+      "fm_depth": 6,
+      "fm_lr": 0.0003
+    },
+    "vae": {
+      "parameters_and_buffers": 344450,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          146
+        ],
+        "u_std": [
+          146
+        ],
+        "enc.0.weight": [
+          256,
+          512
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          12,
+          64
+        ],
+        "enc.6.bias": [
+          12
+        ],
+        "dec.0.weight": [
+          256,
+          6
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          146,
+          256
+        ],
+        "dec.6.bias": [
+          146
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 5021190,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          32
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          6
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          6,
+          512
+        ],
+        "v.out.1.bias": [
+          6
+        ]
+      }
+    }
+  },
+  {
+    "path": "results\\spy\\SPY_ExactLFM_ESSVIx3_z8_fm512.pt",
+    "bytes": 21508209,
+    "sha256": "fff62c2c22b68b0f077b3eaa64c47f70fbe12f9c8c7df34f2be06ca0df0b8905",
+    "keys": [
+      "vae",
+      "latent_std",
+      "fm",
+      "config",
+      "y_stats"
+    ],
+    "config": {
+      "calib": "results/spy/calib_SPY_ESSVIx3_g3e-05.npz",
+      "mix": 3,
+      "latent": 8,
+      "epochs": 1200,
+      "anchor": 0.0,
+      "fm_steps": 40000,
+      "ot": false,
+      "n_gen": 5000,
+      "seeds": 5,
+      "tag": "SPY_ExactLFM_ESSVIx3_z8_fm512",
+      "train_seed": 0,
+      "market": "spy",
+      "complete_only": false,
+      "fm_hidden": 512,
+      "fm_depth": 6,
+      "fm_lr": 0.0003
+    },
+    "vae": {
+      "parameters_and_buffers": 345222,
+      "finite": true,
+      "shapes": {
+        "u_mean": [
+          146
+        ],
+        "u_std": [
+          146
+        ],
+        "enc.0.weight": [
+          256,
+          512
+        ],
+        "enc.0.bias": [
+          256
+        ],
+        "enc.2.weight": [
+          128,
+          256
+        ],
+        "enc.2.bias": [
+          128
+        ],
+        "enc.4.weight": [
+          64,
+          128
+        ],
+        "enc.4.bias": [
+          64
+        ],
+        "enc.6.weight": [
+          16,
+          64
+        ],
+        "enc.6.bias": [
+          16
+        ],
+        "dec.0.weight": [
+          256,
+          8
+        ],
+        "dec.0.bias": [
+          256
+        ],
+        "dec.2.weight": [
+          256,
+          256
+        ],
+        "dec.2.bias": [
+          256
+        ],
+        "dec.4.weight": [
+          256,
+          256
+        ],
+        "dec.4.bias": [
+          256
+        ],
+        "dec.6.weight": [
+          146,
+          256
+        ],
+        "dec.6.bias": [
+          146
+        ]
+      }
+    },
+    "fm": {
+      "parameters_and_buffers": 5023240,
+      "finite": true,
+      "shapes": {
+        "v.emb.0.weight": [
+          512,
+          32
+        ],
+        "v.emb.0.bias": [
+          512
+        ],
+        "v.emb.2.weight": [
+          512,
+          512
+        ],
+        "v.emb.2.bias": [
+          512
+        ],
+        "v.inp.weight": [
+          512,
+          8
+        ],
+        "v.inp.bias": [
+          512
+        ],
+        "v.blocks.0.n.weight": [
+          512
+        ],
+        "v.blocks.0.n.bias": [
+          512
+        ],
+        "v.blocks.0.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l1.bias": [
+          512
+        ],
+        "v.blocks.0.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.l2.bias": [
+          512
+        ],
+        "v.blocks.0.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.0.e.bias": [
+          512
+        ],
+        "v.blocks.1.n.weight": [
+          512
+        ],
+        "v.blocks.1.n.bias": [
+          512
+        ],
+        "v.blocks.1.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l1.bias": [
+          512
+        ],
+        "v.blocks.1.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.l2.bias": [
+          512
+        ],
+        "v.blocks.1.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.1.e.bias": [
+          512
+        ],
+        "v.blocks.2.n.weight": [
+          512
+        ],
+        "v.blocks.2.n.bias": [
+          512
+        ],
+        "v.blocks.2.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l1.bias": [
+          512
+        ],
+        "v.blocks.2.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.l2.bias": [
+          512
+        ],
+        "v.blocks.2.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.2.e.bias": [
+          512
+        ],
+        "v.blocks.3.n.weight": [
+          512
+        ],
+        "v.blocks.3.n.bias": [
+          512
+        ],
+        "v.blocks.3.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l1.bias": [
+          512
+        ],
+        "v.blocks.3.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.l2.bias": [
+          512
+        ],
+        "v.blocks.3.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.3.e.bias": [
+          512
+        ],
+        "v.blocks.4.n.weight": [
+          512
+        ],
+        "v.blocks.4.n.bias": [
+          512
+        ],
+        "v.blocks.4.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l1.bias": [
+          512
+        ],
+        "v.blocks.4.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.l2.bias": [
+          512
+        ],
+        "v.blocks.4.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.4.e.bias": [
+          512
+        ],
+        "v.blocks.5.n.weight": [
+          512
+        ],
+        "v.blocks.5.n.bias": [
+          512
+        ],
+        "v.blocks.5.l1.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l1.bias": [
+          512
+        ],
+        "v.blocks.5.l2.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.l2.bias": [
+          512
+        ],
+        "v.blocks.5.e.weight": [
+          512,
+          512
+        ],
+        "v.blocks.5.e.bias": [
+          512
+        ],
+        "v.out.0.weight": [
+          512
+        ],
+        "v.out.0.bias": [
+          512
+        ],
+        "v.out.1.weight": [
+          8,
+          512
+        ],
+        "v.out.1.bias": [
+          8
+        ]
+      }
+    }
+  }
+]

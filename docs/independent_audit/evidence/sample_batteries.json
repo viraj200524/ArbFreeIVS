@@ -1,0 +1,455 @@
+[
+  {
+    "path": "results\\generation_v2\\gen_ESSVIx2_CFM.npz",
+    "shape": [
+      2000,
+      6,
+      9
+    ],
+    "battery": {
+      "bounds": 1.0,
+      "call_spread": 1.0,
+      "butterfly": 1.0,
+      "calendar": 1.0,
+      "all": 1.0,
+      "durrleman_fd": 1.0,
+      "calendar_iv_naive": 0.01
+    }
+  },
+  {
+    "path": "results\\generation_v2\\gen_ESSVIx2_CFM_OT.npz",
+    "shape": [
+      2000,
+      6,
+      9
+    ],
+    "battery": {
+      "bounds": 1.0,
+      "call_spread": 1.0,
+      "butterfly": 1.0,
+      "calendar": 1.0,
+      "all": 1.0,
+      "durrleman_fd": 1.0,
+      "calendar_iv_naive": 0.0145
+    }
+  },
+  {
+    "path": "results\\generation_v2\\gen_ExactLFM_ESSVI_z6_complete_fm512.npz",
+    "shape": [
+      2000,
+      6,
+      9
+    ],
+    "battery": {
+      "bounds": 1.0,
+      "call_spread": 1.0,
+      "butterfly": 1.0,
+      "calendar": 1.0,
+      "all": 1.0,
+      "durrleman_fd": 1.0,
+      "calendar_iv_naive": 0.0325
+    }
+  },
+  {
+    "path": "results\\generation_v2\\gen_ExactLFM_ESSVIx2_z6.npz",
+    "shape": [
+      2000,
+      6,
+      9
+    ],
+    "battery": {
+      "bounds": 1.0,
+      "call_spread": 1.0,
+      "butterfly": 1.0,
+      "calendar": 1.0,
+      "all": 1.0,
+      "durrleman_fd": 1.0,
+      "calendar_iv_naive": 0.019
+    }
+  },
+  {
+    "path": "results\\generation_v2\\gen_ExactLFM_ESSVIx2_z6_complete_fm512.npz",
+    "shape": [
+      2000,
+      6,
+      9
+    ],
+    "battery": {
+      "bounds": 1.0,
+      "call_spread": 1.0,
+      "butterfly": 1.0,
+      "calendar": 1.0,
+      "all": 1.0,
+      "durrleman_fd": 1.0,
+      "calendar_iv_naive": 0.0165
+    }
+  },
+  {
+    "path": "results\\generation_v2\\gen_ExactLFM_ESSVIx2_z8_e3000_OT.npz",
+    "shape": [
+      2000,
+      6,
+      9
+    ],
+    "battery": {
+      "bounds": 1.0,
+      "call_spread": 1.0,
+      "butterfly": 1.0,
+      "calendar": 1.0,
+      "all": 1.0,
+      "durrleman_fd": 1.0,
+      "calendar_iv_naive": 0.026
+    }
+  },
+  {
+    "path": "results\\generation_v2\\gen_ExactLFM_ESSVIx3_z4_complete_fm512.npz",
+    "shape": [
+      2000,
+      6,
+      9
+    ],
+    "battery": {
+      "bounds": 1.0,
+      "call_spread": 1.0,
+      "butterfly": 1.0,
+      "calendar": 1.0,
+      "all": 1.0,
+      "durrleman_fd": 1.0,
+      "calendar_iv_naive": 0.0115
+    }
+  },
+  {
+    "path": "results\\generation_v2\\gen_ExactLFM_ESSVIx3_z6_complete_fm512.npz",
+    "shape": [
+      2000,
+      6,
+      9
+    ],
+    "battery": {
+      "bounds": 1.0,
+      "call_spread": 1.0,
+      "butterfly": 1.0,
+      "calendar": 1.0,
+      "all": 1.0,
+      "durrleman_fd": 1.0,
+      "calendar_iv_naive": 0.0195
+    }
+  },
+  {
+    "path": "results\\generation_v2\\gen_ExactLFM_ESSVIx3_z6_complete_fm512_ts1.npz",
+    "shape": [
+      2000,
+      6,
+      9
+    ],
+    "battery": {
+      "bounds": 1.0,
+      "call_spread": 1.0,
+      "butterfly": 1.0,
+      "calendar": 1.0,
+      "all": 1.0,
+      "durrleman_fd": 1.0,
+      "calendar_iv_naive": 0.0105
+    }
+  },
+  {
+    "path": "results\\generation_v2\\gen_ExactLFM_ESSVIx3_z6_complete_fm512_ts2.npz",
+    "shape": [
+      2000,
+      6,
+      9
+    ],
+    "battery": {
+      "bounds": 1.0,
+      "call_spread": 1.0,
+      "butterfly": 1.0,
+      "calendar": 1.0,
+      "all": 1.0,
+      "durrleman_fd": 1.0,
+      "calendar_iv_naive": 0.013
+    }
+  },
+  {
+    "path": "results\\generation_v2\\gen_ExactLFM_ESSVIx3_z8_complete_fm512.npz",
+    "shape": [
+      2000,
+      6,
+      9
+    ],
+    "battery": {
+      "bounds": 1.0,
+      "call_spread": 1.0,
+      "butterfly": 1.0,
+      "calendar": 1.0,
+      "all": 1.0,
+      "durrleman_fd": 1.0,
+      "calendar_iv_naive": 0.0185
+    }
+  },
+  {
+    "path": "results\\spy\\asd\\samples_ASD_base.npz",
+    "shape": [
+      2000,
+      16,
+      32
+    ],
+    "battery": {
+      "bajalica_calendar": 0.0,
+      "bajalica_call_spread": 0.0,
+      "bajalica_butterfly": 0.0,
+      "bajalica_all": 0.0,
+      "discrete_bounds": 100.0,
+      "discrete_call_spread": 21.3,
+      "discrete_butterfly": 0.0,
+      "discrete_calendar": 98.3,
+      "discrete_all": 0.0
+    }
+  },
+  {
+    "path": "results\\spy\\asd_lora\\samples_ASD_LoRA.npz",
+    "shape": [
+      2000,
+      16,
+      32
+    ],
+    "battery": {
+      "bajalica_calendar": 0.0,
+      "bajalica_call_spread": 0.0,
+      "bajalica_butterfly": 0.0,
+      "bajalica_all": 0.0,
+      "discrete_bounds": 100.0,
+      "discrete_call_spread": 20.150000000000002,
+      "discrete_butterfly": 0.0,
+      "discrete_calendar": 98.25,
+      "discrete_all": 0.0
+    }
+  },
+  {
+    "path": "results\\spy\\bajalica_lfm\\samples.npz",
+    "shape": [
+      2000,
+      16,
+      32
+    ],
+    "battery": {
+      "bajalica_calendar": 0.0,
+      "bajalica_call_spread": 0.0,
+      "bajalica_butterfly": 0.0,
+      "bajalica_all": 0.0,
+      "discrete_bounds": 100.0,
+      "discrete_call_spread": 15.1,
+      "discrete_butterfly": 0.0,
+      "discrete_calendar": 99.4,
+      "discrete_all": 0.0
+    }
+  },
+  {
+    "path": "results\\spy\\diffusion\\samples_ddpm.npz",
+    "shape": [
+      2000,
+      16,
+      32
+    ],
+    "battery": {
+      "bajalica_calendar": 0.0,
+      "bajalica_call_spread": 0.0,
+      "bajalica_butterfly": 0.0,
+      "bajalica_all": 0.0,
+      "discrete_bounds": 100.0,
+      "discrete_call_spread": 23.599999999999998,
+      "discrete_butterfly": 0.0,
+      "discrete_calendar": 44.35,
+      "discrete_all": 0.0
+    }
+  },
+  {
+    "path": "results\\spy\\gen_SPY_ExactLFM_ESSVI_z6_fm512.npz",
+    "shape": [
+      2000,
+      16,
+      32
+    ],
+    "battery": {
+      "bajalica_calendar": 0.0,
+      "bajalica_call_spread": 1.3,
+      "bajalica_butterfly": 100.0,
+      "bajalica_all": 0.0,
+      "discrete_bounds": 100.0,
+      "discrete_call_spread": 100.0,
+      "discrete_butterfly": 100.0,
+      "discrete_calendar": 100.0,
+      "discrete_all": 100.0
+    }
+  },
+  {
+    "path": "results\\spy\\gen_SPY_ExactLFM_ESSVIx2_z6.npz",
+    "shape": [
+      2000,
+      16,
+      32
+    ],
+    "battery": {
+      "bajalica_calendar": 0.0,
+      "bajalica_call_spread": 0.15,
+      "bajalica_butterfly": 100.0,
+      "bajalica_all": 0.0,
+      "discrete_bounds": 100.0,
+      "discrete_call_spread": 100.0,
+      "discrete_butterfly": 100.0,
+      "discrete_calendar": 100.0,
+      "discrete_all": 100.0
+    }
+  },
+  {
+    "path": "results\\spy\\gen_SPY_ExactLFM_ESSVIx2_z6_fm512.npz",
+    "shape": [
+      2000,
+      16,
+      32
+    ],
+    "battery": {
+      "bajalica_calendar": 0.0,
+      "bajalica_call_spread": 0.3,
+      "bajalica_butterfly": 100.0,
+      "bajalica_all": 0.0,
+      "discrete_bounds": 100.0,
+      "discrete_call_spread": 100.0,
+      "discrete_butterfly": 100.0,
+      "discrete_calendar": 100.0,
+      "discrete_all": 100.0
+    }
+  },
+  {
+    "path": "results\\spy\\gen_SPY_ExactLFM_ESSVIx3_z4_fm512.npz",
+    "shape": [
+      2000,
+      16,
+      32
+    ],
+    "battery": {
+      "bajalica_calendar": 0.0,
+      "bajalica_call_spread": 0.1,
+      "bajalica_butterfly": 100.0,
+      "bajalica_all": 0.0,
+      "discrete_bounds": 100.0,
+      "discrete_call_spread": 100.0,
+      "discrete_butterfly": 100.0,
+      "discrete_calendar": 100.0,
+      "discrete_all": 100.0
+    }
+  },
+  {
+    "path": "results\\spy\\gen_SPY_ExactLFM_ESSVIx3_z6_fm512.npz",
+    "shape": [
+      2000,
+      16,
+      32
+    ],
+    "battery": {
+      "bajalica_calendar": 0.0,
+      "bajalica_call_spread": 0.4,
+      "bajalica_butterfly": 100.0,
+      "bajalica_all": 0.0,
+      "discrete_bounds": 100.0,
+      "discrete_call_spread": 100.0,
+      "discrete_butterfly": 100.0,
+      "discrete_calendar": 100.0,
+      "discrete_all": 100.0
+    }
+  },
+  {
+    "path": "results\\spy\\gen_SPY_ExactLFM_ESSVIx3_z6_fm512_ts1.npz",
+    "shape": [
+      2000,
+      16,
+      32
+    ],
+    "battery": {
+      "bajalica_calendar": 0.0,
+      "bajalica_call_spread": 0.25,
+      "bajalica_butterfly": 100.0,
+      "bajalica_all": 0.0,
+      "discrete_bounds": 100.0,
+      "discrete_call_spread": 100.0,
+      "discrete_butterfly": 100.0,
+      "discrete_calendar": 100.0,
+      "discrete_all": 100.0
+    }
+  },
+  {
+    "path": "results\\spy\\gen_SPY_ExactLFM_ESSVIx3_z6_fm512_ts2.npz",
+    "shape": [
+      2000,
+      16,
+      32
+    ],
+    "battery": {
+      "bajalica_calendar": 0.0,
+      "bajalica_call_spread": 0.15,
+      "bajalica_butterfly": 100.0,
+      "bajalica_all": 0.0,
+      "discrete_bounds": 100.0,
+      "discrete_call_spread": 100.0,
+      "discrete_butterfly": 100.0,
+      "discrete_calendar": 100.0,
+      "discrete_all": 100.0
+    }
+  },
+  {
+    "path": "results\\spy\\gen_SPY_ExactLFM_ESSVIx3_z8_fm512.npz",
+    "shape": [
+      2000,
+      16,
+      32
+    ],
+    "battery": {
+      "bajalica_calendar": 0.0,
+      "bajalica_call_spread": 0.25,
+      "bajalica_butterfly": 100.0,
+      "bajalica_all": 0.0,
+      "discrete_bounds": 100.0,
+      "discrete_call_spread": 100.0,
+      "discrete_butterfly": 100.0,
+      "discrete_calendar": 100.0,
+      "discrete_all": 100.0
+    }
+  },
+  {
+    "path": "results\\spy\\volgan\\samples_VolGAN_raw.npz",
+    "shape": [
+      2000,
+      16,
+      32
+    ],
+    "battery": {
+      "bajalica_calendar": 0.0,
+      "bajalica_call_spread": 0.0,
+      "bajalica_butterfly": 0.0,
+      "bajalica_all": 0.0,
+      "discrete_bounds": 100.0,
+      "discrete_call_spread": 2.35,
+      "discrete_butterfly": 0.0,
+      "discrete_calendar": 44.45,
+      "discrete_all": 0.0
+    }
+  },
+  {
+    "path": "results\\spy\\volgan\\samples_VolGAN_reweighted.npz",
+    "shape": [
+      2000,
+      16,
+      32
+    ],
+    "battery": {
+      "bajalica_calendar": 0.0,
+      "bajalica_call_spread": 0.0,
+      "bajalica_butterfly": 0.0,
+      "bajalica_all": 0.0,
+      "discrete_bounds": 100.0,
+      "discrete_call_spread": 2.1999999999999997,
+      "discrete_butterfly": 0.0,
+      "discrete_calendar": 45.95,
+      "discrete_all": 0.0
+    }
+  }
+]

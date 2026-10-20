@@ -1,0 +1,211 @@
+{
+  "n_test_days": 554,
+  "methods": [
+    "memoryless_refit_causal"
+  ],
+  "books": {
+    "short_1M_straddle": {
+      "0.99": {
+        "methods": {
+          "memoryless_refit_causal": {
+            "k": 7,
+            "n": 554,
+            "exceed_rate": 0.01263537906137184,
+            "kupiec_LR_p": [
+              0.35870904799527814,
+              0.5492240727402671
+            ],
+            "fz0": 5.659381272285714,
+            "fz0_domain_failures": 0,
+            "n_common": 554,
+            "k_common": 7,
+            "kupiec_common": [
+              0.35870904799527814,
+              0.5492240727402671
+            ]
+          }
+        }
+      },
+      "0.975": {
+        "methods": {
+          "memoryless_refit_causal": {
+            "k": 13,
+            "n": 554,
+            "exceed_rate": 0.023465703971119134,
+            "kupiec_LR_p": [
+              0.054604135866557435,
+              0.815237081215251
+            ],
+            "fz0": 5.355305790612831,
+            "fz0_domain_failures": 0,
+            "n_common": 554,
+            "k_common": 13,
+            "kupiec_common": [
+              0.054604135866557435,
+              0.815237081215251
+            ]
+          }
+        }
+      }
+    },
+    "risk_reversal_1W": {
+      "0.99": {
+        "methods": {
+          "memoryless_refit_causal": {
+            "k": 10,
+            "n": 554,
+            "exceed_rate": 0.018050541516245487,
+            "kupiec_LR_p": [
+              2.9281786515273573,
+              0.08704564316977
+            ],
+            "fz0": 4.792682471538568,
+            "fz0_domain_failures": 0,
+            "n_common": 554,
+            "k_common": 10,
+            "kupiec_common": [
+              2.9281786515273573,
+              0.08704564316977
+            ]
+          }
+        }
+      },
+      "0.975": {
+        "methods": {
+          "memoryless_refit_causal": {
+            "k": 17,
+            "n": 554,
+            "exceed_rate": 0.030685920577617327,
+            "kupiec_LR_p": [
+              0.6859614994426719,
+              0.40754143069578525
+            ],
+            "fz0": 4.263703943570734,
+            "fz0_domain_failures": 0,
+            "n_common": 554,
+            "k_common": 17,
+            "kupiec_common": [
+              0.6859614994426719,
+              0.40754143069578525
+            ]
+          }
+        }
+      }
+    },
+    "calendar_3M_1M": {
+      "0.99": {
+        "methods": {
+          "memoryless_refit_causal": {
+            "k": 4,
+            "n": 554,
+            "exceed_rate": 0.007220216606498195,
+            "kupiec_LR_p": [
+              0.47871894889330724,
+              0.4890031538077193
+            ],
+            "fz0": 5.120578160012498,
+            "fz0_domain_failures": 0,
+            "n_common": 554,
+            "k_common": 4,
+            "kupiec_common": [
+              0.47871894889330724,
+              0.4890031538077193
+            ]
+          }
+        }
+      },
+      "0.975": {
+        "methods": {
+          "memoryless_refit_causal": {
+            "k": 8,
+            "n": 554,
+            "exceed_rate": 0.01444043321299639,
+            "kupiec_LR_p": [
+              2.9816308489906582,
+              0.0842143777279768
+            ],
+            "fz0": 4.825032259015725,
+            "fz0_domain_failures": 0,
+            "n_common": 554,
+            "k_common": 8,
+            "kupiec_common": [
+              2.9816308489906582,
+              0.0842143777279768
+            ]
+          }
+        }
+      }
+    },
+    "tail_put_seller": {
+      "0.99": {
+        "methods": {
+          "memoryless_refit_causal": {
+            "k": 11,
+            "n": 554,
+            "exceed_rate": 0.019855595667870037,
+            "kupiec_LR_p": [
+              4.224353362468202,
+              0.03984780013892216
+            ],
+            "fz0": null,
+            "fz0_domain_failures": 1,
+            "n_common": 554,
+            "k_common": 11,
+            "kupiec_common": [
+              4.224353362468202,
+              0.03984780013892216
+            ]
+          }
+        }
+      },
+      "0.975": {
+        "methods": {
+          "memoryless_refit_causal": {
+            "k": 15,
+            "n": 554,
+            "exceed_rate": 0.02707581227436823,
+            "kupiec_LR_p": [
+              0.09539918745723774,
+              0.7574222524494953
+            ],
+            "fz0": null,
+            "fz0_domain_failures": 2,
+            "n_common": 554,
+            "k_common": 15,
+            "kupiec_common": [
+              0.09539918745723774,
+              0.7574222524494953
+            ]
+          }
+        }
+      }
+    }
+  },
+  "schema": "arbfreeivs-risk-results-v1",
+  "evaluation_status": "retrospective_reused_holdout",
+  "static_valid_rate": 0.9999891696750902,
+  "checkpoint_sha256": "0573a07cde994e6c53703e7ee79d161c6b522ddd1f3c9fd5d8f44afd8bfa0369",
+  "forecast_sha256": "d05fe9de3c762eb97cb104ea697e46f5d8bc3ec84ae97bead6f2e9425ec9de3f",
+  "input_hashes": {
+    "surfaces": "ca6fcf2fe2c9b7572a9cc5bec8dc56b27cf6a4b1fac27635bac841a89c49b7ad",
+    "features": "6b888a0c10fdba94d991f9017259d664eaf288cef1a49dc5077ce65e220b811b"
+  },
+  "protocol": {
+    "test_start": "2024-07-01",
+    "validation_start": "2023-06-09",
+    "representation_train_end": "2023-06-08",
+    "fit_target_end": "2023-06-08",
+    "train_target_end": "2024-06-28",
+    "noise_selection": "pretest_validation_surface_and_return_CRPS",
+    "selected_noise": 1.0,
+    "state_policy": "observed_IV_with_fit_mean_fill",
+    "calibration_policy": "independent_training_dates_only",
+    "new_untouched_holdout_available": false
+  },
+  "sampling": {
+    "n_scen": 1000,
+    "seed": 100,
+    "day_batch": 8,
+    "ode_steps": 32
+  }
+}

@@ -1,391 +1,739 @@
-# Arbitrage-Free Generative Modelling of NIFTY Implied Volatility Surfaces
+# Arbitrage-Free Implied Volatility Surface Generation
 
-**Final Year Project — Department of Computer Engineering, VJTI Mumbai**
+**B.Tech Computer Engineering Final Year Project · VJTI, Mumbai**
 
-This project builds a generator of **implied volatility surfaces (IVS) for NIFTY index options** whose every output is **free of static arbitrage by construction**. It extends *Ning, Jaimungal, Zhang & Bergeron (2023), "Arbitrage-Free Implied Volatility Surface Generation with Variational Autoencoders"* ([paper](https://arxiv.org/abs/2108.04941), [code](https://github.com/BrianNingUT/ArbFreeIV-VAE)) in five directions:
+**Exact Latent Flow Matching with global eSSVI price mixtures · NIFTY and SPY**
 
-| # | Contribution | Where |
-|---|---|---|
-| 1 | First generative IVS dataset and study for **NSE NIFTY options** (1,909 days, 2019–2026, official bhavcopies) with an input static-arbitrage audit | `scripts/download_nse.py`, `niftyvol/surface.py`, `data/` |
-| 2 | Proof and demonstration that the original model's per-maturity normalisation **admits calendar arbitrage**, and a new **true-martingale family, MRS-J** (Markov-modulated jump diffusion), that excludes all static arbitrage for every parameter vector | `niftyvol/models.py`, `tests/adversarial_calendar.py` |
-| 3 | **Panel calibration** of the whole 1,900-day history in one GPU optimisation with a batched, differentiable **COS pricer** | `niftyvol/calibrate.py`, `scripts/run_calibration.py` |
-| 4 | **Conditional flow matching in parameter space** instead of a VAE, benchmarked against VAE and three grid-based generators on one protocol | `niftyvol/generative.py`, `scripts/run_generative.py` |
-| 5 | **Downstream VaR/ES backtests** of NIFTY option books: does exact validity change risk numbers? | `scripts/run_risk.py` |
+Original independent audit: **20 October 2026**, base snapshot `8819006` and initial milestone `c5a5ee1`, using checkpoints, result arrays, raw agent logs and fresh GPU evaluations. The remediation release below records the subsequent fixes and verification.
 
-The research paper (LaTeX + compiled [`main.pdf`](paper/research_paper/main.pdf), rewritten for Phase 2–3 with Exact Latent Flow Matching as the headline) is in [`paper/research_paper/`](paper/research_paper/), the preceding survey in [`paper/survey/`](paper/survey/), and the full analysis with figures and metrics in **[REPORT.md](REPORT.md)**.
+This project generates realistic option implied volatility surfaces (IVS) while enforcing static no-arbitrage through the decoder architecture. Its principal model, **Exact LFM**, combines a surface-trained variational autoencoder, a convex mixture of globally constrained eSSVI call-price surfaces, and flow matching in a low-dimensional latent space. The repository includes structural and neural baselines, data pipelines, numerical pricing, option-book risk experiments, notebooks and a research manuscript.
 
----
+The strongest supported result is **competitive generation fidelity with an exact static construction**: recorded three-training SWD is **0.178 ± 0.004 volatility points on NIFTY** and **0.159 ± 0.024 on SPY**. These are the unconditional ×3 model's results. They are not results of the later 21-day history checkpoints.
 
-## Headline results
+**Current research status:** the history encoder, trained weights and Kaggle training are real. The claim that history-conditioned Exact LFM passes all four risk books is contradicted by raw logs and independent reruns. The remediation release corrects the paper, report, executable notebook and dashboard, and adds a causal risk pipeline with artifact-derived results. The exact static decoder remains a substantial project contribution.
 
-| | Result |
+| Established result | Qualification |
 |---|---|
-| Data | 1,909 trading days · 689,329 traded OTM quotes · 14,823 expiry slices · 1-month ATM IV vs India VIX correlation **0.986** |
-| Input audit | **85%** of raw expiry slices and **6.6%** of smoothed market surfaces violate a discrete static no-arbitrage condition |
-| Pricer | Matches Black–Scholes to 2e-16, Merton to 1.6e-6, 400k-path Monte Carlo within 1.7 s.e., the original repository's pricer to **5.5e-11** |
-| Calibration (out of sample) | **MRS-J 0.68** vs NJZB (Ning et al.) 0.71 vol-pt RMSE, with 34 instead of 54 parameters; better at 1W/2W/1M |
-| Calendar arbitrage | Found in NJZB by adversarial search (66% of starts) and on 2 real calibrated days; **never** in MRS-J |
-| Regime variable | MRS-J stress-state probability correlates **0.87** with India VIX (not used in calibration) |
-| Generation | MRS-J + flow matching: **100% arbitrage-free**, W1 0.28 / Q99 4.3 vol pts vs 0.99 / 17.9 for the VAE; best grid generator 0.10 / 2.7 but **2.6–5.4% invalid** |
-| Risk (554 test days) | Structural generator gives the lowest 99% quantile loss for short-vol books; **discarding invalid grid scenarios fails the Kupiec test**; calendar-spread risk under-covered (known limitation) |
+| Shared-weight mixtures preserve static constraints | Mathematical result for admissible component prices on a common convention; Proposition 2 |
+| Three components improve SPY decoder fit | Panel RMSE 1.22 → 0.38 vol points versus one component |
+| Competitive generation benchmarks | Recorded JSON and generation tables agree; stored sample batteries independently recomputed |
+| Both history ×2 models trained on Kaggle | 1,200 VAE epochs and 40k flow steps; evaluation subsequently crashed |
+| History passes all four risk books | **Unsupported**; original worker counts are 14, 24, 6, 23 exceptions |
+| Package and reproduction notebook | Working installed CLIs, isolated wheel import, executable Notebook 07, and artifact-backed dashboard; research prototype |
 
----
+See [independent arbitration and remediation report](docs/independent_audit/ARBITRATION_REPORT.md) for source evidence, live logs, paper edits and limitations. Distinguish **recorded aggregates**, **recomputed stored forecasts**, and **fresh simulations** throughout this manual.
 
-## Phase 2 — exact decoders, Exact Latent Flow Matching, SPY benchmark (in progress)
+## Contents
 
-Plan, decisions and full progress log: [`docs/IMPROVEMENT_PLAN.md`](docs/IMPROVEMENT_PLAN.md).
+- [Financial problem, literature and research gaps](#financial-problem-literature-and-research-gaps)
+- [Project evolution](#project-evolution)
+- [Architecture and mathematics](#architecture-and-mathematics)
+- [Data and evaluation protocol](#data-and-evaluation-protocol)
+- [Metrics and financial meanings](#metrics-and-financial-meanings)
+- [Generation benchmarks](#generation-benchmarks)
+- [Four-book risk study](#four-book-risk-study)
+- [Repository and artifact guide](#repository-and-artifact-guide)
+- [Environment and installation](#environment-and-installation)
+- [Local execution and reproduction](#local-execution-and-reproduction)
+- [Kaggle GPU workflow](#kaggle-gpu-workflow)
+- [Defensible claims and research priorities](#defensible-claims-and-research-priorities)
 
-**New method — Exact Latent Flow Matching.** A VAE trained in surface space whose decoder is
-MLP → parameters of a **mixture of global eSSVI surfaces** (Mingone 2022) → surface. Each eSSVI component is
-free of static arbitrage for every parameter vector, and so is any convex mixture of their call-price surfaces
-(a mixture of martingales). Every generated surface is therefore exactly arbitrage-free, with no penalty and
-no rejection step. Flow matching (512 × 6 MLP) runs on the 6-dimensional latent.
+## Financial problem, literature and research gaps
 
-| Exact decoder, calibration RMSE (vol pts) | NIFTY (test) | SPY (all days) |
+An option's implied volatility is the constant volatility that reproduces its price in the chosen Black formula. An IVS collects these values over strike and maturity, encoding skew, curvature, term structure and crash sensitivity. A generator supplies synthetic surfaces or conditional next-day scenarios for stress tests, risk research and synthetic data. A plausible-looking grid may nevertheless imply negative butterfly prices or incompatible maturity slices, so financial validity must be checked separately from statistical realism.
+
+| Literature | Established contribution | Relationship to this project |
 |---|---|---|
-| MRS-J (Phase 1) | 0.68 | — |
-| global eSSVI | 0.49 | 1.22 |
-| eSSVI × 2 mixture | **0.32** | 0.54 |
-| eSSVI × 3 mixture | 0.32 (3rd component unused on the 6 × 9 grid) | **0.38** |
+| [Gatheral–Jacquier SSVI](https://arxiv.org/abs/1204.0646) | Static no-arbitrage conditions and constrained SVI surfaces | Prior mathematical foundation |
+| Hendriks–Martini eSSVI; [Mingone 2022](https://arxiv.org/abs/2204.00312) | Maturity-dependent correlation; global admissible parameterization | Implemented in `ESSVI`; not invented here |
+| [Ning et al. 2023](https://arxiv.org/abs/2108.04941) | VAE/CVAE over calibrated regime-switching and Lévy parameters | Foundational structural-generation approach; Phase 1 adaptation |
+| [Cohen–Reisinger–Wang](https://arxiv.org/abs/2105.11053), [risk study](https://arxiv.org/abs/2202.07148) | Constrained neural-SDE price dynamics and option-book VaR | Hard constraints and downstream risk validation predate this project |
+| [VolGAN](https://github.com/milenavuletic/VolGAN) | Conditional joint return/surface generation; arbitrage-sensitive reweighting | Adapted public-code SPY baseline |
+| [Jin–Agarwal DDPM](https://arxiv.org/abs/2511.07571) | History conditioning and SNR-weighted arbitrage penalties | Adapted SPY baseline; soft control, different task from unconditional generation |
+| [Bajalica et al. LFM](https://arxiv.org/html/2608.00616v2) | Penalised VAE followed by latent FM; published 90.8% validity under their tests/data | Closest latent-generation comparator; our SPY rerun is not their SPX result |
+| Han et al., adapted sequential diffusion | Transformer diffusion with LoRA arbitrage refinement | Implemented wrapper; LoRA experiment has reduced training budget |
+| [Zhang–Li–Zhang](https://arxiv.org/abs/2106.07177) | Predict features and reconstruct constrained IVS | Antecedent to latent features plus constrained reconstruction |
+| [Mixture dynamics](https://arxiv.org/abs/0812.4052) | Arbitrage-free models using mixtures | Convexity of admissible prices and mixture-law arguments are established |
 
-**SPY head-to-head against the official code of the survey's baselines** (free OptionsDX SPY 2020–2023,
-1,008 days, cube built with the official Bajalica et al. constructor, 16 tenors × 32 K/S, identical metric
-code in [`niftyvol/protocol.py`](niftyvol/protocol.py); 5 sampling seeds × 5,000 surfaces, vol points):
+Our research opportunity is to integrate an expressive exact decoder with modern density learning, audit noisy market inputs, and examine how invalid-scenario filtering affects risk. The identified practical gaps are restricted expressiveness in some structural families, incomplete exact cross-maturity control in grid generators, heterogeneous benchmark tests, conditional metrics that can reward persistence, and limited emerging-market evidence. None establishes that every previous method uses penalties or that a measured 90.8% rate is a universal penalty-method ceiling.
 
-| SPY | W1 | SWD | Q99 | level | term | skew | curvature | discrete-valid |
-|---|---|---|---|---|---|---|---|---|
-| **Exact LFM, eSSVI × 3 (ours, unconditional)** | 0.095 | **0.153** | 2.23 | **0.168** | **0.254** | **0.063** | **0.085** | **100%** |
-| Exact LFM, eSSVI × 2 (ours) | 0.151 | 0.357 | 1.48 | 0.36 | 0.76 | 0.26 | 0.25 | 100% |
-| Bajalica et al. latent FM (official, unconditional) | 0.546 | 0.924 | 7.07 | 0.60 | 1.37 | 0.41 | 0.26 | 0% |
-| Jin–Agarwal DDPM (official, conditioned on each real day) | **0.082** | 0.167 | **1.09** | 0.22 | 0.49 | 0.12 | 0.21 | 0% |
-| Han et al. ASD (official, conditioned on 21 real days) | 0.331 | 0.486 | 5.01 | 0.65 | 0.66 | 0.32 | 0.18 | 0% |
-| Han et al. ASD + LoRA arbitrage fine-tuning (17 of their 200 updates) | 0.405 | 0.548 | 6.77 | 0.70 | 0.89 | 0.32 | 0.16 | 0% |
-| VolGAN raw (official, conditioned on the previous day) | 0.303 | 0.382 | 2.39 | 0.28 | 0.88 | 0.32 | 0.17 | 0% |
-| VolGAN re-weighted by arbitrage penalty (official) | 0.624 | 0.592 | 5.89 | 0.72 | 1.35 | 0.42 | 0.17 | 0% |
-| noise floor (perfect resampler) | 0.080 | 0.094 | 1.47 ± 1.27 | 0.13 | 0.13 | 0.06 | 0.04 | 16.6% (real cube) |
+The original proposal, bibliography and 18-page survey live in `../ArbFreeIVS_Survey_Overleaf/`. Their roadmap motivates structural generation, calibration efficiency, NIFTY data and downstream evaluation. Phrases such as “nobody is doing it” should be treated as hypotheses, especially given their own discussion of Cohen et al.
 
-No baseline produces a single surface that passes the discrete static-arbitrage test. LoRA fine-tuning halves
-ASD's arbitrage penalty (reward −0.69 → −0.39) but costs fidelity and still leaves every sample with butterfly
-violations. Re-weighting VolGAN's samples by its own penalty also lowers fidelity without making any sample valid.
+## Project evolution
 
-Reading these numbers correctly ([`scripts/spy_reference_eval.py`](scripts/spy_reference_eval.py), equal n = 2,000):
+| Phase | Main work | What the evidence says |
+|---|---|---|
+| 1: initial exploration, 29 September–early October | NIFTY ingestion, SVI grids, NJZB, compensated MRS-J, differentiable COS pricing, parameter VAE/CFM and grid baselines | Strong structural validity and interpretable parameters; restricted fidelity and calendar-risk limitations |
+| 2: exact expressive decoder, through `c5a5ee1` on 5 October | Global eSSVI mixtures, surface VAE + latent FM, SPY public-code comparisons, ablations, formal risk tests | Better fidelity; memoryless exact risk passes three books and over-disperses calendar |
+| 3: temporal and engineering work, 16 October, `441868e`–`8819006` | 21-day GRU, Kaggle scaling, conditional risk refits, tests, package metadata, Notebook 07, dashboard | Genuine architecture/checkpoints; one-book improvement was overstated as universal success |
+| Independent audit, 20 October | Commit-era forecast recomputation, full-horizon GPU simulations, original worker replay, literature/artifact/paper review | Preserves contributions, corrects result provenance, identifies shared causality problems |
 
-| SPY, n = 2,000 | W1 vs real | SWD vs real | SWD vs arbitrage-free reference | valid |
-|---|---|---|---|---|
-| **Exact LFM × 3 (ours)** | **0.154** | 0.200 | **0.252** | **100%** |
-| persistence (real day t as the sample for t+1) | 0.201 | **0.199** | 0.298 | 15% |
-| Jin–Agarwal DDPM | 0.187 | 0.235 | 0.305 | 0% |
-| Han et al. ASD | 0.336 | 0.458 | 0.499 | 0% |
-| Han et al. ASD + LoRA | 0.391 | 0.508 | 0.549 | 0% |
+The progression is not one steadily improving score. A better static family improves surface representation; it need not improve the dynamics of a spread. The history model changes dispersion and passes the calendar book while under-covering other exposures. The unconditional six-dimensional latent flow, conditional seven-dimensional return/increment flow, encoder-refit flow and saved large history flow are different models.
 
-* **Only 16.6% of the real SPY cube is itself free of static arbitrage** (official constructor). 65% of the
-  eSSVI × 2 projection error sits on slices that violate it, so an exact generator cannot, and should not,
-  reproduce the real cube. The arbitrage-free reference is the eSSVI × 3 panel fit of the same history.
-* **Conditional one-step generators score like copying yesterday's surface.** The unconditional exact model
-  matches persistence against the real cube and beats every baseline against the arbitrage-free reference.
-* **Q99 is at its noise floor for every method** (perfect resampler: NIFTY 3.94 ± 2.53, SPY 1.47 ± 1.27,
-  [`results/noise_floors.json`](results/noise_floors.json)).
+## Architecture and mathematics
 
-**NIFTY generation** (5 seeds × 5,000 surfaces):
+### Static constraints and coordinates
 
-| | W1 | SWD | level | term | skew | curvature | Q01 | arbitrage-free |
-|---|---|---|---|---|---|---|---|---|
-| **Exact LFM, eSSVI × 3 (ours)** | 0.128 | 0.174 | 0.152 | **0.165** | **0.050** | **0.038** | **0.183** | **100%** |
-| Exact LFM, eSSVI × 2 (ours) | 0.148 | 0.188 | 0.166 | 0.208 | 0.048 | 0.040 | 0.196 | 100% |
-| grid latent FM (best Phase 1 grid model) | **0.105** | **0.173** | **0.147** | 0.168 | 0.078 | 0.040 | 0.237 | 94.6–97.4% |
-| MRS-J + flow matching (Phase 1) | 0.282 | 0.428 | 0.308 | 0.555 | 0.274 | 0.199 | 0.473 | 100% |
-| noise floor | 0.103 | 0.114 | 0.128 | 0.097 | 0.024 | 0.012 | 0.038 | — |
+Let $F_T$ be the forward, $D_T$ the discount factor, $\kappa=K/F_T$, $k=\log\kappa$, and $w(k,T)=T\sigma(k,T)^2$. Define normalized call prices $c=C(K,T)/(D_TF_T)$. Under a consistent normalized-martingale convention,
 
-**Robustness over training seeds** (3 independent trainings × 5 sampling seeds; mean ± s.d. over trainings):
-NIFTY × 3 — W1 0.134 ± 0.005, SWD 0.178 ± 0.004, level 0.154, term 0.177, skew 0.049, curvature 0.036;
-SPY × 3 — W1 0.103 ± 0.036, SWD 0.159 ± 0.024, level 0.182, term 0.234, skew 0.066, curvature 0.091; 100%
-valid in every run. On SPY the SWD advantage over the DDPM (0.167, one training) is within training noise;
-the term-structure, skew and curvature advantages (about 2×) are not.
+$$ (1-\kappa)^+\le c\le1,\qquad -1\le\partial_\kappa c\le0,\qquad
+\partial_{\kappa\kappa}c\ge0,\qquad c(\kappa,T_2)\ge c(\kappa,T_1),\quad T_2>T_1.$$
 
-**Ablation: mixture size M and latent size z** (one training, 5 sampling seeds; z = 6 is the main configuration,
-fixed before these runs):
+These express bounds, call spreads, butterflies and calendars. Boundary behaviour and integrability are additionally needed for a complete martingale-existence statement. Calendar comparisons use fixed **forward moneyness**, not unrestricted raw fixed-strike prices under arbitrary rates/dividends.
 
-| | SPY recon | SPY W1 | SPY SWD | SPY term | SPY curvature | NIFTY W1 | NIFTY SWD | NIFTY curvature |
-|---|---|---|---|---|---|---|---|---|
-| M = 1, z = 6 | 1.31 | 0.339 | 0.948 | 1.315 | 0.844 | 0.163 | 0.261 | 0.186 |
-| M = 2, z = 6 | 0.56 | 0.157 | 0.355 | 0.773 | 0.242 | 0.148 | 0.188 | 0.040 |
-| M = 3, z = 4 | 0.35 | 0.081 | 0.144 | 0.177 | 0.083 | 0.107 | 0.166 | 0.038 |
-| **M = 3, z = 6** | 0.30 | 0.095 | 0.153 | 0.254 | 0.085 | 0.128 | 0.174 | 0.038 |
-| M = 3, z = 8 | 0.27 | 0.056 | 0.127 | 0.180 | 0.089 | 0.128 | 0.171 | 0.033 |
+For smooth total variance, the Durrleman butterfly condition is
 
-The mixture of martingales is what makes the decoder expressive: one eSSVI component cannot represent SPY
-(SWD 0.95) and misses NIFTY curvature; two fix NIFTY; three fix SPY. The latent size matters far less;
-differences between z = 4, 6, 8 are within the training-seed spread (SPY SWD ± 0.024).
+$$g(k)=\left(1-\frac{kw'}{2w}\right)^2-\frac{(w')^2}{4}\left(\frac1w+\frac14\right)+\frac{w''}{2}\ge0.$$
 
-## Phase 3 — risk backtest of NIFTY option books (results/risk_v2/)
+The square on $w'$ matters. Finite differences on sparse grids can misclassify exact smiles. Nondecreasing IV in maturity is sufficient but unnecessarily restrictive; the relevant calendar condition is nondecreasing **total variance** at fixed $k$.
 
-One-day 99% / 97.5% VaR and ES of four option books on the 554 out-of-sample days of Phase 1
-([`scripts/run_risk_v2.py`](scripts/run_risk_v2.py)). Every exact method's scenarios are 100% arbitrage-free.
-Tests: Kupiec, Christoffersen, quantile loss, joint VaR/ES FZ0 loss, Diebold–Mariano, Model Confidence Set.
+### Global eSSVI
 
-| 99% VaR exceedances (Kupiec p) | short 1M straddle | 1W risk reversal | 3M/1M calendar | tail-put seller | valid scenarios |
-|---|---|---|---|---|---|
-| Exact LFM (VAE latent state) | 0.72% (0.49) | 1.62% (0.18) | **0.00% (0.001)** | 1.62% (0.18) | 100% |
-| eSSVI × 2 parameter state | **2.17% (0.02)** | 1.62% (0.18) | 1.44% (0.32) | **2.53% (0.002)** | 100% |
-| equal-weight pool of the two (post hoc) | 1.26% (0.55) | 1.44% (0.32) | **0.18% (0.02)** | **2.17% (0.02)** | 100% |
-| MRS-J θ-CFM (Phase 1) | 1.81% (0.09) | 1.44% (0.32) | **3.79% (0.000)** | 1.62% (0.18) | 100% |
-| grid CFM, invalid scenarios kept (Phase 1) | 1.81% (0.09) | 1.62% (0.18) | 0.54% (0.23) | 1.44% (0.32) | 94.6–97.4% |
-| filtered historical simulation | 0.90% (0.81) | 1.08% (0.85) | 0.36% (0.08) | 1.26% (0.55) | — |
+An eSSVI slice has
 
-* **No significant loss differences:** the 90% Model Confidence Set on FZ0 contains every method on every book,
-  and Diebold–Mariano finds no significant difference between the exact pool and any Phase 1 method. Exactness
-  costs nothing in VaR accuracy, but it does not improve it on its own.
-* **The 3M/1M calendar spread is the hard book.** Decoding the realised daily VAE-latent moves gives a calendar
-  P&L with s.d. 33 vs 20 in the market (correlation 0.29), so the latent state over-disperses it. The calibrated
-  eSSVI path (s.d. 24, correlation 0.54) and MRS-J under-disperse it.
-* Three runs are reported (run 1: latent-unit noise selection; run 2: surface-CRPS selection; run 3: wider
-  noise grid + pool), archived in `results/risk_v2/run*` and `kaggle/notebooks/phase3_risk/`.
+$$w(k)=\frac12\left[\theta+\rho\psi k+\sqrt{(\psi k+\theta\rho)^2+\theta^2(1-\rho^2)}\right],\qquad\psi=\theta\varphi.$$
 
----
+For $N$ tenors, `ESSVI` maps $3N$ unconstrained inputs into admissible parameters using Mingone's global constraints. The implementation uses $\rho=0.999\tanh(u)$, clamped exponentials for positive variances/increments and an interior sigmoid. Successive-tenor constraints include
 
-## Architecture
+$$p_i=\max\left\{\frac{1+\rho_{i-1}}{1+\rho_i},\frac{1-\rho_{i-1}}{1-\rho_i}\right\},\quad
+\theta_i=p_i\theta_{i-1}+a_i,\quad
+f_i=\min\left\{\frac4{1+|\rho_i|},\sqrt{\frac{4\theta_i}{1+|\rho_i|}}\right\}.$$
+
+`ESSVI.unpack` computes backward-propagated butterfly upper bounds and the admissible interval for each $\psi_i$. The construction guarantees admissibility across strikes at the **listed maturities**. Numerical clamps and implied-volatility inversion have additional limits.
+
+### Global price mixture: Proposition 2
+
+For components on the same forward/discount convention,
+
+$$\omega_m\ge0,\quad\sum_m\omega_m=1,\qquad c(\kappa,T)=\sum_m\omega_mc_m(\kappa,T).$$
+
+**Proposition 2:** if every component is statically arbitrage-free and the weights are independent of strike and maturity, the mixture is statically arbitrage-free. The bounds, slope bounds, convexity and calendar inequalities are preserved under nonnegative weighted sums. Equivalently, draw a component once and follow its martingale law. This is a standard convexity argument applied to this generative architecture, not a newly discovered general theorem.
+
+`Mixture.surface_iv` calculates component Black OTM prices, mixes them and inverts to IV. It does **not** average IV or total variance. Weights can differ between generated scenarios but are shared over strikes/tenors within each surface. Component short-tenor levels are ordered with positive increments. Parameter dimension is $3MN+M-1$: NIFTY ×2 **37**, NIFTY ×3 **56**, SPY ×2 **97**, SPY ×3 **146**.
+
+Interpolation of normalized **prices** can preserve the linear constraints. Arbitrary IV or total-variance interpolation does not automatically preserve butterflies. The risk script's interpolation therefore needs independent validation. Static validity at each forecast date also does not prove dynamically arbitrage-free paths across calendar time.
+
+The live adversarial oracle passed normal, 3-sigma and 5-sigma NIFTY latent batches. At 10-sigma latent scale, **2 of 200** surfaces failed the discrete calendar check (99% compliance), with IV inversion saturation around **18.30** in decimal units. Mathematical admissibility of the component prices is distinct from numerical inversion/grid interpolation; an unconditional “software returns 100% valid for every finite input” claim is false.
+
+### Exact VAE and unconditional flow
 
 ```mermaid
 flowchart LR
-    subgraph DATA["1 · Data (CPU, local)"]
-        A["NSE archives<br/>F&O bhavcopy (legacy + UDiFF)<br/>index closes, India VIX"] -->|download_nse.py| B["data/raw<br/>unified parquet"]
-        B -->|surface.py| C["OTM quotes → forward & discount<br/>→ Black-76 IV (bisection)"]
-        C --> D["per-expiry raw-SVI<br/>(Durrleman penalty)"]
-        D --> E["6 × 9 grid<br/>tenor × x = log(K/F)/√τ"]
-        E -->|arbitrage.py| F["input audit"]
-    end
-    subgraph MODEL["2 · Structural models (GPU)"]
-        G["θ ∈ ℝ^D (unconstrained)"] -->|unpack| H["MRS-J / NJZB parameters"]
-        H -->|"char. function<br/>(matrix exponentials)"| I["COS pricer<br/>adaptive N"]
-        I -->|"implicit-diff IV"| J["model IV surface"]
-    end
-    subgraph CAL["3 · Panel calibration"]
-        E --> K["min Σ_t fit(θ_t) + γ Σ ||θ_t − θ_{t−1}||²<br/>all days jointly, Adam"]
-        J --> K
-        K --> L["θ history (1,900 × D)"]
-    end
-    subgraph GEN["4 · Density models"]
-        L --> M["θ-VAE (Ning et al.)"]
-        L --> N["θ-CFM (flow matching)"]
-        E --> O["grid baselines:<br/>penalised VAE, latent FM, grid FM"]
-    end
-    subgraph EVAL["5 · Evaluation"]
-        N -->|price every sample| P["metrics: W1, SWD, MMD,<br/>quantiles, shape factors"]
-        M --> P
-        O --> P
-        P --> Q["static-arbitrage battery"]
-        L --> R["conditional θ-CFM → next-day scenarios"]
-        R --> S["VaR/ES backtests<br/>Kupiec, Christoffersen"]
-    end
+    A[Observed IV grid] --> B[Standardise and encode]
+    B --> C[Gaussian latent z]
+    C --> D[MLP to mixture parameters]
+    D --> E[Global eSSVI components]
+    E --> F[Black prices]
+    F --> G[Shared softmax price mixture]
+    G --> H[Invert to IV]
+    I[Gaussian noise] --> J[Latent flow ODE]
+    J --> C
 ```
 
-**Why it is arbitrage-free.** The generator never outputs a surface; it outputs the parameters of a model in which the discounted price is a true martingale. Every state of MRS-J has a compensated Lévy exponent (ψ(−i) = 0), so E[e^{X_T} | regime] = 1 and call prices are expectations of convex payoffs under a martingale measure — convex in strike, bounded, and non-decreasing in maturity (Proposition 1 in the paper). Any vector in ℝ^D maps to admissible parameters (softmax, exponentials, ordered cumulative sums), so a density model on ℝ^D cannot leave the valid set.
+The encoder has widths 256, 128, 64 and a Gaussian posterior. The decoder uses $\widehat\sigma=\Sigma(\bar u+s_u\odot D_\vartheta(z))$, where calibration statistics scale unconstrained parameters. Its last MLP layer starts at zero, producing the mean calibrated surface initially. Missing inputs are filled for encoding and masked in reconstruction.
 
-### Repository map
+The VAE objective sums squared standardized IV errors on observed nodes, adds a KL penalty, and optionally anchors decoded parameters to calibration. Main runs use latent size 6, 1,200 epochs, batch 64, a 200-epoch KL warm-up and final $\beta=0.01$. NIFTY uses anchor weight 0.01; SPY uses zero.
 
-```
-FYP/
-├── README.md                  ← you are here
-├── REPORT.md                  ← EDA, figures and all result metrics
-├── requirements.txt
-├── niftyvol/                  ← Python package
-│   ├── black.py               Black-76 prices and robust (bisection) implied vols, numpy
-│   ├── surface.py             quotes → forwards → IV → SVI slices → fixed grid
-│   ├── arbitrage.py           discrete static no-arbitrage battery (+ literature variants)
-│   ├── models.py              MRS-J and NJZB characteristic functions, batched COS pricer, torch IV
-│   ├── calibrate.py           multistart initialisation and panel calibration
-│   ├── generative.py          VAE, (conditional) flow matching, differentiable arbitrage penalties
-│   ├── training.py            training loops, model save / load
-│   ├── metrics.py             W1, sliced W, MMD, quantile surfaces, shape factors
-│   ├── eda.py                 EDA and result figures (used by notebooks and REPORT.md)
-│   ├── protocol.py            Phase 2: Bajalica et al. protocol metrics, both arbitrage batteries, noise floors
-│   ├── essvi.py               Phase 2: global eSSVI decoder (arbitrage-free for every parameter vector)
-│   ├── mixture.py             Phase 2: mixture of martingales (convex mix of call-price surfaces)
-│   └── exact_lfm.py           Phase 2: VAE with an exact eSSVI-mixture decoder
-├── scripts/
-│   ├── download_nse.py        NSE archives → data/raw            (local, ~30 min)
-│   ├── build_surfaces.py      data/raw → data/processed           (local, ~10 min, 8 processes)
-│   ├── data_audit.py          statistics, input audit, conditioning features
-│   ├── run_calibration.py     GPU: calibrate MRS-J and NJZB      (Kaggle, ~2.5 h / family / T4)
-│   ├── run_generative.py      GPU: unconditional benchmark        (Kaggle, ~1 h)
-│   ├── run_risk.py            GPU: conditional scenarios + VaR    (Kaggle, ~1 h on 2 × T4)
-│   ├── train_export_models.py GPU: retrain and export all density models → models/
-│   ├── verify_models.py       load every exported model, sample it, re-check fidelity and validity
-│   ├── make_results.py        paper tables + figures from results/
-│   ├── make_report_figures.py REPORT.md figures + results/report_stats.json
-│   ├── figures_data.py        dataset figures
-│   ├── build_notebooks.py     (re)generate and execute notebooks/
-│   ├── build_paper_refs.py    bibliography of the paper from the survey's
-│   ├── check_tex.py           static consistency check of the LaTeX sources
-│   ├── stage_code.py          stage the package as a Kaggle dataset (Phase 1)
-│   ├── stage_kaggle_repo.py   Phase 2: stage code + data + official baselines as one Kaggle dataset (+ stage id)
-│   ├── calibrate_essvi.py     Phase 2: panel calibration of eSSVI / eSSVI mixtures (NIFTY or SPY)
-│   ├── run_exact_lfm.py       Phase 2: Exact Latent Flow Matching (train, sample, evaluate)
-│   ├── ablate_latent_fm.py    Phase 2: latent-sampler ablation on a frozen exact VAE
-│   ├── run_generative_v2.py   Phase 2: CFM / VAE on decoder parameters
-│   ├── spy_to_optionsdx_txt.py  SPY parquet → OptionsDX text files for the official cube constructor
-│   ├── spy_reference_eval.py  SPY metrics vs the real cube and vs its arbitrage-free projection
-│   ├── noise_floors.py        bootstrap noise floor of every metric
-│   └── run_risk_v2.py         Phase 3: exact-latent risk scenarios, FZ0 / Diebold–Mariano / MCS tests
-├── baselines/                 Phase 2: official baseline code run on the same SPY cube
-│   ├── run_bajalica_lfm.py    Bajalica et al. IVS_AE + latent flow matching
-│   ├── run_diffusion.py       Jin & Agarwal conditional DDPM
-│   ├── run_asd.py             Han et al. Adapted Sequential Diffusion (+ LoRA arbitrage fine-tuning)
-│   └── run_volgan.py          Vuletić & Cont VolGAN
-├── tests/
-│   ├── validate_pricer.py     hard validation gate for the COS engine
-│   ├── diag_grad.py           autograd vs finite differences, block by block
-│   └── adversarial_calendar.py  gradient search for calendar arbitrage in each family
-├── notebooks/                 executed notebooks 01–06 (data, EDA, calibration, generation, risk, paper)
-├── kaggle/                    kernel launchers + metadata used for every GPU run
-│   ├── k_job/, k_job2/        Phase 2 generic GPU launchers (JOBS chains, one per T4)
-│   ├── k_cpu/                 CPU + internet launcher for smoke tests
-│   └── notebooks/<milestone>/ the exact Kaggle kernel versions behind each pushed milestone, with run logs
-├── data/
-│   ├── raw/                   NIFTY option/future rows per year (unified schema) + index closes
-│   ├── processed/             quotes, forwards, SVI slices, grid surfaces, features, audit
-│   └── logs/
-├── models/                    exported weights (.pt) + manifest.json
-├── results/                   every experiment output (json / npz / logs), incl. archived failed runs
-├── figures/                   dataset figures and figures/report/ for REPORT.md
-├── paper/
-│   ├── research_paper/        LaTeX of the research paper (IJCSE two-column template)
-│   └── survey/                LaTeX of the survey paper
-├── reference/                 unmodified pricer of the original repository (used as a test oracle) + its licence
-└── docs/                      project document, reference list
+Posterior means form the latent training set. At flow time $s$,
+
+$$x_s=(1-s)x_0+sx_1,\quad x_0\sim N(0,I),\qquad
+\mathcal L_{FM}=E\|v_\xi(x_s,s)-(x_1-x_0)\|^2.$$
+
+The code adds small bridge noise. Main unconditional runs use a residual MLP of width 512/depth 6, 40,000 steps, learning rate $3\times10^{-4}$, EMA, and 128 Heun sampling steps. CLI defaults are smaller; use explicit flags. The exact pricing map supplies validity independently of density-estimation fit, subject to finite-precision limits.
+
+### Temporal conditioning and risk generation
+
+The conditional target is **seven-dimensional**:
+
+$$Y_{t+1}=\left(r_{t+1}/0.01,\operatorname{Std}(z_{t+1}-z_t)\right).$$
+
+Its static condition concatenates standardized $z_t$ and `(ret, rv5, rv22, vix)` into 10 values. The implemented window is **$t-20,\ldots,t$**, including the current close:
+
+$$H_t=[(z_s,r_s,rv5_s,rv22_s,vix_s)]_{s=t-20}^{t}\in\mathbb R^{21\times10}.$$
+
+A two-layer unidirectional GRU, hidden size 64, LayerNorm, nonlinear projection and residual projection gives $h_t\in\mathbb R^{64}$. The flow receives $[c_t,h_t]\in\mathbb R^{74}$, plus a 32-dimensional flow-time embedding. The first embedding layer's 106 inputs are not 106 market factors.
+
+```text
+21 latent/factor states --> GRU --> 64 history features
+today's 10 latent/factor values --> concatenate (74)
+Gaussian 7-vector --> conditional flow --> return + latent increment
+today's z + inverse-standardized increment --> exact decoder --> next IVS
+return + next IVS --> fixed-strike repricing --> P&L scenarios --> VaR/ES
 ```
 
----
+Day $t$ information is causal for a next-close forecast. A zero gradient to omitted future inputs establishes encoder input dependence only; it cannot establish causal calibration, time availability, independent hyperparameter selection or full-pipeline absence of leakage.
 
-## Models
+**Separate history pipelines:** legacy `run_exact_lfm.py --cond_history` trains a 512×6 history flow without condition noise. Its old risk script loaded only the encoder and refitted another flow. That script is archived under audit evidence. Current `run_risk_v2.py train` explicitly trains a new 256×3 risk flow and encoder; `evaluate --checkpoint ...` strictly restores its saved model, scalers and grid. New causal bundles are deliberately incompatible with legacy exploratory risk inputs.
 
-| Name | What it is | Parameters |
+### MRS-J structural model
+
+MRS-J is a three-regime Markov-modulated Merton jump model with maturity segments and compensated exponent
+
+$$\psi_{s,j}(u)=-\tfrac12\sigma_{s,j}^2(u^2+iu)+\lambda_j\kappa_s
+\left(e^{ium_J-\frac12s_J^2u^2}-1-iu\bar\kappa\right),\quad
+\bar\kappa=e^{m_J+s_J^2/2}-1.$$
+
+Since $\psi_{s,j}(-i)=0$, the normalized underlying has unit conditional exponential moment. Regime matrix exponentials supply the characteristic function; the batched differentiable COS engine prices it. This is meaningful implementation and model-design work using established compensated jump/regime-switching principles, not proof of a new general process family.
+
+NJZB's per-maturity normalization can supply unit-mean marginals without a common martingale. The repository contains a counterexample and adversarial searches. Scope criticism to this implemented regime-switching normalization branch, not every model in Ning et al. or their separate Lévy additive construction.
+
+## Data and evaluation protocol
+
+| Item | NIFTY | SPY |
 |---|---|---|
-| **MRS-J** (proposed) | 3-state Markov-modulated Merton jump diffusion; birth–death generator; ordered state vols per tenor segment; state jump intensities × segment multipliers; common Gaussian jump; every state compensated → true martingale | 34 |
-| **NJZB** (baseline, Ning et al.) | 3-state regime-switching diffusion with state drifts, circulant generator, per-maturity normalisation (as in the original code) | 54 |
-| θ-VAE | MLP β-VAE on standardised θ (Ning et al.'s density model) | latent 8 / 15, 0.29 M weights |
-| **θ-CFM** (proposed) | flow matching on standardised θ, residual MLP velocity field (256 × 4), EMA, 64 Heun steps | 0.88 M weights |
-| Grid VAE + penalty | VAE on the 54-node grid with butterfly / calendar / call-spread penalties | latent 6 |
-| Latent FM | flow matching on the latent of the penalised VAE (Bajalica et al. 2026) | — |
-| Grid FM | flow matching directly on the grid, no penalty | — |
-| Conditional θ-CFM / grid-CFM | next-day (return, Δθ) or (return, Δsurface) given today's state and (return, RV5, RV22, VIX); condition noise chosen on a validation window | — |
+| Source | NSE bhavcopies, index closes, India VIX | Local OptionsDX-derived chains, 2020–2023 |
+| Surface history | 1,909 dates; 1,752 complete grids | 1,008 dates |
+| Retained calibration panel | 1,900 dates, at least 45 observed nodes | 1,008 |
+| Grid | 6 tenors ×9 nodes | 16 tenors ×32 nodes |
+| Tenors | 7, 14, 30, 60, 91, 182 days | Log-spaced 7–365 days |
+| Moneyness | $x=\log(K/F)/\sqrt T$, −0.40 to +0.18 | $K/S\in[0.8,1.2]$ |
+| Generation benchmark | Complete training surfaces before 1 July 2024 | Entire cube; descriptive historical-distribution comparison |
+| Risk benchmark | 554 eligible test-origin pairs from 1 July 2024 | No corresponding four-book SPY study established |
+| Real complete-grid validity | Approximately 93.4% | 16.5675% under current whole-surface battery |
 
-Exported weights live in [`models/`](models/) with a `manifest.json`. Load and sample:
+NIFTY preprocessing estimates forwards by put–call parity, inverts traded OTM closing prices, fits volume-weighted SVI slices and grids the results. Asynchronous closes matter: 85.1% of raw expiry slices violate a discrete condition. The 689,329 OTM quotes and 14,823 expiry slices describe the original dataset; calibrated and complete-grid populations have different denominators.
 
-```python
-import torch, numpy as np
-from niftyvol.training import load_model
-from niftyvol.models import MRSJ, surface_iv, RDT
+SPY uses the local public cube constructor. SPY ETF options have American exercise/dividend considerations absent from European NIFTY index options. European Black pricing and treating $K/S$ as forward moneyness in the main zero-carry battery are benchmark approximations, requiring care before financial deployment.
 
-dev = "cuda" if torch.cuda.is_available() else "cpu"
-cfm, cfg, st = load_model("models/theta_CFM_MRSJ.pt", device=dev)          # network on the GPU
-with torch.no_grad():
-    u = st["u"].inv(cfm.sample(1000, steps=cfg["sample_steps"], device=dev)).double().cpu()
-    tenors = torch.tensor(cfg["tenor_days"], dtype=RDT) / 365
-    k = torch.tensor(cfg["x_grid"], dtype=RDT)[None] * torch.sqrt(tenors)[:, None]
-    iv = surface_iv(MRSJ(tenors), u, k)       # (1000, 6, 9) implied vols, all arbitrage-free
+Main generation results use five sampling seeds of approximately 5,000 draws. Three independent trainings exist for the main exact ×3 configuration; most baselines have one training. Saved `.npz` samples normally retain 2,000 first-seed draws. Rechecking those arrays verifies the saved subset, not every original sample. Sampling variation is not training variation.
+
+**Historical causal limitation:** symmetric panel calibration can make an earlier fitted state depend on future observations. Historical risk experiments retain this limitation. The new risk pipeline calibrates fitting dates independently, freezes representation/scalers before validation, fills from fitting means, and purges crossing target dates. The legacy history trainer now also excludes targets crossing July 2024 and removes SPY backward filling; its panel inputs remain explicitly retrospective.
+
+## Metrics and financial meanings
+
+| Metric | Definition | Financial interpretation / caveat |
+|---|---|---|
+| Calibration RMSE | $100\sqrt{\mathrm{mean}(\sigma_{fit}-\sigma_{market})^2}$ | Parametric family's fit error; excludes generator error |
+| VAE reconstruction RMSE | Same error after encode/decode | Compression/decoder cost; different from calibration and generation |
+| W1 | Pooled-node IV Wasserstein-1, ×100 | Volatility-level distribution; loses much surface dependence |
+| SWD | Mean W1 of unit projections of flattened surfaces, ×100, normally 300 projections | Joint geometry; comparisons need identical grid and reference |
+| MMD | RBF two-sample discrepancy with median bandwidth | Distributional distance; tables multiply by 1,000; JSON scales vary |
+| Q01/Q99 | Mean absolute node-quantile error, ×100 | Calm/crash regimes; extreme quantiles are noisy on short histories |
+| Shape W1 | Distance of level, term, skew, curvature distributions | ATM level, long-minus-short ATM, put-minus-call wings and curvature |
+| Whole-surface validity | Fraction passing every tested inequality | One local failure rejects a surface; 0% passing does not mean every price is invalid |
+| Pointwise violations | Fraction of tested locations/inequalities failing | Different denominator; report magnitudes and tolerances too |
+| 99% VaR | $-Q_{.01}(P\&L)$ | Loss threshold expected to be exceeded ~1% of days |
+| ES | Negative mean P&L below the quantile | Severity beyond VaR; only ~10 tail scenarios at n=1,000 and 99% |
+| Kupiec POF | Two-sided LR test of exception probability | Rejects too many or too few hits; non-rejection is not proof of correctness |
+| Christoffersen | Here: exception-independence LR test | Detects clustering; not full conditional-coverage testing alone |
+| FZ0 | Joint VaR–ES score below | Lower is better on common dates under a valid score domain |
+
+One volatility point is one percentage point of annualized IV: 20% →21%. With exception count $k$, sample $n$, nominal tail probability $p=1-\alpha$, and $\widehat p=k/n$,
+
+$$LR=-2\log\frac{(1-p)^{n-k}p^k}{(1-\widehat p)^{n-k}\widehat p^k},\qquad
+p_{value}=\Pr(\chi_1^2\ge LR).$$
+
+Use limiting values for zero/all exceptions. At n=554, 99% VaR expects 5.54 hits; its asymptotic 5% acceptance region is **2–10**. Zero hits can indicate excessive conservatism. A large p-value is neither economic optimality nor evidence against every alternative model.
+
+For P&L $y$, quantile $q=-VaR$, ES $e=-ES<0$ and tail probability $p$,
+
+$$S(y,q,e)=-\frac{\mathbf1_{y\le q}(q-y)}{pe}+\frac qe+\log(-e)-1.$$
+
+The historical implementation clipped nonnegative $q,e$ to small negative constants, producing misleading huge values. The current scorer preserves the forecasts, reports nonpositive loss-ES domain failures, and returns an undefined aggregate instead. Historical DM/MCS claims are withdrawn until a valid common-date score comparison is available; non-exclusion would not establish equivalence.
+
+## Generation benchmarks
+
+These are **recorded aggregates**, checked against JSON and generation tables; stored sample validity was freshly recomputed. The audit did not retrain every baseline or regenerate all 25,000 draws.
+
+### Calibration and reconstruction
+
+| Decoder | NIFTY RMSE on labelled test dates | SPY panel RMSE |
+|---|---:|---:|
+| MRS-J, 34 parameters | 0.68 | — |
+| NJZB, 54 parameters | 0.71 | — |
+| Global eSSVI | 0.49 | 1.22 |
+| eSSVI ×2 | 0.32 | 0.54 |
+| eSSVI ×3 | 0.32 | 0.38 |
+
+The “test” label describes dates inside a jointly smoothed panel, not a held-out causal calibration. VAE ×3 reconstruction is 0.55 vol points on NIFTY and 0.30 on SPY, a different quantity from panel fit error.
+
+### NIFTY generation
+
+| Model | W1 | SWD | MMD ×1,000 | Q01 | Level | Term | Skew | Curvature | Valid |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Exact LFM ×3, 3 trainings | 0.134±0.005 | 0.178±0.004 | 0.42 | 0.17 | 0.15 | 0.18 | 0.05 | 0.04 | 100% |
+| Exact LFM ×2 | 0.148 | 0.188 | 0.53 | 0.20 | 0.17 | 0.21 | 0.05 | 0.04 | 100% |
+| MRS-J + CFM, Phase 1 | 0.282 | 0.428 | 5.66 | 0.47 | 0.31 | 0.56 | 0.27 | 0.20 | 100% |
+| MRS-J + VAE, Phase 1 | 0.994 | 1.066 | 15.90 | 0.65 | 1.11 | 1.26 | 0.34 | 0.22 | 100% |
+| NJZB + VAE, local adaptation | 0.837 | 0.895 | 10.59 | 0.71 | 0.84 | 0.97 | 0.32 | 0.10 | 100% grid; not continuum calendar guarantee |
+| NJZB + CFM, local adaptation | 0.392 | 0.475 | 6.58 | 0.60 | 0.38 | 0.44 | 0.23 | 0.04 | 100% grid; not continuum calendar guarantee |
+| eSSVI ×2 direct parameter CFM | 0.331 | 0.367 | 2.01 | 0.17 | 0.41 | 0.31 | 0.07 | 0.07 | 100% |
+| Local penalised latent FM | 0.105 | 0.173 | 0.32 | 0.24 | 0.15 | 0.17 | 0.08 | 0.04 | 97.4% |
+| Grid FM, no penalty | 0.163 | 0.187 | 0.32 | 0.07 | 0.20 | 0.18 | 0.05 | 0.02 | 94.6% |
+| Grid VAE + penalty | 1.268 | 1.194 | 20.85 | 0.44 | 1.36 | 0.88 | 0.16 | 0.13 | 97.3% |
+| Empirical resampler | 0.103 | 0.114 | 0.28 | 0.04 | 0.13 | 0.10 | 0.02 | 0.01 | 93.4% real-data validity |
+
+The NIFTY latent-FM model is a **local simplified implementation**, not the official-code SPY model. Exact ×3 improves Phase 1 MRS-J SWD by ~58%; it does not beat the best grid model on every fidelity metric.
+
+### SPY generation
+
+| Model | Task | W1 | SWD | MMD ×1,000 | Q99 | Level | Term | Skew | Curvature | Valid |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Exact LFM ×3, 3 trainings | Unconditional | 0.103±0.036 | 0.159±0.024 | 0.57 | 2.19 | 0.18 | 0.23 | 0.07 | 0.09 | 100% |
+| Exact LFM ×2 | Unconditional | 0.157 | 0.355 | 7.38 | 1.49 | 0.34 | 0.77 | 0.26 | 0.24 | 100% |
+| Adapted official latent FM | Unconditional | 0.546 | 0.924 | 33.08 | 7.07 | 0.60 | 1.37 | 0.41 | 0.26 | 0% |
+| Adapted DDPM | Conditional | 0.082 | 0.167 | 0.39 | 1.09 | 0.22 | 0.48 | 0.12 | 0.21 | 0% |
+| ASD | Conditional | 0.331 | 0.486 | 4.10 | 5.01 | 0.65 | 0.66 | 0.32 | 0.18 | 0% |
+| ASD + limited LoRA | Conditional | 0.405 | 0.548 | 4.58 | 6.77 | 0.70 | 0.89 | 0.32 | 0.16 | 0% |
+| VolGAN raw | Conditional | 0.303 | 0.382 | 4.39 | 2.39 | 0.28 | 0.88 | 0.31 | 0.16 | 0% |
+| VolGAN reweighted | Conditional | 0.624 | 0.592 | 6.33 | 5.89 | 0.72 | 1.35 | 0.42 | 0.17 | 0% |
+| Empirical resampler | — | 0.080 | 0.094 | 0.26 | 1.47 | 0.13 | 0.13 | 0.06 | 0.04 | 16.6% real-data validity |
+
+**0% means no sampled whole surface passes this $10^{-7}$ battery on this 512-node SPY cube.** Fresh checks confirm it on each stored baseline subset. It does not imply all node prices violate, all markets fail, or the original authors reported 0%. Exact ×3 versus DDPM SWD differs by less than exact-model training variability; significant superiority is not established.
+
+The SPY three-training MMD above is corrected to the JSON aggregate (0.572148 after ×1,000); the paper table generator now also uses that three-training value rather than the old first-training 0.64. Unreported model/market combinations are not inferred: there are no validated history-generation aggregate rows or corresponding NIFTY VolGAN/DDPM/ASD rows in this benchmark.
+
+### Ablation and references
+
+| Configuration | SPY reconstruction | SPY SWD | NIFTY reconstruction | NIFTY SWD |
+|---|---:|---:|---:|---:|
+| M=1, z=6 | 1.31 | 0.948 | 0.61 | 0.261 |
+| M=2, z=6 | 0.56 | 0.355 | 0.57 | 0.188 |
+| M=3, z=4 | 0.35 | 0.144 | 0.57 | 0.166 |
+| M=3, z=6 | 0.30 | 0.153 | 0.55 | 0.174 |
+| M=3, z=8 | 0.27 | 0.127 | 0.54 | 0.171 |
+
+Ablations use single trainings, explaining 0.153 versus three-training 0.159 on SPY and 0.174 versus 0.178 on NIFTY. Mixture capacity appears the larger bottleneck here; these runs do not prove latent dimension is irrelevant.
+
+An additional equal-n=2,000 comparison reports SWD against real / fitted reference: Exact ×3 **0.200/0.252**, persistence **0.199/0.298**, DDPM **0.235/0.305**, ASD **0.458/0.499**. The reference is a locally optimized eSSVI ×3 projection, not a model-independent “closest” arbitrage-free surface. It favours our decoder family and should be a sensitivity analysis alongside the raw reference. Persistence and resampler controls diagnose descriptive benchmark limitations, not out-of-sample forecasting skill. Q99 resampling variability is large: NIFTY 3.94±2.53 vol points; SPY 1.47±1.27.
+
+## Four-book risk study
+
+<!-- VERIFIED_REMEDIATION_START -->
+### Remediation release: causal risk protocol and verified artifacts
+
+The five remediation areas are implemented: empirical reporting, checkpoint provenance, causal forecasting, engineering interfaces, and paper/financial interpretation. The unchanged historical failed runs remain available. A code repair does not turn the previously inspected 554-day period into an independent test.
+
+The new route uses independently calibrated dates and a VAE fitted strictly before **9 June 2023**, with **1,087 representation dates**. It uses **1,027 fit pairs**, **257 validation pairs**, **1,285 refit pairs**, and **554 test-origin pairs**. Pairs crossing either boundary are purged. Missing nodes use fitting-prefix means; scalers use fitting origins; there is no future backfill or smoothed test-panel fill. Memoryless and history models share the same representation. The 21-day window ends at day t, and forecasts t+1 after the close.
+
+Noise is selected only on pre-test validation from **0.5, 1.0, 1.5**, minimising decoded surface CRPS in vol points plus return CRPS in percent. Every candidate has 6,000 flow steps; the selected setting is refitted for 6,000 steps. The representation uses 1,500 calibration steps and 1,200 VAE epochs with no calibration-anchor loss. Forecasting uses 1,000 scenarios/day, seed 100, day batches of 8, and 32 Heun steps. Representation VAE optimisation uses the CPU after timing-only profiling showed substantially faster small-kernel pricing inversion; calibration, flow fitting and risk evaluation use CUDA. The earlier incomplete GPU VAE attempt is retained as an interrupted log and produced no validation/test outputs. Architecture, epochs, splits and selection grid were unchanged before test forecasting. This local protocol is separate from the older 40k-step Kaggle flow.
+
+Every result below is regenerated by `python scripts/update_verified_docs.py` from the named forecast arrays. The causal runs are **retrospective reused-holdout evaluations**. FZ0 is not clipped: a nonpositive loss-ES forecast makes this aggregate undefined and its count is reported. Historical and causal rows differ in representation/preprocessing and are not a matched independent ranking.
+
+| Artifact / VaR level | Straddle k/n (p) | Reversal k/n (p) | Calendar k/n (p) | Tail k/n (p) |
+|---|---:|---:|---:|---:|
+| Historical memoryless / 99.0% | 4/554 (0.489) | 9/554 (0.1754) | 0/554 (0.0008468) | 9/554 (0.1754) |
+| Historical memoryless / 97.5% | 9/554 (0.1589) | 15/554 (0.7574) | 1/554 (5.242e-06) | 16/554 (0.5679) |
+| Historical history refit / 99.0% | 14/554 (0.002462) | 23/554 (2.422e-08) | 5/554 (0.8146) | 23/554 (2.422e-08) |
+| Historical history refit / 97.5% | 25/554 (0.006304) | 34/554 (3.483e-06) | 13/554 (0.8152) | 35/554 (1.293e-06) |
+| Historical saved 40k flow / 99.0% | 281/554 (0) | 265/554 (0) | 306/554 (0) | 249/554 (0) |
+| Historical saved 40k flow / 97.5% | 284/554 (1.196e-293) | 269/554 (8.686e-270) | 313/554 (0) | 252/554 (1.344e-243) |
+| Historical parameter CFM / 99.0% | 12/554 (0.0169) | 9/554 (0.1754) | 8/554 (0.3246) | 14/554 (0.002462) |
+| Historical parameter CFM / 97.5% | 19/554 (0.1842) | 15/554 (0.7574) | 22/554 (0.04079) | 23/554 (0.02275) |
+| Historical MRS-J CFM / 99.0% | 10/554 (0.08705) | 8/554 (0.3246) | 21/554 (4.456e-07) | 9/554 (0.1754) |
+| Historical MRS-J CFM / 97.5% | 19/554 (0.1842) | 13/554 (0.8152) | 36/554 (4.664e-07) | 25/554 (0.006304) |
+| Historical grid keep / 99.0% | 10/554 (0.08705) | 9/554 (0.1754) | 3/554 (0.2348) | 8/554 (0.3246) |
+| Historical grid keep / 97.5% | 18/554 (0.28) | 15/554 (0.7574) | 8/554 (0.08421) | 15/554 (0.7574) |
+| Historical grid discard / 99.0% | 12/525 (0.01123) | 10/525 (0.064) | 6/525 (0.7477) | 11/525 (0.02786) |
+| Historical grid discard / 97.5% | 20/525 (0.07403) | 16/525 (0.4369) | 11/525 (0.5413) | 23/525 (0.01244) |
+| Historical FHS / 99.0% | 5/554 (0.8146) | 6/554 (0.8463) | 2/554 (0.08187) | 7/554 (0.5492) |
+| Historical FHS / 97.5% | 15/554 (0.7574) | 13/554 (0.8152) | 5/554 (0.005659) | 20/554 (0.1162) |
+| Causal memoryless / 99.0% | 7/554 (0.5492) | 10/554 (0.08705) | 4/554 (0.489) | 11/554 (0.03985) |
+| Causal memoryless / 97.5% | 13/554 (0.8152) | 17/554 (0.4075) | 8/554 (0.08421) | 15/554 (0.7574) |
+| Causal history / 99.0% | 252/554 (0) | 187/554 (4.292e-224) | 271/554 (0) | 244/554 (0) |
+| Causal history / 97.5% | 263/554 (1.931e-260) | 197/554 (3.346e-165) | 279/554 (1.288e-285) | 253/554 (4.102e-245) |
+
+| Artifact / VaR level | Straddle FZ0 | Reversal FZ0 | Calendar FZ0 | Tail FZ0 |
+|---|---:|---:|---:|---:|
+| Historical memoryless / 99.0% | 5.6536 | 5.1011 | 5.0417 | 6.2303 |
+| Historical memoryless / 97.5% | 5.3621 | 4.4345 | 4.6253 | 5.7938 |
+| Historical history refit / 99.0% | 6.0204 | 6.8291 | Undefined (1 domain failures) | Undefined (1 domain failures) |
+| Historical history refit / 97.5% | 5.7201 | 5.4932 | Undefined (1 domain failures) | Undefined (1 domain failures) |
+| Historical saved 40k flow / 99.0% | Undefined (362 domain failures) | Undefined (325 domain failures) | Undefined (357 domain failures) | Undefined (378 domain failures) |
+| Historical saved 40k flow / 97.5% | Undefined (368 domain failures) | Undefined (327 domain failures) | Undefined (364 domain failures) | Undefined (380 domain failures) |
+| Historical parameter CFM / 99.0% | 5.9157 | 5.1358 | 4.7028 | 7.1967 |
+| Historical parameter CFM / 97.5% | 5.4840 | 4.4480 | 4.4375 | 6.1954 |
+| Historical MRS-J CFM / 99.0% | 5.4853 | 4.8921 | 5.4934 | 6.4183 |
+| Historical MRS-J CFM / 97.5% | 5.2206 | 4.3686 | 4.9650 | 5.7616 |
+| Historical grid keep / 99.0% | 5.8315 | 4.8395 | 4.5673 | Undefined (1 domain failures) |
+| Historical grid keep / 97.5% | 5.4050 | 4.2773 | 4.2199 | Undefined (1 domain failures) |
+| Historical grid discard / 99.0% | 6.0330 | 5.1767 | 4.5267 | 7.3582 |
+| Historical grid discard / 97.5% | 5.5855 | 4.4777 | 4.2061 | 6.3153 |
+| Historical FHS / 99.0% | 5.7898 | 4.8992 | 4.6333 | 7.0191 |
+| Historical FHS / 97.5% | 5.4418 | 4.4214 | 4.2896 | 6.2484 |
+| Causal memoryless / 99.0% | 5.6594 | 4.7927 | 5.1206 | Undefined (1 domain failures) |
+| Causal memoryless / 97.5% | 5.3553 | 4.2637 | 4.8250 | Undefined (2 domain failures) |
+| Causal history / 99.0% | Undefined (266 domain failures) | Undefined (178 domain failures) | Undefined (316 domain failures) | Undefined (313 domain failures) |
+| Causal history / 97.5% | Undefined (283 domain failures) | Undefined (200 domain failures) | Undefined (331 domain failures) | Undefined (330 domain failures) |
+
+| Causal refit | Selected noise | Validation surface / return CRPS | Numerical static validity | Test origins |
+|---|---:|---:|---:|---:|
+| Memoryless | 1 | 0.5517 / 0.4052 | 99.9989% | 554 |
+| History | 1.5 | 0.7524 / 0.6178 | 100.0000% | 554 |
+
+Current bundles and forecasts live under `results/verified/memoryless_seed0/` and `results/verified/history_seed0/`. Each run contains `checkpoint.pt`, `selection.json`, `forecasts.npz`, `risk_results.json`, and `manifest.json`. The memoryless run also contains the shared `representation.pt`. Manifests record checkpoint/data/source hashes, versions, arguments and the retrospective status. Output directories must be new. Old checkpoints are rejected by the new saved-bundle evaluation CLI because their causal metadata and transform contracts differ.
+
+```powershell
+# Run from the repository root, after activating viraj.
+# Use NEW directory names when reproducing: existing runs are immutable.
+arbfreeivs-risk train --out results/verified/reproduce_memoryless --device cuda
+arbfreeivs-risk train --out results/verified/reproduce_history --device cuda --cond-history --representation results/verified/reproduce_memoryless/representation.pt
+arbfreeivs-risk evaluate --checkpoint results/verified/reproduce_history/checkpoint.pt --out results/verified/reproduce_saved_evaluation --device cuda
+arbfreeivs-eval --forecast results/verified/reproduce_saved_evaluation/forecasts.npz --out results/verified/reproduce_saved_scores.json
 ```
 
-**Where to run what.** The neural networks run on the GPU. The COS pricer works in complex128, and
-consumer GPUs execute FP64 at 1/64 of their FP32 rate: on the development laptop (RTX 3050 6 GB)
-pricing 2,000 surfaces took 94 s on the GPU versus 25 s on the CPU, so the pricer is run on the CPU there.
-On data-centre GPUs with full-rate FP64 (Kaggle P100, A100, H100) run both on the GPU; the calibration
-in `results/` ran on Kaggle Tesla T4s.
+Equivalent source entry point: `python scripts/run_risk_v2.py train ...` or `evaluate ...`. `train` explicitly fits a new risk model; `evaluate` strictly restores the saved model/scalers without training. There is no implicit encoder-only refit. Use `--max-days 8` only for a clearly labelled smoke evaluation; full assessment uses all eligible dates. `protocols/causal_risk_v1.json` records the protocol frozen before the new test outputs were inspected.
 
----
+Verification logs are in `docs/independent_audit/evidence/remediation_*.txt`. The full pytest suite, executable notebook, dashboard app test, installed CLIs, isolated wheel import, saved-model replay and paper build are reported in [remediation notes](docs/REMEDIATION.md). No additional training configuration is selected after inspecting the new test counts.
 
-## Reproducing the project
+<!-- VERIFIED_REMEDIATION_END -->
 
-### 1. Environment
-```bash
-python -m venv venv && venv\Scripts\activate        # Windows (source venv/bin/activate on Linux/macOS)
-pip install -r requirements.txt
+
+
+
+
+
+
+### Actual positions and exposures
+
+Each book opens fixed strikes at a close, ages maturities and reprices under joint return/surface scenarios. P&L is in index-point units; multipliers, costs, margin and liquidity are omitted. Repricing uses a 5% carry proxy. The code does not dynamically solve delta-based strikes.
+
+| Book | Implemented position | Economic risk |
+|---|---|---|
+| Short 1M ATM straddle | Sell one call and put at tenor index 2, x index 5 | Short gamma/vega; large moves and volatility jumps hurt |
+| 1W risk reversal | Buy x=−0.30 put, sell x=+0.18 call | Skew and directional asymmetry; **not solved 25-delta** |
+| 3M/1M calendar | Buy 3M straddle, sell 1M straddle | Relative term dynamics; gamma/vega do not cancel exactly |
+| Tail-put seller | Sell x=−0.30 puts at **all six tenors** | Left-tail, skew and maturity risk; **not 1M-only 10-delta** |
+
+### Historical memoryless comparison, independently recomputed
+
+The following is from `c5a5ee1`'s stored `VE`/`REAL` forecasts. Each cell is **k/n (Kupiec p)** at 99%; the retrospective-calibration qualification still applies.
+
+| Method | Straddle | Reversal | Calendar | Tail puts |
+|---|---:|---:|---:|---:|
+| Exact LFM, memoryless latent | 4/554 (.489) | 9/554 (.175) | 0/554 (~.00085) | 9/554 (.175) |
+| eSSVI ×2 parameter CFM | 12/554 (.017) | 9/554 (.175) | 8/554 (.325) | 14/554 (.00246) |
+| Exact pool, post hoc | 7/554 (.549) | 8/554 (.325) | 1/554 (.017) | 12/554 (.017) |
+| MRS-J parameter CFM | 10/554 (.087) | 8/554 (.325) | 21/554 (<.000001) | 9/554 (.175) |
+| Grid CFM, keep invalid | 10/554 (.087) | 9/554 (.175) | 3/554 (.235) | 8/554 (.325) |
+| Grid CFM, discard invalid | 12/525 (.011) | 10/525 (.064) | 6/525 (.748) | 11/525 (.028) |
+| Filtered historical simulation | 5/554 (.815) | 6/554 (.846) | 2/554 (.082) | 7/554 (.549) |
+
+Risk-scenario grid validity is **85.015%**, different from unconditional grid generation. Discarding also reduces usable dates from 554 to 525. It worsens straddle/tail coverage and improves calendar coverage; selection of dates and scenarios are confounded. Use common dates and controlled resampling before describing this as a clean causal tail-bias estimate.
+
+| Historical FZ0 at 99% | Straddle | Reversal | Calendar | Tail |
+|---|---:|---:|---:|---:|
+| Memoryless Exact | 5.65 | 5.10 | 5.04 | 6.23 |
+| Parameter CFM | 5.92 | 5.14 | 4.70 | 7.20 |
+| Pool | 5.64 | 5.14 | 4.77 | 6.48 |
+| MRS-J | 5.49 | 4.89 | 5.49 | 6.42 |
+| Grid keep | 5.83 | 4.84 | 4.57 | 6.35 |
+| Grid discard | 6.03 | 5.18 | 4.53 | 7.36 |
+| FHS | 5.79 | 4.90 | 4.63 | 7.02 |
+
+At 97.5%, historical memoryless Exact counts are **9,15,1,16**; FHS counts are **15,13,5,20**. Their calendars fail at that confidence level. Historical MCS non-exclusions do not establish equivalence and cannot be transferred to a different history model.
+
+### History results and independent live runs
+
+Worker `task-620` swept noise **0.25,0.50,0.75,1.00** directly on all 554 test outcomes, yielding calendar counts **151,72,18,6**. `task-713` then reported **14,24,6,23** with 500 scenarios/day: only calendar passes. That p=.846318 is a genuine exploratory statistic, not independent untouched-test validation.
+
+The preserved historical `results/risk_v2/risk_results.json` reflects a different collapsed flow evaluation: exact-LFM counts **291,294,305,255**, all p-values numerically zero. The removed passing history rows could not be reconstructed from this JSON. Audit forecasts are kept separately rather than relabelling the existing run.
+
+Fresh audit runs, **1,000 scenarios/day, n=554**. Cells show **k (Kupiec p)**; all three runs have 100% static scenario validity under the discrete battery.
+
+| Run / confidence | Straddle | Reversal | Calendar | Tail |
+|---|---:|---:|---:|---:|
+| Fresh memoryless, 6k refit / 99% | 5 (0.814638) | 9 (0.175419) | 1 (0.017028) | 8 (0.32463) |
+| Fresh memoryless, 6k refit / 97.5% | 12 (0.606541) | 15 (0.757422) | 1 (5.2421e-06) | 16 (0.567857) |
+| Fresh history encoder + 6k refit / 99% | 14 (0.00246158) | 23 (2.42208e-08) | 5 (0.814638) | 23 (2.42208e-08) |
+| Fresh history encoder + 6k refit / 97.5% | 25 (0.00630397) | 34 (3.48277e-06) | 13 (0.815237) | 35 (1.29302e-06) |
+| Saved 40k history flow / 99% | 281 (0) | 265 (0) | 306 (0) | 249 (0) |
+| Saved 40k history flow / 97.5% | 284 (1.19632e-293) | 269 (8.68579e-270) | 313 (0) | 252 (1.34384e-243) |
+
+Fresh **99% FZ0** values from the same runs (the code's clipping convention):
+
+| Run | Straddle | Reversal | Calendar | Tail |
+|---|---:|---:|---:|---:|
+| Fresh memoryless, 6k refit | 5.692 | 5.10024 | 5.02795 | 6.45951 |
+| Fresh history encoder + 6k refit | 6.0204 | 6.82908 | 4.66232 | 9.59857 |
+| Saved 40k history flow | 1.14852e+11 | 5.40758e+10 | 3.91162e+10 | 1.43736e+11 |
+
+FZ0 domain diagnostics: 99% nonpositive-ES forecast counts, ordered straddle/reversal/calendar/tail, are **memoryless: [0, 0, 0, 0]**; **history-refit: [0, 0, 1, 1]**; **saved-history: [362, 325, 357, 378]**. Saved-history's enormous clipped scores are not ordinary valid-domain tail-score comparisons. These runs are diagnostic on an already inspected test period, not a fresh holdout.
+
+Reproduce with `python docs/independent_audit/reproduce_risk.py MODE --n-scen 1000`. Per-day forecasts are saved as `evidence/MODE_forecast.npz`; full logs and score JSONs are retained beside them.
+
+The saved large flow and refitted small flow are different evaluations. Scenario count, seed resets, batching, random-stream consumption and library/GPU versions can move a few exceptions. No audited exact configuration establishes an independent simultaneous four-book pass; this finite audit cannot exclude some other configuration's existence.
+
+To establish a defensible next result: freeze forecasting origin, causal state calibration and score definitions; select noise inside chronological validation folds using proper scores across all books; refit transformations per fold; purge cutoff-crossing targets; lock checkpoint/scalers/sampler; then evaluate a new untouched period. Preserve per-day forecasts and all data/source/checkpoint hashes. A pass found by searching the already inspected 554 days remains exploratory.
+
+## Repository and artifact guide
+
+```text
+FYP/                              # git repository and command working directory
+├── niftyvol/                     # substantive implementation
+│   ├── surface.py, black.py      # surface construction and Black formulas
+│   ├── models.py, calibrate.py   # MRS-J/NJZB, COS, panel fitting
+│   ├── essvi.py, mixture.py      # global constraints and shared price mixtures
+│   ├── generative.py            # VAE, CFM, GRU, scalers, penalties
+│   ├── exact_lfm.py, training.py # exact surface VAE and training/export
+│   ├── causal.py, risk.py        # independent daily fitting, splits, pricing/scores
+│   ├── checkpoints.py           # matching model/transform restoration
+│   ├── risk_pipeline.py         # explicit causal train/evaluate backend
+│   ├── publication.py           # actual-forecast risk tables and figures
+│   └── arbitrage.py, protocol.py, metrics.py, eda.py
+├── arbfreeivs/                   # public alias and packaged CLI entry functions
+├── scripts/                     # data, experiment, export and publication commands
+├── baselines/                   # public-code adaptation wrappers
+├── data/{raw,processed,external}/# raw quotes, derived grids/features, SPY cube
+├── models/                      # exported Phase 1 models and history ×2 models
+├── results/
+│   ├── calibration/             # fitted U, IV grids, summaries and dates
+│   ├── generation/              # Phase 1 comparisons
+│   ├── generation_v2/           # exact unconditional models/ablations
+│   ├── spy/                     # exact models and baseline-specific subfolders
+│   ├── risk/                    # Phase 1 forecasts and realized P&L
+│   ├── risk_v2/                 # preserved historical Phase 3 results
+│   ├── verified/                # new causal bundles, forecasts and hash manifests
+│   ├── archive/                 # earlier collapsed/failed risk runs
+│   └── logs/                    # historical experiment logs
+├── tests/                       # unittest suites and standalone numerical scripts
+├── notebooks/                   # 01–07; 07 executes actual decoder and risk scoring
+├── kaggle/{k_job,k_job2,k_cpu}/  # launchers and kernel metadata
+├── kaggle/notebooks/            # historical source/metadata/log snapshots
+├── kaggle/out_job/              # October 16 outputs and evaluation-crash logs
+├── kaggle/repo_ds/              # generated staging mirror
+├── paper/{survey,research_paper}/# sources, figures, tables and PDF
+├── docs/audit_and_roadmap/       # earlier agent reports, requiring verification
+├── docs/independent_audit/       # audit report, harnesses and evidence
+├── reference/                   # reference/pricer support
+├── figures/                     # report/dashboard figures
+├── protocols/                   # pre-test frozen experimental configuration
+├── environment/                 # verified versions and baseline source revisions
+├── app.py, pyproject.toml, requirements.txt, README.md, REPORT.md
+../baselines_src/                # sibling public repositories required by wrappers
+../ArbFreeIV-VAE/                 # reference source checkout
+../ArbFreeIVS_Survey_Overleaf/     # foundational docs and paper mirror
+../viraj/                        # existing Python environment
 ```
-On the development machine Windows Smart App Control blocked unsigned DLLs of pandas 3.x (hence `pandas<3`), which is worth knowing if an import fails with *"An Application Control policy has blocked this file"*.
 
-### 2. Data (CPU)
-```bash
-python scripts/download_nse.py --start 2019-01-01 --end 2026-09-25   # official NSE archives
-python scripts/build_surfaces.py --symbol NIFTY
+[repository_inventory.tsv](docs/independent_audit/repository_inventory.tsv) lists 510 non-staging/non-cache files and sizes. [checkpoints.json](docs/independent_audit/evidence/checkpoints.json) records primary checkpoint hashes/configs/shapes; [all_checkpoint_inventory.json](docs/independent_audit/evidence/all_checkpoint_inventory.json) recursively inspects **45 checkpoint files**, including baseline and Kaggle-output copies. Load success and weights do not independently certify a training history; configs must be paired with logs.
+
+### Scripts
+
+| Files | Purpose |
+|---|---|
+| `download_nse.py`, `build_surfaces.py`, `data_audit.py` | Fetch NSE inputs; construct grids; audit and compute features |
+| `spy_to_optionsdx_txt.py` | Convert local SPY parquet files; does not acquire the dataset |
+| `run_calibration.py`, `calibrate_essvi.py` | Structural COS and eSSVI/mixture fitting |
+| `run_generative.py`, `run_generative_v2.py` | Phase 1 comparisons and exact parameter-density experiments |
+| `run_exact_lfm.py`, `ablate_latent_fm.py` | Exact VAE/latent-flow training and ablation |
+| `run_risk.py`, `run_risk_v2.py` | Conditional risk forecasts, aggregation and statistical tests |
+| `train_export_models.py`, `verify_models.py` | Phase 1 checkpoint export and verification |
+| `make_results.py`, `make_results_v2.py`, `make_report_figures.py`, `figures_data.py` | Regenerate publication tables/figures; mutate artifacts |
+| `noise_floors.py`, `spy_reference_eval.py` | Resampler and persistence/fitted-reference controls |
+| `build_notebooks.py`, `build_exact_lfm_notebook.py` | Notebook generators; 07 computes actual decoder/risk results |
+| `build_paper_refs.py`, `check_tex.py` | Bibliography support and static LaTeX checks |
+| `stage_code.py`, `stage_kaggle_repo.py` | Kaggle staging |
+| `monitor_job.py`, `poll_ds.py` | Remote polling; credentials/network required |
+| `baselines/run_{bajalica_lfm,diffusion,volgan,asd}.py` | Adapted public neural baselines |
+| `scripts/risk_sigma.json` | Historical config; distinct from per-run selection files |
+
+### Checkpoint and result identities
+
+Phase 1 exports: `theta_{VAE,CFM}_{MRSJ,NJZB}.pt`, `grid_VAE_penalty.pt`, `grid_latentFM.pt`, `grid_CFM.pt`, `cond_theta_CFM_MRSJ.pt`, `cond_grid_CFM.pt`. They use `kind`, `state_dict`, `config`, `standardisers`. Exact files normally use `vae`, `fm`, `latent_std`, `config`, `y_stats`.
+
+| History checkpoint | Verified identity |
+|---|---|
+| `models/ExactLFM_ESSVIx2_z6_hist21_complete_fm512.pt` | Kaggle NIFTY ×2; 21,289,268 bytes |
+| `models/SPY_ExactLFM_ESSVIx2_z6_hist21_fm512.pt` | Kaggle SPY ×2; 21,824,207 bytes |
+| Same NIFTY filename under `results/generation_v2/` | Different local weights; not the exported Kaggle model |
+| `models/manifest.json` | Hash inventory of the 11 existing exported checkpoints; no nonexistent ×3-history entry |
+
+History files include `encoder`, equal `cfm`/`fm` flow aliases, `Sz`, `dSz`, `F_std`, `hist_len`, `ret_scale`, `config`. Each has **52,160 encoder** and **5,060,103 flow** parameters. The NIFTY VAE is tensor-identical to the old ×2 VAE, consistent with same-seed retraining; the history flow is different. Checkpoints lack complete optimizer/scheduler/random-state resume histories. ASD's intentional −infinity causal-mask buffers are the only nonfinite tensors found by recursive inspection; they are not corrupted weights.
+
+Calibration NPZ schema: `U`, `iv_fit`, `iv_mkt`, dates and axes. Generation NPZ: usually `iv`, a saved subset. Risk NPZ: `days`, `VE`, `REAL`, `VALID`, sometimes `methods`; `VE` axes are date ×book ×method ×`[VaR99,ES99,VaR97.5,ES97.5]`. JSON stores statistics by book/level/method. Date counts and coordinate systems must be read from the file, not guessed from names.
+
+Notebooks are `01_data_pipeline.ipynb`, `02_eda.ipynb`, `03_pricer_and_calibration.ipynb`, `04_generative_models.ipynb`, `05_risk_backtest.ipynb`, `06_paper_tables_and_figures.ipynb` and `07_exact_latent_flow_matching.ipynb`. Notebook 07 now loads `config`, restores a matching decoder, actually decodes 100 latent samples, runs the numerical battery, and derives both risk levels from real forecast arrays. Its five code cells were executed in `viraj`; it does not print inserted passing counts.
+
+Tests: `test_e2e_suite.py` (20 unittest cases), `test_causal_encoder_stress.py` (10), `test_empirical_challenger.py` (6), `test_temporal_conditioning.py` (four script-invoked function checks). `test_adversarial_oracle.py` and `test_adversarial_deep_dive.py` are additional diagnostics. `validate_pricer.py`, `adversarial_calendar.py`, `diag_grad.py` cover pricing, counterexamples and gradients. Fixed-count Kupiec tests validate the formula, not actual model hits.
+
+Paper: `main.tex` assembles `sec_intro`, `sec_related`, `sec_data`, `sec_method`, `sec_setup`, `sec_results`, `sec_risk`, `sec_discussion`; `preamble.tex` formats; `refs.tex` cites. Tables are `tab_decoders`, `tab_nifty`, `tab_spy`, `tab_spyref`, `tab_ablation`, `tab_noise`, `tab_risk`. Figures cover inputs, calibration, shapes and risk. The separate Overleaf research folder duplicates the audited main/method/risk/table/PDF files; it is not independent evidence.
+
+## Environment and installation
+
+Audit hardware: Windows, Python 3.13, PyTorch **2.14.0+cu130**, **RTX 3050 6GB Laptop GPU**, CUDA available. Earlier notebooks use Python 3.12 on Kaggle. GPU training/calibration is recommended; CPU supports small checks and archived statistics. Batched full-horizon risk runs fit this 6GB GPU; SPY diffusion requires more memory or chunking.
+
+```powershell
+Set-Location D:\VIRAJ\VJTI\FYP\FYP
+& ..\viraj\Scripts\Activate.ps1
+python -c "import sys,torch; print(sys.executable); print(torch.__version__,torch.cuda.is_available()); print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU')"
+python -m pip install -r requirements.txt
+python -m pip install -e ".[dev]"
+python -m pip install streamlit plotly
+```
+
+Without activation, replace `python` by `..\viraj\Scripts\python.exe`. On a new machine, create `..\viraj` with `py -3.13 -m venv ..\viraj` only if absent, then install a driver-compatible CUDA PyTorch build. Do not replace a working environment. A venv does not install NVIDIA drivers.
+
+Requirements provide compatibility bounds. The verified environment and sibling baseline source revisions are recorded in `environment/verified-2026-10-20.json`; they describe this machine, not a cross-platform CUDA lock. Third-party baselines require their own source checkouts/dependencies; ASD needs `ema-pytorch`. Install `python -m pip install -e ".[dev,dashboard]"` to get the tested CLIs, notebook/test dependencies and dashboard. Both console commands have import-safe `main` functions inside the distributed package; the wheel was checked outside the source checkout.
+
+### Pinned baseline source checkouts
+
+On a fresh workspace, create the sibling source folders with the public repositories and revisions actually observed in this audit. Run these commands from the FYP repository root. Existing modified checkouts should be preserved; use separate clones for reproduction.
+
+```powershell
+git clone https://github.com/DusBaja/ivs_path_generation.git ../baselines_src/ivs_path_generation
+git -C ../baselines_src/ivs_path_generation checkout d4f5f4e4f9b173aa8e554bf184eb795d414e9923
+git clone https://github.com/milenavuletic/VolGAN.git ../baselines_src/VolGAN
+git -C ../baselines_src/VolGAN checkout a93f63362f2540954743ceded4f11ca1f14a9e6b
+git clone https://github.com/Austinjinc/diffusion-paper-code.git ../baselines_src/diffusion-paper-code
+git -C ../baselines_src/diffusion-paper-code checkout f6e5c78df5004b03300d2f50dd92cb54efad0115
+git clone https://github.com/yinbinhan/volatility-surface-simulation.git ../baselines_src/volatility-surface-simulation
+git -C ../baselines_src/volatility-surface-simulation checkout 9ba265ecbf32979d970b9beab7dfde3585163509
+```
+
+The wrappers under `baselines/` describe additional dependencies and changes to each original algorithm. These pinned source revisions plus the stored input cube and wrapper code identify this experiment; they do not imply identical results to the papers' different datasets. `python scripts/refresh_checkpoint_manifest.py` rebuilds the exported-checkpoint hash inventory after intentional model exports.
+
+## Local execution and reproduction
+
+Commands are grounded in current parsers and file layout. The audit ran the risk harness, standalone tests, saved-sample batteries and LaTeX build; it did **not** repeat all preprocessing or long baseline trainings. Several original scripts overwrite outputs. Use separate tags/checkouts and preserve historical results.
+
+### Data preparation
+
+```powershell
+python scripts/download_nse.py --start 2019-01-01 --end 2026-09-25 --workers 6
+python scripts/build_surfaces.py --symbol NIFTY --procs 4
 python scripts/data_audit.py
 ```
-The processed data are already committed, so this step is optional.
 
-### 3. GPU experiments
-All GPU work was run on **Kaggle** (2 × Tesla T4) with the launchers in [`kaggle/`](kaggle/):
+Downloads need working NSE endpoints; existing raw parquet files can be reused. The audit script writes `features_NIFTY.parquet` and `audit_NIFTY.json`.
 
-| Step | Launcher | Script | Time |
-|---|---|---|---|
-| Pricer validation | `kaggle/k_validate` | `tests/validate_pricer.py` | 5 min |
-| Gradient check / adversarial search | `kaggle/k_diag` | `tests/diag_grad.py`, `tests/adversarial_calendar.py` | 5–10 min |
-| Panel calibration | `kaggle/k_calibrate` | `scripts/run_calibration.py` (one family per GPU) | 2.5 h |
-| Unconditional benchmark | `kaggle/k_generative` | `scripts/run_generative.py` | 1 h |
-| Risk backtest | `kaggle/k_risk` | `scripts/run_risk.py` (`--select`, 2 × `--part`, `--merge`) | 1 h |
-| Export trained models | `kaggle/k_export` | `scripts/train_export_models.py` | 20 min |
+Place legitimately obtained `spy_eod_2020.parquet`–`spy_eod_2023.parquet` under `data/external/spy_optionsdx/`. Preserve/create aligned `cube/spy_underlying.csv` with `QUOTE_DATE` and `close`; the converter does not create that price file.
 
-```bash
-python scripts/stage_code.py                                   # package → kaggle/code_ds
-cd kaggle/code_ds && kaggle datasets version -p . -m "update" --dir-mode zip && cd ../..
-kaggle kernels push -p kaggle/k_calibrate                      # then k_generative, k_risk, k_export
+```powershell
+python scripts/spy_to_optionsdx_txt.py --years 2020 2021 2022 2023
+python ../baselines_src/ivs_path_generation/src/constructor_surface_cube.py --input-format spx-txt --data-dir data/external/spy_optionsdx/txt --out data/external/spy_optionsdx/cube/vol_surface_spy_bajalica.npz --nm 32 --nt 16 --t-min 7 --t-max 365
 ```
-**Phase 2 workflow.** One private dataset mirrors the workspace, and the generic launchers run command chains:
-```bash
-python scripts/stage_kaggle_repo.py                       # → kaggle/repo_ds, prints a stage id
-cd kaggle/repo_ds && kaggle datasets version -p . -m "stage <id>" --dir-mode zip && cd ../..
-# wait until `kaggle datasets list --mine` shows the new lastUpdated, then set STAGE = "<id>" and
-# JOBS = [[...chain on GPU 0...], [...chain on GPU 1...]] in kaggle/k_job/run.py
-kaggle kernels push -p kaggle/k_job
-kaggle kernels output viraj24092005/niftyvol-job -p kaggle/out_job    # results_out/ mirrors results/
+
+`spx-txt` names the input format; our underlying is SPY. Exact historical cube reconstruction additionally requires the archived constructor revision and fit settings; numerical versions can affect optimization.
+
+### Calibrate and train
+
+```powershell
+python scripts/calibrate_essvi.py --market nifty --mix 1 --gamma 3e-5 --steps 3000
+python scripts/calibrate_essvi.py --market nifty --mix 2 --gamma 3e-5 --steps 3000 --init_from results/calibration/calib_NIFTY_ESSVI_g3e-05.npz
+python scripts/calibrate_essvi.py --market nifty --mix 3 --gamma 3e-5 --steps 3000 --init_from results/calibration/calib_NIFTY_ESSVI_g3e-05.npz
+python scripts/calibrate_essvi.py --market spy --mix 1 --gamma 3e-5 --steps 3000
+python scripts/calibrate_essvi.py --market spy --mix 2 --gamma 3e-5 --steps 3000 --init_from results/spy/calib_SPY_ESSVI_g3e-05.npz
+python scripts/calibrate_essvi.py --market spy --mix 3 --gamma 3e-5 --steps 3000 --init_from results/spy/calib_SPY_ESSVI_g3e-05.npz
+python scripts/run_exact_lfm.py --market nifty --calib results/calibration/calib_NIFTY_ESSVIx3_g3e-05.npz --mix 3 --latent 6 --complete_only --epochs 1200 --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --tag ExactLFM_ESSVIx3_z6_reproduction
+python scripts/run_exact_lfm.py --market spy --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --latent 6 --anchor 0 --epochs 1200 --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --tag SPY_ExactLFM_ESSVIx3_z6_reproduction
+python scripts/run_generative_v2.py --calib results/calibration/calib_NIFTY_ESSVIx2_g3e-05.npz --mix 2 --density cfm --steps 20000 --tag ESSVIx2_CFM_reproduction
 ```
-The launcher aborts if the mounted dataset is not the staged one. Kaggle reports a new version as ready
-before it can be mounted, and this lost two runs. The kernel versions and logs behind each milestone are
-archived in [`kaggle/notebooks/`](kaggle/notebooks/):
 
-| Milestone | Kernel | What ran |
-|---|---|---|
-| phase2b_baselines | `niftyvol-job_exactlfm-complete_ddpm` | Exact LFM NIFTY (complete days, flow 512×6); Exact LFM SPY (flow 512×6); Jin–Agarwal DDPM |
-| phase2b_baselines | `niftyvol-job2_volgan` | VolGAN launcher (that version mounted a stale dataset and did not run; rerun queued) |
-| phase2b_baselines | `niftyvol-cpu_asd-smoke` | CPU smoke test of the Han et al. ASD wrapper |
-| phase2b_baselines | `niftyvol-job2_asd-base` | Han et al. ASD base (both chains); VolGAN (failed: SciPy API), ASD LoRA (out of memory) |
-| phase2c_essvix3 | `niftyvol-job_essvix3` | eSSVI × 3 calibration + Exact LFM, SPY and NIFTY |
-| phase2c_essvix3 | `niftyvol-job_trainseeds` | Exact LFM × 3, training seeds 1 and 2, SPY and NIFTY |
-| phase2c_essvix3 | `niftyvol-job2_volgan-lora-oom` | VolGAN and ASD LoRA out of memory (fixed: diagnostics leak, KL chunking) |
-| phase3_risk | `niftyvol-job2_risk-run1_volgan_asd-lora` | Phase 3 risk run 1 (latent state, latent-CRPS noise selection); VolGAN; ASD + LoRA |
-| phase3_risk | `niftyvol-job2_risk-run2` | Phase 3 risk run 2 (latent and eSSVI θ states, surface-CRPS selection, noise grid 0–1) |
-| phase3_ablations | `niftyvol-job_ablations` | Exact LFM ablations M ∈ {1, 3}, z ∈ {4, 8}, SPY and NIFTY |
-| phase3_risk | `niftyvol-job2_risk-run3` | Phase 3 risk run 3 (noise grid 0–3, pooled exact generator) |
-| paper_v2 | `niftyvol-cpu_latex` | compile of the rewritten paper (TeX Live on a Kaggle CPU kernel; LaTeX log included) |
-| phase3_risk | `niftyvol-cpu_risk-v2-smoke` | CPU smoke test of the Phase 3 risk script |
+These reproduce retrospective calibration objectives, not repaired causal forecasting. Use explicit `--train_seed`, latent/component choices and unique tags for ablations. The training script has no generic evaluation-only CLI; avoid accidentally retraining under a saved checkpoint name.
 
-Each script also runs on any CUDA machine: `python scripts/run_calibration.py --models MRSJ --device cuda:0 --steps 200` (paths are discovered with a glob, so adapt `find()` if your data are not under `/kaggle/input`).
+History training example:
 
-### 4. Tables, figures, notebooks, report
-```bash
-python scripts/make_results.py            # Phase 1 paper figures (calibration)
-python scripts/make_results_v2.py         # Phase 2-3 paper tables + figures (SPY, NIFTY, ablation, risk)
-python scripts/make_report_figures.py     # REPORT.md figures + results/report_stats.json
-python scripts/build_notebooks.py --execute
-python scripts/check_tex.py               # LaTeX consistency (refs, figures, citations)
+```powershell
+python scripts/run_exact_lfm.py --market nifty --calib results/calibration/calib_NIFTY_ESSVIx2_g3e-05.npz --mix 2 --latent 6 --complete_only --epochs 1200 --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4 --cond_history --hist_len 21 --hist_hidden 64 --hist_layers 2 --tag ExactLFM_ESSVIx2_z6_hist21_reproduction
 ```
-Compile `paper/research_paper/main.tex` with pdfLaTeX (e.g. upload the folder to Overleaf).
 
----
+SPY substitutes its calibration and `--market spy --anchor 0`. `--load_vae PATH` skips compatible VAE optimization. This route does not use the risk-refit's condition-noise training. The old Kaggle snapshot crashed after checkpoint saving; current local casts differ, and evaluation must finish before claiming new metrics.
 
-## Conventions
+Original structural scripts require Kaggle input paths. The audit includes a local finder adapter that preserves their numerical/training code; its two `--help` routes were executed:
 
-* τ in calendar days / 365; NIFTY options are European, cash-settled, expire at 15:30 IST.
-* Only contracts that traded on the day are used (bhavcopy closes of untraded contracts are stale).
-* Forward per expiry: weighted median of K + (C − P)/D over near-ATM pairs. Discount factor from a money-market proxy — regressing C − P on K is biased on NSE closes (non-synchronous trades imply r ≈ 9% ± 3%).
-* Grid: tenors 7, 14, 30, 60, 91, 182 days; x = log(K/F)/√τ ∈ {−0.40, −0.30, −0.22, −0.15, −0.08, 0, 0.06, 0.12, 0.18}.
-* Train 2019-01-01 → 2024-06-30; test 2024-07-01 → 2026-09-25 (chronological). Hyperparameters that needed tuning (condition noise) were chosen on the last 20% of the training period.
-
-## Data licence
-
-The raw data are published by the National Stock Exchange of India. Check NSE's terms of use before redistributing `data/raw` or `data/processed` publicly; everything else in this repository is original work, except `reference/ctmc.py`, which is reproduced unmodified from the original ArbFreeIV-VAE repository under its licence (`reference/LICENSE_ArbFreeIV-VAE`).
-
-## Citation of the base work
-
+```powershell
+New-Item -ItemType Directory -Force results/calibration,results/generation | Out-Null
+python docs/independent_audit/run_legacy_local.py run_calibration --models MRSJ,NJZB --gammas 1e-3 --steps 1200 --out results/calibration
+python docs/independent_audit/run_legacy_local.py run_generative --gamma 0.001 --cfm_steps 20000 --vae_steps 8000 --n_gen 5000 --seeds 5 --out results/generation
 ```
-B. X. Ning, S. Jaimungal, X. Zhang, M. Bergeron. Arbitrage-free implied volatility surface generation
-with variational autoencoders. SIAM Journal on Financial Mathematics 14(4):1004–1027, 2023.
+
+Use `--quick` for small diagnostics. Full historical structural training was not repeated in this audit.
+
+### Neural baselines
+
+```powershell
+python baselines/run_bajalica_lfm.py --epochs 1200 --n_gen 5000 --seeds 5
+python baselines/run_diffusion.py --epochs 400 --seeds 5 --per_day 5
+python baselines/run_volgan.py --epochs 10000 --hidden 32 --n_grad 25 --seeds 5 --per_day 5 --candidates 50
+python baselines/run_asd.py --epochs 6000 --ft_steps 0 --tag asd
+python baselines/run_asd.py --base_ckpt results/spy/asd/asd_base.pt --ft_steps 17 --ft_batch 16 --tag asd_lora
 ```
+
+These are adapted SPY experiments. DDPM pads to 33×18 and replaces VIX return with ATM-vol return. VolGAN changes grid-related width and uses a device-safe pricing function. ASD changes grid/window counts and de-standardises reward inputs. Its 17 LoRA updates of batch 16 are below the reference 200 of batch 32; check `ft_steps_done` because a wall-time cap may stop earlier. These are transparent research adaptations, not identical original-paper replications.
+
+### Risk reproduction without overwriting historical results
+
+```powershell
+python docs/independent_audit/collect_evidence.py
+python docs/independent_audit/reproduce_risk.py archived
+python docs/independent_audit/reproduce_risk.py memoryless --n-scen 1000
+python docs/independent_audit/reproduce_risk.py history-refit --n-scen 1000
+python docs/independent_audit/reproduce_risk.py saved-history --n-scen 1000
+```
+
+The collector contains this machine's specific PDF/log paths; use its supplied evidence or adapt those paths elsewhere. `archived` needs its commit-era NPZ snapshots. The harness reuses pricing/scenario functions with isolated dispatch/output under `docs/independent_audit/evidence/`, retains forecasts, and does not select hyperparameters on the test set. `saved-history` restores checkpoint scalers and its saved large flow; `history-refit` uses the matching Kaggle VAE/encoder and a newly trained small flow at fixed noise 1.0.
+
+The original implicit risk dispatcher is preserved as `docs/independent_audit/evidence/legacy_run_risk_v2.py` solely for historical audit reproduction. Use the explicit new `train`/`evaluate` commands above for current work. Historical artifacts under `results/risk_v2/` are not relabelled as new causal results.
+
+### Dashboard, notebooks and tests
+
+```powershell
+python -m streamlit run app.py
+python -m jupyter lab notebooks
+python tests/test_e2e_suite.py
+python tests/test_causal_encoder_stress.py
+python tests/test_empirical_challenger.py
+python tests/test_temporal_conditioning.py
+python tests/test_adversarial_oracle.py
+python tests/test_adversarial_deep_dive.py
+python docs/independent_audit/verify_artifacts.py
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+Install JupyterLab separately if needed. Notebook 07 and the dashboard now compute their values from actual artifacts. The surface explorer mixes prices with shared weights, without unsupported volatility shifts or IV-space mixtures.
+
+`python -m pytest tests -q` passes **46 tests**, including six new causal/artifact/checkpoint checks; unified unittest discovery passes 42 (plain function checks are included by pytest). The empirical challenger test now restores the dtype instead of changing it during import. Formula examples are labelled as formula checks, not model evidence. The notebook executed five code cells and Streamlit AppTest rendered five tabs with zero exceptions. The isolated built wheel loads both CLI functions outside the checkout. See remediation logs for exact output. The heavier audit pricer run gave Monte Carlo max |z| 1.7034, original-pricer difference 5.50e−11 and martingale error 1.67e−14; it was not needlessly repeated for these reporting/interface changes.
+
+### Paper compilation
+
+```powershell
+python scripts/check_tex.py
+Set-Location paper/research_paper
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+Set-Location ../..
+```
+
+Local executable: `D:\VIRAJ\VJTI\FYP\viraj\TinyTeX\bin\windows\pdflatex.exe`. Use an absolute output directory if building through Python subprocess. The corrected manuscript and generated tables replace the old PDF; compilation and visual checks are recorded in the remediation log. Author, supervisor and email fields remain clearly marked placeholders as requested; the fictitious journal footer is removed. Complete those fields and choose the target venue before journal submission.
+
+## Kaggle GPU workflow
+
+The stored setup runs **two independent processes**, one per T4 using `CUDA_VISIBLE_DEVICES=i%2`; it does not train one model with distributed data parallelism. Metadata enables GPUs but cannot guarantee future hardware availability.
+
+1. Prepare processed NIFTY inputs, SPY cube/underlying CSV, calibration files and sibling sources. Configure your own Kaggle credentials; keep secrets out of source/data bundles.
+2. Run `python scripts/stage_kaggle_repo.py`. It creates `kaggle/repo_ds/FYP/` and sibling baseline sources, `stage_id.txt`, local `kaggle/.stage_id`, and dataset metadata. It includes the causal package, protocols and processed inputs. The current `k_job2` causal risk chain trains memoryless then history models sequentially on one GPU to share a representation; `k_job` retains the independent two-GPU descriptive generation jobs. Historical archived launchers use older CLIs and require their original source snapshot.
+3. Version the private dataset with configured credentials:
+
+   ```powershell
+   Set-Location kaggle/repo_ds
+   kaggle datasets version -p . -m "Reproduction source and inputs" --dir-mode zip
+   Set-Location ../..
+   ```
+
+4. Wait for the new version to be available. Set `STAGE` in the launcher to the newly generated ID; preserve the previous launcher/metadata/logs before editing `JOBS`. The mounted-stage assertion prevents stale-dataset races.
+5. Choose two T4s when offered in Kaggle; mount the dataset and use `kaggle/k_job/`. The launcher copies input into `/kaggle/working/FYP`, launches command chains in parallel and exports changed results into `/kaggle/working/results_out/`. Internet is disabled in stored metadata, so dependencies must already be available or staged.
+6. With credentials configured, `kaggle kernels push -p kaggle/k_job` submits the script. This audit did not submit jobs or consume remote quota.
+7. Inspect both exit codes and full logs. Download outputs using `kaggle kernels output YOUR_ACCOUNT/YOUR_KERNEL -p kaggle/out_reproduction`; `kernels pull` gets code, not model outputs.
+8. Verify checkpoint/source/data hashes, architecture, scalers and actual generation/risk outputs. Archive launcher, metadata, stage and logs together under `kaggle/notebooks/<run>/`. Copy verified NIFTY weights from `results_out/generation_v2/` and SPY from `results_out/spy/` to uniquely named `models/` files. Update the registry only for existing files.
+
+**October 16 provenance:** stage `20261016-165749` ran SPY ×2 then ×3 in one chain and NIFTY ×2 then ×3 in the other. Both ×2 jobs reached 1,200 epochs and 40k steps and saved their weights, then failed with `RuntimeError: mat1 and mat2 must have the same dtype, but got Double and Float`. Because chains use `&&`, the history ×3 commands never executed. Existing unconditional ×3 results are older. A saved checkpoint proves neither successful sample evaluation nor calibrated downstream risk.
+
+## Defensible claims and research priorities
+
+The contribution is an expressive exact **static decoder integrated with latent density learning**, with a transparent NIFTY/SPY study. Supporting contributions include numerical pricing/calibration engineering, a scoped normalization counterexample, adaptation records, empirical noise/persistence controls and analysis of scenario-filtering/risk effects.
+
+| Vulnerable claim | Defensible replacement |
+|---|---|
+| First exact IVS generator / first exact generator with VaR | A latent-flow generator with globally constrained eSSVI price mixtures, evaluated on NIFTY and SPY |
+| New general convex-mixture theorem | Application of convexity of the static admissible-price set |
+| All baselines have 0% validity | Adapted SPY samples fail this strict whole-surface battery; NIFTY grid models achieve 94.6–97.4% |
+| Exact at every strike and maturity | Mathematical validity across strikes at listed maturities; numerical interpolation/extrapolation require additional control |
+| History passes all four books | Exploratory history refit improves calendar coverage while under-covering other books |
+| Zero future gradient proves zero leakage | Encoder inputs are causal; preprocessing and model selection need separate checks |
+| Discarding invalidity is universally harmful | Selected books worsened in this experiment; dates/scenarios and book exposures matter |
+| No significant difference means no accuracy cost | The tests did not detect a difference at the stated level |
+| Closest arbitrage-free reference | A locally optimized projection into the chosen mixture family |
+| First comprehensive NIFTY benchmark | A reproducible NIFTY study alongside SPY; broad priority not established |
+
+The reporting, provenance, causal-pipeline and interface repairs are implemented. Remaining research priorities are a genuinely untouched assessment, matched conditional baselines, more training seeds and a proved/tested maturity interpolation policy. The dispersion trade-off is a hypothesis supported by the exploratory results, not a settled mechanism. This is a defensible FYP research prototype; journal acceptance and production readiness are not established by a green software suite.

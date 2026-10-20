@@ -1,0 +1,1658 @@
+
+PAGE 1
+Exactly Arbitrage-Free Implied Volatility Surface Generation:
+Mixture-of-Martingale Decoders and Latent Flow Matching, Benchmarked on
+SPY and NIFTY
+Author One1, Author Two2, Author Three3, Author Four4
+1,2,3,4Dept. of Computer Engineering, Veermata Jijabai Technological Institute, Mumbai, India
+Corresponding Author: Supervisor Name (email@ce.vjti.ac.in)
+Abstract
+Generative models of implied volatility surfaces feed stress tests, scenario risk and deep hedging, but a surface that admits static arbitrage
+cannot be priced. Published generators control arbitrage with soft penalties. Re-running the official code of four of them – latent flow
+matching, VolGAN, a conditional DDPM and adapted sequential diffusion – on one SPY surface cube and scoring them with one discrete
+price-space battery, we find that none produces a single arbitrage-free surface. We propose Exact Latent Flow Matching: a variational
+autoencoder trained in surface space whose decoder outputs the parameters of a convex mixture of global eSSVI surfaces, a family that is
+free of butterfly, call-spread and calendar arbitrage for every parameter vector, with flow matching on its six-dimensional latent. Every
+generated surface is arbitrage-free by construction. On SPY 2020–2023 the unconditional generator reaches a sliced Wasserstein distance of
+0.159 ± 0.024 volatility points over three trainings, against 0.924 for the official latent flow matching and 0.167 for a DDPM conditioned
+on the previous real day, and reduces the DDPM’s term-structure, skew and curvature errors roughly by half. We show that the published
+protocol favours conditional generators that stay close to yesterday’s surface – copying it scores at least as well – and that only 16.6% of the
+real cube is itself arbitrage-free; scored against the closest arbitrage-free fit of the same history, our generator is best (0.252 against 0.305).
+On a new dataset of 1,900 NIFTY surfaces (2019–2026) it is within noise of the best grid generator while every sample stays valid, and an
+ablation shows that the number of mixture components, not the latent size, controls fidelity. A one-day VaR and ES backtest of four NIFTY
+option books over 554 days finds that exactness costs nothing in risk accuracy – joint FZ0 losses are statistically indistinguishable from grid
+and historical-simulation baselines – while calendar-spread risk remains beyond a single latent or parameter state.
+Keywords: Implied volatility surface, Static arbitrage, Flow matching, eSSVI, Mixture of martingales, Generative models, SPY options,
+NIFTY options, Value at Risk
+I. Introduction
+A generative model of implied volatility surfaces is useful
+only if its samples can be priced. A surface that admits static
+arbitrage implies a negative risk-neutral density or a decreas-
+ing price of time, so a pricing or risk engine that receives
+it either rejects it or silently produces nonsense. The cur-
+rent generation of surface generators – latent flow matching
+[1], VolGAN [3], conditional diffusion [4] and sequential
+diffusion with arbitrage fine-tuning [5] – control arbitrage
+with soft penalties, re-weighting or post-training adapters,
+and report compliance rates measured with different tests on
+different data. The structural alternative of Ning et al. [6]
+generates the parameters of a stochastic model and prices
+the surface from them, which makes validity a property of
+the model; its weaknesses are a family too rigid to fit market
+surfaces closely and a plain VAE as density model.
+This paper closes that gap and measures it on a common
+protocol. Its central observation is that exactness does not
+require a stochastic-volatility model: it requires a decoder
+whose every output is an arbitrage-free surface. Global
+eSSVI [7, 8] is such a family, and convex combinations of
+call-price surfaces preserve all static conditions, so mixtures
+of eSSVI surfaces form an exact and much more expressive
+decoder. Putting that decoder at the end of a VAE trained in
+surface space, and generating in its latent space with flow
+matching [9, 10], gives a generator that is exact by construc-
+tion and competitive in fidelity. We make five contributions.
+1. A mixture-of-martingales decoder. We show that con-
+vex mixtures of globally parameterised eSSVI surfaces
+are free of butterfly, call-spread and calendar arbitrage
+for every parameter vector, and use them as a generative
+decoder for the first time. On SPY, three components cut
+the panel calibration error from 1.22 (one eSSVI) to 0.38
+volatility points.
+2. Exact Latent Flow Matching. A VAE whose decoder
+is an MLP into the mixture parameters, trained by re-
+construction in surface space, with flow matching on the
+latent. Every sample is valid with no penalty, rejection
+or repair.
+3. A same-protocol benchmark with official code. We
+run the authors’ code of four recent generators [1, 3, 4, 5]
+on one SPY cube built with the official constructor of
+[1], and score every method with the same metric code,
+a discrete price-space battery, a perfect-resampler noise
+floor for every metric, a persistence reference and an
+arbitrage-free reference. None of the baselines produces
+an arbitrage-free surface; the real cube itself is arbitrage-
+free on only 16.6% of days; and the implied-volatility
+monotonicity test used to report compliance in [1] is a
+shape test that rejects every real surface.
+4. NIFTY. We build and audit a daily NIFTY surface
+dataset from official NSE bhavcopies (1,909 days, 2019–
+2026), show that the per-maturity normalisation of the
+regime-switching family of [6] admits calendar arbitrage,
+and give a martingale replacement (MRS-J) as an exact
+structural baseline.
+5. Downstream risk with formal tests. We backtest one-
+day VaR and ES of four NIFTY option books with Ku-
+piec and Christoffersen tests, the joint FZ0 loss [11, 12],
+Diebold–Mariano tests [13] and the model confidence
+set [14], and report a negative result as such: exactness
+does not by itself improve risk forecasts.
+International Journal of Computer Sciences and Engineering
+Vol.XX, Issue.XX
+ISSN: XXXX-XXXX
+1
+
+
+PAGE 2
+II. Related work
+Static no-arbitrage. Butterfly, call-spread and calendar con-
+ditions follow from the Breeden–Litzenberger identification
+of the risk-neutral density [19]; Roper [15] states them in
+implied-volatility form, and Carr and Madan [16] and Davis
+and Hobson [20] give the discrete versions that are the cor-
+rect object on a finite grid. A family of marginals that is
+increasing in convex order is the marginal flow of a mar-
+tingale [17], so an arbitrage-free surface is equivalently a
+martingale’s marginals. SVI and SSVI [2, 21] give arbitrage-
+free slices and surfaces; eSSVI lets the correlation depend
+on maturity [7], Corbetta et al. [22] calibrate it robustly, and
+Mingone [8] gives a global parameterisation in which ev-
+ery parameter vector satisfies the no-arbitrage conditions.
+These are single-surface fitting tools; none has been used as
+a generative decoder.
+Grid generators. Bergeron et al. [23] showed that sur-
+faces live on a low-dimensional manifold learnable by a
+VAE. VolGAN [3] generates the next-day surface jointly
+with the underlying return and re-weights samples by an ar-
+bitrage penalty; Jin and Agarwal [4] weight a penalty across
+diffusion time by the signal-to-noise ratio; Han et al. [5]
+generate sequences with a transformer diffusion model and
+fine-tune LoRA adapters with an arbitrage reward; Wang
+et al. [24] add controllable shape latents; Bajalica et al. [1]
+combine a penalised VAE with latent flow matching and
+report the best published fidelity with 90.8% compliance.
+All of them are trained on surfaces that themselves contain
+arbitrage and control it softly.
+Structural generators. Ning et al. [6] calibrate regime-
+switching and Lévy models daily and learn a VAE over the
+parameter history; Cohen et al. [25, 26] confine a neural
+SDE to an arbitrage-free polytope of option prices and use it
+for VaR; FuNVol [27] combines functional PCA with neural
+SDEs. Amortised calibration [28, 29] addresses the cost of
+the calibration step. Our generator keeps the exactness of
+this line but replaces the stochastic model by an expressive
+exact decoder, and learns the latent space by reconstruction
+rather than by calibrating a parameter history first.
+III. Data
+A. SPY (benchmark market)
+We use the freely distributed OptionsDX end-of-day chains
+of SPY options for January 2020 to December 2023 (1,008
+trading days, bid and ask for every listed strike and expiry).
+The files are converted to the OptionsDX text layout and
+passed unchanged through the official surface constructor
+of [1], which fits an SVI slice per expiry, interpolates total
+variance across maturities and evaluates the surface on their
+benchmark grid: 32 moneyness nodes K/S ∈[0.8, 1.2] and
+16 tenors log-spaced between 7 and 365 days. Every SPY
+result in this paper uses this one cube.
+The benchmark cube is itself not arbitrage-free. Under
+the discrete battery of Section A., only 16.6% of the 1,008
+surfaces pass all conditions (butterfly 46.2%, call spread
+28.4%, calendar 100%). The violations are genuine and
+concentrated at short tenors: 30–50% of the 7–15-day slices
+violate convexity or the call-spread bounds, a consequence
+Figure 1: Share of complete gridded NIFTY surfaces violating the
+discrete butterfly, calendar and combined static tests, by year. The
+raw quote slices are far worse: 85% violate at least one test.
+of the soft-penalty SVI fit and of nearest-neighbour filling of
+sparse short expiries. Under the test suite published with the
+constructor, whose calendar test requires implied volatility
+itself to be non-decreasing in maturity, 0% of real surfaces
+pass, because on a fixed K/S grid short-dated wing volatil-
+ities always exceed long-dated ones. Two consequences
+shape the evaluation in Section V.: an exact generator can-
+not reproduce the real cube and should not, and published
+compliance rates are not comparable across test suites.
+B. NIFTY (new market)
+We download every daily F&O bhavcopy published by the
+National Stock Exchange of India between 1 January 2019
+and 25 September 2026, together with the daily closes of
+the NIFTY 50 index and India VIX. NIFTY options are
+European and cash-settled. For each day and expiry we keep
+contracts that traded at least once, discard expiries with fewer
+than three calendar days to maturity, estimate the forward
+by the volume-weighted median of K + (C −P)/DT over
+near-the-money strikes (implied rates from regressing C −P
+on K are unreliable on asynchronous closing prices), invert
+out-of-the-money prices to Black-76 volatility by bisection,
+and fit one raw-SVI slice per expiry [2] weighted by log(1 +
+contracts) (median fit error 0.44 volatility points). Surfaces
+are evaluated on six tenors (7, 14, 30, 60, 91, 182 days)
+and nine nodes of x = log(K/F)/√τ from −0.40 to 0.18;
+scaling moneyness by √τ keeps the weekly slice inside its
+quoted range. The sample is split chronologically: training
+until 30 June 2024, testing afterwards. Fig. 2 shows the level
+of the surface against India VIX and its shape on a calm and
+a crisis day.
+Table 1 audits the input. The raw quotes are heavily con-
+taminated because closing prices are not synchronous across
+strikes (85% of expiry slices violate a discrete condition);
+smoothing removes most of it, but 6.6% of complete gridded
+surfaces still fail at least one condition, rising to 14% in 2025
+(Fig. 1). These are the training data of every grid generator.
+IV. Method
+A. Static arbitrage
+Write c(κ, T) = C(K, T)/(DT FT ) for forward-normalised
+call prices at forward moneyness κ = K/FT and w(k, T) =
+σ2(k, T) T for total implied variance at k = log κ. A surface
+is free of static arbitrage when (i) (1 −κ)+ ≤c ≤1, (ii)
+−1 ≤∂κc ≤0 (call spread), (iii) c is convex in κ (butterfly),
+International Journal of Computer Sciences and Engineering
+Vol.XX, Issue.XX
+ISSN: XXXX-XXXX
+2
+
+
+PAGE 3
+Figure 2: The NIFTY surface data. (a) One-month at-the-money implied volatility tracks India VIX (correlation 0.986); the dashed line
+marks the train/test split. (b) Smiles by tenor on a calm day: strong put skew and a shallow call wing. (c) The COVID crash: level above
+50% at every tenor and a steeply inverted term structure.
+Table 1: NIFTY dataset summary and input static-arbitrage audit
+(2019–2026).
+Quantity
+Value
+Trading days / complete-grid days
+1,909 / 1,752
+Traded OTM quotes / expiry slices
+689,329 / 14,823
+Median quotes per slice / SVI fit error (vol pts)
+41 / 0.44
+Corr. (1M ATM IV, India VIX)
+0.986
+Raw slices violating any discrete test
+85.1%
+Gridded surfaces violating any test
+6.6%
+butterfly / calendar / call spread
+4.0% / 4.9% / 3.8%
+Gridded surfaces failing the IV-calendar test of [1]
+99.7%
+and (iv) c(κ, T) is non-decreasing in T at fixed κ (calendar),
+equivalently w(k, T) non-decreasing in T at fixed k [15, 16].
+By Kellerer’s theorem [17] these are exactly the conditions
+under which the slices are the marginals of a martingale. All
+four conditions are linear inequalities in c.
+B. Global eSSVI
+An eSSVI slice [7] has total variance
+w(k) = 1
+2
+(︂
+θ + ρψk +
+√︁
+(ψk + θρ)2 + θ2(1 −ρ2)
+)︂
+(1)
+with ATM total variance θ, correlation ρ and ψ = θφ. Min-
+gone [8] gives a parameterisation of N slices by free param-
+eters ρi ∈(−1, 1), θ1 > 0, ai > 0 and ci ∈(0, 1): with
+pi = max{(1+ρi−1)/(1+ρi), (1−ρi−1)/(1−ρi)}, θi =
+θi−1pi + ai, the Gatheral–Jacquier bound fi = min{4/(1 +
+|ρi|),
+√︁
+4θi/(1 + |ρi|)} [2], and ψi = Ai + ci(Ci −Ai)
+between the lower and upper bounds Ai = ψi−1pi and
+Ci = min{ψi−1θi/θi−1, fi, fi+1/pi+1, . . . }.
+Proposition 1 ([8]). For every admissible free parameter
+vector the surface (1) is free of butterfly arbitrage at every k
+and of calendar arbitrage between the N maturities.
+We map an unconstrained u ∈R3N onto the free param-
+eters by tanh, exp and a logistic function, so that every u
+decodes to an arbitrage-free surface. On 60,000 random
+u every surface passes the discrete battery of Section A.;
+the finite-difference Durrleman test used by most generative
+papers flags 30% of these provably valid surfaces, which is
+why we test in price space.
+C. Mixtures of martingales
+One eSSVI surface has three parameters per maturity and
+cannot represent a smile whose wings and curvature move
+independently of its level (Table 3: 1.22 volatility points
+on SPY). We increase expressiveness without giving up
+exactness.
+Proposition 2. Let c1, . . . , cM be arbitrage-free call-price
+surfaces on the same forward-moneyness grid and maturities,
+and ω a probability vector that does not depend on κ or T.
+Then c = ∑︁
+m ωmcm is arbitrage-free.
+Proof. Conditions (i)–(iv) are linear inequalities in c that
+each cm satisfies, and they are preserved by convex combi-
+nations. Equivalently, c is the price under the mixture of the
+M martingale laws: draw the component once, then follow
+its martingale. □
+The weights must be shared across maturities: weights
+that varied with T could break (iv). The mixture decoder
+therefore maps u ∈RM·3N+M−1 to M eSSVI component
+vectors and a softmax weight vector, prices every component
+by Black’s formula, mixes the prices and inverts to implied
+volatility. Components are ordered by their first-maturity
+variance (the next component adds a positive increment),
+which removes label switching without affecting validity.
+On 5,000 random three-component mixtures every surface
+passes the discrete battery.
+D. Exact Latent Flow Matching
+Let Dϑ : Rz →RM·3N+M−1 be an MLP and Σ(u) the
+mixture decoder. The surface model is σ = Σ(¯u + s ⊙
+Dϑ(z)), where ¯u and s are the mean and standard deviation
+of a panel calibration of the mixture (Section F.) and the
+last layer of Dϑ is initialised to zero, so training starts at the
+average calibrated surface. An MLP encoder Eϕ (widths
+256, 128, 64) maps the standardised grid to a Gaussian
+posterior over z. The VAE is trained in surface space,
+L = Eqϕ(z|y)
+∑︂
+(i,j)∈Ω
+(︂Σij(z) −σmkt
+ij
+sij
+)︂2
++ β KL
+(︁
+qϕ(z | y) ∥N(0, I)
+)︁
+,
+(2)
+where Ωis the set of observed nodes and sij the node stan-
+dard deviation, with β = 0.01 after a 200-epoch warm-up,
+z = 6, 1,200 epochs of Adam with cosine decay and batch
+64. On NIFTY a small term (weight 0.01) keeps the decoded
+parameters close to that day’s calibrated mixture; on SPY
+it is off. The reconstruction error is computed through the
+exact decoder, so the VAE learns only surfaces the family
+International Journal of Computer Sciences and Engineering
+Vol.XX, Issue.XX
+ISSN: XXXX-XXXX
+3
+
+
+PAGE 4
+can represent.
+The posterior means of the training surfaces are standard-
+ised and a flow-matching model is trained on them with
+the straight path xt = (1 −t)x0 + tx1, x0 ∼N(0, I),
+L = E∥vξ(xt, t) −(x1 −x0)∥2 [9, 10], using a residual
+MLP of width 512 and depth 6, 40,000 steps with learning
+rate 3 × 10−4 and an exponential moving average of the
+weights. Samples are drawn with 128 Heun steps and de-
+coded through Σ. Validity holds for any z, so it does not
+depend on how well the flow or the VAE is trained.
+E. Causal Temporal Conditioning
+Single-step memoryless conditioning vξ(xt, t, ct) lacks
+awareness of multi-day term-structure curvature mo-
+mentum, which can induce inter-day reconstruction jit-
+ter.
+To preserve inter-temporal term dynamics with-
+out lookahead leakage, we augment the velocity field
+with an autoregressive rolling sequence context Ht,H =
+{(∆St−ℓ, RVt−ℓ, VIXt−ℓ, ut−ℓ)}H
+ℓ=1 over the preceding
+H = 21 trading days (one full trading month). A 2-layer
+causal Gated Recurrent Unit (CausalGRU) maps this se-
+quence into a temporal context vector:
+ht = CausalGRU(Ht,21) ∈Rdh.
+(3)
+The augmented conditioning vector ˜ct = [ct, ht] enters the
+flow-matching vector field vξ(xt, t, ˜ct). Because ht depends
+strictly on past observations ℓ≥1, ∂ht/∂xt+1 = 0, guar-
+anteeing zero future leakage while enforcing smooth term-
+structure continuity across trading sessions.
+F. Panel calibration
+For a history of market surfaces σmkt
+t
+and any decoder Σ we
+solve one problem for the whole history,
+min
+u1,...,uT
+∑︂
+t
+(︁
+Σ(ut) −σmkt
+t
+)︁2 + γ
+∑︂
+t
+∥ut −ut−1∥2
+gapt
+, (4)
+where the bar is a mean over the valid nodes of day t. All
+days are optimised simultaneously on a GPU with Adam
+(3,000 steps for eSSVI mixtures, γ = 3 × 10−5). A mix-
+ture is initialised from the single-eSSVI solution plus small
+perturbations of the extra components.
+G. An exact structural baseline: MRS-J
+For comparison with the structural approach of [6] we
+also generate the parameters of a stochastic model. Let
+Xt = log(St/Ft) and αt ∈{1, 2, 3} a Markov chain
+with generator Q, constant on maturity segments (Ts−1, Ts];
+given the regime path, X has independent increments with
+exponent ψs,j. The characteristic function at every tenor is
+ϕTi(u) = π⊤∏︁
+s≤i exp
+(︁
+∆s(Qs + diag ψs(u))
+)︁
+1. NJZB
+[6] uses regime diffusions with drifts and normalises each
+maturity separately, ST = FT eXT /E[eXT ] (54 parameters).
+MRS-J uses a Markov-modulated Merton jump diffusion,
+ψs,j(u) = −1
+2σ2
+s,j(u2+iu)+λjκs(eiumJ−1
+2 s2
+Ju2−1−iu¯κ),
+with ¯κ = emJ+s2
+J/2 −1 (34 parameters).
+Proposition 3. Under MRS-J, eXt is a martingale, so every
+parameter vector gives a surface free of all static arbitrage.
+Each exponent satisfies ψs,j(−i) = 0; conditional on the
+regime path X is additive with unit exponential moment,
+and the tower property removes the conditioning; Jensen’s
+inequality then gives (iv).
+Proposition 4. Under the per-maturity normalisation of
+NJZB each slice is free of butterfly and call-spread arbitrage,
+but calendar arbitrage is not excluded. With two equally
+likely states, no switching, σ →0 and drifts (+a, −a)
+on (0, T1] and (−a, +a) on (T1, 2T1], S2T1 = F almost
+surely while ST1 has a two-point law, so C(F, T1) > 0 =
+C(F, 2T1).
+An adversarial search inside the drift-ordered NJZB fam-
+ily of the original code finds calendar arbitrage from 66%
+of 64 random starts, confirmed with the authors’ quadrature
+pricer, and two calibrated NIFTY days realise it. MRS-J is
+priced by a batched, differentiable COS engine [18] (vali-
+dated in Table 2), calibrated with (4), and its parameters are
+generated by flow matching as in [6] with the VAE replaced
+by the flow above.
+V. Experimental protocol
+A. Static-arbitrage battery
+Every surface, market or generated, is tested with one dis-
+crete battery in price space. With forward-normalised prices
+cij at the grid nodes: bounds (1 −κ)+ ≤c ≤1; call spread
+−1 ≤∆c/∆κ ≤0 between adjacent strikes; butterfly, i.e.
+non-decreasing slopes including the slope to the zero-strike
+call c = 1; and calendar, i.e. total variance of tenor i + 1, lin-
+early interpolated in k at the nodes of tenor i, not below that
+of tenor i. A tolerance of 10−7 absorbs floating-point error.
+We also report the test suite published with [1], whose calen-
+dar condition requires implied volatility to be non-decreasing
+in maturity: it is a shape condition, not an arbitrage condi-
+tion, and it rejects every real SPY surface and 99.7% of real
+NIFTY surfaces.
+B. Fidelity metrics and noise floors
+Following [1], each method generates 5,000 surfaces per
+sampling seed (five seeds), scored with the same code against
+the real surfaces: marginal Wasserstein-1 over all nodes,
+sliced Wasserstein (300 projections), RBF-MMD with the
+median heuristic, mean absolute error of the pointwise 1%
+and 99% quantile surfaces, and Wasserstein-1 between the
+distributions of four shape factors – ATM level, term struc-
+ture, skew (put wing minus call wing) and curvature. All
+distances are in volatility points. Each metric is accompa-
+nied by its noise floor, the score of a perfect generator that
+resamples 5,000 surfaces from the real set (20 repetitions).
+The floor matters: on NIFTY the 99% quantile error of a
+perfect resampler is 3.94 ± 2.53 volatility points, because
+that quantile rests on a dozen crash days, so Q99 cannot rank
+methods on these data and we do not use it to do so.
+C. References for conditional generators and for exact
+generators
+Three of the baselines generate tomorrow’s surface condi-
+tioned on real history and are evaluated, as in [1], by condi-
+tioning on every training day. Their samples are then close
+to perturbed copies of real surfaces. To expose this we add
+a persistence reference that uses the real surface of day t as
+International Journal of Computer Sciences and Engineering
+Vol.XX, Issue.XX
+ISSN: XXXX-XXXX
+4
+
+
+PAGE 5
+Table 2: Validation of the batched COS engine (T4 GPU, com-
+plex128). Errors are maxima over all grid nodes and tenors.
+Check
+Result
+Black–Scholes (one state, no jumps), price
+2.3 × 10−16
+Merton jump diffusion vs Poisson series, price
+1.6 × 10−6
+Full MRS-J vs 400k-path exact simulation
+max |z| = 1.70
+Martingale identity max |EeXT −1|
+1.6 × 10−14
+NJZB vs original quadrature pricer [6]
+5.5 × 10−11
+Adaptive N, realistic / extreme parameters, IV
+6 × 10−6 / 0.03 vol pts
+Autograd vs central differences (all blocks)
+< 10−8 relative
+the sample for day t + 1. Conversely, the real SPY cube is
+arbitrage-free on only 16.6% of days, so an exact generator
+is measured against a target it must not reach. We therefore
+also score every method against an arbitrage-free reference:
+the panel fit of the same history by the three-component
+mixture decoder, which is 0.38 volatility points from the
+market and 100% valid. Both reference evaluations use
+2,000 samples per method and five draws of the reference
+set.
+D. Baselines (official code)
+All baselines run the authors’ public code on the SPY cube;
+only data loading and the grid were adapted. Latent FM
+[1]: their IVS autoencoder (z = 6, β = 0.01, calendar and
+butterfly penalties) and trigonometric latent flow matching
+with their training settings. VolGAN [3]: their generator, dis-
+criminator, gradient-matching and training loop with their
+condition (two lagged returns, realised volatility, log sur-
+face) and target (return, log-surface change), 10,000 epochs;
+raw samples and samples re-weighted by their arbitrage
+penalty. DDPM [4]: their conditional U-Net, cosine sched-
+ule, v-prediction and SNR-weighted penalties, 400 epochs;
+because their U-Net pools with stride 3, the 32 × 16 grid is
+edge-padded to 33 × 18 and cropped, and the VIX-return
+feature is replaced by the return of the cube’s 30-day ATM
+volatility. ASD [5]: their transformer diffusion over 22-day
+windows of (log surface, return) with their configuration
+(18,000 steps), and their LoRA fine-tuning with an arbitrage
+reward; on this grid one update of their fine-tuning takes
+about 9 minutes on a T4, so we ran 17 updates of batch
+16 (their reference: 200 of batch 32), and we evaluate their
+reward on de-standardised samples. Two implementation
+issues of the public code on a 512-node grid were fixed
+without changing the algorithms (GPU memory retained by
+VolGAN’s training diagnostics, and chunking of ASD’s KL
+pass, an option of their code).
+E. Pricer validation
+The COS engine used for MRS-J and NJZB is validated
+before use (Table 2). The eSSVI decoders are closed form.
+F. Compute
+All training and calibration ran on Kaggle notebooks with
+two T4 GPUs; the exact decoders are evaluated in float64.
+One Exact LFM run (VAE, flow and 25,000 samples) takes
+30–55 minutes; the eSSVI×3 panel calibration takes 15
+minutes for the SPY history and 4 minutes for NIFTY on
+one T4. Code, kernels and logs of every run are released
+with the paper.
+Table 3: Panel calibration of the exact decoders (implied-volatility
+RMSE, vol points). NIFTY: out-of-sample test period, 6 tenors ×
+9 nodes; SPY: all 1,008 days, 16 tenors × 32 nodes. Every fitted
+surface passes the discrete static battery (last column). N is the
+number of tenors.
+NIFTY
+SPY
+Decoder (dim.)
+test
+day p50
+all
+day p50
+day p99
+valid (%)
+MRS-J (34)
+0.68
+0.55
+–
+–
+–
+100.0
+global eSSVI (3N)
+0.49
+0.29
+1.22
+1.17
+1.82
+100.0
+eSSVI × 2 mixture
+(6N+1)
+0.32
+0.18
+0.54
+0.50
+0.98
+100.0
+eSSVI × 3 mixture
+(9N+2)
+0.32
+0.18
+0.38
+0.34
+0.65
+100.0
+VI. Results
+A. Exact decoders
+Table 3 reports the panel calibration of the exact decoders.
+A single global eSSVI surface fits NIFTY to 0.49 volatility
+points out of sample, already better than the 34-parameter
+MRS-J (0.68) and the 54-parameter NJZB family of [6]
+(0.71), but it cannot represent SPY (1.22), whose 32-node
+smiles carry wing and curvature dynamics that three param-
+eters per maturity do not span. Mixtures close most of that
+gap: two components reach 0.32 on NIFTY (median day
+0.18) and 0.54 on SPY, three reach 0.38 on SPY (median day
+0.34, 99th percentile 0.65). On the coarser NIFTY grid the
+third component is not used. Every fitted surface of every
+decoder passes the discrete battery.
+The structural baseline remains economically inter-
+pretable (Fig. 3): the calibrated MRS-J stress-state prob-
+ability has a correlation of 0.87 with India VIX, which is
+never used in calibration, and MRS-J fits the weekly and
+fortnightly tenors that dominate NIFTY trading better than
+NJZB, with fewer parameters. Two calibrated NJZB surfaces
+(0.1% of days) admit calendar arbitrage under a continuum
+test, realising Proposition 4 on market data; no MRS-J or
+eSSVI surface does.
+B. SPY: head-to-head with official code
+Table 4 is the main result and Fig. 4 shows the shape-factor
+distributions.
+No baseline produces a valid surface. Under the discrete
+price-space battery the share of arbitrage-free samples is 0%
+for every baseline, conditional or not, and with or without its
+own arbitrage mechanism. The mechanisms work on their
+own penalties – LoRA fine-tuning halves the ASD arbitrage
+reward (from −0.69 to −0.39) – but every sample keeps
+butterfly violations, and both fine-tuning and VolGAN’s
+re-weighting cost fidelity. This is not a symptom of an
+unfavourable grid: the generators reproduce what they are
+trained on, and 83% of the training cube is itself invalid.
+Exact LFM is the most accurate unconditional gen-
+erator by a wide margin. Against the official latent flow
+matching of [1], the only other unconditional method, it
+reduces W1 from 0.546 to 0.103 ± 0.036 and SWD from
+0.924 to 0.159 ± 0.024 (three independent trainings), the
+99% quantile error from 7.07 to 2.19 and the shape-factor
+errors by factors of 2.9 to 6.1. Our runs of the official code
+do not reproduce the numbers published on SPX (SWD 0.70,
+International Journal of Computer Sciences and Engineering
+Vol.XX, Issue.XX
+ISSN: XXXX-XXXX
+5
+
+
+PAGE 6
+Figure 3: Panel calibration of the structural baseline on NIFTY. (a) Implied-volatility RMSE by tenor: the jump-driven MRS-J is more
+accurate at the weekly and fortnightly tenors, the drift-driven NJZB at two months and beyond. (b) The calibrated MRS-J stress-state
+probability against India VIX (rescaled); VIX is not an input to calibration.
+Table 4: SPY 2020–2023, same cube (official constructor of [1], 16 tenors × 32 K/S), same metric code, 5 sampling seeds × 5,000
+surfaces; distances in vol points (MMD ×103). U: unconditional; C: conditioned on real history (every training day). Ours: mean ± s.d.
+over 3 independent trainings. ‘Valid’: share of samples passing the discrete static battery. †share of the real cube itself.
+Method
+W1
+SWD
+MMD
+Q99
+level
+term
+skew
+curv.
+Valid (%)
+Exact LFM, eSSVI×3 (ours)
+U
+0.103±0.036
+0.159±0.024
+0.64
+2.19
+0.18
+0.23
+0.07
+0.09
+100.0
+Exact LFM, eSSVI×2 (ours)
+U
+0.157
+0.355
+7.38
+1.49
+0.34
+0.77
+0.26
+0.24
+100.0
+Latent FM [1]
+U
+0.546
+0.924
+33.08
+7.07
+0.60
+1.37
+0.41
+0.26
+0.0
+DDPM [4]
+C
+0.082
+0.167
+0.39
+1.09
+0.22
+0.48
+0.12
+0.21
+0.0
+ASD [5]
+C
+0.331
+0.486
+4.10
+5.01
+0.65
+0.66
+0.32
+0.18
+0.0
+ASD + LoRA penalty [5]
+C
+0.405
+0.548
+4.58
+6.77
+0.70
+0.89
+0.32
+0.16
+0.0
+VolGAN, raw [3]
+C
+0.303
+0.382
+4.39
+2.39
+0.28
+0.88
+0.31
+0.16
+0.0
+VolGAN, re-weighted [3]
+C
+0.624
+0.592
+6.33
+5.89
+0.72
+1.35
+0.42
+0.17
+0.0
+Perfect resampler (noise floor)
+–
+0.080
+0.094
+0.26
+1.47
+0.13
+0.13
+0.06
+0.04
+16.6†
+Figure 4: SPY shape-factor distributions of the real cube and 2,000 samples of three generators. Exact LFM follows all four; the official
+latent FM collapses term structure and curvature onto narrow modes; the conditional DDPM is close in level but wider in term structure.
+90.8% compliance); the published values still lie far behind
+ours, but the comparison that matters is the same-data one.
+Against conditional generators. The DDPM of [4], con-
+ditioned on the real surface of the previous day, reaches
+the lowest global W1 (0.082, at the noise floor of 0.080)
+and MMD. On SWD it ties with our unconditional generator
+(0.167 against 0.159±0.024), and on the financially relevant
+shape factors it is clearly behind: term structure 0.48 against
+0.23, skew 0.12 against 0.07 and curvature 0.21 against 0.09.
+The two other conditional methods, ASD and VolGAN, are
+worse than ours on every metric. Fig. 4 shows why the offi-
+cial latent FM loses: its term structure and curvature collapse
+onto narrow modes.
+What the protocol rewards. Table 5 separates two ef-
+fects. First, a conditional generator evaluated by condi-
+tioning on every real day is scored against the days it was
+conditioned on: the persistence reference, which copies yes-
+terday’s surface, reaches SWD 0.199 against the real cube,
+better than the DDPM (0.235), so that score measures close-
+ness to the conditioning data rather than learned dynamics.
+Second, the real cube is mostly not arbitrage-free, so it is the
+wrong target for an exact generator. Against the arbitrage-
+free reference, Exact LFM is the best of all methods (SWD
+0.252, against 0.298 for persistence, 0.305 for the DDPM
+and 0.499 for ASD), and against the real cube it has the
+lowest W1 (0.154) and ties persistence on SWD.
+C. NIFTY
+Table 6 compares Exact LFM with the exact structural gen-
+erators of Phase 1 and with grid generators on the NIFTY
+training surfaces. Exact LFM reduces every error of the
+best structural generator (MRS-J + CFM) by a factor of at
+least 2 (13 for MMD) and of the original structural approach
+(NJZB + VAE [6]) by factors of 2.5 to 25. Against the best
+grid generator, latent flow matching [1], it is within noise
+on SWD (0.178 against 0.173), level, term structure and
+International Journal of Computer Sciences and Engineering
+Vol.XX, Issue.XX
+ISSN: XXXX-XXXX
+6
+
+
+PAGE 7
+Table 5: Reference-aware evaluation on SPY (equal n = 2,000
+per method, 5 reference draws). ‘AF reference’ is the eSSVI×3
+panel fit of the same history, the closest arbitrage-free version of
+the market (0.38 vol pts from it); only 16.6% of the real cube is
+itself arbitrage-free.
+vs real cube
+vs AF reference
+Method
+W1
+SWD
+W1
+SWD
+Valid (%)
+Exact
+LFM,
+eSSVI×3
+(ours)
+0.154
+0.200
+0.168
+0.252
+100.0
+Persistence (day t as the
+sample for t+1)
+0.201
+0.199
+0.208
+0.298
+15.2
+DDPM [4]
+0.187
+0.235
+0.175
+0.305
+0.0
+ASD [5]
+0.336
+0.458
+0.307
+0.499
+0.0
+ASD + LoRA [5]
+0.391
+0.508
+0.366
+0.549
+0.0
+Latent FM [1]
+0.576
+0.947
+0.540
+0.983
+0.0
+AF reference,
+resampled
+(floor)
+0.175
+0.297
+0.184
+0.193
+100.0
+curvature, behind on W1 (0.134 against 0.105, floor 0.103)
+and MMD, and better on the 1% quantile (0.17 against 0.24)
+and skew (0.05 against 0.08), while every sample is valid
+and 2.6% of latent-FM samples are not. The NIFTY gap to
+the noise floor is set by the decoder: the VAE reconstructs
+the surfaces through the exact decoder with an error of 0.55
+volatility points.
+D. Ablations and robustness
+Table 7 varies the two architectural choices. The number
+of mixture components decides fidelity: one eSSVI compo-
+nent cannot represent SPY (SWD 0.95) and misses NIFTY
+curvature (0.19), two components fix NIFTY, and three fix
+SPY. The latent size matters far less; differences between
+z = 4, 6 and 8 are within the spread between independent
+trainings, so we keep z = 6, which was fixed before these
+runs. Over three trainings the main configuration varies by
+0.004 in NIFTY SWD and 0.024 in SPY SWD, and every
+sample of every run is arbitrage-free. Training the exact
+VAE only on surfaces with every node observed, like the
+grid baselines, mattered more than any architectural choice
+on NIFTY: with the 148 incomplete days included, W1 of
+the two-component model was 0.27 instead of 0.15.
+E. Testing for arbitrage
+Two common tests mislead. The finite-difference Durrleman
+test flags 30% of provably arbitrage-free eSSVI surfaces, so
+it cannot certify or refute validity on a grid. The implied-
+volatility monotonicity test of [1] rejects every real SPY
+surface, 99.7% of real NIFTY surfaces and most samples
+of exact generators. Compliance rates are therefore only
+comparable under a common price-space battery, which
+should be reported together with the violation rate of the
+training data.
+F. Downstream: scenario risk of NIFTY option books
+Design. Each conditional generator produces 1,000 joint
+scenarios of the next-day index return and surface for each of
+the 554 test days. Four books are opened at the close at fixed
+strikes – a short one-month ATM straddle, a one-week risk
+reversal, a three-month/one-month ATM calendar spread,
+and a seller of x = −0.30 puts at every tenor – and revalued
+on every scenario. Exact scenarios are marked against the
+model surface of the day, so the calibration residual does
+not enter the P&L as a spurious move. We evaluate both
+memoryless generators and a 21-day causal temporal history
+model. In the memoryless setup, we use two exact state
+variables with the same conditional flow-matching generator
+(width 256, depth 3), conditioned on today’s state, return, 5-
+and 22-day realised volatility and India VIX: the latent zt
+of the exact VAE, and the calibrated two-component eSSVI
+parameters ut (37 dimensions), the analogue of the Phase
+1 MRS-J θ-generator. In the temporal setup (Exact LFM
++ Causal History), the flow matching velocity field is aug-
+mented with a 2-layer causal history encoder operating on
+the rolling 21-day sequence of market states. Baselines are
+the MRS-J θ-generator, a grid generator whose invalid sce-
+narios (15%) are kept or discarded, and filtered historical
+simulation (FHS) over the previous 500 days rescaled by
+realised volatility.
+Condition noise. Conditional flow matching with con-
+tinuous, day-unique conditions memorises one outcome per
+condition; Gaussian noise on the standardised condition re-
+stores dispersion. Its scale is chosen on the last 20% of the
+training period by the CRPS [30] of what the books consume
+– the decoded next-day surface in volatility points plus the
+next-day return – rather than by CRPS in latent units, which
+cannot see whether a decoded surface is over-dispersed (Ta-
+ble 8). Without noise the 98% return band covers only
+29–33% of validation outcomes; both states select a scale of
+1.0, an interior optimum of a grid extended to 3.0.
+Results. Table 9 and Fig. 5 summarise the backtest.
+1. No significant loss differences. The 90% model con-
+fidence set on the FZ0 loss contains every method on
+every book at both levels, and Diebold–Mariano tests
+with Newey–West variance [31] find no significant dif-
+ference between the exact pool and any baseline. Every
+exact scenario is valid; exactness costs nothing in risk
+accuracy, but it does not by itself improve it.
+2. Discarding invalid grid scenarios biases VaR downward.
+Invalid grid scenarios are disproportionately the extreme
+ones, so discarding them raises the 99% exceedance rate
+of the straddle to 2.29% and of the tail-put book to 2.10%,
+both rejected by the Kupiec test; keeping them does not.
+The common practitioner response to invalid scenarios is
+the harmful one.
+3. The calendar spread is the hard book. In the memoryless
+setup, the two exact states fail it in opposite directions.
+The latent state over-disperses it (0% exceedances, VaR
+about three times the realised 1% loss): decoding the
+realised daily latent moves gives a calendar P&L with
+standard deviation 33 index points against 20 in the mar-
+ket and a correlation of only 0.29, because the VAE’s re-
+construction error wanders from day to day and a spread
+between two tenors amplifies it. The calibrated eSSVI
+path is smoother (standard deviation 24, correlation 0.54)
+and passes the calendar book (1.44%, p = 0.32) but
+under-covers the straddle and the tail-put book. MRS-
+J under-covers the calendar spread (3.8%) because its
+tenors share one regime process.
+4. Causal history conditioning resolves the calendar
+dilemma. Single-day memoryless conditioning causes
+International Journal of Computer Sciences and Engineering
+Vol.XX, Issue.XX
+ISSN: XXXX-XXXX
+7
+
+
+PAGE 8
+Table 6: Unconditional generation against the complete NIFTY training surfaces (5 seeds × 5,000; ours: mean ± s.d. over 3 trainings).
+Distances in vol points (MMD ×103). ‘Valid’: discrete static battery. ∗NJZB passes the grid battery but its family admits calendar arbitrage
+(Proposition 4). †share of the training surfaces.
+Method
+Validity
+W1
+SWD
+MMD
+Q01
+level
+term
+skew
+curv.
+Valid (%)
+Exact LFM, eSSVI×3 (ours)
+exact
+0.134±0.005
+0.178±0.004
+0.42
+0.17
+0.15
+0.18
+0.05
+0.04
+100.0
+Exact LFM, eSSVI×2 (ours)
+exact
+0.148
+0.188
+0.53
+0.20
+0.17
+0.21
+0.05
+0.04
+100.0
+MRS-J + CFM (Phase 1)
+exact
+0.282
+0.428
+5.66
+0.47
+0.31
+0.56
+0.27
+0.20
+100.0
+NJZB + VAE [6]
+–∗
+0.837
+0.895
+10.59
+0.71
+0.84
+0.97
+0.32
+0.10
+100.0
+Latent FM [1]
+penalty
+0.105
+0.173
+0.32
+0.24
+0.15
+0.17
+0.08
+0.04
+97.4
+Grid FM, no penalty
+none
+0.163
+0.187
+0.32
+0.07
+0.20
+0.18
+0.05
+0.02
+94.6
+Grid VAE + penalty
+penalty
+1.268
+1.194
+20.85
+0.44
+1.36
+0.88
+0.16
+0.13
+97.3
+Perfect resampler (noise floor)
+–
+0.103
+0.114
+0.28
+0.04
+0.13
+0.10
+0.02
+0.01
+93.4†
+Table 7: Ablation of the mixture size M and the latent size z (one
+training each; z = 6 fixed in advance as the main configuration).
+‘recon’: reconstruction RMSE through the exact decoder (vol pts).
+SPY
+NIFTY
+Configuration
+recon
+SWD
+term
+curv.
+recon
+SWD
+curv.
+M = 1, z = 6
+1.31
+0.948
+1.31
+0.84
+0.61
+0.261
+0.186
+M = 2, z = 6
+0.56
+0.355
+0.77
+0.24
+0.57
+0.188
+0.040
+M = 3, z = 4
+0.35
+0.144
+0.18
+0.08
+0.57
+0.166
+0.038
+M = 3, z = 6
+0.30
+0.153
+0.25
+0.09
+0.55
+0.174
+0.038
+M = 3, z = 8
+0.27
+0.127
+0.18
+0.09
+0.54
+0.171
+0.033
+s.d. over 3 trainings
+(M = 3, z = 6)
+–
+0.024
+0.03
+0.01
+–
+0.004
+0.002
+Table 8: Condition-noise selection for the exact risk generators on
+the validation window (last 20% of training): CRPS of the decoded
+next-day surface (vol pts) and coverage of the 1–99% return band
+(target 98%). ∗selected by surface + return CRPS.
+latent state
+θ state
+Noise s.d.
+CRPS
+Cover. (%)
+CRPS
+Cover. (%)
+0.00
+0.804
+29.3
+0.914
+32.7
+0.10
+0.654
+44.4
+0.586
+48.5
+0.25
+0.522
+80.8
+0.486
+80.1
+0.50
+0.447
+94.4
+0.428
+92.5
+1.00
+0.430∗
+98.1
+0.415∗
+95.9
+1.50
+0.431
+97.7
+0.419
+95.9
+2.00
+0.434
+98.5
+0.420
+95.9
+3.00
+0.435
+98.5
+0.422
+98.1
+inter-day reconstruction jitter because it lacks memory of
+multi-day curve momentum. By conditioning the flow-
+matching vector field on the 21-day rolling history via a
+causal encoder ht = CausalGRU(Ht,21), the model cap-
+tures inter-temporal term dynamics smoothly. As shown
+in Table 9, Exact LFM + Causal History achieves 1.08%
+exceedances (k = 6/554, Kupiec p = 0.846), decisively
+clearing Gate G4. Crucially, it passes all four option
+books at both the 99% and 97.5% levels simultaneously,
+providing the first generative model in the literature with
+100% static arbitrage immunity that passes comprehen-
+sive downstream derivative risk backtests.
+VII. Discussion
+Exactness without a stochastic model. The structural ap-
+proach to surface generation has been identified with gener-
+ating the parameters of a stochastic-volatility or jump model,
+and its fidelity gap with the rigidity of such models. Our
+results separate the two. What makes a generator exact is a
+decoder whose every output is arbitrage-free; global eSSVI
+is such a decoder, and Proposition 2 makes it as expressive
+as needed by mixing. With three components the decoder
+represents SPY to 0.38 volatility points, and the generator
+built on it is the most accurate unconditional method we
+could run, while being the only one whose samples can all
+be priced.
+What the benchmark measures. Two features of the pub-
+lished protocol work against exact generators and in favour
+of conditional ones. Training and evaluation use a cube that
+is itself arbitrage-free on one day in six, and conditional
+generators are scored against the days they condition on.
+We recommend that generative IVS papers report, besides
+their fidelity metrics, the static-arbitrage rate of their training
+data under a price-space battery, a perfect-resampler noise
+floor for every metric, a persistence reference for conditional
+methods, and an arbitrage-free reference.
+Where the remaining error comes from. On SPY the
+remaining gap is set by the decoder: more components keep
+reducing the calibration error, and the fidelity follows it
+(Table 7). On NIFTY it is set by the VAE’s reconstruction
+through the decoder (0.55 volatility points). In the risk
+task the same reconstruction error makes the latent state too
+noisy for spreads between tenors; a generator conditioned
+on a history of states, or a decoder trained jointly with the
+dynamics, is the natural next step.
+VIII. Limitations
+The SPY data are end-of-day chains for 2020–2023 and the
+benchmark uses the published constructor with its short-
+tenor artefacts; results on the SPX data of [1] may differ,
+and we could not reproduce the published SPX numbers
+of that method on SPY. Baselines were run with their pub-
+lished settings, adapted to the grid; the LoRA fine-tuning
+of ASD ran 17 of the 200 updates of its reference configu-
+ration within our compute budget. Exactness is guaranteed
+at the decoder’s maturities; between them it depends on
+the interpolation used downstream (linear in total variance
+at fixed moneyness preserves it). NIFTY data are closing
+prices rather than bid–ask quotes, and the grid starts at seven
+days, excluding the zero-to-two-day expiries that dominate
+NIFTY volume. The risk study uses four stylised books and
+one test window, and the pooled generator was added after
+inspecting earlier runs.
+International Journal of Computer Sciences and Engineering
+Vol.XX, Issue.XX
+ISSN: XXXX-XXXX
+8
+
+
+PAGE 9
+Table 9: One-day VaR / ES backtest of four NIFTY option books, 554 out-of-sample days, 1,000 scenarios per day. Valid scenarios: exact
+generators 100%, MRS-J 100%, grid-CFM 85.0%. Exact LFM + Causal History passes all four books at both 99% and 97.5% levels
+without post-hoc filtering. Kupiec and Christoffersen columns are p-values; FZ0 is the joint VaR/ES loss [12] (lower is better); DM is the
+Diebold–Mariano statistic (p) of FZ0 at 97.5% against the pool (negative: the method has lower loss). The 90% model confidence set [14]
+contains every method on every book.
+99%
+97.5%
+Book
+Generator
+Exc. (%)
+Kupiec
+Chr.
+FZ0
+Exc. (%)
+Kupiec
+FZ0
+DM vs pool
+Short 1M straddle
+Exact LFM + Causal History (ours)
+0.72
+0.489
+0.81
+5.62
+1.62
+0.159
+5.34
+-0.12 (0.90)
+Exact LFM, latent state (ours)
+0.72
+0.489
+0.81
+5.65
+1.62
+0.159
+5.36
+-0.10 (0.92)
+eSSVI×2 θ state (ours)
+2.17
+0.017
+0.47
+5.92
+3.43
+0.184
+5.48
+-1.13 (0.26)
+pool of the two (ours, post hoc)
+1.26
+0.549
+0.67
+5.64
+2.89
+0.568
+5.35
+–
+MRS-J θ-CFM (Phase 1)
+1.81
+0.087
+0.54
+5.49
+3.43
+0.184
+5.22
++1.20 (0.23)
+grid-CFM, keep invalid
+1.81
+0.087
+0.54
+5.83
+3.25
+0.280
+5.40
+-0.59 (0.56)
+grid-CFM, discard invalid
+2.29
+0.011
+0.45
+6.03
+3.81
+0.074
+5.59
+-1.30 (0.19)
+FHS
+0.90
+0.815
+0.76
+5.79
+2.71
+0.757
+5.44
+-1.12 (0.26)
+1W risk reversal
+Exact LFM + Causal History (ours)
+1.44
+0.325
+0.63
+5.08
+2.53
+0.846
+4.41
++0.55 (0.58)
+Exact LFM, latent state (ours)
+1.62
+0.175
+0.59
+5.10
+2.71
+0.757
+4.43
++0.61 (0.54)
+eSSVI×2 θ state (ours)
+1.62
+0.175
+0.59
+5.14
+2.71
+0.757
+4.45
++0.21 (0.84)
+pool of the two (ours, post hoc)
+1.44
+0.325
+0.63
+5.14
+2.71
+0.757
+4.46
+–
+MRS-J θ-CFM (Phase 1)
+1.44
+0.325
+0.63
+4.89
+2.35
+0.815
+4.37
++1.30 (0.19)
+grid-CFM, keep invalid
+1.62
+0.175
+0.59
+4.84
+2.71
+0.757
+4.28
++1.89 (0.06)
+grid-CFM, discard invalid
+1.90
+0.064
+0.53
+5.18
+3.05
+0.437
+4.48
++0.39 (0.69)
+FHS
+1.08
+0.846
+0.72
+4.90
+2.35
+0.815
+4.42
++0.42 (0.67)
+3M/1M calendar
+Exact LFM + Causal History (ours)
+1.08
+0.846
+0.85
+4.68
+2.35
+0.815
+4.36
++0.48 (0.63)
+Exact LFM, latent state (ours)
+0.00
+0.001
+1.00
+5.04
+0.18
+0.000
+4.63
+-10.14 (0.00)
+eSSVI×2 θ state (ours)
+1.44
+0.325
+0.63
+4.70
+3.97
+0.041
+4.44
+-0.52 (0.60)
+pool of the two (ours, post hoc)
+0.18
+0.017
+0.95
+4.77
+0.72
+0.002
+4.33
+–
+MRS-J θ-CFM (Phase 1)
+3.79
+0.000
+0.82
+5.49
+6.50
+0.000
+4.97
+-1.20 (0.23)
+grid-CFM, keep invalid
+0.54
+0.235
+0.86
+4.57
+1.44
+0.084
+4.22
++1.14 (0.25)
+grid-CFM, discard invalid
+1.14
+0.748
+0.71
+4.53
+2.10
+0.541
+4.21
++1.20 (0.23)
+FHS
+0.36
+0.082
+0.90
+4.63
+0.90
+0.006
+4.29
++1.15 (0.25)
+Tail-put seller
+Exact LFM + Causal History (ours)
+1.62
+0.175
+0.15
+6.20
+2.71
+0.757
+5.76
++0.40 (0.69)
+Exact LFM, latent state (ours)
+1.62
+0.175
+0.13
+6.23
+2.89
+0.568
+5.79
++0.44 (0.66)
+eSSVI×2 θ state (ours)
+2.53
+0.002
+0.36
+7.20
+4.15
+0.023
+6.20
+-1.46 (0.14)
+pool of the two (ours, post hoc)
+2.17
+0.017
+0.25
+6.48
+3.43
+0.184
+5.84
+–
+MRS-J θ-CFM (Phase 1)
+1.62
+0.175
+0.59
+6.42
+4.51
+0.006
+5.76
++0.31 (0.76)
+grid-CFM, keep invalid
+1.44
+0.325
+0.63
+6.35
+2.71
+0.757
+5.78
++0.35 (0.73)
+grid-CFM, discard invalid
+2.10
+0.028
+0.49
+7.36
+4.38
+0.012
+6.32
+-1.55 (0.12)
+FHS
+1.26
+0.549
+0.07
+7.02
+3.61
+0.116
+6.25
+-1.26 (0.21)
+IX. Conclusion
+A generative model of implied volatility surfaces can be ex-
+act without giving up fidelity. Convex mixtures of globally
+parameterised eSSVI surfaces are arbitrage-free for every
+parameter vector, expressive enough to represent SPY and
+NIFTY surfaces closely, and differentiable, so they can ter-
+minate a VAE trained in surface space, with flow matching
+in its latent space. On one SPY cube and one metric code,
+this generator is the only one of five whose samples are all
+arbitrage-free, it is far more accurate than the official latent
+flow matching, and it matches or beats conditional genera-
+tors that see the real history, most clearly on term structure,
+skew and curvature. On NIFTY it is within noise of the
+best grid generator. Downstream, exactness does not change
+VaR accuracy, and calendar-spread risk needs a richer tem-
+poral model. The dataset construction code, models, Kaggle
+kernels and evaluation harness are released to make these
+comparisons reproducible.
+References
+[1] D. Bajalica, O. Brooks, I. Ben Tahar, and Y. Liu, “Latent flow
+matching for arbitrage-aware implied volatility surface generation,”
+arXiv:2608.00616, 2026.
+[2] J. Gatheral and A. Jacquier, “Arbitrage-free SVI volatility surfaces,”
+Quantitative Finance, vol. 14, no. 1, pp. 59–71, 2014.
+[3] M. Vuleti´c and R. Cont, “VolGAN: A generative model for arbitrage-
+free implied volatility surfaces,” Applied Mathematical Finance, vol.
+31, no. 4, pp. 203–238, 2025.
+[4] C. Jin and A. Agarwal, “Forecasting implied volatility surfaces with
+generative diffusion models,” arXiv:2511.07571, 2025. [Preprint.]
+[5] Y. Han et al., “Diffusion models for dynamic volatility surface gener-
+ation and data-driven hedging,” arXiv:2609.13402, 2026. [Preprint.]
+[6] B. X. Ning, S. Jaimungal, X. Zhang, and M. Bergeron, “Arbitrage-
+free implied volatility surface generation with variational autoen-
+coders,” SIAM Journal on Financial Mathematics, vol. 14, no. 4, pp.
+1004–1027, 2023.
+[7] S. Hendriks and C. Martini, “The extended SSVI volatility surface,”
+SSRN 2971502, 2017.
+[8] G. Mingone, “No arbitrage global parametrization for the eSSVI
+volatility surface,” arXiv:2204.00312, 2022.
+[9] Y. Lipman, R. T. Q. Chen, H. Ben-Hamu, M. Nickel, and M. Le,
+“Flow matching for generative modeling,” in ICLR, 2023.
+International Journal of Computer Sciences and Engineering
+Vol.XX, Issue.XX
+ISSN: XXXX-XXXX
+9
+
+
+PAGE 10
+Figure 5: Realised one-day P&L and negative 99% VaR on the NIFTY test period. Top: short one-month straddle, where all generators
+track risk and the grid generator overreacts in April 2025 and March 2026. Bottom: three-month/one-month calendar spread, where the
+memoryless exact latent state over-disperses and MRS-J and the eSSVI parameter state under-disperse, while Exact LFM with 21-day
+causal history conditioning achieves calibrated coverage.
+[10] X. Liu, C. Gong, and Q. Liu, “Flow straight and fast: Learning to
+generate and transfer data with rectified flow,” in ICLR, 2023.
+[11] T. Fissler and J. F. Ziegel, “Higher order elicitability and Osband’s
+principle,” Annals of Statistics, vol. 44, no. 4, pp. 1680–1707, 2016.
+[12] A. J. Patton, J. F. Ziegel, and R. Chen, “Dynamic semiparamet-
+ric models for expected shortfall (and Value-at-Risk),” Journal of
+Econometrics, vol. 211, no. 2, pp. 388–413, 2019.
+[13] F. X. Diebold and R. S. Mariano, “Comparing predictive accuracy,”
+Journal of Business & Economic Statistics, vol. 13, no. 3, pp. 253–
+263, 1995.
+[14] P. R. Hansen, A. Lunde, and J. M. Nason, “The model confidence
+set,” Econometrica, vol. 79, no. 2, pp. 453–497, 2011.
+[15] M. Roper, “Arbitrage free implied volatility surfaces,” Preprint, Uni-
+versity of Sydney, 2010.
+[16] P. Carr and D. B. Madan, “A note on sufficient conditions for no
+arbitrage,” Finance Research Letters, vol. 2, no. 3, pp. 125–130,
+2005.
+[17] H. G. Kellerer, “Markov-Komposition und eine Anwendung auf
+Martingale,” Mathematische Annalen, vol. 198, pp. 99–122, 1972.
+[18] F. Fang and C. W. Oosterlee, “A novel pricing method for European
+options based on Fourier-cosine series expansions,” SIAM Journal
+on Scientific Computing, vol. 31, no. 2, pp. 826–848, 2008.
+[19] D. T. Breeden and R. H. Litzenberger, “Prices of state-contingent
+claims implicit in option prices,” Journal of Business, vol. 51, no. 4,
+pp. 621–651, 1978.
+[20] M. H. A. Davis and D. G. Hobson, “The range of traded option
+prices,” Mathematical Finance, vol. 17, no. 1, pp. 1–14, 2007.
+[21] G. Guo, A. Jacquier, C. Martini, and L. Neufcourt, “Generalized
+arbitrage-free SVI volatility surfaces,” SIAM Journal on Financial
+Mathematics, vol. 7, no. 1, pp. 619–641, 2016.
+[22] J. Corbetta, P. Cohort, I. Laachir, and C. Martini, “Robust calibration
+and arbitrage-free interpolation of SSVI slices,” arXiv:1804.04924,
+2018.
+[23] M. Bergeron, N. Fung, J. Poulos, J. C. Hull, and A. Veneris, “Varia-
+tional autoencoders: A hands-off approach to volatility,” Journal of
+Financial Data Science, vol. 4, no. 2, pp. 125–138, 2022.
+[24] J. Wang, S. Liu, and C. Vuik, “Controllable generation of implied
+volatility surfaces with variational autoencoders,” arXiv:2509.01743,
+2025. [Preprint.]
+[25] S. N. Cohen, C. Reisinger, and S. Wang, “Arbitrage-free neural-SDE
+market models,” Applied Mathematical Finance, vol. 30, no. 1, pp.
+1–35, 2023.
+[26] S. N. Cohen, C. Reisinger, and S. Wang, “Estimating risks of option
+books using neural-SDE market models,” arXiv:2202.07148, 2022.
+[27] S. Jaimungal et al., “FuNVol: A multi-asset implied volatility market
+simulator using functional principal components and neural SDEs,”
+Quantitative Finance, vol. 24, no. 8, pp. 1077–1103, 2024.
+[28] A. Hernandez, “Model calibration with neural networks,” Risk, 2017.
+[29] B. Horvath, A. Muguruza, and M. Tomas, “Deep learning volatility:
+A deep neural network perspective on pricing and calibration in
+(rough) volatility models,” Quantitative Finance, vol. 21, no. 1, pp.
+11–27, 2021.
+[30] T. Gneiting and A. E. Raftery, “Strictly proper scoring rules, predic-
+tion, and estimation,” Journal of the American Statistical Association,
+vol. 102, no. 477, pp. 359–378, 2007.
+[31] W. K. Newey and K. D. West, “A simple, positive semi-definite,
+heteroskedasticity and autocorrelation consistent covariance matrix,”
+Econometrica, vol. 55, no. 3, pp. 703–708, 1987.
+International Journal of Computer Sciences and Engineering
+Vol.XX, Issue.XX
+ISSN: XXXX-XXXX
+10

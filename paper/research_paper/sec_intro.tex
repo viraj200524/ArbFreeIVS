@@ -1,44 +1,28 @@
 \section{Introduction}
+Implied volatility surface generators provide synthetic option-market scenarios for stress testing,
+pricing research and risk experiments. Statistical fidelity and financial validity are separate:
+a plausible volatility grid can imply negative butterfly prices or incompatible maturity slices.
+Grid VAEs, VolGAN, latent flow matching and diffusion models control these errors with penalties or
+reweighting \cite{lfm26,volgan,diffusion25,han26}. Hard constraints also have substantial prior art,
+including structural parameter generation \cite{arbfree23}, neural-SDE price models
+\cite{cohen23,cohen22}, and constrained reconstruction from learned features \cite{zhang21}.
 
-A generative model of implied volatility surfaces is useful only if its samples can be priced. A
-surface that admits static arbitrage implies a negative risk-neutral density or a decreasing price of
-time, so a pricing or risk engine that receives it either rejects it or silently produces nonsense.
-The current generation of surface generators -- latent flow matching \cite{lfm26}, VolGAN
-\cite{volgan}, conditional diffusion \cite{diffusion25} and sequential diffusion with arbitrage
-fine-tuning \cite{han26} -- control arbitrage with soft penalties, re-weighting or post-training
-adapters, and report compliance rates measured with different tests on different data. The structural
-alternative of Ning et al.\ \cite{arbfree23} generates the parameters of a stochastic model and prices
-the surface from them, which makes validity a property of the model; its weaknesses are a family too
-rigid to fit market surfaces closely and a plain VAE as density model.
+We study an integration of global eSSVI \cite{mingone22}, shared convex call-price mixtures, a
+surface-trained VAE and latent flow matching. Neither eSSVI, latent FM, nor preservation of admissible
+prices under convex combinations is new. The contribution is the particular exact decoder and its
+application in a reproducible two-market study. Three mixture components reduce retrospective SPY
+panel calibration RMSE from 1.22 to 0.38 volatility points. Generation fidelity is competitive with
+local grid baselines while the analytic construction preserves static constraints at represented
+maturities.
 
-This paper closes that gap and measures it on a common protocol. Its central observation is that
-exactness does not require a stochastic-volatility model: it requires a decoder whose \emph{every}
-output is an arbitrage-free surface. Global eSSVI \cite{hm17,mingone22} is such a family, and convex
-combinations of call-price surfaces preserve all static conditions, so mixtures of eSSVI surfaces form
-an exact and much more expressive decoder. Putting that decoder at the end of a VAE trained in surface
-space, and generating in its latent space with flow matching \cite{fm23,rectified23}, gives a generator
-that is exact by construction and competitive in fidelity. We make five contributions.
-\begin{enumerate}
-\item \textbf{A mixture-of-martingales decoder.} We show that convex mixtures of globally parameterised
-eSSVI surfaces are free of butterfly, call-spread and calendar arbitrage for every parameter vector,
-and use them as a generative decoder for the first time. On SPY, three components cut the panel
-calibration error from 1.22 (one eSSVI) to 0.38 volatility points.
-\item \textbf{Exact Latent Flow Matching.} A VAE whose decoder is an MLP into the mixture parameters,
-trained by reconstruction in surface space, with flow matching on the latent. Every sample is valid
-with no penalty, rejection or repair.
-\item \textbf{A same-protocol benchmark with official code.} We run the authors' code of four recent
-generators \cite{lfm26,volgan,diffusion25,han26} on one SPY cube built with the official constructor of
-\cite{lfm26}, and score every method with the same metric code, a discrete price-space battery, a
-perfect-resampler noise floor for every metric, a persistence reference and an arbitrage-free
-reference. None of the baselines produces an arbitrage-free surface; the real cube itself is
-arbitrage-free on only 16.6\% of days; and the implied-volatility monotonicity test used to report
-compliance in \cite{lfm26} is a shape test that rejects every real surface.
-\item \textbf{NIFTY.} We build and audit a daily NIFTY surface dataset from official NSE bhavcopies
-(1{,}909 days, 2019--2026), show that the per-maturity normalisation of the regime-switching family of
-\cite{arbfree23} admits calendar arbitrage, and give a martingale replacement (MRS-J) as an exact
-structural baseline.
-\item \textbf{Downstream risk with formal tests.} We backtest one-day VaR and ES of four NIFTY option
-books with Kupiec and Christoffersen tests, the joint FZ0 loss \cite{fz16,pzc19}, Diebold--Mariano
-tests \cite{dm95} and the model confidence set \cite{hln11}, and report a negative result as such:
-exactness does not by itself improve risk forecasts.
-\end{enumerate}
+Our empirical contributions are: (i) a NIFTY/SPY evaluation with explicit input-data validity, numerical
+battery, noise floors and persistence references; (ii) an MRS-J martingale baseline and a constructive
+calendar-arbitrage counterexample for per-maturity normalisation; and (iii) an audit of derivative-book
+risk experiments, including the dispersion trade-off between calendar and vega/tail exposures. These
+are bounded empirical contributions. We make no first-ever benchmark claim, no universal baseline
+failure claim and no claim of a new general convexity theorem.
+
+The risk study also documents a failed hypothesis. A 21-day history encoder does not establish
+simultaneous coverage of four option books. Architecture-level causality did not prevent earlier
+test-set hyperparameter inspection or retrospective panel calibration. We therefore separate archived
+exploratory runs from a repaired, validation-selected forecasting protocol and retain negative results.
