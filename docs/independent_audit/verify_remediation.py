@@ -19,7 +19,11 @@ def interfaces():
     print('Notebook executed:',sum(c.cell_type=='code' for c in nb.cells),'code cells')
     app=AppTest.from_file(str(ROOT/'app.py'),default_timeout=90).run()
     assert not app.exception,[str(e.value) for e in app.exception]
-    print('Streamlit AppTest: no exceptions; tabs',len(app.tabs))
+    pages=app.radio(key='demo_page').options
+    for page in pages:
+        app.radio(key='demo_page').set_value(page).run()
+        assert not app.exception,[str(e.value) for e in app.exception]
+    print('Streamlit AppTest: no exceptions; demonstration pages',len(pages))
 
 
 def wheel():
