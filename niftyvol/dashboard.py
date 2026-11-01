@@ -1,9 +1,10 @@
-"""Read-only data and numerical operations for the professor demonstration.
+"""Read-only data and numerical operations behind the ArbFreeIVS web console (app.py).
 
 Recorded benchmark statistics and interactive sample diagnostics deliberately
 have different interfaces. No training, selection or artifact rewriting occurs.
 """
 from io import BytesIO
+import hashlib
 import json
 from pathlib import Path
 
@@ -167,7 +168,13 @@ def sample_sources(root, market):
     prefix = "ExactLFM" if market == "NIFTY" else "SPY_ExactLFM"
     suffix = "_complete_fm512" if market == "NIFTY" else "_fm512"
     specs = [(f"Exact LFM ×{m}", f"results/{folder}/gen_{prefix}_ESSVIx{m}_z6{suffix}.npz") for m in (3, 2)]
-    if market == "SPY":
+    if market == "NIFTY":
+        specs += [("Local penalised latent FM", "results/generation/gen_grid_LFM.npz"),
+                  ("MRS-J + CFM (Phase 1)", "results/generation/gen_theta_CFM_MRSJ.npz"),
+                  ("MRS-J + VAE (Phase 1)", "results/generation/gen_theta_VAE_MRSJ.npz"),
+                  ("NJZB + CFM (local)", "results/generation/gen_theta_CFM_NJZB.npz"),
+                  ("NJZB + VAE (local)", "results/generation/gen_theta_VAE_NJZB.npz")]
+    else:
         specs += [("Adapted official latent FM", "results/spy/bajalica_lfm/samples.npz"),
                   ("Adapted DDPM", "results/spy/diffusion/samples_ddpm.npz"),
                   ("ASD", "results/spy/asd/samples_ASD_base.npz"),
@@ -276,3 +283,101 @@ def npz_bytes(**arrays):
     buffer = BytesIO()
     np.savez_compressed(buffer, **arrays)
     return buffer.getvalue()
+
+
+# Display names for the archived risk forecasts; keys are the labels used by publication.risk_artifacts.
+RISK_DISPLAY = {
+    "Causal memoryless": "Exact LFM · memoryless (causal)",
+    "Causal history": "Exact LFM · 21-day history (causal)",
+    "Historical FHS": "Filtered historical simulation (benchmark)",
+    "Historical memoryless": "Exact LFM · memoryless (retrospective)",
+    "Historical history refit": "Exact LFM · history refit (retrospective)",
+    "Historical saved 40k flow": "Exact LFM · history, 40k-step flow (retrospective)",
+    "Historical parameter CFM": "eSSVI ×2 parameter CFM (retrospective)",
+    "Historical MRS-J CFM": "MRS-J parameter CFM (retrospective)",
+    "Historical grid keep": "Grid CFM, invalid kept (retrospective)",
+    "Historical grid discard": "Grid CFM, invalid discarded (retrospective)",
+}
+
+
+def observed_grids(root, market):
+    """Complete observed (market) IV grids of the calibration panel, with their dates."""
+    grid = read_npz(grid_paths(root, market))
+    obs = grid["iv_mkt"]
+    ok = np.all(np.isfinite(obs) & (obs > 0), axis=(1, 2))
+    return obs[ok], grid["dates"][ok]
+
+
+def exact_checkpoint(root, market, mix=3):
+    folder = "generation_v2" if market == "NIFTY" else "spy"
+    family = "ESSVI" if mix == 1 else f"ESSVIx{mix}"
+    name = ("ExactLFM_" if market == "NIFTY" else "SPY_ExactLFM_") + family + "_z6" + ("_complete_fm512" if market == "NIFTY" else "_fm512")
+    return Path(root) / f"results/{folder}/{name}.pt"
+
+
+def checkpoint_summary(path):
+    """Configuration and parameter counts of a saved exact generator."""
+    import torch
+    blob = torch.load(path, map_location="cpu", weights_only=False)
+    count = lambda sd: int(sum(v.numel() for v in sd.values() if hasattr(v, "numel")))
+    cfg = blob["config"]
+    return {"config": cfg, "vae_params": count(blob["vae"]), "flow_params": count(blob["fm"]),
+            "decoder_dim": int(blob["vae"]["u_mean"].numel())}
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def model_registry(root):
+    """Saved checkpoints the console can load, with role and size."""
+    root = Path(root)
+    rows = []
+    for market in ("NIFTY", "SPY"):
+        for mix in (3, 2, 1):
+            path = exact_checkpoint(root, market, mix)
+            if path.exists():
+                rows.append({"Model": f"Exact LFM ×{mix}", "Market": market, "Role": "Unconditional generator",
+                             "Path": path})
+    for name, label in (("memoryless_seed0", "memoryless"), ("history_seed0", "21-day history")):
+        path = root / "results/verified" / name / "checkpoint.pt"
+        if path.exists():
+            rows.append({"Model": f"Exact LFM risk · {label}", "Market": "NIFTY", "Role": "Conditional risk generator",
+                         "Path": path})
+    manifest = root / "models/manifest.json"
+    if manifest.exists():
+        for entry in read_json(manifest)["verified_existing_files"]:
+            path = root / entry["path"]
+            if path.exists():
+                rows.append({"Model": path.stem, "Market": "SPY" if path.stem.startswith("SPY") else "NIFTY",
+                             "Role": "Phase 1 / baseline export", "Path": path})
+    for row in rows:
+        row["Size (MB)"] = round(row["Path"].stat().st_size / 2**20, 2)
+    return rows
+
+
+def verify_artifacts(root):
+    """Recompute SHA-256 of every file with a recorded hash; returns one row per file."""
+    root = Path(root)
+    checks = []
+    for name in ("memoryless_seed0", "history_seed0"):
+        run = root / "results/verified" / name
+        record = run / "release_verification.json"
+        if not record.exists():
+            checks.append({"Group": f"Risk run · {name}", "File": "release_verification.json", "Matches": False})
+            continue
+        for fname, expected in read_json(record)["files"].items():
+            path = run / fname
+            checks.append({"Group": f"Risk run · {name}", "File": fname,
+                           "Matches": path.exists() and sha256(path) == expected})
+    manifest = root / "models/manifest.json"
+    if manifest.exists():
+        for entry in read_json(manifest)["verified_existing_files"]:
+            path = root / entry["path"]
+            checks.append({"Group": "Model registry", "File": entry["path"],
+                           "Matches": path.exists() and sha256(path) == entry["sha256"]})
+    return checks

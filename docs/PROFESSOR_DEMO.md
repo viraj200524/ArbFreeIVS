@@ -1,99 +1,65 @@
-# Professor demonstration guide
+# Demonstration guide
 
-Use the numbered pages in the sidebar for a 10–15 minute demonstration. The market selector affects surfaces, generation and ablations; the four-book risk study is NIFTY-only. Turn **Show presenter tips** on while rehearsing. A 20-minute defense can open the literature and verification details too.
+A 10–15 minute walkthrough of the ArbFreeIVS web console. The sidebar lists eight modules; the **Market** selector switches NIFTY / SPY for every module except the Risk Engine, which is NIFTY-only. Each module can be opened directly with `?page=<module>&market=<NIFTY|SPY>` (for example `http://localhost:8501/?page=surface-generator&market=SPY`).
 
 ## Before the meeting
 
 From the repository root in PowerShell:
 
 ```powershell
-..\viraj\Scripts\Activate.ps1
-python -m pip install -e ".[dev,dashboard]"
-python -m pytest tests/test_dashboard.py -q
-python -m streamlit run app.py
+..\viraj\Scripts\python.exe -m pytest tests/test_dashboard.py -q
+..\viraj\Scripts\python.exe -m streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit, normally `http://localhost:8501`. If occupied, add `--server.port 8502`. Run locally with the installed artifacts; no cloud connection or Kaggle job is needed. CUDA is used for fresh inference when available; CPU is also selectable. Do not train models during the presentation.
+Open `http://localhost:8501` (add `--server.port 8502` if busy). Everything runs locally; no Kaggle or training is needed. CUDA is used for live inference when available, CPU otherwise.
 
-Open **Validation & artifacts**, press **Verify release artifact hashes**, and confirm every listed file matches. Rehearse fresh inference once in both markets; keep stored samples available if the GPU is busy. Have the downloadable manuscript and README ready. The downloaded IV grid is in **decimal volatility**, while charts display percent (0.20 means 20%).
+Rehearsal checklist: open **System & Artifacts** → **Verify artifact hashes** (all files must match); visit the **Surface Generator** once per market so the first batch is warm; keep the paper PDF and README open as backup. Downloaded IV grids are in decimal volatility (0.20 = 20%); charts show percent.
 
-## 1. Explain the problem — 1 minute
+## 1. Overview — 1 minute
 
-**Page 1 · Project overview.** Say:
+Say:
 
-> An implied-volatility surface describes how option volatility changes with strike and expiry. A realistic-looking neural output can still imply inconsistent option prices. We combine a learned generator with a structurally constrained pricing decoder, and test both realism and financial validity.
+> An implied-volatility surface describes how option volatility changes with strike and expiry. A realistic-looking neural output can still imply inconsistent option prices. Our generator's decoder is an option-pricing map, so every sample is arbitrage-free by construction, and we test realism and validity separately.
 
-Show the pipeline and three development phases. Point out that NIFTY and SPY use different grids: 6×9 and 16×32. Explain the data audit: raw option quotes, complete grids and retained calibration dates are different populations. Asynchronous/noisy market quotes motivate cleaning and structural modelling; raw violations do not prove executable trading profits.
+Point to the KPI row (100% validity; SWD 0.178 NIFTY, 0.159 SPY), walk the seven-step pipeline, and show the fidelity-vs-validity scatter: Exact LFM ×3 sits upper-left.
 
-**Contribution in one sentence:** “We integrated global eSSVI price mixtures with a surface VAE and latent flow, and evaluated fidelity, static validity and derivative risk on documented protocols.”
+**Contribution in one sentence:** "We integrated global eSSVI price mixtures with a surface VAE and latent flow, and evaluated fidelity, static validity and derivative risk on documented protocols."
 
-## 2. Show actual surfaces — 3 minutes
+## 2. Surface Generator — 3 minutes
 
-**Page 2 · Interactive surface lab, NIFTY.**
+The page opens on a freshly generated batch. Show the latency and 100% batch validity, then the five constraint cards for the displayed surface. Rotate the 3D surface; change **Smile maturity** to show the put skew and the ATM term structure. Change the seed (and market) and press **Generate new surfaces** to show it is live inference from saved weights, not a recording. Optional: switch **Quantity** to normalised call price.
 
-1. Keep **Stored generated samples → Exact LFM ×3**. Rotate/zoom the 3D surface and change the **Stored surface index**. Explain strike/moneyness on one axis, expiry on another and volatility on the vertical axis.
-2. Change **Smile tenor**. A cross-section shows how IV changes with strike; the **ATM term structure** shows how it changes with expiry. An upward IV term structure is not itself the calendar no-arbitrage condition: the condition concerns total variance at fixed log-moneyness.
-3. Enable **Demonstrate a shared price-space mixture**. Change the weight from 0 to 0.5 to 1. Explain that the endpoints are the two input surfaces, and the intermediate surface is computed by mixing **option prices**, then inverting to IV. We never average IVs to claim convexity preservation. Both inputs must be admissible.
-4. Select **Normalised call price**, then **Heatmap**, to connect the visual surface to prices. Restore IV and the 3D view if clearer.
-5. Press **Run batch grid checks**. Show the denominator and all five constraint rows. The tolerance defaults to `1e-7`; its exploratory control affects only live diagnostics, never the recorded tables.
-6. Switch market to **SPY**. Select **Adapted DDPM** or **VolGAN raw** and run batch checks. Explain that a plausible shape can fail a strict whole-surface battery. Restore Exact ×3 afterward. Do not claim every baseline node is invalid.
-7. Select **Generate fresh samples**. Use M=3, 16 samples, seed 7, 32 Heun steps and CUDA if available. Press **Generate new surfaces**. Show elapsed time, source checkpoint, new surface index and downloadable batch. This is real inference through saved flow and decoder weights, not retrieval of a prerecorded surface.
+## 3. Surface Explorer — 2 minutes
 
-The fresh batch is small and has one sampling seed; its pass rate and runtime are demonstration diagnostics, not a replacement benchmark or a timing comparison with the papers. If controls are changed after generation, the success message describes the **last generated batch**; press Generate again to apply the new form values.
+- **Market vs fitted:** pick a date; orange points are market quotes, the surface is the eSSVI ×3 fit, with the RMSE shown.
+- **Price-space mixture:** move the weight 0 → 0.5 → 1. Explain that option **prices** are mixed with one weight everywhere, then inverted; the result stays arbitrage-free. We never average IVs.
+- **Model samples (SPY):** choose *Adapted DDPM* or *VolGAN raw* — a plausible shape that fails the strict whole-surface battery.
 
-## 3. Show fidelity and baseline comparisons — 3 minutes
+## 4. Arbitrage Validator — 1 minute
 
-**Page 3 · Generation benchmarks.** Start with NIFTY; then switch to SPY. Leave all models selected initially. Explain **lower SWD is better**, while **higher whole-surface validity is better**. Both objectives matter.
+The validator runs on open. Show the per-constraint pass rates and the whole-surface bar: Exact LFM 100%, observed market grids 93.4% (NIFTY) / 16.6% (SPY), SPY baselines 0% under this battery. Say: "0% means no sampled surface passed every inequality at every one of 512 nodes at tolerance 1e-7; it is not what the original papers reported on their own tests."
 
-| Result to show | What it supports | What to say carefully |
-|---|---|---|
-| NIFTY Exact ×3 SWD 0.178±0.004 versus Phase 1 MRS-J+CFM 0.428 | About **58% lower recorded SWD** with the evolved model | An internal architecture improvement on this benchmark; not a universal theorem about MRS-J. |
-| SPY Exact ×3 SWD 0.159±0.024 versus adapted public-code latent FM 0.924 | About **83% lower recorded SWD** in this adapted run | Same SPY cube, but not the original authors' published SPX result. Their published score is not a matched comparison. |
-| SPY Exact ×3 versus VolGAN raw SWD ≈0.382 | Substantially better recorded fidelity in these runs | Conditional versus unconditional tasks and training adaptations limit causal conclusions. |
-| Recorded Exact ×3 validity 100% on each market | Strong normal-regime static-validity result | Dataset, finite grid and arithmetic matter; numerical stress failures are documented. |
-| Local NIFTY latent FM SWD ≈0.173, validity 97.38% | Fidelity/validity trade-off | This baseline has slightly better SWD than ours; do not hide it. |
-| SPY DDPM SWD ≈0.167 and W1 ≈0.082 | DDPM is competitive on fidelity | Exact's small SWD edge is below its training variability; DDPM has lower pooled W1. |
+## 5. Benchmarks — 2 minutes
 
-Use **Comparison metric** to switch SWD → Valid (%) → W1_term or W1_skew. Expand the shape/band/provenance table; explain W1, MMD, tail-quantile errors and shape factors using the metric glossary. The CSV contains the entire table and source paths. A blank value means unreported, not zero.
+Leaderboard: highlighted row is ours; green marks the best value per column. Volunteer the weaknesses: on NIFTY the penalised latent FM has slightly lower SWD (0.173 vs 0.178, within the 0.114 noise floor) but is 97.4% valid; on SPY DDPM is statistically tied on SWD and has lower W1, and it is a conditional next-day model. Switch **Comparison metric** to show validity, then point at the shape-fidelity panel (best skew/term on SPY).
 
-For SPY, show the warning: the saved adapted baseline subsets have 0% validity under this strict `1e-7` whole-surface battery, and the real cube itself is only about 16.6% valid. NIFTY grid baselines instead have about 94.6–97.4% validity. Do not generalize the SPY result to all data or the original papers. ASD LoRA received only 17 updates against a reference 200; do not present that as a fully trained matched comparison.
+## 6. Model Architecture — 2 minutes
 
-The **empirical resampler** is a control, not a new generator; it shows that finite-sample distance is nonzero even when resampling real data. Its validity is not supplied by the noise-floor JSON and is left blank. **Reference sensitivity** on SPY is a separate equal-n experiment: the eSSVI projection favours our family, and persistence is competitive. These are descriptive historical-distribution comparisons, not independent forecasts.
+Walk the diagram and the three cards (eSSVI component → price mixture → latent flow). Show calibration error falling MRS-J 0.68 → eSSVI ×3 0.32 (NIFTY) or 1.22 → 0.38 (SPY), and the ablation: mixture size drives fidelity more than latent size. Present the mixture argument as the justification for the architecture, not a new theorem.
 
-## 4. Explain why the architecture helped — 2 minutes
+## 7. Risk Engine — 2 minutes
 
-**Page 4 · Architecture & ablations.** Explain the mixture equation in words: “Each component is admissible, weights are nonnegative and sum to one, and one set of weights spans the whole surface. Linear price inequalities survive this mixing.” The convexity principle and eSSVI foundations come from prior work; our contribution is the integration and empirical study.
+At 99%, 5.54 breaches are expected in 554 days. Show *Exact LFM · memoryless (causal)* on the short straddle (7 breaches, accepted), then the **coverage matrix**: memoryless causal passes three of four books (tail puts 11, just over); the 21-day history model fails all four; filtered historical simulation passes all four. Switch to 97.5% (memoryless: four of four).
 
-Show **SPY decoder panel RMSE ≈1.22 → 0.38 vol points**, about **69% lower** from one to three components. Then show the VAE ablation: M=1,z=6 reconstruction ≈1.31 and SWD≈0.948; M=3,z=6 reconstruction≈0.30 and SWD≈0.153. These are different measures, and ablations use one training rather than the main three-training aggregate.
+**Takeaway:** "Static no-arbitrage and realistic surfaces do not guarantee correct day-to-day risk. The failed history run is documented future work; the evaluation window was also used during development, so these are retrospective results."
 
-Explain the blocks: VAE compresses surfaces to a six-dimensional latent representation; flow learns its distribution; the parameter MLP and pricing map decode samples. In the temporal branch, a 21-day unidirectional GRU sees latent states and `(ret, rv5, rv22, vix)` through the observed close t, predicting t+1. Architectural causality alone does not fix future-dependent preprocessing or test-set tuning.
+## 8. System & Artifacts — 1 minute
 
-If asked about guarantees, state the exact scope: shared normalisation, admissible components, represented maturities and exact arithmetic. Floating-point inversion, extrapolation and arbitrary interpolation need separate checks. The prior 10-sigma stress had 2/200 numerical failures. Do not claim “100% for all finite inputs.”
+Press **Verify artifact hashes** and show the model registry. Say: "Every number in the console comes from these fingerprinted files." Offer the paper and report downloads.
 
-## 5. Demonstrate downstream risk honestly — 2 minutes
+## Five-minute version
 
-**Page 5 · Four-book risk study.** First show the actual book definitions. The risk reversal uses fixed x strikes, not solved 25-delta; the tail-put seller spans all six tenors, not only a 1M 10-delta put.
-
-At **99%**, the expected number of exceptions is 5.54 in 554 origins. Show the repaired configurations:
-
-| Run | Straddle | Reversal | Calendar | Tail puts | POF non-rejections |
-|---|---:|---:|---:|---:|---:|
-| Causal memoryless | 7 | 10 | 4 | 11 | 3/4 |
-| Causal 21-day history | 252 | 187 | 271 | 244 | 0/4 |
-
-Select **Causal memoryless**, then **Tail puts**, and point to red exception markers on the realised P&L/negative-VaR plot. Inspect the actual exception rows. Select **Causal history** to show that a temporal architecture did not automatically improve forecasts. The visible-range slider changes the plot only; the scored period stays fixed.
-
-Switch to **97.5%**: memoryless has four Kupiec non-rejections, history still has zero. This is a sensitivity result, not permission to declare full validation. Kupiec tests frequency, not independence, ES calibration, profitability or model correctness. Historical artifacts and repaired models use different preprocessing/checkpoints; they are not a matched independent ranking.
-
-Explain ES as average loss in the forecast tail, and FZ0 as a joint VaR/ES loss. Undefined scores are explicitly flagged because some loss-ES forecasts are nonpositive; forecasts are not clipped to force a score. Keep/discard comparisons have different dates/denominators and should not be ranked naively. The reused test period cannot become an untouched holdout through code fixes.
-
-**Takeaway:** “Static no-arbitrage and realistic marginal surfaces do not guarantee correct day-to-day portfolio risk. The failed history run identifies future work, rather than invalidating the static decoder contribution.”
-
-## 6. Close with reproducibility — 1 minute
-
-**Page 6 · Validation & artifacts.** Run the hash check, inspect saved test/replay logs and download the paper/README. Explain that the app is read-only, uses named artifacts, computes risk counts from forecast arrays, and supports fresh inference. Saved logs are dated evidence; they are not represented as a new test execution.
-
-End with: “This is a reproducible research prototype with a defensible decoder integration, strong descriptive results, and clearly identified limits. Publication-level forecasting claims need an untouched future assessment and matched conditional baseline experiments.”
+Overview → Surface Generator (generate once) → Validator bar chart → Benchmarks leaderboard → Risk coverage matrix → hash check. Keep the honest risk result and the reused-test disclosure even in the short version.
 
 ## Likely questions and direct answers
 

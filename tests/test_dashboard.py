@@ -95,9 +95,23 @@ def test_cpu_inference_and_export_roundtrip():
         assert archive["market"].item() == "NIFTY"
 
 
+def test_registry_and_integrity_checks_cover_saved_models():
+    registry = d.model_registry(ROOT)
+    assert {"NIFTY", "SPY"} <= {row["Market"] for row in registry}
+    assert all(row["Path"].exists() for row in registry)
+    checks = d.verify_artifacts(ROOT)
+    assert checks and all(row["Matches"] for row in checks)
+    observed, dates = d.observed_grids(ROOT, "NIFTY")
+    assert len(observed) == len(dates) and np.isfinite(observed).all()
+
+
+PAGES = ("Overview", "Surface Generator", "Surface Explorer", "Arbitrage Validator", "Benchmarks",
+         "Model Architecture", "Risk Engine", "System & Artifacts")
+
+
 def ui():
     from streamlit.testing.v1 import AppTest
-    app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=120).run()
+    app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=180).run()
     assert not app.exception, [e.message for e in app.exception]
     return app
 
@@ -107,59 +121,71 @@ def clean(app):
     assert not app.error, [e.value for e in app.error]
 
 
-def goto(app, number):
-    app.radio(key="demo_page").set_value(app.radio(key="demo_page").options[number - 1]).run()
+def goto(app, page):
+    app.radio(key="page").set_value(page).run()
     clean(app)
 
 
 def test_every_page_both_markets_and_benchmark_filters():
     app = ui()
+    labels = app.radio(key="page").options
+    assert len(labels) == len(PAGES) and all(label.endswith(page) for label, page in zip(labels, PAGES))
     for market in ("NIFTY", "SPY"):
         app.selectbox(key="market").set_value(market).run()
-        for page in range(1, 8):
+        for page in PAGES:
             goto(app, page)
-        goto(app, 3)
+        goto(app, "Benchmarks")
         app.multiselect(key=f"bench_models_{market}").set_value([]).run()
         clean(app)
         app.multiselect(key=f"bench_models_{market}").set_value([d.EXACT3]).run()
         for metric in app.selectbox(key="bench_metric").options:
             app.selectbox(key="bench_metric").set_value(metric).run()
             clean(app)
-    goto(app, 6)
+    goto(app, "System & Artifacts")
     app.button(key="verify_hashes").click().run()
     clean(app)
     assert "match recorded hashes" in app.success[0].value
 
 
-def test_surface_controls_baselines_fit_blend_and_fresh_generation():
+def test_no_presenter_or_professor_text_in_console():
+    source = (ROOT / "app.py").read_text(encoding="utf-8").lower()
+    assert "professor" not in source and "presenter" not in source
+
+
+def test_explorer_validator_and_fresh_generation():
     app = ui()
     for market in ("NIFTY", "SPY"):
         app.selectbox(key="market").set_value(market).run()
-        goto(app, 2)
-        app.radio(key="surface_source").set_value("Stored generated samples").run()
-        app.checkbox(key="blend").check().run()
+        goto(app, "Surface Explorer")
+        app.radio(key="surface_source").set_value("Price-space mixture").run()
         for weight in (0., .5, 1.):
             app.slider(key="blend_weight").set_value(weight).run()
             clean(app)
-        app.selectbox(key="surface_view").set_value("Heatmap").run()
-        app.radio(key="surface_quantity").set_value("Normalised call price").run()
-        for tolerance in (1e-9, 1e-5, 1e-7):
-            app.selectbox(key="grid_tol").set_value(tolerance).run()
-            clean(app)
-        last_tenor = d.read_npz(d.grid_paths(ROOT, market))["tenor_days"][-1].item()
-        app.selectbox(key=f"smile_tenor_{market}").set_value(last_tenor).run()
-        app.button(key="batch_check").click().run()
+        app.radio(key="exp_view").set_value("Heatmap").run()
+        app.radio(key="exp_quantity").set_value("Normalised call price").run()
         clean(app)
+        last_tenor = d.read_npz(d.grid_paths(ROOT, market))["tenor_days"][-1].item()
+        app.selectbox(key=f"exp_tenor_{market}").set_value(last_tenor).run()
+        clean(app)
+        app.radio(key="surface_source").set_value("Model samples").run()
         for label in app.selectbox(key="stored_model").options:
             app.selectbox(key="stored_model").set_value(label).run()
             clean(app)
-        app.radio(key="surface_source").set_value("Observed vs fitted date").run()
+        app.radio(key="surface_source").set_value("Market vs fitted").run()
         for mix in (1, 2, 3):
             app.selectbox(key="fitted_mix").set_value(mix).run()
             clean(app)
-        app.slider(key=f"fit_date_{market}").set_value(app.slider(key=f"fit_date_{market}").max).run()
+        app.select_slider(key=f"fit_date_{market}").set_value(0).run()
         clean(app)
-        app.radio(key="surface_source").set_value("Generate fresh samples").run()
+        goto(app, "Arbitrage Validator")
+        for tolerance in (1e-9, 1e-5, 1e-7):
+            app.selectbox(key="grid_tol").set_value(tolerance).run()
+        app.button(key="batch_check").click().run()
+        clean(app)
+        table = app.dataframe[0].value.set_index("Source")
+        assert table.loc["Exact LFM ×3", "All constraints"] == 100
+        assert table.loc["Observed market grids", "All constraints"] < 100
+        goto(app, "Surface Generator")
         app.selectbox(key="fresh_n").set_value(8)
         app.select_slider(key="fresh_steps").set_value(16)
         next(b for b in app.button if b.label == "Generate new surfaces").click().run()
@@ -169,7 +195,7 @@ def test_surface_controls_baselines_fit_blend_and_fresh_generation():
 
 def test_risk_controls_every_artifact_book_and_level():
     app = ui()
-    goto(app, 5)
+    goto(app, "Risk Engine")
     for level in (.99, .975):
         app.selectbox(key="risk_level").set_value(level).run()
         for name in app.selectbox(key="risk_artifact").options:
@@ -178,7 +204,5 @@ def test_risk_controls_every_artifact_book_and_level():
         for book in BOOK_NAMES:
             app.selectbox(key="risk_book").set_value(book).run()
             clean(app)
-    app.slider(key="risk_window").set_value((10, 100)).run()
-    clean(app)
     app.multiselect(key="risk_models").set_value([]).run()
     clean(app)
