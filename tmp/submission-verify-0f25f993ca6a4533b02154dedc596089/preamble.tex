@@ -1,0 +1,59 @@
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,multirow,threeparttable}
+\usepackage{siunitx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds,patterns,matrix}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{placeins}
+\usepackage{url}
+\urlstyle{same}
+\usepackage[hidelinks]{hyperref}
+
+\makeatletter
+\patchcmd{\emailauthor}{\ttfamily}{\normalfont}{}{}
+\patchcmd{\urlauthor}{\ttfamily}{\normalfont}{}{}
+\makeatother
+
+\definecolor{SurveyNavy}{HTML}{17365D}
+\definecolor{SurveyBlue}{HTML}{2F6B9A}
+\definecolor{SurveyTeal}{HTML}{2A7F74}
+\definecolor{SurveyGold}{HTML}{B7791F}
+\definecolor{SurveyRed}{HTML}{A64B4B}
+\definecolor{SurveyGray}{HTML}{5D6772}
+\definecolor{SurveyLight}{HTML}{EEF3F7}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=SurveyNavy,
+  citecolor=SurveyTeal,
+  urlcolor=SurveyBlue,
+  pdfauthor={Kavya Rambhia, Mihir Katakdhond, Swayam Shah, Viraj Vora, Sandeep Shingade},
+  pdftitle={Constraint-Aware Generative Modelling of Implied Volatility Surfaces}
+}
+
+\newcommand{\method}[1]{\textsc{#1}}
+\newcommand{\dataset}[1]{\textit{#1}}
+\newcommand{\reported}{\textit{reported}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ind}{\mathbb{I}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash\hspace{0pt}}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash\hspace{0pt}}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+\sisetup{detect-all}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.80}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 2pt minus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\setlength{\@dblfptop}{0pt}
+\setlength{\@dblfpsep}{12pt plus 2pt minus 2pt}
+\setlength{\@dblfpbot}{0pt plus 1fil}
+\makeatother

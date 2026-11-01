@@ -13,9 +13,9 @@ and total implied variance
 \end{equation}
 The coordinate choice changes the learning problem. A network trained on strike and volatility sees a different geometry from one trained on log-moneyness and total variance. A penalty that is simple in price space may become nonlinear after conversion to implied volatility.
 
-Coordinates also determine which regularities the model must learn. Forward moneyness removes much of the shift caused by rates and carry. Total variance often describes scaling across maturities more clearly. Neither transformation is harmless. An error in the forward or discount factor moves every strike in a maturity slice, while conversion from total variance to volatility can amplify noise at short maturities. A reproducible study should state which coordinates are used for training, constraints, interpolation, and reporting.
+The coordinate system changes what the learner has to explain. Forward moneyness absorbs much of the movement due to rates and carry, while total variance often makes comparisons across maturity easier. These transformations still introduce choices. If the forward or discount factor is wrong, every strike in that maturity slice moves with it. Converting total variance back to volatility can also magnify short-maturity noise. The coordinates used for fitting, constraints, interpolation, and reporting should therefore be stated explicitly.
 
-Market quotes rarely form a clean rectangular array. They arrive at different times, bid--ask spreads vary with liquidity, and listed strikes change with maturity. Data preparation therefore includes filtering, forward estimation, coordinate conversion, interpolation or masking, normalisation, and a rule for missing quotes. Calling the final tensor ``raw data'' hides choices that may have more influence than the model itself.
+Real option chains do not arrive as neat rectangular arrays. Quotes may be recorded at slightly different times, spreads widen away from liquid contracts, and the available strikes vary by maturity. Before a model sees the data, the chain has usually been filtered, aligned to a forward, transformed, normalised, and either interpolated or masked. Missing quotes also need a rule. Describing the resulting tensor as ``raw'' data conceals preprocessing decisions that can matter as much as the network.
 
 \subsection{Static no-arbitrage conditions}
 
@@ -39,11 +39,11 @@ On a finite grid, differences replace derivatives. The inequalities can be check
 
 A valid surface at each date does not guarantee valid behaviour through time. A sequence of admissible daily surfaces may still produce unrealistic joint dynamics or allow arbitrage when the underlying and options are traded over time. Neural-SDE and factor-process models address this harder problem by modelling the evolution directly \cite{CohenReisingerWang2023,ChoudharyJaimungalBergeron2023}.
 
-Discrete convexity on an irregular strike grid must account for unequal spacing. Calendar checks also need economically aligned contracts because a fixed strike changes forward moneyness with maturity. Interpolation belongs in the certificate: cubic interpolation may introduce violations, while a shape-preserving piecewise-linear price rule can produce non-smooth Greeks.
+Finite-difference tests need particular care on irregular grids because unequal strike spacing changes the convexity calculation. Calendar checks also require economically comparable contracts: a fixed strike does not represent fixed forward moneyness as maturity changes. Interpolation is part of the validity claim, not a cosmetic step. A cubic interpolant can create a violation between otherwise valid nodes, whereas a shape-preserving piecewise-linear rule may leave non-smooth Greeks.
 
-\subsection{How the guarantee changes through the pipeline}
+\subsection{Where a guarantee stops}
 
-Suppose a model generates volatilities on ten strikes and five maturities. Price conversion and shape tests at those 50 points support a finite-grid claim only. Interpolation to a new contract or extrapolation into a wing creates another domain that must be checked. Structural models face a related numerical boundary: admissible parameters do not remove errors from integration, truncation, pricing, or inversion. We therefore describe each guarantee by its financial object, domain, numerical procedure, and tolerance, and test the surface actually used by the pricing or risk system.
+Consider a model that returns volatilities at ten strikes and five maturities. Passing price and shape tests at those 50 nodes establishes compliance on that grid, and no more. A new contract obtained by interpolation, or a wing value obtained by extrapolation, lies outside the tested set. Structural models meet a similar boundary at the numerical layer: admissible parameters cannot prevent integration, truncation, pricing, or inversion error. A useful guarantee must therefore name the financial object, its domain, the numerical procedure, and the tolerance. The final test should be run on the surface that the pricing or risk system actually consumes.
 
 Figure~\ref{fig:surface-arbitrage} shows these geometric conditions with a reproducible analytical example rather than fitted market data. The surface is generated from
 \begin{equation}
@@ -56,7 +56,7 @@ over the displayed domain. The calendar panel uses total variance, while the str
 \begin{figure*}[tbp]
   \centering
   \includegraphics[width=0.96\textwidth]{build/figures/jocs_01_surface_arbitrage.pdf}
-  \caption{Analytical volatility surface and static diagnostics. Panel (a) plots Eq.~\eqref{eq:illustrative-surface}; panel (b) shows total variance increasing with maturity; and panel (c) shows a non-negative strike-curvature proxy \cite{BreedenLitzenberger1978,Roper2010,GatheralJacquier2014}. The curves are illustrative, not fitted market data.}
+  \caption{Static conditions on an analytical volatility surface. Equation~\eqref{eq:illustrative-surface} gives the surface in panel (a). Panels (b) and (c) display increasing total variance across maturity and a non-negative proxy for strike curvature, respectively \cite{BreedenLitzenberger1978,Roper2010,GatheralJacquier2014}. No market observations were fitted for this example.}
   \label{fig:surface-arbitrage}
 \end{figure*}
 
@@ -64,15 +64,15 @@ over the displayed domain. The calendar panel uses total variance, while the str
 
 Stochastic-volatility-inspired (SVI) parameterisations describe a maturity slice with a small set of interpretable coefficients. With suitable restrictions, they can exclude butterfly arbitrage and control calendar arbitrage \cite{GatheralJacquier2014,GuoEtAl2016}. The model then learns a distribution of admissible parameters instead of an unrestricted function. This gives structural control, but it also introduces model bias and requires calibration for every historical surface.
 
-Structural stochastic models offer another route. If $\theta$ belongs to an admissible parameter set $\Theta_{\mathrm{adm}}$, a pricing operator $\mathcal{P}$ maps $\theta$ to option prices and an inversion operator $\mathcal{I}$ maps prices to implied volatilities:
+Structural stochastic models offer another route. Start with parameters $\theta$ inside an admissible set $\Theta_{\mathrm{adm}}$. The operator $\mathcal{P}$ prices the relevant options, after which $\mathcal{I}$ recovers their implied volatilities:
 \begin{equation}
   \theta \in \Theta_{\mathrm{adm}}
   \longmapsto \mathcal{P}(\theta)
   \longmapsto \mathcal{I}(\mathcal{P}(\theta)).
   \label{eq:structural-map-jocs}
 \end{equation}
-Learning in $\theta$-space can preserve the model's economic restrictions within its admissible domain. It also preserves the model family's limits and depends on numerical choices in calibration, pricing, and inversion. Fast Fourier and cosine methods can reduce pricing cost, but they still require truncation and discretisation choices \cite{CarrMadan2005,FangOosterlee2008}.
+If learning takes place in $\theta$-space, the generated output retains the economic restrictions proved for the admissible parameter set. It also remains confined to the shapes that the model family can produce. Calibration, pricing, and inversion add further numerical choices. Fourier and cosine schemes can make pricing cheaper, but their truncation range and discretisation still affect the result \cite{CarrMadan2005,FangOosterlee2008}.
 
-The last inversion step needs its own checks. Implied volatility is found by solving a nonlinear scalar equation. The equation becomes poorly conditioned when vega is very small, especially for extreme strikes and short maturities. A tiny price error can then become a large volatility error. A reliable implementation brackets the solution, checks price bounds before inversion, reports non-convergence, and keeps price-space checks beside volatility-space metrics. In a structural generator, this step is repeated for every sampled surface. Tolerances and fallback rules therefore affect both speed and reported validity.
+Recovering implied volatility from a price is itself a numerical solve. In the wings and at short maturities, vega can be so small that a minor price error becomes a large volatility error. A reliable implementation first checks the price bounds, brackets the root, and records any failure to converge. Price-space tests should remain available alongside volatility-space metrics. Because a structural generator repeats this inversion for every sampled surface, its tolerances and fallback rules affect both runtime and the reported validity rate.
 
-No representation is best for every task. Price space gives clear inequalities. Volatility space matches market quotation. Total variance makes maturity relations easier to express. Low-dimensional factors help with dynamics, while admissible parameters give structural control. The practical choice depends on which approximation errors and testing costs the application can accept.
+Each representation makes one part of the problem easier and another part harder. Price space gives direct shape inequalities; volatility space matches the way the market quotes options; and total variance is convenient for maturity relations. Factors are useful for dynamics, while admissible parameters provide stronger structural control. The appropriate choice depends on the errors, costs, and tests that the application can accommodate.

@@ -3,11 +3,11 @@
 
 \subsection{Validity and fidelity}
 
-Grid generators can reproduce fine local detail, but their validity is usually measured with finite tests or encouraged through penalties. Structural generators trade some flexibility for a smaller admissible set. Neither approach is always better. The right question is whether the representation covers the intended market regime and preserves the constraints needed by the final application.
+Grid generators can follow local surface detail closely, although their validity is normally assessed on a finite set of nodes or encouraged by a penalty. Structural generators restrict output to the image of a chosen model and may therefore miss valid shapes outside that family. The useful comparison is not which class wins in general, but whether its representation covers the market regime of interest and preserves the restrictions required by the application.
 
-The published results do not support a single numerical ranking. A grid VAE for foreign-exchange (FX) completion \cite{BergeronEtAl2022}, a constrained decoder for S\&P 500 Index (SPX) forecasting \cite{ZhangLiZhang2023}, a structural VAE tested through portfolio tails \cite{NingEtAl2023}, and a GAN for joint spot-surface dynamics \cite{VuleticCont2025} solve different problems. Across papers, one pattern is clear: more structure built into the model usually reduces the range of possible outputs. Flexible grid models cover a wider range but need stronger checks and often require repair or filtering.
+No single numerical ranking follows from the published experiments. The grid VAE in \cite{BergeronEtAl2022} completes foreign-exchange (FX) surfaces; the constrained decoder in \cite{ZhangLiZhang2023} forecasts the S\&P 500 Index (SPX) surface; the structural VAE in \cite{NingEtAl2023} is evaluated through portfolio tails; and \cite{VuleticCont2025} models joint spot--surface dynamics with a GAN. Their targets, data, and tests are not interchangeable. Taken together, the studies show a recurring tension: stronger built-in structure narrows the set of attainable outputs, whereas flexible grids place more responsibility on checking, filtering, or repair.
 
-Table~\ref{tab:evidence-guarantees} distinguishes finite-grid evidence from guarantees that apply over a declared continuous or structural domain.
+Table~\ref{tab:evidence-guarantees} records the domain beside the evidence. This keeps a result measured at finitely many grid points separate from one established over a stated continuous or structural set.
 
 \begin{table}[tbp]
 \centering
@@ -34,9 +34,9 @@ Ref. & Paper & Guarantee domain & Data / market & Metrics & Reproducibility stat
 
 \subsection{Calibration and training cost}
 
-Direct grid models concentrate cost in data preparation and training, then sample quickly with a decoder or GAN. Diffusion adds sequential denoising, while structural models calibrate every historical surface before learning. Structural models may be fast in latent space, but pricing and inversion return when parameters are converted to volatilities. Repair can likewise shift cost from decoding to projection.
+The location of the computational cost changes with the method. Grid models spend most of it on data preparation and training, after which a decoder or GAN can sample quickly. Diffusion models add a sequence of denoising evaluations. Structural approaches first calibrate the historical surfaces; generated parameters must later be priced and inverted back to volatility. Repair has a similar effect: a cheap decoder can be followed by an expensive projection.
 
-Most papers do not report cost in a comparable way. Hardware, grid size, numerical tolerance, and even whether calibration is counted often differ or are omitted. A fair comparison should separate data construction, calibration per surface, training, generation per sample, pricing and inversion, and final checks. Calling a method ``fast'' without this breakdown gives little useful evidence.
+Runtime claims are difficult to compare because papers use different hardware, grids, and tolerances, and do not always count calibration. A meaningful account should separate data construction, per-surface calibration, training, sample generation, pricing and inversion, and final verification. Without that breakdown, describing a method as ``fast'' says little about the stage that matters in practice.
 
 Costs also scale differently. Data cleaning and calibration grow with the historical sample; training depends on model size and resolution; online generation depends on the number of network or ordinary differential equation evaluations; and final checks grow with the number of surfaces, grid points, and paths. Fine grids or long histories may be limited by memory rather than elapsed time.
 
@@ -72,14 +72,14 @@ A fair timing experiment starts with filtered market quotes and ends with checke
 
 Image-like models work naturally on one fixed grid but may need retraining or resampling when strikes and maturities change. Functional factors and operator models try to reduce this dependence \cite{ChoudharyJaimungalBergeron2023,Zhang2025Arbiter}. Structural parameters do not depend on a grid at the representation stage, but every output must still be priced on the requested contracts. With several assets, another issue appears: valid marginal surfaces do not define a valid joint dependence model.
 
-Transfer between markets has received little testing. Most studies use equity indices, while FX, single-name equity, and crypto markets have different quotation rules and liquidity. A model may run successfully on a new market and still need a new financial validity check because the input domain and market structure have changed.
+Cross-market transfer remains lightly tested. Most experiments use equity indices, although FX, single-name equity, and digital-asset options differ in quotation practice and liquidity. Successful execution on another market is not sufficient evidence of validity there; both the input domain and the financial structure may have changed.
 
-Changing grid resolution is different from changing markets. A model can interpolate well to a denser grid and still violate inequalities between the original nodes. It can also preserve a certificate while smoothing away important local shapes. Tests should distinguish retraining, a resolution change without retraining, and interpolation added after generation. Each choice has different costs and validity limits.
+Moving to a finer grid poses a different question from moving to another market. Good interpolation error on new nodes does not rule out a shape violation between the old ones, and a certificate may survive even when relevant local detail has been smoothed away. Experiments should say whether the model was retrained, evaluated directly at a new resolution, or followed by a separate interpolant. Those routes impose different costs and support different claims.
 
 \subsection{Interpretability and control}
 
-Classical parameters and named latent factors let users request changes in level, skew, curvature, or term structure. Disentangled latent models seek similar control while keeping a flexible residual component \cite{WangLiuVuik2025}. Such controls are useful only when they behave consistently. Changing one latent coordinate should not break validity or alter unrelated features. This must be tested through interventions, not just shown in latent-space plots.
+Named factors and classical parameters give users an interpretable way to request a change in level, skew, curvature, or term structure. Disentangled latent models aim for similar control while retaining a flexible residual \cite{WangLiuVuik2025}. The labels are meaningful only if an intervention produces the requested change consistently. Varying one coordinate should neither invalidate the surface nor move unrelated features, and this behaviour needs direct testing rather than a latent-space plot alone.
 
 \subsection{Downstream evidence}
 
-Matching the data distribution is necessary, but it does not show whether a model is safe to use. Option-book value-at-risk, hedging error, and stress sensitivity measure whether remaining errors change a decision \cite{CohenReisingerWang2022Risk,VuleticCont2025}. Deep hedging gives another example of judging a learned model by out-of-sample economic loss \cite{BuehlerEtAl2019}. An IVS benchmark should include at least one downstream task, reported separately from the structural certificate.
+Distributional similarity does not by itself establish usefulness in a pricing or risk workflow. Option-book value-at-risk, hedging error, and stress sensitivity reveal whether the remaining surface errors alter a decision \cite{CohenReisingerWang2022Risk,VuleticCont2025}. Deep hedging likewise evaluates a learned model through economic loss on held-out data \cite{BuehlerEtAl2019}. A benchmark for IVS generation should contain at least one such task, while keeping that result separate from the structural certificate.

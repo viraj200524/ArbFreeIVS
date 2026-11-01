@@ -1,0 +1,329 @@
+train 502 test 256
+C:\Users\kavya\Downloads\VJTI\fyp\manuscript_compecon\code\experiment.py:217: RuntimeWarning: All-NaN slice encountered
+  half_profile = np.nanmedian(half[te], 0)
+{"arm": "G0", "share_with_arbitrage": 1.0, "capacity_mean_bp": 43.793781181719254, "capacity_p99_bp": 180.84082668550496, "share_rho_gt_1": 0.7075, "rho_median_if_arb": 1.598788772375802, "share_iv_undefined": 0.0, "energy_vs_test": 0.15082286441335907, "book_q01_gen": 0.5060228802324661, "book_q99_gen": 0.7763757091580339, "repair_pnl_max": 0.0031008499850943005, "repair_bound_max": 0.053081296334305035, "repair_bound_holds": true, "seed": 0}
+{"arm": "G0+R", "share_with_arbitrage": 0.0, "capacity_mean_bp": 0.0, "capacity_p99_bp": 0.0, "share_rho_gt_1": 0.0, "rho_median_if_arb": 0.0, "share_iv_undefined": 0.0, "energy_vs_test": 0.15099455294741976, "book_q01_gen": 0.5060002378758078, "book_q99_gen": 0.7784524143288344, "repair_pnl_max": 0.0, "repair_bound_max": 0.0, "repair_bound_holds": true, "seed": 0, "repair_l1_mean_bp": 43.793781181719254}
+{"arm": "G10", "share_with_arbitrage": 0.995, "capacity_mean_bp": 28.29136835748569, "capacity_p99_bp": 134.57753772408807, "share_rho_gt_1": 0.6025, "rho_median_if_arb": 1.4167195217890067, "share_iv_undefined": 0.0, "energy_vs_test": 0.3694733384160728, "book_q01_gen": 0.6219986367222012, "book_q99_gen": 0.6282424893935136, "repair_pnl_max": 0.0013774130112265137, "repair_bound_max": 0.03341535933394221, "repair_bound_holds": true, "seed": 0}
+{"arm": "G1000", "share_with_arbitrage": 0.995, "capacity_mean_bp": 41.58224105155611, "capacity_p99_bp": 140.49656008405844, "share_rho_gt_1": 0.7375, "rho_median_if_arb": 2.1030515398648038, "share_iv_undefined": 0.0, "energy_vs_test": 0.3705117461484034, "book_q01_gen": 0.6213005365061763, "book_q99_gen": 0.6273629841284505, "repair_pnl_max": 0.002605825448428689, "repair_bound_max": 0.03257815941750448, "repair_bound_holds": true, "seed": 0}
+{"arm": "C", "share_with_arbitrage": 0.0, "capacity_mean_bp": 0.0, "capacity_p99_bp": 0.0, "share_rho_gt_1": 0.0, "rho_median_if_arb": 0.0, "share_iv_undefined": 0.0, "energy_vs_test": 0.2164175206912879, "book_q01_gen": 0.5106836319193367, "book_q99_gen": 0.8161408221432148, "repair_pnl_max": 1.1102230246251565e-16, "repair_bound_max": 0.0, "repair_bound_holds": true, "seed": 0}
+{"arm": "G0", "share_with_arbitrage": 1.0, "capacity_mean_bp": 31.620117793324855, "capacity_p99_bp": 142.07681449642305, "share_rho_gt_1": 0.6875, "rho_median_if_arb": 1.5634741867029478, "share_iv_undefined": 0.0, "energy_vs_test": 0.1749383404982195, "book_q01_gen": 0.5120614924905786, "book_q99_gen": 0.7609170637385579, "repair_pnl_max": 0.0033959468734199305, "repair_bound_max": 0.04180297754974748, "repair_bound_holds": true, "seed": 1}
+{"arm": "G0+R", "share_with_arbitrage": 0.0, "capacity_mean_bp": 0.0, "capacity_p99_bp": 0.0, "share_rho_gt_1": 0.0, "rho_median_if_arb": 0.0, "share_iv_undefined": 0.0, "energy_vs_test": 0.1752423489738288, "book_q01_gen": 0.5120614924905786, "book_q99_gen": 0.7606906467623996, "repair_pnl_max": 0.0, "repair_bound_max": 0.0, "repair_bound_holds": true, "seed": 1, "repair_l1_mean_bp": 31.620117793324855}
+{"arm": "G10", "share_with_arbitrage": 0.9875, "capacity_mean_bp": 28.167211510702696, "capacity_p99_bp": 135.76386092088592, "share_rho_gt_1": 0.59, "rho_median_if_arb": 1.4351274948406845, "share_iv_undefined": 0.0, "energy_vs_test": 0.38263731105311444, "book_q01_gen": 0.6191343089070106, "book_q99_gen": 0.6248510389954031, "repair_pnl_max": 0.00357452079063858, "repair_bound_max": 0.036204646652415504, "repair_bound_holds": true, "seed": 1}
+{"arm": "G1000", "share_with_arbitrage": 0.945, "capacity_mean_bp": 28.001110960609328, "capacity_p99_bp": 137.43796652490852, "share_rho_gt_1": 0.585, "rho_median_if_arb": 1.5099060977387748, "share_iv_undefined": 0.0, "energy_vs_test": 0.38270759824121486, "book_q01_gen": 0.6192286481866751, "book_q99_gen": 0.6247247509915448, "repair_pnl_max": 0.0034846005013949855, "repair_bound_max": 0.03547126620992934, "repair_bound_holds": true, "seed": 1}
+{"arm": "C", "share_with_arbitrage": 0.0, "capacity_mean_bp": 0.0, "capacity_p99_bp": 0.0, "share_rho_gt_1": 0.0, "rho_median_if_arb": 0.0, "share_iv_undefined": 0.0, "energy_vs_test": 0.37445746368502725, "book_q01_gen": 0.4918404109124548, "book_q99_gen": 0.7035377966497309, "repair_pnl_max": 1.1102230246251565e-16, "repair_bound_max": 0.0, "repair_bound_holds": true, "seed": 1}
+{"arm": "G0", "share_with_arbitrage": 1.0, "capacity_mean_bp": 35.96400453073699, "capacity_p99_bp": 143.03492881460622, "share_rho_gt_1": 0.64, "rho_median_if_arb": 1.406864746016615, "share_iv_undefined": 0.0, "energy_vs_test": 0.18629384494192974, "book_q01_gen": 0.5021731351522952, "book_q99_gen": 0.7542234301929395, "repair_pnl_max": 0.002596836598927621, "repair_bound_max": 0.04551179374311278, "repair_bound_holds": true, "seed": 2}
+{"arm": "G0+R", "share_with_arbitrage": 0.0, "capacity_mean_bp": 0.0, "capacity_p99_bp": 0.0, "share_rho_gt_1": 0.0, "rho_median_if_arb": 0.0, "share_iv_undefined": 0.0, "energy_vs_test": 0.18651323266340675, "book_q01_gen": 0.5021738154569018, "book_q99_gen": 0.7542159915975714, "repair_pnl_max": 0.0, "repair_bound_max": 0.0, "repair_bound_holds": true, "seed": 2, "repair_l1_mean_bp": 35.96400453073699}
+{"arm": "G10", "share_with_arbitrage": 1.0, "capacity_mean_bp": 39.033831783331564, "capacity_p99_bp": 195.4194492915883, "share_rho_gt_1": 0.735, "rho_median_if_arb": 1.88999110137177, "share_iv_undefined": 0.0, "energy_vs_test": 0.3759657177061579, "book_q01_gen": 0.618747707943714, "book_q99_gen": 0.6246292791362509, "repair_pnl_max": 0.0029460478727048045, "repair_bound_max": 0.05835597642477442, "repair_bound_holds": true, "seed": 2}
+{"arm": "G1000", "share_with_arbitrage": 0.96, "capacity_mean_bp": 39.082156641592356, "capacity_p99_bp": 195.67093263910238, "share_rho_gt_1": 0.75, "rho_median_if_arb": 2.072989768254752, "share_iv_undefined": 0.0, "energy_vs_test": 0.3759728170823455, "book_q01_gen": 0.6187810795377707, "book_q99_gen": 0.6248076715112566, "repair_pnl_max": 0.0031064285920849866, "repair_bound_max": 0.057073970326399645, "repair_bound_holds": true, "seed": 2}
+{"arm": "C", "share_with_arbitrage": 0.0, "capacity_mean_bp": 0.0, "capacity_p99_bp": 0.0, "share_rho_gt_1": 0.0, "rho_median_if_arb": 0.0, "share_iv_undefined": 0.0, "energy_vs_test": 0.2914602658606222, "book_q01_gen": 0.4950112118243041, "book_q99_gen": 0.7233964791852392, "repair_pnl_max": 1.1102230246251565e-16, "repair_bound_max": 0.0, "repair_bound_holds": true, "seed": 2}
+{
+ "2": {
+  "chart_test_nats_per_dim": 8.768296557755027,
+  "price_test_nats_per_dim": 3.8479629286637245,
+  "chart_train_nats_per_dim": 9.1063790044042,
+  "price_train_nats_per_dim": 5.539316094619715,
+  "price_gaussian_mass_inside_polytope": 0.0
+ },
+ "4": {
+  "chart_test_nats_per_dim": 8.731714555499217,
+  "price_test_nats_per_dim": 4.1726861234072095,
+  "chart_train_nats_per_dim": 9.1883890752403,
+  "price_train_nats_per_dim": 6.059805146935386,
+  "price_gaussian_mass_inside_polytope": 0.0
+ },
+ "8": {
+  "chart_test_nats_per_dim": 8.895384472345096,
+  "price_test_nats_per_dim": 4.810952100665561,
+  "chart_train_nats_per_dim": 9.29087017508557,
+  "price_train_nats_per_dim": 6.779724686842274,
+  "price_gaussian_mass_inside_polytope": 0.0
+ },
+ "16": {
+  "chart_test_nats_per_dim": 9.118297172485553,
+  "price_test_nats_per_dim": 4.418369876080863,
+  "chart_train_nats_per_dim": 9.426791882846887,
+  "price_train_nats_per_dim": 7.464821840840255,
+  "price_gaussian_mass_inside_polytope": 0.0
+ }
+}
+{
+ "0.05": {
+  "coverage_chart_box": 0.9495998116760829,
+  "coverage_pointwise_price_quantiles": 0.7676318267419963,
+  "mean_width_chart_bp": 113.16629514992361,
+  "mean_width_pointwise_bp": 69.72272309443275,
+  "windows": 12
+ },
+ "0.1": {
+  "coverage_chart_box": 0.8826624293785311,
+  "coverage_pointwise_price_quantiles": 0.6474693973634652,
+  "mean_width_chart_bp": 85.7629743903244,
+  "mean_width_pointwise_bp": 57.54600132055543,
+  "windows": 12
+ }
+}
+{
+ "n_dates_raw": 758,
+ "n_dates_used": 758,
+ "n_train": 502,
+ "n_test": 256,
+ "first_date": "2020-01-02",
+ "last_date": "2022-12-30",
+ "svi_median_rel_error": 0.019757816887141705,
+ "projection_l1_median": 0.00949410125838901,
+ "projection_l1_p95": 0.7382657094909683,
+ "lattice_nodes": 61,
+ "tenors_days": [
+  30.0,
+  60.0,
+  91.0,
+  182.0,
+  273.0,
+  365.0
+ ],
+ "raw_share_with_arbitrage": 1.0,
+ "raw_capacity_mean_bp": 1324.8012273867082,
+ "book_q01_test": 0.544051864657778,
+ "book_q99_test": 0.8079075538756578
+}
+{
+ "G0": {
+  "share_with_arbitrage": [
+   1.0,
+   0.0
+  ],
+  "capacity_mean_bp": [
+   37.12596783526036,
+   5.037336539235637
+  ],
+  "capacity_p99_bp": [
+   155.3175233321781,
+   18.051939070565936
+  ],
+  "share_rho_gt_1": [
+   0.6783333333333333,
+   0.028308812919105048
+  ],
+  "rho_median_if_arb": [
+   1.5230425683651216,
+   0.0834056144974354
+  ],
+  "share_iv_undefined": [
+   0.0,
+   0.0
+  ],
+  "energy_vs_test": [
+   0.1706850166178361,
+   0.014789989586161302
+  ],
+  "book_q01_gen": [
+   0.5067525026251133,
+   0.004069739085763365
+  ],
+  "book_q99_gen": [
+   0.7638387343631772,
+   0.00927660085972274
+  ],
+  "repair_pnl_max": [
+   0.0030312111524806173,
+   0.0003299307836053304
+  ],
+  "repair_bound_max": [
+   0.046798689209055104,
+   0.004693413371007155
+  ],
+  "repair_bound_holds_all": true
+ },
+ "G10": {
+  "share_with_arbitrage": [
+   0.9941666666666666,
+   0.005137011669140794
+  ],
+  "capacity_mean_bp": [
+   31.83080388383998,
+   5.0935620752273385
+  ],
+  "capacity_p99_bp": [
+   155.2536159788541,
+   28.405662169851244
+  ],
+  "share_rho_gt_1": [
+   0.6425,
+   0.0656061480858819
+  ],
+  "rho_median_if_arb": [
+   1.580612706000487,
+   0.21889260229596652
+  ],
+  "share_iv_undefined": [
+   0.0,
+   0.0
+  ],
+  "energy_vs_test": [
+   0.37602545572511503,
+   0.005374335330710006
+  ],
+  "book_q01_gen": [
+   0.6199602178576419,
+   0.001449995098094891
+  ],
+  "book_q99_gen": [
+   0.6259076025083892,
+   0.001653494669586658
+  ],
+  "repair_pnl_max": [
+   0.0026326605581899662,
+   0.000923933386943154
+  ],
+  "repair_bound_max": [
+   0.04265866080371072,
+   0.011157936464439919
+  ],
+  "repair_bound_holds_all": true
+ },
+ "G1000": {
+  "share_with_arbitrage": [
+   0.9666666666666667,
+   0.02094967514996091
+  ],
+  "capacity_mean_bp": [
+   36.22183621791927,
+   5.901855546146262
+  ],
+  "capacity_p99_bp": [
+   157.8684864160231,
+   26.759514868255966
+  ],
+  "share_rho_gt_1": [
+   0.6908333333333333,
+   0.07500925868777063
+  ],
+  "rho_median_if_arb": [
+   1.895315801952777,
+   0.27280201319495073
+  ],
+  "share_iv_undefined": [
+   0.0,
+   0.0
+  ],
+  "energy_vs_test": [
+   0.37639738715732124,
+   0.0049879786740293424
+  ],
+  "book_q01_gen": [
+   0.6197700880768741,
+   0.0010975073940330672
+  ],
+  "book_q99_gen": [
+   0.6256318022104174,
+   0.0012245984588539313
+  ],
+  "repair_pnl_max": [
+   0.0030656181806362204,
+   0.00035991713462123697
+  ],
+  "repair_bound_max": [
+   0.04170779865127783,
+   0.010929530050588662
+  ],
+  "repair_bound_holds_all": true
+ },
+ "G0+R": {
+  "share_with_arbitrage": [
+   0.0,
+   0.0
+  ],
+  "capacity_mean_bp": [
+   0.0,
+   0.0
+  ],
+  "capacity_p99_bp": [
+   0.0,
+   0.0
+  ],
+  "share_rho_gt_1": [
+   0.0,
+   0.0
+  ],
+  "rho_median_if_arb": [
+   0.0,
+   0.0
+  ],
+  "share_iv_undefined": [
+   0.0,
+   0.0
+  ],
+  "energy_vs_test": [
+   0.1709167115282184,
+   0.014819525558642023
+  ],
+  "book_q01_gen": [
+   0.5067451819410961,
+   0.0040708513053890364
+  ],
+  "book_q99_gen": [
+   0.7644530175629352,
+   0.010245897462973897
+  ],
+  "repair_pnl_max": [
+   0.0,
+   0.0
+  ],
+  "repair_bound_max": [
+   0.0,
+   0.0
+  ],
+  "repair_l1_mean_bp": [
+   37.12596783526036,
+   5.037336539235637
+  ],
+  "repair_bound_holds_all": true
+ },
+ "C": {
+  "share_with_arbitrage": [
+   0.0,
+   0.0
+  ],
+  "capacity_mean_bp": [
+   0.0,
+   0.0
+  ],
+  "capacity_p99_bp": [
+   0.0,
+   0.0
+  ],
+  "share_rho_gt_1": [
+   0.0,
+   0.0
+  ],
+  "rho_median_if_arb": [
+   0.0,
+   0.0
+  ],
+  "share_iv_undefined": [
+   0.0,
+   0.0
+  ],
+  "energy_vs_test": [
+   0.2941117500789791,
+   0.06454677204315355
+  ],
+  "book_q01_gen": [
+   0.4991784182186986,
+   0.008237756625386993
+  ],
+  "book_q99_gen": [
+   0.7476916993260616,
+   0.04907513714594396
+  ],
+  "repair_pnl_max": [
+   1.1102230246251565e-16,
+   0.0
+  ],
+  "repair_bound_max": [
+   0.0,
+   0.0
+  ],
+  "repair_bound_holds_all": true
+ }
+}

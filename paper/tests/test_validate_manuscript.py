@@ -188,7 +188,8 @@ class ManuscriptValidationTests(unittest.TestCase):
         \author[inst1]{Mihir Katakdhond}\ead{mnkatakdhond_b23@ce.vjti.ac.in}
         \author[inst1]{Swayam Shah}\ead{skshah_b23@ce.vjti.ac.in}
         \author[inst1]{Viraj Vora}\ead{vrvorra_b23@ce.vjti.ac.in}
-        \author[inst1]{Sandeep Shingade}\ead{stshingade@it.vjti.ac.in}
+        \author[inst1]{Sandip Shingade\corref{cor1}}\ead{stshingade@it.vjti.ac.in}
+        \cortext[cor1]{Corresponding author.}
         ORCID: 0009-0007-9049-9827
         ORCID: 0009-0009-0818-0353
         ORCID: 0009-0005-8092-547X
@@ -196,7 +197,7 @@ class ManuscriptValidationTests(unittest.TestCase):
         ORCID: 0000-0001-9625-6948
         Department of Computer Engineering and Information Technology
         \section*{CRediT authorship contribution statement}
-        \textbf{Sandeep Shingade:} Project administration, Supervision, Validation, Writing -- review and editing.
+        \textbf{Sandip Shingade:} Project administration, Supervision, Validation, Writing -- review and editing.
         \section*{Declaration of competing interest}
         \section*{Acknowledgments}
         \section*{Data availability}
@@ -204,19 +205,48 @@ class ManuscriptValidationTests(unittest.TestCase):
 
         self.assertEqual(module.validate_submission_metadata(source), [])
 
-    def test_project_administration_is_reserved_for_sandeep(self):
+    def test_corresponding_author_is_sandip_shingade(self):
+        module = importlib.import_module("paper.scripts.validate_manuscript")
+        source = r"""
+        \author[inst1]{Kavya Rambhia\corref{cor1}}\ead{knrambhia_b23@ce.vjti.ac.in}
+        \author[inst1]{Mihir Katakdhond}\ead{mnkatakdhond_b23@ce.vjti.ac.in}
+        \author[inst1]{Swayam Shah}\ead{skshah_b23@ce.vjti.ac.in}
+        \author[inst1]{Viraj Vora}\ead{vrvorra_b23@ce.vjti.ac.in}
+        \author[inst1]{Sandip Shingade}\ead{stshingade@it.vjti.ac.in}
+        \cortext[cor1]{Corresponding author.}
+        ORCID: 0009-0007-9049-9827
+        ORCID: 0009-0009-0818-0353
+        ORCID: 0009-0005-8092-547X
+        ORCID: 0009-0005-3855-0686
+        ORCID: 0000-0001-9625-6948
+        Department of Computer Engineering and Information Technology
+        \section*{CRediT authorship contribution statement}
+        \textbf{Sandip Shingade:} Project administration, Supervision, Validation, Writing -- review and editing.
+        \section*{Declaration of competing interest}
+        \section*{Acknowledgments}
+        \section*{Data availability}
+        """
+
+        errors = module.validate_submission_metadata(source)
+
+        self.assertIn(
+            "corresponding author must be Sandip Shingade",
+            errors,
+        )
+
+    def test_project_administration_is_reserved_for_sandip(self):
         module = importlib.import_module("paper.scripts.validate_manuscript")
         source = r"""
         \section*{CRediT authorship contribution statement}
         \textbf{Kavya Rambhia:} Conceptualization, Project administration.
-        \textbf{Sandeep Shingade:} Project administration, Supervision,
+        \textbf{Sandip Shingade:} Project administration, Supervision,
         Validation, Writing -- review and editing.
         """
 
         errors = module.validate_submission_metadata(source)
 
         self.assertTrue(
-            any("Project administration must be assigned only to Sandeep Shingade" in error for error in errors)
+            any("Project administration must be assigned only to Sandip Shingade" in error for error in errors)
         )
 
     def test_keywords_must_be_alphabetical_and_include_technical_and_economic_terms(self):

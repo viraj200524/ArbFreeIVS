@@ -13,7 +13,7 @@
 
 \title{Constraint-Aware Generative Modelling of Implied Volatility Surfaces: A Computational Survey and Reproducible Evaluation Framework}
 
-\author[inst1]{Kavya Rambhia\corref{cor1}\fnref{orcid-kavya}}
+\author[inst1]{Kavya Rambhia\fnref{orcid-kavya}}
 \ead{knrambhia_b23@ce.vjti.ac.in}
 \author[inst1]{Mihir Katakdhond\fnref{orcid-mihir}}
 \ead{mnkatakdhond_b23@ce.vjti.ac.in}
@@ -21,7 +21,7 @@
 \ead{skshah_b23@ce.vjti.ac.in}
 \author[inst1]{Viraj Vora\fnref{orcid-viraj}}
 \ead{vrvorra_b23@ce.vjti.ac.in}
-\author[inst1]{Sandeep Shingade\fnref{orcid-sandeep}}
+\author[inst1]{Sandip Shingade\corref{cor1}\fnref{orcid-sandeep}}
 \ead{stshingade@it.vjti.ac.in}
 
 \cortext[cor1]{Corresponding author.}
@@ -37,7 +37,7 @@
             country={India}}
 
 \begin{abstract}
-Generative models can fill gaps in an implied volatility surface, predict future surfaces, and create market scenarios. These outputs are useful only if they also respect no-arbitrage conditions. Existing studies are hard to compare because they address different tasks, use different data and surface representations, and apply financial constraints at different stages. This survey organises the literature using five computational dimensions. It separates four main ways to enforce constraints: soft penalties, repair after generation, constrained network designs, and structural parameterisations with admissible pricing models. We compare how these choices affect fit, calibration, sampling speed, numerical checks, and reproducibility. The evidence does not support a simple trade-off between flexibility and validity. A method may shift cost or error from training to calibration, pricing, interpolation, repair, or final testing. We therefore propose an evaluation workflow that reports statistical accuracy, structural validity, and downstream decision performance separately. We close with research priorities for common benchmarks, faster calibration, controllable tail behaviour, hybrid methods, consistent market dynamics, and verifiable scenario generation.
+Generative models are now used to complete implied volatility surfaces, forecast their movement, and produce scenarios for pricing and risk. In this setting, a realistic-looking output is not enough: it must also satisfy the relevant no-arbitrage conditions. Comparing published methods is difficult because they solve different tasks, work in different coordinates, and impose financial structure at different points in the calculation. This survey provides a common computational view of that literature. We classify each method by its task, representation, conditioning information, constraint mechanism, and guarantee domain. Four enforcement strategies recur across the field: penalties in the training loss, repair after generation, constrained network designs, and admissible parameterisations linked to a pricing model. We examine what each strategy implies for fit, calibration, sampling, numerical verification, and reproducibility. The comparison shows that cost and approximation error do not disappear when stronger constraints are introduced; they often move to calibration, pricing, interpolation, repair, or certification. We therefore set out an evaluation workflow that keeps statistical accuracy, structural validity, computational cost, and downstream performance distinct. The survey ends with concrete research needs, including shared benchmarks, faster calibration, better tail control, hybrid construction, consistent dynamics, and independently verifiable scenarios.
 \end{abstract}
 
 \begin{keyword}
@@ -63,7 +63,7 @@ arbitrage constraints \sep computational finance \sep generative modelling \sep 
 \textbf{Mihir Katakdhond:} Methodology, Software, Validation.
 \textbf{Swayam Shah:} Investigation, Formal analysis, Visualization, Writing -- review and editing.
 \textbf{Viraj Vora:} Data curation, Resources, Software, Writing -- review and editing.
-\textbf{Sandeep Shingade:} Project administration, Supervision, Validation, Writing -- review and editing.
+\textbf{Sandip Shingade:} Project administration, Supervision, Validation, Writing -- review and editing.
 
 \section*{Declaration of competing interest}
 The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.

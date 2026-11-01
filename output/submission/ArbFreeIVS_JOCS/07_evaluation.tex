@@ -3,11 +3,11 @@
 
 \subsection{Data and split protocol}
 
-Evaluation starts before training. A study should report quote filters, treatment of bid--ask spreads, rates and forwards, maturity cutoffs, coordinate transforms, interpolation or masking, and normalisation. Forecasting and dynamic simulation need chronological or rolling splits because random splits can leak market regimes and nearly identical surfaces. Stress periods should be reported separately instead of being hidden inside an average score.
+Evaluation begins with the construction of the dataset, not with the final test loss. Quote filters, bid--ask treatment, rates and forwards, maturity cutoffs, coordinate changes, interpolation or masking, and normalisation all affect the object presented to the model. Forecasts and path simulations also require chronological or rolling splits. A random split can place nearly identical surfaces, or observations from the same market episode, on both sides of the experiment. Results for stressed periods are more informative when shown separately from the overall average.
 
-The data split should match the intended use. Cross-sectional generation needs unseen dates and regimes. Completion needs missing-data patterns that resemble real markets rather than random pixels. Forecasting needs a strict information cutoff, and dynamic simulation needs continuous paths long enough for multi-step tests. Holding out an entire volatility or liquidity regime tests extrapolation more clearly than changing the random seed on the same distribution. Normalisation fitted on the full sample is another form of leakage.
+The split should mirror the eventual use. For cross-sectional generation, unseen dates and regimes matter. Completion experiments should remove realistic blocks or irregular sets of quotes rather than random pixels. Forecasting needs a strict information cutoff, while dynamic simulation needs uninterrupted paths long enough for multi-step assessment. Holding out an entire volatility or liquidity regime provides a stronger extrapolation test than changing the random seed within one distribution. Fitting normalisation constants on the full sample would undermine that separation.
 
-When market data cannot be shared, authors can still publish the schema, date ranges, filters, split indices, synthetic test cases, and evaluation code. Several important studies use proprietary option data \cite{BergeronEtAl2022,ChoudharyJaimungalBergeron2023,VuleticCont2025}. In those cases, clear procedural detail is central to reproducibility.
+Restricted market data do not prevent authors from disclosing the schema, date ranges, filters, split indices, synthetic test cases, and evaluation code. Several influential studies rely on proprietary option records \cite{BergeronEtAl2022,ChoudharyJaimungalBergeron2023,VuleticCont2025}. For those studies, reproducibility depends heavily on a precise account of the procedure.
 
 \subsection{A layered metric battery}
 
@@ -15,10 +15,10 @@ When market data cannot be shared, authors can still publish the schema, date ra
 Reconstruction and forecast accuracy should be measured in more than one meaningful coordinate. Examples include implied-volatility error and option-price error weighted by liquidity. Results should also be broken down by maturity, moneyness, and liquidity so that many central quotes do not hide poor performance in the wings. Structural models should report calibration error separately from generation error. Otherwise, limits of the chosen model family may be blamed on the learner.
 
 \paragraph{Layer 2: distribution and tails}
-Distribution tests should compare marginal shapes, factor distributions, correlations, conditional slices, and tails. One low-dimensional Wasserstein distance can miss local errors, while many separate marginal scores can miss joint dependence. Tail tests should include rare combinations of level, skew, and curvature. They should measure diversity as well as closeness because a narrow generator can obtain stable averages by omitting difficult regimes.
+Distributional assessment needs both local and joint views. Marginal shapes, factor distributions, correlations, conditional slices, and tails reveal different faults. A single low-dimensional Wasserstein distance can conceal a local error; a collection of marginal scores can conceal poor dependence. Rare combinations of level, skew, and curvature deserve their own tests. Diversity also matters, since a generator can produce reassuringly stable averages simply by leaving out difficult regimes.
 
 \paragraph{Layer 3: static structure}
-Structural validity needs a separate report. It should give the frequency and size of failures in strike monotonicity, convexity, calendar consistency, price bounds, and density. It should also state the grid and interpolation rule and include both average and worst-case results. Tests should cover short maturities and extreme moneyness, where data are sparse and numerical inversion is hardest. When possible, tolerances should be stated in price units as well as model coordinates.
+Structural validity should be reported on its own. Relevant quantities include both the frequency and magnitude of failures in strike monotonicity, convexity, calendar consistency, price bounds, and density. The grid, interpolation rule, and numerical tolerance belong with those results. Mean values alone are inadequate; the worst observed failures and their surface locations are also important. Short maturities and extreme moneyness warrant particular attention because quotes are sparse and inversion is poorly conditioned there. Where possible, tolerances should be translated into price units as well as model coordinates.
 
 \paragraph{Layer 4: temporal behaviour}
 Dynamic models need tests on whole paths. These include autocorrelation and cross-correlation of surface factors, leverage response, regime persistence, multi-step forecast calibration, and joint movement with the underlying asset. Static checks at separate dates cannot answer these questions. Downstream tests should then measure hedging error, pricing stability, value-at-risk coverage, expected-shortfall behaviour, or stress loss on unseen scenarios \cite{Kupiec1995,Christoffersen1998,AcerbiSzekely2014}.
@@ -28,27 +28,27 @@ Decision tests should use more than one portfolio. A vanilla book mostly tests t
 
 \subsection{Reading the layers together}
 
-The layers answer different questions. Reconstruction checks fit; distribution tests compare variation and tails; structural tests examine each surface; path tests examine movement through time; and decision tests measure the effect on prices, hedges, or risk. Keeping them separate also locates failure: weak fit, unstable interpolation, unrealistic paths, and a poor downstream decision call for different fixes.
+These layers are complementary rather than interchangeable. Reconstruction measures fit, distributional tests examine variation and tails, structural tests inspect individual surfaces, and path tests study movement through time. The final layer asks whether errors alter prices, hedges, or risk decisions. Separate reporting also helps diagnose the remedy: poor fit, an unstable interpolant, unrealistic dynamics, and a weak decision result arise at different points in the pipeline.
 
-Results are therefore better reported as a profile than as one ranking. The profile should show errors by surface region, distribution and tail scores, structural failures, path statistics, and at least one decision loss. A strong average then cannot hide a failure in the part of the surface that matters to the intended use.
+The resulting evidence is better read as a profile than collapsed into one score. That profile should locate errors on the surface, describe distributional and tail behaviour, count structural failures, summarise path statistics, and include at least one decision loss. An aggregate average can then no longer hide a serious defect in the region used by the application.
 
 \subsection{Computational reporting}
 
-A study should report hardware, software versions, training time, peak memory, parameter count, calibration time, batch-dependent generation speed, checking time, and variation across seeds. A small stress matrix should vary grid density, missing data, spreads, tolerances, and market regime. This makes it easier to separate a model improvement from extra preprocessing or compute; omitted tests should be stated when the full matrix is too expensive.
+Computational reports should identify the hardware and software environment and then separate wall-clock training, peak memory, model size, calibration, batched generation, checking, and variation across random seeds. A compact stress matrix can vary grid density, missingness, spreads, tolerances, and market regime. This reveals whether an apparent gain comes from the model itself or from additional preprocessing and compute. When resource limits prevent every combination from being run, the omitted cases and the reason for the choice should be recorded.
 
 \subsection{A reproducible decision gate}
 
-We treat evaluation as six ordered checks. First, verify the data and coordinates. Second, measure baseline reconstruction or calibration error. Third, train the generator and draw samples. Fourth, test the generated output independently of the training loss. Fifth, compare distributions and tails. Sixth, test dynamics and downstream decisions. A strong aggregate score should not excuse failure at an earlier stage.
+We organise evaluation as a sequence of six gates. The data and coordinates are checked first, followed by baseline reconstruction or calibration. The model is then trained and sampled. Its outputs are tested with code independent of the training loss before distributional and tail comparisons are made. Dynamics and downstream decisions form the final gate. Failure at an early stage should not be cancelled out by a favourable aggregate score later in the sequence.
 
-Figure~\ref{fig:evaluation-pipeline} shows this sequence and where the process returns after a failed check.
+The full sequence appears in Fig.~\ref{fig:evaluation-pipeline}, including the feedback path triggered by a failed certificate.
 
 \begin{figure*}[tbp]
   \centering
   \includegraphics[width=0.96\textwidth]{jocs_06_evaluation_pipeline.pdf}
-  \caption{Evaluation pipeline combining factor analysis, option-risk backtesting, dynamic generation, and coverage tests \cite{ContDaFonseca2002,CohenReisingerWang2022Risk,VuleticCont2025,Kupiec1995,Christoffersen1998,AcerbiSzekely2014}. Evaluation data remain separate from model fitting.}
+  \caption{Ordered evaluation of the data, fitted model, generated scenarios, structural certificate, temporal behaviour, and economic decisions. The stages combine ideas from factor analysis, dynamic generation, option-risk backtesting, and coverage testing \cite{ContDaFonseca2002,CohenReisingerWang2022Risk,VuleticCont2025,Kupiec1995,Christoffersen1998,AcerbiSzekely2014}; held-out data are not reused for fitting.}
   \label{fig:evaluation-pipeline}
 \end{figure*}
 
-A research release should contain configuration files, split identifiers, random seeds, checkpoints or repeatable training instructions, generated test samples when licences allow, and the exact checking code. Another group can then rerun the analysis and examine the results.
+A useful research release includes configuration files, split identifiers, random seeds, and either checkpoints or repeatable training instructions. Where licences permit, it should also include generated evaluation samples and the exact code used for structural checks. This is enough for another group to rerun the reported analysis and inspect disagreements.
 
-For proprietary data, a small public test set can still exercise coordinate transforms, padding or masks, pricing inversion, and every branch of the certificate. A machine-readable record can link each table or figure to its configuration, code version, data fingerprint, and tolerances. This separates two goals: checking that the implementation can be rerun and checking that the scientific conclusion also holds on comparable data.
+Proprietary market data need not prevent every form of verification. A small public test set can exercise coordinate transformations, masks or padding, pricing inversion, and each branch of the certificate. A machine-readable record can then link a table or figure to its configuration, code version, data fingerprint, and tolerances. Such a record distinguishes reproducible execution from the stronger question of whether the scientific conclusion survives on comparable data.

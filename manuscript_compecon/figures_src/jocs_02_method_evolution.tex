@@ -1,0 +1,20 @@
+\documentclass[tikz,border=6pt]{standalone}
+\input{figpre}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[draw=SurveyInk,line width=.7pt,-{Latex[length=2mm]}] (0.25,0) -- (15.45,0);
+  \foreach \x/\year in {0.8/2009,2.8/2020,4.8/2022,6.8/2023,8.8/2023,10.8/2025,12.8/2025,14.8/2026}{
+    \fill[SurveyNavy] (\x,0) circle (1.55pt);
+    \node[font=\scriptsize,text=SurveyGray,below=2.5mm] at (\x,0) {\year};
+  }
+  \foreach \x/\text in {0.8/{Constrained\\smoothing},4.8/{Grid VAE\\completion},8.8/{Constrained\\market dynamics},12.8/{Diffusion and\\operators}}{
+    \draw[rule] (\x,.12)--(\x,.72);
+    \node[align=center,text width=2.45cm,anchor=south,font=\small] at (\x,.78) {\text};
+  }
+  \foreach \x/\text in {2.8/{Penalty-based\\neural fitting},6.8/{Structural-parameter\\VAE},10.8/{GAN dynamics\\and reweighting},14.8/{Latent flow\\matching}}{
+    \draw[rule] (\x,-.12)--(\x,-.72);
+    \node[align=center,text width=2.5cm,anchor=north,font=\small] at (\x,-.78) {\text};
+  }
+  \node[label,text width=14.7cm] at (7.8,-2.72) {The streams overlap because surface fitting, cross-sectional generation,\\and dynamic simulation are distinct computational tasks.};
+\end{tikzpicture}
+\end{document}

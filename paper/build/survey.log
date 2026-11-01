@@ -789,7 +789,7 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 [2] [3]
 File: build/figures/jocs_02_method_evolution.pdf Graphic file (type pdf)
 <use build/figures/jocs_02_method_evolution.pdf>
-) (sections/02_methodology [4]) (sections/03_foundations [5] [6]
+) (sections/02_methodology [4] [5]) (sections/03_foundations [6]
 [7]
 File: build/figures/jocs_01_surface_arbitrage.pdf Graphic file (type pdf)
 <use build/figures/jocs_01_surface_arbitrage.pdf>
@@ -800,16 +800,16 @@ File: build/figures/jocs_08_smile_deformations.pdf Graphic file (type pdf)
 File: build/figures/jocs_05_constraint_taxonomy.pdf Graphic file (type pdf)
 <use build/figures/jocs_05_constraint_taxonomy.pdf>
 
-[13] [14] [15]
+[13] [14] [15] [16]
 File: build/figures/jocs_04_arbfree_vae_pipeline.pdf Graphic file (type pdf)
 <use build/figures/jocs_04_arbfree_vae_pipeline.pdf>
- [16]) (sections/06_computational_comparison [17] [18] [19])
-(sections/07_evaluation [20] [21] [22]
+) (sections/06_computational_comparison [17] [18] [19]
+[20]) (sections/07_evaluation [21] [22] [23]
 File: build/figures/jocs_06_evaluation_pipeline.pdf Graphic file (type pdf)
 <use build/figures/jocs_06_evaluation_pipeline.pdf>
-) (sections/08_model_selection [23])
-(sections/09_limitations [24]) (sections/10_future_work [25] [26])
-(sections/11_conclusion) [27] (survey.bbl
+) (sections/08_model_selection
+[24]) (sections/09_limitations [25] [26]) (sections/10_future_work [27]
+[28]) (sections/11_conclusion) [29] (survey.bbl
 LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 1
 2.
  (t1lmtt.fd
@@ -825,8 +825,8 @@ Underfull \hbox (badness 10000) in paragraph at lines 28--33
  hash /
  []
 
-[28] [29] [30] [31] [32]) [33] (survey.aux)
+[30] [31] [32] [33]) [34] (survey.aux)
 Package rerunfilecheck Info: File `survey.out' has not changed.
-(rerunfilecheck)             Checksum: B306E26A80BB0EE044B0495EB57130CB;8874.
+(rerunfilecheck)             Checksum: 8AD5D9CA57E256D7CE59C845053AD22C;8760.
  )
-Output written on survey.xdv (33 pages, 161340 bytes).
+Output written on survey.xdv (34 pages, 167840 bytes).

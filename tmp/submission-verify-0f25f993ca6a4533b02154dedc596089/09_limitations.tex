@@ -1,0 +1,16 @@
+\section{Limitations}
+\label{sec:limitations}
+
+\subsection{Limits of the available evidence}
+
+The evidence base is uneven because the studies address different tasks and markets and provide different levels of data access. Proprietary datasets can prevent publication of filters or split identifiers. Constraint tests also vary in coordinates, grids, interpolation rules, and numerical tolerances, while runtime may be measured over only part of the pipeline. Much of the recent work on diffusion, flow matching, controllable latent variables, and neural operators is available as author-reported preprints and has not yet been independently replicated \cite{JinAgarwal2025,WangLiuVuik2025,BrooksEtAl2026,Zhang2025Arbiter}.
+
+For these reasons, a league table of reported numbers would be misleading. Reconstruction, forecasting, generation, and dynamic simulation use different information and objectives. Violation rates and distributional distances change with the test design as well. Evidence is concentrated in liquid index markets, so performance on clean grids may not carry over to FX, single-name options, commodities, digital assets, or irregular live chains. Where a paper does not report a detail, we leave it unknown rather than interpreting the omission as either success or failure.
+
+\subsection{Scope and interpretation of this survey}
+
+This is a structured narrative review based on directed citation searches and a common evidence scheme. It compares tasks, representations, constraints, guarantee domains, and computational workflows. It does not claim to be a complete bibliometric census, nor does it assign a formal risk-of-bias score.
+
+The financial scope centres on European-style surfaces, where static conditions can be stated clearly across strike and maturity. Early exercise, illiquid single-name options, and specialised cross-asset conventions need additional assumptions and market-specific treatment. Restricting the search to English-language sources and using terminology from the starting papers may also have affected the final corpus.
+
+Hybrid methods resist a single family label: the same system can be grouped by its representation, generator, or enforcement point. Our comparison therefore uses observable features---what is learned, for which task, under which constraint, and over which domain. We analyse the workflows reported by the authors rather than rerunning every model on one dataset. Consequently, the cost discussion is not a new speed benchmark, and the priorities in Section~\ref{sec:future-work} are proposals to be tested rather than forecasts. The value of the survey lies in a consistent basis for reading and designing experiments within these limits.

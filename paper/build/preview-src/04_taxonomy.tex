@@ -1,28 +1,28 @@
 \section{A Computational Taxonomy of Generative IVS Methods}
 \label{sec:taxonomy}
 
-Models can look similar while solving different numerical problems. We classify them by task, representation, generator, conditioning, and constraint mechanism. We record the guarantee domain separately because it depends on several of these choices, not just the model family.
+Two papers may use similar networks and still solve different problems. To keep those differences visible, we classify methods by task, representation, generator, conditioning information, and constraint mechanism. The guarantee domain is recorded separately because it follows from the whole construction, not from the model name alone.
 
 \subsection{Task}
 
-\emph{Fitting} maps noisy quotes to a smooth surface. \emph{Completion} fills missing entries in a partly observed surface. \emph{Forecasting} predicts a future surface from past states. \emph{Unconditional generation} samples from an estimated cross-sectional distribution. \emph{Conditional generation} uses information such as spot, regime, maturity, or a requested shape. \emph{Dynamic simulation} produces joint paths for the underlying asset and option surface. A good completion score does not establish realistic multi-step scenario dynamics.
+The task defines what constitutes a useful output. \emph{Fitting} turns noisy quotes into a smooth surface, whereas \emph{completion} estimates values missing from a partly observed one. \emph{Forecasting} uses past states to predict a later surface. A generator may draw from an unconditional cross-sectional distribution or condition on spot, regime, maturity, or a requested shape. \emph{Dynamic simulation} goes further by producing joint paths for the underlying and the option surface. Success on completion cannot be taken as evidence of realistic multi-step dynamics; the targets and tests are different.
 
 \subsection{Representation}
 
-Grid models work directly with prices, implied volatilities, or total variances. They are flexible and can use convolution or attention, but their grid and interpolation rule become part of the model. Basis and factor models reduce dimension and may reveal meaningful market movements. Structural parameter models use a smaller admissible coordinate system, but they can struggle when the chosen family does not fit stressed or short-dated smiles. Operator methods learn mappings between functions or term structures instead of one fixed grid \cite{Zhang2025Arbiter}.
+Grid models treat prices, implied volatilities, or total variances as an array. This supports convolution and attention, but it also makes the chosen nodes and the later interpolation rule part of the method. Basis and factor models compress the surface and can expose recurring market movements. Structural models work with a smaller set of admissible parameters, at the cost of whatever shapes the selected family cannot fit, particularly during stress or at short maturities. Operator methods take another route and learn maps between functions or term structures rather than between arrays of one fixed size \cite{Zhang2025Arbiter}.
 
-Constraints are usually clearest in price space because monotonicity and convexity have direct finite-difference forms. Volatility-space models match market quotation but must pass no-arbitrage conditions through the pricing map. Density-space models can enforce non-negativity, but they must also recover normalisation and consistent prices. Parameter-space models inherit only the results proved for the chosen family.
+Price space is often the simplest place to state the restrictions: monotonicity and convexity translate directly into finite differences. A volatility model matches market convention, but its outputs must be sent through the pricing map before those conditions can be checked. A non-negative density is helpful but still has to integrate correctly and produce consistent prices. Parameter-space generators inherit exactly the results established for their model family, including its assumptions and limitations.
 
 \subsection{Generator and conditioning}
 
 \paragraph{Direct neural fitting}
-Neural smoothers map market coordinates and state variables to prices or volatilities. They usually reconstruct a surface rather than generate scenarios. Constraints often enter through a sampled penalty or a shape-restricted network \cite{AckererEtAl2020,ChataignerEtAl2021}. These methods avoid a separate latent generator. Their speed, however, depends on whether each surface needs fresh optimisation, and their validity depends on whether tests cover the space between training nodes.
+Neural smoothers learn prices or volatilities from market coordinates and state variables. Their usual purpose is reconstruction rather than scenario generation. Financial shape may be encouraged by a penalty evaluated at sampled points or built into a restricted network \cite{AckererEtAl2020,ChataignerEtAl2021}. There is no separate latent generator, but that does not make runtime or validity automatic. Some implementations optimise afresh for each surface, and node-wise tests may miss what happens between the sampled locations.
 
 \paragraph{Autoencoders and variational autoencoders}
-Autoencoders compress surfaces into a low-dimensional code. Variational autoencoders (VAEs) shape that code so it can be sampled and interpolated \cite{KingmaWelling2014,BergeronEtAl2022,NingEtAl2023}. A grid VAE works naturally for masked completion. A VAE trained on calibrated structural parameters instead places admissibility in the decoder and pricing map. The grid model may capture local detail more directly, while the structural model pays for calibration and inversion. Both can smooth away rare or fast-changing regimes, so reconstruction error alone does not establish scenario quality.
+An autoencoder represents a surface with a low-dimensional code. A variational autoencoder (VAE) regularises that code so that new points can be sampled and decoded \cite{KingmaWelling2014,BergeronEtAl2022,NingEtAl2023}. On a grid, this is a natural fit for masked completion and can retain local detail. Training the VAE on calibrated model parameters instead moves admissibility into the decoder and pricing map, but adds calibration and inversion. Either version can under-represent rare or rapidly changing regimes. Reconstruction error on common observations is therefore an incomplete test of scenario quality.
 
 \paragraph{Adversarial generators}
-Generative adversarial networks (GANs) use a discriminator to compare generated and observed samples. They can produce sharp surfaces without an explicit likelihood \cite{GoodfellowEtAl2014,NaZhangWan2023,VuleticCont2025}. Penalties or sample reweighting can reduce violations on tested grids, but adversarial training can be unstable and may miss parts of the distribution. Dynamic GANs also condition on spot and market history. This changes the target from a cross-sectional distribution to a joint transition law.
+In a generative adversarial network (GAN), a discriminator learns to distinguish generated samples from observations while the generator learns to fool it. This avoids specifying an explicit likelihood and can preserve sharp surface features \cite{GoodfellowEtAl2014,NaZhangWan2023,VuleticCont2025}. Arbitrage penalties and sample reweighting reduce measured violations, although training instability and incomplete coverage remain concerns. When spot and market history are included, the objective is no longer just a distribution of daily surfaces; it becomes a transition law for their joint movement.
 
 \paragraph{Flows, diffusion, and flow matching}
 Normalising flows use an invertible transformation and provide an exact likelihood under their assumptions \cite{RezendeMohamed2015,WieseEtAl2021}. Diffusion and flow-matching models learn a denoising or transport process. They can represent flexible conditional distributions, but sampling may require many network evaluations or an extra latent model \cite{HoEtAl2020,LipmanEtAl2023,JinAgarwal2025,BrooksEtAl2026}. Published studies use these methods for different tasks and define their grids and penalties differently, so their results are not directly comparable.
@@ -54,15 +54,15 @@ Figure~\ref{fig:smile-deformations} shows how these controls act on a common bas
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.96\textwidth]{jocs_08_smile_deformations.pdf}
-\caption{Maturity, level, skew, and curvature controls from Eqs.~\eqref{eq:conditioning-surface} and \eqref{eq:illustrative-deformations}, following functional-factor and controlled-dynamics viewpoints \cite{ContDaFonseca2002,CohenReisingerWang2023,ChoudharyJaimungalBergeron2023}. The curves are analytical examples.}
+\caption{Analytical changes in maturity, level, skew, and curvature produced by Eqs.~\eqref{eq:conditioning-surface} and \eqref{eq:illustrative-deformations}. The construction follows the functional-factor and controlled-dynamics viewpoints in \cite{ContDaFonseca2002,CohenReisingerWang2023,ChoudharyJaimungalBergeron2023}; the curves are not fitted data.}
 \label{fig:smile-deformations}
 \end{figure*}
 
 \subsection{Guarantee domain}
 
-A method's name says less than the set over which its result holds. Penalty methods usually report measured compliance on sampled grids. Repair methods cover the repaired representation, but not necessarily its interpolant. Constrained decoders restrict the outputs of one architecture. Structural generators cover surfaces produced by an admissible parameter-to-price map under stated modelling and numerical assumptions. Dynamic models add conditions across time. Sections~\ref{sec:constraints} and \ref{sec:comparison} compare methods on this basis.
+The scope of a guarantee cannot be inferred from the architecture name. A penalty method typically offers measured compliance at sampled nodes. Repair covers the representation that was repaired, but may not cover a later interpolant. A constrained decoder applies to outputs of that decoder, while a structural generator applies to the image of an admissible parameter-to-price map under its stated assumptions. Dynamic models must add conditions across time. Sections~\ref{sec:constraints} and \ref{sec:comparison} use this scope, rather than the neural family, as the main basis for comparison.
 
-Table~\ref{tab:design-taxonomy} compares representative methods using the same computational dimensions. It shows where constraints enter and why the generator family alone does not determine the guarantee.
+Table~\ref{tab:design-taxonomy} applies these dimensions to representative methods. Reading across a row shows where the financial restriction enters and why a generator label by itself does not describe the resulting guarantee.
 
 \begin{table*}[t]
 \setlength{\abovecaptionskip}{3pt}

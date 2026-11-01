@@ -1,0 +1,36 @@
+\documentclass[tikz,border=6pt]{standalone}
+\input{figpre}
+\begin{document}
+\begin{tikzpicture}
+  % column centres and widths, shared by headers and boxes
+  \def\colxa{0}    \def\colwa{2.3cm}
+  \def\colxb{3.3}  \def\colwb{2.5cm}
+  \def\colxc{6.75} \def\colwc{2.9cm}
+  \def\colxd{10.4} \def\colwd{3.0cm}
+  \def\colxe{14.0} \def\colwe{2.7cm}
+
+  \node[colhead] at (\colxa,0) {Family};
+  \node[colhead] at (\colxb,0) {Representation};
+  \node[colhead] at (\colxc,0) {Learned map};
+  \node[colhead] at (\colxd,0) {Constraint path};
+  \node[colhead] at (\colxe,0) {Output and audit};
+
+  \foreach \name/\title/\repr/\map/\constraint/\out/\col [count=\i] in {
+    direct/Direct neural/Price or IV grid/Smoother or forecaster/Penalty or shape layer/Surface and tests/SurveyBlue,
+    vae/VAE/Grid or parameters/{Encoder, latent, decoder}/{Penalty, constrained decoder or structural map}/Samples and tests/SurveyGold,
+    gan/GAN/Usually a grid/Generator and discriminator/{Penalty, filter or reweighting}/Scenarios and tests/SurveyRed,
+    flow/Flow/Latent or factor state/Invertible map or ODE/Latent restriction or penalty/Density or fast samples/SurveyTeal,
+    diff/Diffusion or operator/Grid or function/Denoiser or neural operator/{Penalty, projection or constrained head}/Conditional output and tests/SurveyNavy}{
+      \pgfmathsetmacro\yy{-0.35-1.45*\i}
+      \node[family,draw=\col,text width=\colwa] (\name-a) at (\colxa,\yy) {\title};
+      \node[muted,text width=\colwb] (\name-b) at (\colxb,\yy) {\repr};
+      \node[learned,text width=\colwc] (\name-c) at (\colxc,\yy) {\map};
+      \node[structural,text width=\colwd] (\name-d) at (\colxd,\yy) {\constraint};
+      \node[checkbox,text width=\colwe] (\name-e) at (\colxe,\yy) {\out};
+      \draw[flow] (\name-a)--(\name-b);
+      \draw[flow] (\name-b)--(\name-c);
+      \draw[flow] (\name-c)--(\name-d);
+      \draw[flow] (\name-d)--(\name-e);
+  }
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,31 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Option prices are commonly converted to implied volatilities so that contracts with different strikes and maturities can be compared on the same scale. Placing those values on strike--maturity coordinates gives the implied volatility surface (IVS). The surface is useful precisely because it records features that a constant-volatility model misses, including skew, smile, and term structure. Modelling it is not simply a curve-fitting exercise. Local distortions can imply negative risk-neutral density, decreasing option values across maturity, or unstable prices between quoted points. Those defects can carry through to calibration, scenarios, hedges, and risk estimates.
+
+Classical methods use constrained smoothing or restricted parameterisations \cite{Fengler2009,GatheralJacquier2014,GuoEtAl2016}. Machine learning has extended the problem in several directions. Neural smoothers reconstruct sparse quotes \cite{AckererEtAl2020,ChataignerEtAl2021}. Latent-variable models complete or generate surfaces \cite{BergeronEtAl2022,ZhangLiZhang2023,NingEtAl2023}. Neural stochastic differential equations (SDEs) model the joint movement of prices and options \cite{CohenReisingerWang2023,ChoudharyJaimungalBergeron2023}. More recent work uses adversarial training, flows, diffusion, and neural operators to learn richer conditional distributions \cite{VuleticCont2025,JinAgarwal2025,WangLiuVuik2025,BrooksEtAl2026,Zhang2025Arbiter}. Direct comparison is difficult because these papers solve different problems, use different coordinates, and make no-arbitrage claims over different domains.
+
+Our focus is the full computation that turns market observations into a surface used by another model or decision. Financial structure may enter through a training penalty, a projection on a finite grid, a restricted decoder, or the pricing map of an admissible model. These choices do not offer the same assurance. A constraint verified at generated grid points, for example, says nothing by itself about a later interpolant.
+
+We compare the literature through five practical questions. First, what object is learned: prices, volatilities, total variances, factors, or structural parameters? Second, is the task fitting, completion, forecasting, generation, or path simulation? Third, where are the restrictions applied, and over what domain do they hold? Fourth, which costs are paid once during training and which return during calibration, sampling, pricing, inversion, repair, or checking? Finally, what evidence supports use outside the market and period studied? The answers interact. A compact parameterisation can make validity easier to state yet require costly calibration; a grid generator may sample quickly but leave interpolation and repair to the user.
+
+The survey contributes in two ways.
+\begin{enumerate}
+  \item We introduce a computational taxonomy that records the task and representation, the information supplied for conditioning, the enforcement choice, and the scope of the resulting guarantee. The comparison tables use these same fields, making it easier to see when similar neural components are being used for different financial problems.
+  \item We connect model design with evaluation and intended use. The resulting workflow reports fit, distributional behaviour, structural checks, computation, and downstream decisions separately. Gaps in those reports then motivate the research priorities in Section~\ref{sec:future-work}.
+\end{enumerate}
+
+The guarantee domain needs special care. The term ``arbitrage-free'' may mean that inequalities were checked at quoted points, that outputs were projected onto a chosen grid, that a decoder has a restricted output, or that a pricing model satisfies a theorem under stated assumptions. Each claim is useful, but the claims are not equivalent. We preserve these distinctions instead of reducing them to a yes-or-no label.
+
+The review focuses on learned or learning-assisted methods for fitting, completing, forecasting, simulating, or generating equity, foreign-exchange, and digital-asset volatility surfaces. Classical pricing and parameterisation results are included when they define the constraints inherited by modern models. General generative modelling is discussed only where it clarifies an IVS method. We do not pool reported error rates or violation percentages: the underlying markets, dates, grids, tolerances, and tasks are too different for such aggregation to be meaningful.
+
+The remainder of the paper is organised as follows. Section~\ref{sec:methodology} explains how studies were found and compared; Section~\ref{sec:foundations} introduces the surface coordinates and no-arbitrage conditions; Section~\ref{sec:taxonomy} groups the main learning tasks and model families; and Section~\ref{sec:constraints} examines four ways to impose financial structure. Section~\ref{sec:comparison} compares validity, cost, transfer, and control; Section~\ref{sec:evaluation} sets out an evaluation protocol; and Section~\ref{sec:model-selection} connects method choice to the intended use. Sections~\ref{sec:limitations} and \ref{sec:future-work} state the review's scope and research priorities, before Section~\ref{sec:conclusion} closes the survey.
+
+Figure~\ref{fig:method-evolution} places the main lines of work on one timeline. Grid and structural approaches appear throughout the period. Neither has replaced the other because they answer different questions about representation and validity.
+
+\begin{figure*}[tbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{jocs_02_method_evolution.pdf}
+  \caption{Development of constrained smoothing, neural fitting, latent generation, dynamic models, diffusion, operators, and flow matching. These lines overlap because the studies address different tasks \cite{Fengler2009,AckererEtAl2020,BergeronEtAl2022,NingEtAl2023,CohenReisingerWang2023,VuleticCont2025,JinAgarwal2025,BrooksEtAl2026}.}
+  \label{fig:method-evolution}
+\end{figure*}

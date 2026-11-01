@@ -1,44 +1,44 @@
 \section{Future Research Directions}
 \label{sec:future-work}
 
-Future work should make both financial guarantees and empirical improvements easier to compare. The priorities below are grouped by the time and infrastructure needed to produce convincing evidence.
+The next stage of the field needs experiments whose financial guarantees and empirical gains can be compared without reconstructing each author's pipeline. The priorities below are ordered roughly by the time and infrastructure needed to obtain convincing evidence.
 
 \subsection{Near-term priorities}
 
 \paragraph{A shared benchmark}
-The field needs a versioned benchmark with shareable data, chronological splits, stated coordinates, classical and learned baselines, and open validity checks. Results should cover price and volatility errors without hiding stress periods.
+A useful benchmark would be versioned and redistributable, with chronological splits, declared coordinates, classical and learned baselines, and open validity checks. Both price and volatility errors should be reported, with stress periods shown rather than absorbed into the full-sample average.
 
 \paragraph{Complete computational accounting}
-A standard cost table should cover data construction, calibration, training, sampling, pricing, inversion, and final checks, together with hardware and batch size. This would show whether a method removes work or moves it elsewhere.
+Computational comparisons need a common ledger. It should cover data construction, calibration, training, sampling, pricing, inversion, and final checking, together with hardware and batch size. The purpose is to reveal whether a new method eliminates work or merely moves it to another stage.
 
 \paragraph{Constraint ablations that preserve the task}
-Constraint ablations should hold the representation, data split, and compute budget fixed. Changing only the enforcement mechanism would make the effects of penalties, repair, restricted architectures, and structural generation easier to read.
+Constraint mechanisms should be compared without changing the rest of the experiment. Holding the representation, data split, and compute budget fixed would isolate the effects of a penalty, repair step, restricted architecture, or structural map.
 
 \subsection{Medium-term priorities}
 
 \paragraph{Amortised calibration with uncertainty}
-An encoder that returns a distribution of calibrated parameters could reduce repeated inverse solves and show parameter uncertainty. Tests should compare it with a trusted optimiser in an unseen regime, measuring pricing error, distribution coverage, and total dataset-construction time.
+An encoder could return a distribution over calibrated parameters instead of one point estimate. This may reduce repeated inverse solves while retaining information about parameter uncertainty. A convincing test would compare it with a trusted optimiser on an unseen regime and report pricing error, coverage of the parameter distribution, and the full time required to construct the dataset.
 
-\paragraph{Controllable tails and extrapolation}
-Risk applications need controls for short maturities and extreme moneyness, guided by results such as moment-based wing bounds \cite{Lee2004}. A useful generator would preserve a requested tail shape through interpolation, inversion, and independent checks without collapsing diversity.
+\paragraph{Tail control beyond the observed grid}
+Risk applications need explicit control at short maturities and extreme moneyness, where data are sparse and tail assumptions dominate. Moment-based wing bounds provide one source of structure \cite{Lee2004}. The practical test is whether a requested tail shape survives interpolation, inversion, and an independent certificate without causing the generator to collapse onto a narrow set of surfaces.
 
-\paragraph{Hybrid construction and certification}
-A hybrid system could generate in a broad representation, apply a differentiable repair or structural layer, and return a machine-readable certificate. Each batch should report repair distance, certificate domain, and any change in the output distribution.
+\paragraph{Hybrid generation with certification}
+A hybrid system could first generate in a broad representation, then pass the result through a differentiable repair or structural layer. Its output should include a machine-readable certificate. For each batch, that record would state the repair distance, the domain covered by the certificate, and any measured change in the output distribution.
 
 \paragraph{Multi-market and multi-asset conditioning}
-Functional-factor and neural-SDE models offer routes to multi-market simulation \cite{ChoudharyJaimungalBergeron2023}. A public experiment should preserve marginal certificates, spot--surface dependence, and cross-asset dependence during stress.
+Functional factors and neural SDEs offer plausible routes to simulation across markets \cite{ChoudharyJaimungalBergeron2023}. A public experiment should test three properties together: validity of each marginal surface, dependence between spot and its surface, and dependence across assets during stress.
 
 \subsection{Long-term priorities}
 
 \paragraph{Dynamic consistency}
-A sequence of accurate snapshots does not yet define a tradable joint process. Rough-volatility and related models provide useful structure \cite{BayerFrizGatheral2016,ElEuchRosenbaum2019,CuchieroEtAl2023,CuchieroEtAl2025}; learned simulators should pass both surface checks and multi-period compatibility tests in unseen regimes.
+Accurate snapshots do not by themselves define a tradable process through time. Rough-volatility and related models supply useful structure for that problem \cite{BayerFrizGatheral2016,ElEuchRosenbaum2019,CuchieroEtAl2023,CuchieroEtAl2025}. Learned simulators should therefore be tested both as sequences of surfaces and as multi-period market models in regimes absent from training.
 
 \paragraph{Proof-carrying simulation}
-Each generated batch could carry a verifiable record of its coordinates, domain, tolerance, interpolation, and completed checks. Early proof-oriented work provides a starting point for certificates that another implementation can verify independently \cite{Zhang2025ProofCarrying}.
+A generated batch could travel with a compact record of its coordinates, domain, tolerances, interpolation rule, and completed checks. Early proof-oriented work suggests how such certificates might be verified by an implementation other than the one that produced the scenarios \cite{Zhang2025ProofCarrying}.
 
 \paragraph{Decision-aware evaluation}
-Decision tests should cover vanilla books, tail-sensitive portfolios, and stress cases rather than one portfolio. Failures should be traced back to the affected surface region and model mechanism.
+Economic evaluation should not rest on a single portfolio. Vanilla books, tail-sensitive positions, and designed stress cases probe different surface regions. When a test fails, the loss should be traced back to the affected contracts and to the part of the model pipeline that produced the error.
 
 \paragraph{Governance under regime change}
-A live system should detect changes in data, quoting, or certificate assumptions, select a safe fallback, and record whether failure began in data preparation, generation, pricing, interpolation, or final checks.
+A deployed system also needs to recognise when its assumptions no longer match the market. Changes in feeds, quoting practice, or certificate conditions should trigger a stated fallback. Logs should identify whether the first failure occurred during data preparation, generation, pricing, interpolation, or the final check.
 

@@ -1,0 +1,44 @@
+\section{Future Research Directions}
+\label{sec:future-work}
+
+The next stage of the field needs experiments whose financial guarantees and empirical gains can be compared without reconstructing each author's pipeline. The priorities below are ordered roughly by the time and infrastructure needed to obtain convincing evidence.
+
+\subsection{Near-term priorities}
+
+\paragraph{A shared benchmark}
+A useful benchmark would be versioned and redistributable, with chronological splits, declared coordinates, classical and learned baselines, and open validity checks. Both price and volatility errors should be reported, with stress periods shown rather than absorbed into the full-sample average.
+
+\paragraph{Complete computational accounting}
+Computational comparisons need a common ledger. It should cover data construction, calibration, training, sampling, pricing, inversion, and final checking, together with hardware and batch size. The purpose is to reveal whether a new method eliminates work or merely moves it to another stage.
+
+\paragraph{Constraint ablations that preserve the task}
+Constraint mechanisms should be compared without changing the rest of the experiment. Holding the representation, data split, and compute budget fixed would isolate the effects of a penalty, repair step, restricted architecture, or structural map.
+
+\subsection{Medium-term priorities}
+
+\paragraph{Amortised calibration with uncertainty}
+An encoder could return a distribution over calibrated parameters instead of one point estimate. This may reduce repeated inverse solves while retaining information about parameter uncertainty. A convincing test would compare it with a trusted optimiser on an unseen regime and report pricing error, coverage of the parameter distribution, and the full time required to construct the dataset.
+
+\paragraph{Tail control beyond the observed grid}
+Risk applications need explicit control at short maturities and extreme moneyness, where data are sparse and tail assumptions dominate. Moment-based wing bounds provide one source of structure \cite{Lee2004}. The practical test is whether a requested tail shape survives interpolation, inversion, and an independent certificate without causing the generator to collapse onto a narrow set of surfaces.
+
+\paragraph{Hybrid generation with certification}
+A hybrid system could first generate in a broad representation, then pass the result through a differentiable repair or structural layer. Its output should include a machine-readable certificate. For each batch, that record would state the repair distance, the domain covered by the certificate, and any measured change in the output distribution.
+
+\paragraph{Multi-market and multi-asset conditioning}
+Functional factors and neural SDEs offer plausible routes to simulation across markets \cite{ChoudharyJaimungalBergeron2023}. A public experiment should test three properties together: validity of each marginal surface, dependence between spot and its surface, and dependence across assets during stress.
+
+\subsection{Long-term priorities}
+
+\paragraph{Dynamic consistency}
+Accurate snapshots do not by themselves define a tradable process through time. Rough-volatility and related models supply useful structure for that problem \cite{BayerFrizGatheral2016,ElEuchRosenbaum2019,CuchieroEtAl2023,CuchieroEtAl2025}. Learned simulators should therefore be tested both as sequences of surfaces and as multi-period market models in regimes absent from training.
+
+\paragraph{Proof-carrying simulation}
+A generated batch could travel with a compact record of its coordinates, domain, tolerances, interpolation rule, and completed checks. Early proof-oriented work suggests how such certificates might be verified by an implementation other than the one that produced the scenarios \cite{Zhang2025ProofCarrying}.
+
+\paragraph{Decision-aware evaluation}
+Economic evaluation should not rest on a single portfolio. Vanilla books, tail-sensitive positions, and designed stress cases probe different surface regions. When a test fails, the loss should be traced back to the affected contracts and to the part of the model pipeline that produced the error.
+
+\paragraph{Governance under regime change}
+A deployed system also needs to recognise when its assumptions no longer match the market. Changes in feeds, quoting practice, or certificate conditions should trigger a stated fallback. Logs should identify whether the first failure occurred during data preparation, generation, pricing, interpolation, or the final check.
+

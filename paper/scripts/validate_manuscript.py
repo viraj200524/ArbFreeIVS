@@ -182,7 +182,7 @@ def validate_submission_metadata(active_text: str) -> list[str]:
         ("Mihir Katakdhond", "mnkatakdhond_b23@ce.vjti.ac.in"),
         ("Swayam Shah", "skshah_b23@ce.vjti.ac.in"),
         ("Viraj Vora", "vrvorra_b23@ce.vjti.ac.in"),
-        ("Sandeep Shingade", "stshingade@it.vjti.ac.in"),
+        ("Sandip Shingade", "stshingade@it.vjti.ac.in"),
     )
     for name, email in authors:
         if name not in active_text or email not in active_text:
@@ -208,13 +208,24 @@ def validate_submission_metadata(active_text: str) -> list[str]:
     if "Department of Computer Engineering and Information Technology" not in active_text:
         errors.append("missing combined Computer Engineering and Information Technology affiliation")
     credit = re.search(
-        r"\\textbf\{Sandeep Shingade:\}(.*?)(?=\\textbf|\\section\*|\Z)",
+        r"\\textbf\{Sandip Shingade:\}(.*?)(?=\\textbf|\\section\*|\Z)",
         active_text,
         re.DOTALL,
     )
     required_roles = ("Project administration", "Validation", "Writing -- review and editing")
     if not credit or any(role not in credit.group(1) for role in required_roles):
-        errors.append("missing requested CRediT roles for Sandeep Shingade")
+        errors.append("missing requested CRediT roles for Sandip Shingade")
+    corresponding_authors = [
+        line
+        for line in active_text.splitlines()
+        if r"\author" in line and r"\corref{cor1}" in line
+    ]
+    if (
+        len(corresponding_authors) != 1
+        or "Sandip Shingade" not in corresponding_authors[0]
+        or r"\cortext[cor1]" not in active_text
+    ):
+        errors.append("corresponding author must be Sandip Shingade")
     credit_statement = re.search(
         r"\\section\*\{CRediT authorship contribution statement\}(.*?)(?=\\section\*|\Z)",
         active_text,
@@ -226,9 +237,9 @@ def validate_submission_metadata(active_text: str) -> list[str]:
             credit_statement.group(1),
             re.DOTALL,
         ):
-            if name.strip() != "Sandeep Shingade" and "Project administration" in roles:
+            if name.strip() != "Sandip Shingade" and "Project administration" in roles:
                 errors.append(
-                    "Project administration must be assigned only to Sandeep Shingade"
+                    "Project administration must be assigned only to Sandip Shingade"
                 )
     return errors
 

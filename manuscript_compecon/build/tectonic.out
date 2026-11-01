@@ -1,0 +1,195 @@
+note: "version 2" Tectonic command-line interface activated
+note: Running TeX ...
+Fontconfig error: Cannot load default config file: No such file: (null)
+warning: algorithm.sty:11: 
+Invalid UTF-8 byte or sequence at line 11 replaced by U+FFFD.
+warning: manuscript.tex:59: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:73: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:88: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:119: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:126: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:141: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:156: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:188: Overfull \hbox (8.50691pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:188: Overfull \hbox (0.64542pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:188: Overfull \hbox (1.77042pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:188: Overfull \hbox (4.10143pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:188: Overfull \hbox (0.82704pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:204: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:204: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:217: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:236: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:266: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:293: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:300: Underfull \hbox (badness 1590) in paragraph at lines 299--300
+warning: manuscript.tex:324: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:352: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:371: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:399: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:434: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:457: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:473: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:495: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:515: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:543: Underfull \vbox (badness 10000) has occurred while \output is active
+note: Running BibTeX on manuscript.aux ...
+note: warnings were issued by BibTeX; use --print and/or --keep-logs for details.
+note: Rerunning TeX because bibtex was run ...
+warning: algorithm.sty:11: 
+Invalid UTF-8 byte or sequence at line 11 replaced by U+FFFD.
+warning: manuscript.tex:59: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:73: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:88: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:119: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:126: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:141: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:156: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:188: Overfull \hbox (8.50691pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:188: Overfull \hbox (0.64542pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:188: Overfull \hbox (1.77042pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:188: Overfull \hbox (4.10143pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:188: Overfull \hbox (0.82704pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:204: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:204: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:217: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:236: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:266: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:293: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:300: Underfull \hbox (badness 1590) in paragraph at lines 299--300
+warning: manuscript.tex:324: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:352: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:371: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:399: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:434: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:457: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:473: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:495: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:515: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:34: Underfull \hbox (badness 7576) in paragraph at lines 18--34
+warning: manuscript.bbl:34: Underfull \hbox (badness 6542) in paragraph at lines 18--34
+warning: manuscript.bbl:66: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:371: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:725: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:884: Underfull \hbox (badness 1881) in paragraph at lines 871--884
+warning: manuscript.bbl:1037: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:1136: Underfull \hbox (badness 7326) in paragraph at lines 1121--1136
+warning: manuscript.bbl:1380: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:1698: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:1852: Underfull \hbox (badness 6876) in paragraph at lines 1836--1852
+warning: manuscript.bbl:2038: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:2208: Underfull \hbox (badness 4634) in paragraph at lines 2190--2208
+warning: manuscript.tex:543: Underfull \vbox (badness 10000) has occurred while \output is active
+note: Rerunning TeX because "manuscript.aux" changed ...
+warning: algorithm.sty:11: 
+Invalid UTF-8 byte or sequence at line 11 replaced by U+FFFD.
+warning: manuscript.tex:59: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:72: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:87: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:111: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:122: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:150: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:153: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:188: Overfull \hbox (8.50691pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:188: Overfull \hbox (0.64542pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:188: Overfull \hbox (1.77042pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:188: Overfull \hbox (4.10143pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:188: Overfull \hbox (0.82704pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:203: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:203: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:203: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:234: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:239: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:268: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:293: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:300: Underfull \hbox (badness 1590) in paragraph at lines 299--300
+warning: manuscript.tex:324: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:352: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:369: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:378: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:402: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:438: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:473: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:484: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:508: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:532: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:34: Underfull \hbox (badness 7576) in paragraph at lines 18--34
+warning: manuscript.bbl:34: Underfull \hbox (badness 6542) in paragraph at lines 18--34
+warning: manuscript.bbl:261: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:607: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:884: Underfull \hbox (badness 1881) in paragraph at lines 871--884
+warning: manuscript.bbl:917: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:1136: Underfull \hbox (badness 7326) in paragraph at lines 1121--1136
+warning: manuscript.bbl:1277: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:1597: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:1852: Underfull \hbox (badness 6876) in paragraph at lines 1836--1852
+warning: manuscript.bbl:1913: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:2208: Underfull \hbox (badness 4634) in paragraph at lines 2190--2208
+warning: manuscript.bbl:2263: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:543: Underfull \vbox (badness 10000) has occurred while \output is active
+note: Rerunning TeX because "manuscript.aux" changed ...
+warning: algorithm.sty:11: 
+Invalid UTF-8 byte or sequence at line 11 replaced by U+FFFD.
+warning: manuscript.tex:59: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:72: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:87: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:111: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:122: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:150: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:153: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:188: Overfull \hbox (8.50691pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:188: Overfull \hbox (0.64542pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:188: Overfull \hbox (1.77042pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:188: Overfull \hbox (4.10143pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:188: Overfull \hbox (0.82704pt too wide) in paragraph at lines 188--188
+warning: manuscript.tex:203: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:203: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:203: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:234: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:239: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:268: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:293: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:300: Underfull \hbox (badness 1590) in paragraph at lines 299--300
+warning: manuscript.tex:324: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:352: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:369: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:378: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:402: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:438: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:473: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:484: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:508: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:532: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:34: Underfull \hbox (badness 7576) in paragraph at lines 18--34
+warning: manuscript.bbl:34: Underfull \hbox (badness 6542) in paragraph at lines 18--34
+warning: manuscript.bbl:261: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:607: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:884: Underfull \hbox (badness 1881) in paragraph at lines 871--884
+warning: manuscript.bbl:917: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:1136: Underfull \hbox (badness 7326) in paragraph at lines 1121--1136
+warning: manuscript.bbl:1277: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:1597: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:1852: Underfull \hbox (badness 6876) in paragraph at lines 1836--1852
+warning: manuscript.bbl:1913: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.bbl:2208: Underfull \hbox (badness 4634) in paragraph at lines 2190--2208
+warning: manuscript.bbl:2263: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: manuscript.tex:543: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: warnings were issued by the TeX engine; use --print and/or --keep-logs for details.
+note: Running xdvipdfmx ...
+warning: Object @figure.1 already defined.
+warning: Object @figure.2 already defined.
+warning: Object @figure.3 already defined.
+warning: Object @table.1 already defined.
+warning: Object @figure.4 already defined.
+warning: Object @figure.5 already defined.
+warning: Object @figure.6 already defined.
+warning: Object @table.2 already defined.
+warning: Object @figure.7 already defined.
+warning: Object @table.3 already defined.
+warning: Object @table.4 already defined.
+warning: Object @table.5 already defined.
+warning: Object @table.6 already defined.
+warning: Object @figure.8 already defined.
+note: Writing `build\manuscript.blg` (344 B)
+note: Writing `build\manuscript.log` (26.201171875 KiB)
+note: Writing `build\manuscript.pdf` (398.81640625 KiB)
+note: Skipped writing 3 intermediate files (use --keep-intermediates to keep them)

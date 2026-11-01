@@ -1,0 +1,88 @@
+\section{A Computational Taxonomy of Generative IVS Methods}
+\label{sec:taxonomy}
+
+Two papers may use similar networks and still solve different problems. To keep those differences visible, we classify methods by task, representation, generator, conditioning information, and constraint mechanism. The guarantee domain is recorded separately because it follows from the whole construction, not from the model name alone.
+
+\subsection{Task}
+
+The task defines what constitutes a useful output. \emph{Fitting} turns noisy quotes into a smooth surface, whereas \emph{completion} estimates values missing from a partly observed one. \emph{Forecasting} uses past states to predict a later surface. A generator may draw from an unconditional cross-sectional distribution or condition on spot, regime, maturity, or a requested shape. \emph{Dynamic simulation} goes further by producing joint paths for the underlying and the option surface. Success on completion cannot be taken as evidence of realistic multi-step dynamics; the targets and tests are different.
+
+\subsection{Representation}
+
+Grid models treat prices, implied volatilities, or total variances as an array. This supports convolution and attention, but it also makes the chosen nodes and the later interpolation rule part of the method. Basis and factor models compress the surface and can expose recurring market movements. Structural models work with a smaller set of admissible parameters, at the cost of whatever shapes the selected family cannot fit, particularly during stress or at short maturities. Operator methods take another route and learn maps between functions or term structures rather than between arrays of one fixed size \cite{Zhang2025Arbiter}.
+
+Price space is often the simplest place to state the restrictions: monotonicity and convexity translate directly into finite differences. A volatility model matches market convention, but its outputs must be sent through the pricing map before those conditions can be checked. A non-negative density is helpful but still has to integrate correctly and produce consistent prices. Parameter-space generators inherit exactly the results established for their model family, including its assumptions and limitations.
+
+\subsection{Generator and conditioning}
+
+\paragraph{Direct neural fitting}
+Neural smoothers learn prices or volatilities from market coordinates and state variables. Their usual purpose is reconstruction rather than scenario generation. Financial shape may be encouraged by a penalty evaluated at sampled points or built into a restricted network \cite{AckererEtAl2020,ChataignerEtAl2021}. There is no separate latent generator, but that does not make runtime or validity automatic. Some implementations optimise afresh for each surface, and node-wise tests may miss what happens between the sampled locations.
+
+\paragraph{Autoencoders and variational autoencoders}
+An autoencoder represents a surface with a low-dimensional code. A variational autoencoder (VAE) regularises that code so that new points can be sampled and decoded \cite{KingmaWelling2014,BergeronEtAl2022,NingEtAl2023}. On a grid, this is a natural fit for masked completion and can retain local detail. Training the VAE on calibrated model parameters instead moves admissibility into the decoder and pricing map, but adds calibration and inversion. Either version can under-represent rare or rapidly changing regimes. Reconstruction error on common observations is therefore an incomplete test of scenario quality.
+
+\paragraph{Adversarial generators}
+In a generative adversarial network (GAN), a discriminator learns to distinguish generated samples from observations while the generator learns to fool it. This avoids specifying an explicit likelihood and can preserve sharp surface features \cite{GoodfellowEtAl2014,NaZhangWan2023,VuleticCont2025}. Arbitrage penalties and sample reweighting reduce measured violations, although training instability and incomplete coverage remain concerns. When spot and market history are included, the objective is no longer just a distribution of daily surfaces; it becomes a transition law for their joint movement.
+
+\paragraph{Flows, diffusion, and flow matching}
+Normalising flows use an invertible transformation and provide an exact likelihood under their assumptions \cite{RezendeMohamed2015,WieseEtAl2021}. Diffusion and flow-matching models learn a denoising or transport process. They can represent flexible conditional distributions, but sampling may require many network evaluations or an extra latent model \cite{HoEtAl2020,LipmanEtAl2023,JinAgarwal2025,BrooksEtAl2026}. Published studies use these methods for different tasks and define their grids and penalties differently, so their results are not directly comparable.
+
+\paragraph{Operators and refiners}
+Neural operators map between functions or term structures rather than arrays fixed to one resolution. Constrained output heads can impose selected shape rules. A separate attention or diffusion stage can then refine a baseline forecast \cite{Zhang2025Arbiter,HaoJi2026}. Any guarantee applies only to the represented output and the constrained heads that were analysed. It does not automatically cover later interpolation or a new asset class.
+
+\paragraph{Dynamic factor and SDE models}
+Factor processes and neural SDEs model spot and option-price coordinates together through time \cite{ContDaFonseca2002,CohenReisingerWang2023,ChoudharyJaimungalBergeron2023}. Their state variables are part of the stochastic process, not optional labels. These models address temporal consistency and downstream risk. They also need stronger tests because a good one-step fit does not establish realistic paths, martingale behaviour, leverage, or dependence across assets.
+
+Conditioning variables may include spot, returns, rates, realised volatility, past surfaces, regimes, or requested smile features. These inputs change both the statistical target and the correct validation split. A model that uses regime labels derived from future data may appear accurate while using information that would not exist in deployment. Studies with named controls should test whether the requested change occurs without reducing diversity or breaking structural validity.
+
+For a reproducible illustration of shape conditioning, let
+\begin{equation}
+\sigma_0(k,\tau)=0.16+0.04\sqrt{k^2+0.04}-0.025k+0.015\sqrt{\tau}.
+\label{eq:conditioning-surface}
+\end{equation}
+At $\tau=1$, we form level, skew, and curvature perturbations as
+\begin{equation}
+\begin{split}
+\sigma_{\mathrm{level}}^{\pm}(k)&=\sigma_0(k,1)\pm0.02,\\
+\sigma_{\mathrm{skew}}^{\pm}(k)&=\sigma_0(k,1)\pm0.018k,\\
+\sigma_{\mathrm{curve}}^{\pm}(k)&=\sigma_0(k,1)\pm0.018(k^2-0.35).
+\end{split}
+\label{eq:illustrative-deformations}
+\end{equation}
+Figure~\ref{fig:smile-deformations} shows how these controls act on a common baseline. They are useful coordinates for discussing conditioning and stress design, but they are not empirical principal components and do not by themselves ensure static or dynamic admissibility.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{jocs_08_smile_deformations.pdf}
+\caption{Analytical changes in maturity, level, skew, and curvature produced by Eqs.~\eqref{eq:conditioning-surface} and \eqref{eq:illustrative-deformations}. The construction follows the functional-factor and controlled-dynamics viewpoints in \cite{ContDaFonseca2002,CohenReisingerWang2023,ChoudharyJaimungalBergeron2023}; the curves are not fitted data.}
+\label{fig:smile-deformations}
+\end{figure*}
+
+\subsection{Guarantee domain}
+
+The scope of a guarantee cannot be inferred from the architecture name. A penalty method typically offers measured compliance at sampled nodes. Repair covers the representation that was repaired, but may not cover a later interpolant. A constrained decoder applies to outputs of that decoder, while a structural generator applies to the image of an admissible parameter-to-price map under its stated assumptions. Dynamic models must add conditions across time. Sections~\ref{sec:constraints} and \ref{sec:comparison} use this scope, rather than the neural family, as the main basis for comparison.
+
+Table~\ref{tab:design-taxonomy} applies these dimensions to representative methods. Reading across a row shows where the financial restriction enters and why a generator label by itself does not describe the resulting guarantee.
+
+\begin{table}[tbp]
+\centering
+\caption{Design taxonomy for representative learned IVS methods. M1--M4 are defined in Section~\ref{sec:constraints}.}
+\label{tab:design-taxonomy}
+\footnotesize
+\renewcommand{\arraystretch}{1.00}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}c L{2.00cm}c L{1.35cm}L{2.20cm}L{2.50cm}L{2.80cm}@{}}
+\toprule
+Ref. & Paper & Year & Task & Representation & Conditioning & Constraint mechanism \\
+\midrule
+\cite{AckererEtAl2020} & Deep smoothing & 2020 & fitting & volatility grid & market coordinates & M1 penalty \\
+\cite{BergeronEtAl2022} & Grid VAE & 2022 & completion & volatility grid & observed mask & data fidelity; no formal constraint \\
+\cite{ZhangLiZhang2023} & Two-stage forecast & 2023 & forecast & latent features and grid & past surfaces & M3 constrained decoder \\
+\cite{NingEtAl2023} & ArbFreeIV-\allowbreak VAE & 2023 & generation & structural parameters & market state & M4 pricing map \\
+\cite{CohenReisingerWang2023} & Neural-SDE model & 2023 & dynamics & option-price factors & spot and factors & M3/M4 dynamics \\
+\cite{VuleticCont2025} & VolGAN & 2025 & dynamics & volatility grid & spot and history & M1 penalty and reweighting \\
+\cite{JinAgarwal2025} & Conditional diffusion & 2025 & forecast & volatility grid & past surfaces & M1 signal-to-noise weighting \\
+\cite{BrooksEtAl2026} & Latent flow matching & 2026 & generation & VAE latent grid & unconditional & M1 penalty and flow \\
+\bottomrule
+\end{tabular}
+\end{table}

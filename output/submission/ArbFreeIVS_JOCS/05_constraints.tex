@@ -1,9 +1,9 @@
 \section{Constraint-Enforcement Mechanisms}
 \label{sec:constraints}
 
-The main difference between methods is where they enforce financial constraints. We group them by that point in the computation rather than by neural-network family.
+For comparison, the decisive question is where a method imposes the financial restriction. We therefore group methods by the enforcement point in the computational pipeline, not by the name of the neural network.
 
-Figure~\ref{fig:constraint-taxonomy} shows the four mechanisms and the boundary of each guarantee. Every route still ends with an independent check.
+Figure~\ref{fig:constraint-taxonomy} traces the four routes and marks where each claim stops. In every case, the implemented output still needs an independent check.
 
 \begin{figure}[tbp]
   \centering
@@ -14,14 +14,14 @@ Figure~\ref{fig:constraint-taxonomy} shows the four mechanisms and the boundary 
 
 \subsection{M1: penalties and reweighting}
 
-A soft method adds a differentiable violation term to a data or distributional objective,
+In the soft-constraint approach, a differentiable measure of financial violations is added to the fitting or distributional loss,
 \begin{equation}
   \mathcal{L}=\mathcal{L}_{\mathrm{fit}}+\lambda_{\mathrm{arb}}\mathcal{L}_{\mathrm{arb}}.
   \label{eq:soft-objective-jocs}
 \end{equation}
-This term can be added to a neural smoother, GAN, VAE, or diffusion model \cite{AckererEtAl2020,NaZhangWan2023,VuleticCont2025,JinAgarwal2025,BrooksEtAl2026}. Its weight creates a clear trade-off. A large value can harm fit or make training difficult; a small value can leave rare but important violations. Testing more points improves coverage, but a sampled penalty is still not a proof over a continuous domain.
+The same term can be used with a neural smoother, GAN, VAE, or diffusion model \cite{AckererEtAl2020,NaZhangWan2023,VuleticCont2025,JinAgarwal2025,BrooksEtAl2026}. Choosing its weight is consequential. If it dominates the loss, fit may deteriorate or optimisation may become difficult; if it is too weak, infrequent but material violations can remain. Evaluating the penalty at more points gives broader empirical coverage, yet it still does not prove a continuous-domain result.
 
-The value of $\lambda_{\mathrm{arb}}$ is only part of the issue. Price, volatility, and curvature errors can differ greatly across maturities and moneyness. One global weight may focus training on liquid central quotes and neglect the wings or short maturities. Adaptive weights and training schedules can help, but they add choices that must be reported. A useful ablation keeps the data, representation, and compute budget fixed while changing only the enforcement term.
+There is more to the design than the scalar $\lambda_{\mathrm{arb}}$. Price, volatility, and curvature errors have different scales across maturity and moneyness. A single global weight may improve the liquid centre while leaving the wings or short end poorly controlled. Adaptive weights and schedules can correct that imbalance, but they also add experimental choices. Their effect is clearest in an ablation that holds the data, representation, and compute budget fixed.
 
 Samples can also be reweighted after training to reduce the influence of invalid scenarios. This can be practical when the base model already captures market dynamics. However, reweighting changes the output distribution and may reduce diversity. A post-filter violation rate does not reveal that loss of diversity.
 

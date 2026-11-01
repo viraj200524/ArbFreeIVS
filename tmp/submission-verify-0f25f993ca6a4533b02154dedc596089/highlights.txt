@@ -1,0 +1,5 @@
+Methods are grouped by task, representation, generator, constraint, and guarantee domain.
+No-arbitrage claims are compared only within their stated grid, model, and numerical scope.
+Analytical figures show surface checks and controlled changes in volatility smiles.
+The evaluation workflow reports model fit, structural validity, and decision tests separately.
+Future work focuses on shared benchmarks, consistent dynamics, and verifiable simulation.

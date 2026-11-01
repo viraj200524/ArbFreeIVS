@@ -1,0 +1,89 @@
+\documentclass[tikz,border=6pt]{standalone}
+\input{figpre}
+\begin{document}
+\begin{tikzpicture}
+  \begin{axis}[
+    name=surface,
+    anchor=south west,
+    at={(0,0)},
+    width=8.25cm,
+    height=7.2cm,
+    view={42}{25},
+    title={(a) Illustrative implied-volatility surface},
+    title style={font=\bfseries\normalsize,yshift=-1mm},
+    xlabel={$k=\log(K/F)$},
+    ylabel={$\tau$ (years)},
+    zlabel={$\sigma(k,\tau)$},
+    xmin=-1,xmax=1,
+    ymin=0.1,ymax=2,
+    zmin=0.15,zmax=0.25,
+    xtick={-1,0,1},
+    ytick={0.5,1,1.5,2},
+    ztick={0.16,0.20,0.24},
+    tick label style={font=\scriptsize},
+    label style={font=\scriptsize},
+    grid=major,
+    grid style={draw=SurveyRule!45,line width=.3pt},
+    axis line style={draw=SurveyInk,line width=.45pt},
+    colormap={surface}{rgb255(0cm)=(232,243,241); rgb255(0.45cm)=(42,157,143); rgb255(1cm)=(38,70,83)},
+  ]
+    \addplot3[surf,shader=interp,draw=PlotNavy!35,samples=31,samples y=21,domain=-1:1,y domain=0.1:2]
+      {0.16 + 0.04*sqrt(x^2+0.04) - 0.025*x + 0.015*sqrt(y)};
+  \end{axis}
+
+  \begin{axis}[
+    anchor=south west,
+    at={(8.8cm,3.85cm)},
+    width=7.25cm,
+    height=3.35cm,
+    title={(b) Calendar diagnostic},
+    title style={font=\bfseries\normalsize,yshift=-1mm},
+    xlabel={$\tau$ (years)},
+    ylabel={$w(k,\tau)=\tau\sigma^2$},
+    xmin=0.1,xmax=2,
+    ymin=0,ymax=0.095,
+    xtick={0.5,1,1.5,2},
+    ytick={0,0.04,0.08},
+    tick label style={font=\scriptsize},
+    label style={font=\scriptsize},
+    grid=major,
+    grid style={draw=SurveyRule!45,line width=.3pt},
+    axis line style={draw=SurveyInk,line width=.45pt},
+    legend style={font=\scriptsize,draw=none,fill=none,at={(0.02,0.98)},anchor=north west,row sep=-1pt},
+  ]
+    \addplot[PlotNavy,line width=1.05pt,domain=0.1:2,samples=80] {x*(0.16+0.04*sqrt(0.68)+0.020+0.015*sqrt(x))^2};
+    \addlegendentry{$k=-0.8$}
+    \addplot[PlotTeal,line width=1.05pt,dashed,domain=0.1:2,samples=80] {x*(0.168+0.015*sqrt(x))^2};
+    \addlegendentry{$k=0$}
+    \addplot[PlotOchre,line width=1.15pt,densely dotted,domain=0.1:2,samples=80] {x*(0.16+0.04*sqrt(0.68)-0.020+0.015*sqrt(x))^2};
+    \addlegendentry{$k=0.8$}
+  \end{axis}
+
+  \begin{axis}[
+    anchor=south west,
+    at={(8.8cm,0)},
+    width=7.25cm,
+    height=3.35cm,
+    title={(c) Butterfly diagnostic},
+    title style={font=\bfseries\normalsize,yshift=-1mm},
+    xlabel={$K/F$},
+    ylabel={$q(K)\propto\partial_{KK}C$},
+    xmin=0.6,xmax=1.4,
+    ymin=0,ymax=1.08,
+    xtick={0.6,0.8,1,1.2,1.4},
+    ytick={0,0.5,1},
+    tick label style={font=\scriptsize},
+    label style={font=\scriptsize},
+    grid=major,
+    grid style={draw=SurveyRule!45,line width=.3pt},
+    axis line style={draw=SurveyInk,line width=.45pt},
+  ]
+    \addplot[draw=none,fill=PlotPale,domain=0.6:1.4,samples=100]
+      {4*exp(4*(x-1))/(1+exp(4*(x-1)))^2} \closedcycle;
+    \addplot[PlotNavy,line width=1.15pt,domain=0.6:1.4,samples=100]
+      {4*exp(4*(x-1))/(1+exp(4*(x-1)))^2};
+    \addplot[PlotOrange,densely dashed,line width=.65pt,domain=0.6:1.4] {0};
+    \node[anchor=north east,font=\scriptsize,text=PlotNavy] at (axis cs:1.38,0.98) {$q(K)\geq 0$};
+  \end{axis}
+\end{tikzpicture}
+\end{document}

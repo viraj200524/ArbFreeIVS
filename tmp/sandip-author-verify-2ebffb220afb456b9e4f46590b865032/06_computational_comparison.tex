@@ -1,0 +1,85 @@
+\section{Comparative Computational Analysis}
+\label{sec:comparison}
+
+\subsection{Validity and fidelity}
+
+Grid generators can follow local surface detail closely, although their validity is normally assessed on a finite set of nodes or encouraged by a penalty. Structural generators restrict output to the image of a chosen model and may therefore miss valid shapes outside that family. The useful comparison is not which class wins in general, but whether its representation covers the market regime of interest and preserves the restrictions required by the application.
+
+No single numerical ranking follows from the published experiments. The grid VAE in \cite{BergeronEtAl2022} completes foreign-exchange (FX) surfaces; the constrained decoder in \cite{ZhangLiZhang2023} forecasts the S\&P 500 Index (SPX) surface; the structural VAE in \cite{NingEtAl2023} is evaluated through portfolio tails; and \cite{VuleticCont2025} models joint spot--surface dynamics with a GAN. Their targets, data, and tests are not interchangeable. Taken together, the studies show a recurring tension: stronger built-in structure narrows the set of attainable outputs, whereas flexible grids place more responsibility on checking, filtering, or repair.
+
+Table~\ref{tab:evidence-guarantees} records the domain beside the evidence. This keeps a result measured at finitely many grid points separate from one established over a stated continuous or structural set.
+
+\begin{table}[tbp]
+\centering
+\caption{Scope of validity and empirical evidence for representative IVS methods.}
+\label{tab:evidence-guarantees}
+\footnotesize
+\renewcommand{\arraystretch}{1.00}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}c L{1.90cm}L{2.20cm}L{2.20cm}L{3.40cm}L{2.40cm}@{}}
+\toprule
+Ref. & Paper & Guarantee domain & Data / market & Metrics & Reproducibility status \\
+\midrule
+\cite{AckererEtAl2020} & Deep smoothing & sampled grid; tested constraints & synthetic and S\&P 500 & fit, uncertainty, violations & partial protocol \\
+\cite{BergeronEtAl2022} & Grid VAE & none & proprietary FX & reconstruction, visual fidelity & proprietary data \\
+\cite{ZhangLiZhang2023} & Two-stage forecast & decoder grid & SPX series & forecast error, violations & task-specific protocol \\
+\cite{NingEtAl2023} & ArbFreeIV-\allowbreak VAE & admissible model; numerical pricing & SPX surfaces & Wasserstein distance, portfolio tails & depends on calibration \\
+\cite{CohenReisingerWang2023} & Neural-SDE model & model grid; compatibility conditions & SPX options & fit, dynamics, arbitrage & dynamic-task protocol \\
+\cite{VuleticCont2025} & VolGAN & reported scenario tests & OptionMetrics SPX & stylised facts, VIX, hedging & proprietary data \\
+\cite{WangLiuVuik2025} & Controllable VAE & repaired grid & author dataset & control, diversity, violations & recent preprint \\
+\cite{Zhang2025Arbiter} & ARBITER & projected outputs & historical SPX and VIX & constraint, stability & recent preprint \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Calibration and training cost}
+
+The location of the computational cost changes with the method. Grid models spend most of it on data preparation and training, after which a decoder or GAN can sample quickly. Diffusion models add a sequence of denoising evaluations. Structural approaches first calibrate the historical surfaces; generated parameters must later be priced and inverted back to volatility. Repair has a similar effect: a cheap decoder can be followed by an expensive projection.
+
+Runtime claims are difficult to compare because papers use different hardware, grids, and tolerances, and do not always count calibration. A meaningful account should separate data construction, per-surface calibration, training, sample generation, pricing and inversion, and final verification. Without that breakdown, describing a method as ``fast'' says little about the stage that matters in practice.
+
+Costs also scale differently. Data cleaning and calibration grow with the historical sample; training depends on model size and resolution; online generation depends on the number of network or ordinary differential equation evaluations; and final checks grow with the number of surfaces, grid points, and paths. Fine grids or long histories may be limited by memory rather than elapsed time.
+
+Table~\ref{tab:computational-characteristics} therefore compares the computational stages disclosed for each method family, without inferring missing runtimes.
+
+\begin{table}[tbp]
+\centering
+\caption{Computational characteristics of representative method families.}
+\label{tab:computational-characteristics}
+\footnotesize
+\renewcommand{\arraystretch}{1.00}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}c L{1.85cm}L{1.80cm}L{1.60cm}L{1.50cm}L{1.80cm}L{3.20cm}@{}}
+\toprule
+Ref. & Paper & Method family & Calibration & Sampling & Certification & Main limitation \\
+\midrule
+\cite{AckererEtAl2020} & Deep smoothing & direct neural & none & feed-forward & finite-grid tests & soft constraint trade-off \\
+\cite{BergeronEtAl2022} & Grid VAE & latent grid & none & decoder & external checks & no formal guarantee \\
+\cite{NingEtAl2023} & ArbFreeIV-\allowbreak VAE & structural latent & per-surface inversion & decoder and pricing & model and numerical checks & family bias; calibration cost \\
+\cite{VuleticCont2025} & VolGAN & adversarial dynamics & not stated & GAN and reweighting & scenario tests & proprietary data; filtering \\
+\cite{JinAgarwal2025} & Conditional diffusion & diffusion & none & iterative denoising & finite-grid tests & sampling cost; preprint evidence \\
+\cite{BrooksEtAl2026} & Latent flow matching & latent transport & learned encoder & ODE integration & finite-grid tests & independent replication pending \\
+\cite{CohenReisingerWang2023} & Neural-SDE model & dynamic factors & factor/SDE fit & path simulation & static and dynamic tests & joint dynamic target; higher complexity \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What a fair runtime comparison should include}
+
+A fair timing experiment starts with filtered market quotes and ends with checked surfaces on the requested contracts. Offline cost covers data preparation, calibration, training, and reusable bases; online cost covers conditioning, sampling, pricing, interpolation, repair, and certification. The split matters because overnight stress and intraday quoting have different limits. Reports should include median and high-quantile latency, batch throughput, and failed or rejected samples rather than one average runtime.
+
+\subsection{Dimensionality and transfer}
+
+Image-like models work naturally on one fixed grid but may need retraining or resampling when strikes and maturities change. Functional factors and operator models try to reduce this dependence \cite{ChoudharyJaimungalBergeron2023,Zhang2025Arbiter}. Structural parameters do not depend on a grid at the representation stage, but every output must still be priced on the requested contracts. With several assets, another issue appears: valid marginal surfaces do not define a valid joint dependence model.
+
+Cross-market transfer remains lightly tested. Most experiments use equity indices, although FX, single-name equity, and digital-asset options differ in quotation practice and liquidity. Successful execution on another market is not sufficient evidence of validity there; both the input domain and the financial structure may have changed.
+
+Moving to a finer grid poses a different question from moving to another market. Good interpolation error on new nodes does not rule out a shape violation between the old ones, and a certificate may survive even when relevant local detail has been smoothed away. Experiments should say whether the model was retrained, evaluated directly at a new resolution, or followed by a separate interpolant. Those routes impose different costs and support different claims.
+
+\subsection{Interpretability and control}
+
+Named factors and classical parameters give users an interpretable way to request a change in level, skew, curvature, or term structure. Disentangled latent models aim for similar control while retaining a flexible residual \cite{WangLiuVuik2025}. The labels are meaningful only if an intervention produces the requested change consistently. Varying one coordinate should neither invalidate the surface nor move unrelated features, and this behaviour needs direct testing rather than a latent-space plot alone.
+
+\subsection{Downstream evidence}
+
+Distributional similarity does not by itself establish usefulness in a pricing or risk workflow. Option-book value-at-risk, hedging error, and stress sensitivity reveal whether the remaining surface errors alter a decision \cite{CohenReisingerWang2022Risk,VuleticCont2025}. Deep hedging likewise evaluates a learned model through economic loss on held-out data \cite{BuehlerEtAl2019}. A benchmark for IVS generation should contain at least one such task, while keeping that result separate from the structural certificate.

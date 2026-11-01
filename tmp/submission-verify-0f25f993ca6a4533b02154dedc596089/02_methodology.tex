@@ -1,0 +1,24 @@
+\section{Review Methodology and Scope}
+\label{sec:methodology}
+
+\subsection{Corpus construction}
+
+We began with a core set of papers on arbitrage-aware surface modelling. We then searched their references and papers that cited them under four themes: static-arbitrage conditions, constrained neural fitting, generative IVS models, and dynamic option-market models. We used primary articles and preprints rather than secondary accounts whenever possible. Classical sources were included when newer models depend on their price-shape conditions, parameter restrictions, or numerical pricing results \cite{BreedenLitzenberger1978,Roper2010,FangOosterlee2008,GatheralJacquier2014}.
+
+The search terms followed the language used in the starting papers; they were not fixed by a registered protocol. We combined ``implied volatility surface'' and ``arbitrage'' with terms such as ``neural'', ``generative'', ``variational autoencoder'', ``generative adversarial network'', ``normalising flow'', ``diffusion'', ``neural SDE'', and ``operator''. Citation searches linked recent learning papers to the analytical and numerical results behind their constraints. We stopped adding sources when new papers repeated an existing task, representation, enforcement point, or evaluation practice. Papers that introduced a distinct choice in one of these areas were retained.
+
+A study was included when its inputs, outputs, constrained financial object, and evaluation task could be identified. We excluded pointwise prediction without strike--maturity structure, broad pricing work without surface learning, and secondary accounts when a primary source was available. Equity, foreign-exchange, and digital-asset studies were retained, while market-specific findings remained separate. English-language availability and access to verifiable full text also shaped the final set.
+
+For each learning paper, we recorded its task, market, representation, conditioning data, constraint mechanism, guarantee domain, dataset, metrics, computational evidence, code status, and comparability. Architecture and performance claims were linked to the source that reported them, and analytical conditions were traced to the original result where possible. Unstated runtime, hardware, interpolation, or code details remained unspecified. Apparent disagreements were checked for differences in coordinates, filters, maturities, and tolerances.
+
+\subsection{Evidence labels}
+
+We distinguish theoretical, numerical, empirical, and preprint evidence. Theoretical results are reported with their assumptions and domain; numerical certificates apply to the tested discretisation and tolerance; empirical results retain their data and procedure; and recent preprints are marked as preliminary. Claims were checked against the most direct source available by 28 September 2026, without filling gaps by estimation.
+
+These labels identify the kind of support behind a claim; they are not a quality ranking. A theorem can rest on narrow assumptions, whereas an empirical test may reveal behaviour outside that domain. Likewise, adding an arbitrage penalty documents how a model was trained but does not prove validity everywhere. An admissible parameterisation gives a different type of assurance, yet it does not establish that the generated sample follows the market distribution. That has to be tested separately.
+
+\subsection{Why reported metrics cannot be pooled}
+
+Headline values are tied to their experimental setting. A change in quote filters, grid, pricing convention, interpolation rule, tolerance, or market period can materially change the result. Even metrics with the same name may be calculated on different scales or features. For that reason, we do not combine reported numbers into a pooled ranking. Instead, each result remains attached to its task and dataset, while the comparison concentrates on mechanisms, guarantee domains, computational burden, and evaluation practice.
+
+The review is structured around computational design choices, but it is neither a registered systematic review nor a meta-analysis. Its purpose is to explain the main approaches and the evidence attached to them, not to claim an exhaustive bibliometric census. Section~\ref{sec:limitations} states this boundary in more detail.
