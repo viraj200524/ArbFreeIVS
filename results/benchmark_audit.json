@@ -1,0 +1,1708 @@
+{
+ "NIFTY": {
+  "n_reference": 1197,
+  "models": {
+   "Exact LFM ×3 (3 trainings)": {
+    "recomputed": {
+     "n": 2000.0,
+     "W1": 0.19326504727550375,
+     "SWD": 0.22779969540120817,
+     "MMD ×1,000": 0.4135439118124751,
+     "Q01": 0.17713508439273729,
+     "Q99": 3.7399664990287533,
+     "W1_level": 0.2242341952559098,
+     "W1_term": 0.23071997786822848,
+     "W1_skew": 0.053077028471476106,
+     "W1_curvature": 0.04504102433817528
+    },
+    "banks": 3,
+    "recorded": {
+     "W1": 0.13370378972724212,
+     "SWD": 0.17764473932860503,
+     "MMD ×1,000": 0.42440305907488113,
+     "Q01": 0.1680700965051837,
+     "Q99": 3.5582300287436346,
+     "W1_level": 0.1538073125884001,
+     "W1_term": 0.17651546059200726,
+     "W1_skew": 0.04854690725888459,
+     "W1_curvature": 0.035752975758641066
+    },
+    "recorded_valid": 100.0,
+    "validity": {
+     "n": 2000,
+     "sweep": {
+      "1e-09": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-07": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-06": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-05": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.0001": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.001": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.01": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      }
+     },
+     "battery_1e-7": {
+      "bounds": 100.0,
+      "call_spread": 100.0,
+      "butterfly": 100.0,
+      "calendar": 100.0,
+      "all": 100.0
+     },
+     "pointwise_fail_pct": {
+      "bounds": 0.0,
+      "call_spread": 0.0,
+      "butterfly": 0.0,
+      "calendar": 0.0
+     },
+     "median_worst_breach": 0.0,
+     "battery_matches_slacks": true
+    }
+   },
+   "Exact LFM ×2": {
+    "recomputed": {
+     "n": 2000.0,
+     "W1": 0.10517986087215585,
+     "SWD": 0.16865255272914348,
+     "MMD ×1,000": 0.218690828678203,
+     "Q01": 0.20202110138377197,
+     "Q99": 9.337637053092394,
+     "W1_level": 0.16164501954165103,
+     "W1_term": 0.1786735651214487,
+     "W1_skew": 0.04292165328385411,
+     "W1_curvature": 0.03681405604412814
+    },
+    "banks": 1,
+    "recorded": {
+     "W1": 0.14806445327235548,
+     "SWD": 0.188127881010746,
+     "MMD ×1,000": 0.5293803492579352,
+     "Q01": 0.19600210401071666,
+     "Q99": 4.608690391842891,
+     "W1_level": 0.16599390517063775,
+     "W1_term": 0.20755916851571737,
+     "W1_skew": 0.047842786820561437,
+     "W1_curvature": 0.03969473406976688
+    },
+    "recorded_valid": 100.0,
+    "validity": {
+     "n": 2000,
+     "sweep": {
+      "1e-09": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-07": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-06": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-05": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.0001": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.001": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.01": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      }
+     },
+     "battery_1e-7": {
+      "bounds": 100.0,
+      "call_spread": 100.0,
+      "butterfly": 100.0,
+      "calendar": 100.0,
+      "all": 100.0
+     },
+     "pointwise_fail_pct": {
+      "bounds": 0.0,
+      "call_spread": 0.0,
+      "butterfly": 0.0,
+      "calendar": 0.0
+     },
+     "median_worst_breach": 0.0,
+     "battery_matches_slacks": true
+    }
+   },
+   "eSSVI ×2 parameter CFM": {
+    "recomputed": {
+     "n": 2000.0,
+     "W1": 0.4263622841665338,
+     "SWD": 0.44822201173915827,
+     "MMD ×1,000": 1.460426513995583,
+     "Q01": 0.17215170557000709,
+     "Q99": 6.070006711617465,
+     "W1_level": 0.49552721471515393,
+     "W1_term": 0.4384652178061056,
+     "W1_skew": 0.07995800262727,
+     "W1_curvature": 0.06478226221556657
+    },
+    "banks": 1,
+    "recorded": {
+     "W1": 0.33120340207569976,
+     "SWD": 0.3668110667304997,
+     "MMD ×1,000": 2.00779529520978,
+     "Q01": 0.16566255360756926,
+     "Q99": 3.8108942759772075,
+     "W1_level": 0.40913212878429117,
+     "W1_term": 0.30806690268500764,
+     "W1_skew": 0.06909170706024945,
+     "W1_curvature": 0.06593901437195762
+    },
+    "recorded_valid": 100.0,
+    "validity": {
+     "n": 2000,
+     "sweep": {
+      "1e-09": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-07": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-06": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-05": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.0001": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.001": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.01": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      }
+     },
+     "battery_1e-7": {
+      "bounds": 100.0,
+      "call_spread": 100.0,
+      "butterfly": 100.0,
+      "calendar": 100.0,
+      "all": 100.0
+     },
+     "pointwise_fail_pct": {
+      "bounds": 0.0,
+      "call_spread": 0.0,
+      "butterfly": 0.0,
+      "calendar": 0.0
+     },
+     "median_worst_breach": 0.0,
+     "battery_matches_slacks": true
+    }
+   },
+   "MRS-J + CFM (Phase 1)": {
+    "recomputed": {
+     "n": 2000.0,
+     "W1": 0.3399396108164186,
+     "SWD": 0.47253725549937986,
+     "MMD ×1,000": 5.689899882752925,
+     "Q01": 0.4554973869410893,
+     "Q99": 4.223386708492215,
+     "W1_level": 0.36062883185771305,
+     "W1_term": 0.5981128791124734,
+     "W1_skew": 0.2857618961234295,
+     "W1_curvature": 0.19441028426155715
+    },
+    "banks": 1,
+    "recorded": {
+     "W1": 0.2820133333500193,
+     "SWD": 0.4275362557992485,
+     "MMD ×1,000": 5.65558398475452,
+     "Q01": 0.47298070984988216,
+     "Q99": 4.261660050526422,
+     "W1_level": 0.30822635435699797,
+     "W1_term": 0.5553722120905584,
+     "W1_skew": 0.27429489743425933,
+     "W1_curvature": 0.19879529982705205
+    },
+    "recorded_valid": 100.0,
+    "validity": {
+     "n": 2000,
+     "sweep": {
+      "1e-09": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-07": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-06": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-05": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.0001": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.001": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.01": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      }
+     },
+     "battery_1e-7": {
+      "bounds": 100.0,
+      "call_spread": 100.0,
+      "butterfly": 100.0,
+      "calendar": 100.0,
+      "all": 100.0
+     },
+     "pointwise_fail_pct": {
+      "bounds": 0.0,
+      "call_spread": 0.0,
+      "butterfly": 0.0,
+      "calendar": 0.0
+     },
+     "median_worst_breach": 0.0,
+     "battery_matches_slacks": true
+    }
+   },
+   "MRS-J + VAE (Phase 1)": {
+    "recomputed": {
+     "n": 2000.0,
+     "W1": 0.9345692789868962,
+     "SWD": 1.0125356626745798,
+     "MMD ×1,000": 13.564628228588615,
+     "Q01": 0.6774713250137,
+     "Q99": 17.065844928615988,
+     "W1_level": 1.0413820183275233,
+     "W1_term": 1.2040725000440506,
+     "W1_skew": 0.33009206141392367,
+     "W1_curvature": 0.22578772736959463
+    },
+    "banks": 1,
+    "recorded": {
+     "W1": 0.9943551826029482,
+     "SWD": 1.0659687530982782,
+     "MMD ×1,000": 15.903935719652186,
+     "Q01": 0.6545510652247908,
+     "Q99": 17.862856314951678,
+     "W1_level": 1.1087221152433793,
+     "W1_term": 1.2551899782234857,
+     "W1_skew": 0.3448817827552826,
+     "W1_curvature": 0.2231022148475646
+    },
+    "recorded_valid": 100.0,
+    "validity": {
+     "n": 2000,
+     "sweep": {
+      "1e-09": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-07": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-06": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-05": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.0001": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.001": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.01": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      }
+     },
+     "battery_1e-7": {
+      "bounds": 100.0,
+      "call_spread": 100.0,
+      "butterfly": 100.0,
+      "calendar": 100.0,
+      "all": 100.0
+     },
+     "pointwise_fail_pct": {
+      "bounds": 0.0,
+      "call_spread": 0.0,
+      "butterfly": 0.0,
+      "calendar": 0.0
+     },
+     "median_worst_breach": 0.0,
+     "battery_matches_slacks": true
+    }
+   },
+   "NJZB + VAE (local)": {
+    "recomputed": {
+     "n": 2000.0,
+     "W1": 0.728664607217498,
+     "SWD": 0.8006184369829704,
+     "MMD ×1,000": 9.521529798015017,
+     "Q01": 0.7026323932721457,
+     "Q99": 12.74489357943351,
+     "W1_level": 0.7290010403644411,
+     "W1_term": 0.9531073967117208,
+     "W1_skew": 0.31002271342730936,
+     "W1_curvature": 0.09577248331479835
+    },
+    "banks": 1,
+    "recorded": {
+     "W1": 0.8368487183713391,
+     "SWD": 0.8951185507198989,
+     "MMD ×1,000": 10.590385641727295,
+     "Q01": 0.7148052281088392,
+     "Q99": 15.647298510711845,
+     "W1_level": 0.8410524815783667,
+     "W1_term": 0.9741076735741139,
+     "W1_skew": 0.31717293924938483,
+     "W1_curvature": 0.09789770049040739
+    },
+    "recorded_valid": 100.0,
+    "validity": {
+     "n": 2000,
+     "sweep": {
+      "1e-09": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-07": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-06": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-05": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.0001": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.001": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.01": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      }
+     },
+     "battery_1e-7": {
+      "bounds": 100.0,
+      "call_spread": 100.0,
+      "butterfly": 100.0,
+      "calendar": 100.0,
+      "all": 100.0
+     },
+     "pointwise_fail_pct": {
+      "bounds": 0.0,
+      "call_spread": 0.0,
+      "butterfly": 0.0,
+      "calendar": 0.0
+     },
+     "median_worst_breach": 0.0,
+     "battery_matches_slacks": true
+    }
+   },
+   "NJZB + CFM (local)": {
+    "recomputed": {
+     "n": 2000.0,
+     "W1": 0.3737245136583143,
+     "SWD": 0.46841220398125855,
+     "MMD ×1,000": 6.2159774217824815,
+     "Q01": 0.5821191473529286,
+     "Q99": 2.8847070682604876,
+     "W1_level": 0.41884538878151634,
+     "W1_term": 0.4098270639419566,
+     "W1_skew": 0.23374271668445412,
+     "W1_curvature": 0.043243914297017856
+    },
+    "banks": 1,
+    "recorded": {
+     "W1": 0.39178072262411756,
+     "SWD": 0.4747652745797228,
+     "MMD ×1,000": 6.583523196634888,
+     "Q01": 0.5978465587372559,
+     "Q99": 3.0190403575222966,
+     "W1_level": 0.38382495980140935,
+     "W1_term": 0.4440992807329482,
+     "W1_skew": 0.23409805250493446,
+     "W1_curvature": 0.04402768717161135
+    },
+    "recorded_valid": 100.0,
+    "validity": {
+     "n": 2000,
+     "sweep": {
+      "1e-09": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-07": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-06": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-05": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.0001": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.001": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.01": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      }
+     },
+     "battery_1e-7": {
+      "bounds": 100.0,
+      "call_spread": 100.0,
+      "butterfly": 100.0,
+      "calendar": 100.0,
+      "all": 100.0
+     },
+     "pointwise_fail_pct": {
+      "bounds": 0.0,
+      "call_spread": 0.0,
+      "butterfly": 0.0,
+      "calendar": 0.0
+     },
+     "median_worst_breach": 0.0,
+     "battery_matches_slacks": true
+    }
+   },
+   "Local penalised latent FM": {
+    "recomputed": {
+     "n": 2000.0,
+     "W1": 0.2448481073618441,
+     "SWD": 0.2839107067586829,
+     "MMD ×1,000": 0.3995920040702483,
+     "Q01": 0.2694892964996378,
+     "Q99": 3.5163413442398603,
+     "W1_level": 0.25238414069369225,
+     "W1_term": 0.29011568161222184,
+     "W1_skew": 0.09390901905099328,
+     "W1_curvature": 0.038233565033339356
+    },
+    "banks": 1,
+    "recorded": {
+     "W1": 0.10499100515516453,
+     "SWD": 0.17274466192746643,
+     "MMD ×1,000": 0.316396764305793,
+     "Q01": 0.23671609414133546,
+     "Q99": 2.676421582564417,
+     "W1_level": 0.14740508701584396,
+     "W1_term": 0.1676331364980862,
+     "W1_skew": 0.07841917222917723,
+     "W1_curvature": 0.040456885556198766
+    },
+    "recorded_valid": 97.38,
+    "validity": {
+     "n": 2000,
+     "sweep": {
+      "1e-09": {
+       "bounds": 100.0,
+       "call_spread": 98.65,
+       "butterfly": 98.1,
+       "calendar": 98.85000000000001,
+       "all": 97.3
+      },
+      "1e-07": {
+       "bounds": 100.0,
+       "call_spread": 98.65,
+       "butterfly": 98.1,
+       "calendar": 98.85000000000001,
+       "all": 97.3
+      },
+      "1e-06": {
+       "bounds": 100.0,
+       "call_spread": 98.65,
+       "butterfly": 98.1,
+       "calendar": 98.85000000000001,
+       "all": 97.3
+      },
+      "1e-05": {
+       "bounds": 100.0,
+       "call_spread": 98.7,
+       "butterfly": 98.15,
+       "calendar": 98.85000000000001,
+       "all": 97.3
+      },
+      "0.0001": {
+       "bounds": 100.0,
+       "call_spread": 98.7,
+       "butterfly": 98.15,
+       "calendar": 99.0,
+       "all": 97.45
+      },
+      "0.001": {
+       "bounds": 100.0,
+       "call_spread": 98.7,
+       "butterfly": 98.2,
+       "calendar": 99.55000000000001,
+       "all": 98.0
+      },
+      "0.01": {
+       "bounds": 100.0,
+       "call_spread": 99.15,
+       "butterfly": 98.75,
+       "calendar": 99.95,
+       "all": 98.75
+      }
+     },
+     "battery_1e-7": {
+      "bounds": 100.0,
+      "call_spread": 98.65,
+      "butterfly": 98.1,
+      "calendar": 98.85000000000001,
+      "all": 97.3
+     },
+     "pointwise_fail_pct": {
+      "bounds": 0.0,
+      "call_spread": 0.03854166666666667,
+      "butterfly": 0.05520833333333334,
+      "calendar": 0.04777777777777777
+     },
+     "median_worst_breach": 0.007547845006777493,
+     "battery_matches_slacks": true
+    }
+   }
+  },
+  "observed": {
+   "n": 1752,
+   "sweep": {
+    "1e-09": {
+     "bounds": 100.0,
+     "call_spread": 96.23287671232876,
+     "butterfly": 96.00456621004567,
+     "calendar": 95.14840182648402,
+     "all": 93.37899543378995
+    },
+    "1e-07": {
+     "bounds": 100.0,
+     "call_spread": 96.23287671232876,
+     "butterfly": 96.00456621004567,
+     "calendar": 95.14840182648402,
+     "all": 93.37899543378995
+    },
+    "1e-06": {
+     "bounds": 100.0,
+     "call_spread": 96.23287671232876,
+     "butterfly": 96.00456621004567,
+     "calendar": 95.14840182648402,
+     "all": 93.37899543378995
+    },
+    "1e-05": {
+     "bounds": 100.0,
+     "call_spread": 96.23287671232876,
+     "butterfly": 96.00456621004567,
+     "calendar": 95.14840182648402,
+     "all": 93.37899543378995
+    },
+    "0.0001": {
+     "bounds": 100.0,
+     "call_spread": 96.34703196347031,
+     "butterfly": 96.06164383561644,
+     "calendar": 95.49086757990868,
+     "all": 93.72146118721462
+    },
+    "0.001": {
+     "bounds": 100.0,
+     "call_spread": 96.46118721461188,
+     "butterfly": 96.17579908675799,
+     "calendar": 97.77397260273972,
+     "all": 95.54794520547945
+    },
+    "0.01": {
+     "bounds": 100.0,
+     "call_spread": 97.54566210045662,
+     "butterfly": 97.26027397260275,
+     "calendar": 99.2579908675799,
+     "all": 97.26027397260275
+    }
+   },
+   "battery_1e-7": {
+    "bounds": 100.0,
+    "call_spread": 96.23287671232876,
+    "butterfly": 96.00456621004567,
+    "calendar": 95.14840182648402,
+    "all": 93.37899543378995
+   },
+   "pointwise_fail_pct": {
+    "bounds": 0.0,
+    "call_spread": 0.11772260273972603,
+    "butterfly": 0.10464231354642313,
+    "calendar": 0.1610857432775241
+   },
+   "median_worst_breach": 0.0055308764809800515,
+   "battery_matches_slacks": true
+  },
+  "swd_gap": {
+   "a": "Exact LFM ×3 (3 trainings)",
+   "b": "Local penalised latent FM",
+   "point": -0.10919401670335935,
+   "ci95": [
+    -0.2873693443611861,
+    0.2278189131308453
+   ],
+   "reps": 300,
+   "projections": 100
+  }
+ },
+ "SPY": {
+  "n_reference": 1008,
+  "models": {
+   "Exact LFM ×3 (3 trainings)": {
+    "recomputed": {
+     "n": 2000.0,
+     "W1": 0.09092747799975466,
+     "SWD": 0.16092818747671628,
+     "MMD ×1,000": 0.7135502914717243,
+     "Q01": 0.1486338609764645,
+     "Q99": 1.2871929097542816,
+     "W1_level": 0.19788555167140734,
+     "W1_term": 0.19820994601640843,
+     "W1_skew": 0.07937349025466801,
+     "W1_curvature": 0.09159818293499317
+    },
+    "banks": 3,
+    "recorded": {
+     "W1": 0.10326059339530658,
+     "SWD": 0.15946158340462258,
+     "MMD ×1,000": 0.5721480622023527,
+     "Q01": null,
+     "Q99": 2.190147793161359,
+     "W1_level": 0.18247781374541525,
+     "W1_term": 0.2338170609828526,
+     "W1_skew": 0.06607358915197942,
+     "W1_curvature": 0.09092921553081722
+    },
+    "recorded_valid": 100.0,
+    "validity": {
+     "n": 2000,
+     "sweep": {
+      "1e-09": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-07": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-06": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-05": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.0001": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.001": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.01": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      }
+     },
+     "battery_1e-7": {
+      "bounds": 100.0,
+      "call_spread": 100.0,
+      "butterfly": 100.0,
+      "calendar": 100.0,
+      "all": 100.0
+     },
+     "pointwise_fail_pct": {
+      "bounds": 0.0,
+      "call_spread": 0.0,
+      "butterfly": 0.0,
+      "calendar": 0.0
+     },
+     "median_worst_breach": 0.0,
+     "battery_matches_slacks": true
+    }
+   },
+   "Exact LFM ×2": {
+    "recomputed": {
+     "n": 2000.0,
+     "W1": 0.12388085589407657,
+     "SWD": 0.3502575395601064,
+     "MMD ×1,000": 7.295636465505795,
+     "Q01": 0.3348837073599359,
+     "Q99": 1.288003306843199,
+     "W1_level": 0.31638085722616194,
+     "W1_term": 0.6970238981521415,
+     "W1_skew": 0.2517201840667224,
+     "W1_curvature": 0.2301924367284699
+    },
+    "banks": 1,
+    "recorded": {
+     "W1": 0.1565187917307688,
+     "SWD": 0.3551449425320473,
+     "MMD ×1,000": 7.3802180125841055,
+     "Q01": null,
+     "Q99": 1.4926189068510447,
+     "W1_level": 0.34000880597278443,
+     "W1_term": 0.7729570863934377,
+     "W1_skew": 0.2608592060117948,
+     "W1_curvature": 0.2423897157095106
+    },
+    "recorded_valid": 100.0,
+    "validity": {
+     "n": 2000,
+     "sweep": {
+      "1e-09": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-07": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-06": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "1e-05": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.0001": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.001": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      },
+      "0.01": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 100.0,
+       "calendar": 100.0,
+       "all": 100.0
+      }
+     },
+     "battery_1e-7": {
+      "bounds": 100.0,
+      "call_spread": 100.0,
+      "butterfly": 100.0,
+      "calendar": 100.0,
+      "all": 100.0
+     },
+     "pointwise_fail_pct": {
+      "bounds": 0.0,
+      "call_spread": 0.0,
+      "butterfly": 0.0,
+      "calendar": 0.0
+     },
+     "median_worst_breach": 0.0,
+     "battery_matches_slacks": true
+    }
+   },
+   "Adapted official latent FM": {
+    "recomputed": {
+     "n": 2000.0,
+     "W1": 0.5599803654481275,
+     "SWD": 0.9410508046958149,
+     "MMD ×1,000": 34.43706035614014,
+     "Q01": 0.6898827850818634,
+     "Q99": 9.001147747039795,
+     "W1_level": 0.5175222507249271,
+     "W1_term": 1.5883467296818419,
+     "W1_skew": 0.44181858628751747,
+     "W1_curvature": 0.24410133873304676
+    },
+    "banks": 1,
+    "recorded": {
+     "W1": 0.5455780744839686,
+     "SWD": 0.9237291073329438,
+     "MMD ×1,000": 33.07819366455078,
+     "Q01": null,
+     "Q99": 7.066620886325836,
+     "W1_level": 0.6036125123607259,
+     "W1_term": 1.3724976882217896,
+     "W1_skew": 0.40546287910758494,
+     "W1_curvature": 0.2621471265566255
+    },
+    "recorded_valid": 0.0,
+    "validity": {
+     "n": 2000,
+     "sweep": {
+      "1e-09": {
+       "bounds": 100.0,
+       "call_spread": 15.1,
+       "butterfly": 0.0,
+       "calendar": 99.4,
+       "all": 0.0
+      },
+      "1e-07": {
+       "bounds": 100.0,
+       "call_spread": 15.1,
+       "butterfly": 0.0,
+       "calendar": 99.4,
+       "all": 0.0
+      },
+      "1e-06": {
+       "bounds": 100.0,
+       "call_spread": 15.9,
+       "butterfly": 0.0,
+       "calendar": 99.45,
+       "all": 0.0
+      },
+      "1e-05": {
+       "bounds": 100.0,
+       "call_spread": 18.9,
+       "butterfly": 0.0,
+       "calendar": 99.95,
+       "all": 0.0
+      },
+      "0.0001": {
+       "bounds": 100.0,
+       "call_spread": 90.2,
+       "butterfly": 0.0,
+       "calendar": 100.0,
+       "all": 0.0
+      },
+      "0.001": {
+       "bounds": 100.0,
+       "call_spread": 99.95,
+       "butterfly": 0.0,
+       "calendar": 100.0,
+       "all": 0.0
+      },
+      "0.01": {
+       "bounds": 100.0,
+       "call_spread": 100.0,
+       "butterfly": 4.5,
+       "calendar": 100.0,
+       "all": 4.5
+      }
+     },
+     "battery_1e-7": {
+      "bounds": 100.0,
+      "call_spread": 15.1,
+      "butterfly": 0.0,
+      "calendar": 99.4,
+      "all": 0.0
+     },
+     "pointwise_fail_pct": {
+      "bounds": 0.0,
+      "call_spread": 1.6425403225806452,
+      "butterfly": 3.674798387096774,
+      "calendar": 0.0028125
+     },
+     "median_worst_breach": 0.017082158259937946,
+     "battery_matches_slacks": true
+    }
+   },
+   "Adapted DDPM": {
+    "recomputed": {
+     "n": 2000.0,
+     "W1": 0.08701610383082167,
+     "SWD": 0.17062841248039526,
+     "MMD ×1,000": 0.5340576171875,
+     "Q01": 0.30717216432094574,
+     "Q99": 1.1634277179837227,
+     "W1_level": 0.22619084748956828,
+     "W1_term": 0.4114115650514289,
+     "W1_skew": 0.12666269655502033,
+     "W1_curvature": 0.20403041741441172
+    },
+    "banks": 1,
+    "recorded": {
+     "W1": 0.08226991127773732,
+     "SWD": 0.16704057278313786,
+     "MMD ×1,000": 0.3944516181945801,
+     "Q01": null,
+     "Q99": 1.0888030752539635,
+     "W1_level": 0.21623301676015022,
+     "W1_term": 0.4846739386025015,
+     "W1_skew": 0.12277439985468894,
+     "W1_curvature": 0.21117974418664506
+    },
+    "recorded_valid": 0.0,
+    "validity": {
+     "n": 2000,
+     "sweep": {
+      "1e-09": {
+       "bounds": 100.0,
+       "call_spread": 23.599999999999998,
+       "butterfly": 0.0,
+       "calendar": 44.35,
+       "all": 0.0
+      },
+      "1e-07": {
+       "bounds": 100.0,
+       "call_spread": 23.599999999999998,
+       "butterfly": 0.0,
+       "calendar": 44.35,
+       "all": 0.0
+      },
+      "1e-06": {
+       "bounds": 100.0,
+       "call_spread": 24.45,
+       "butterfly": 0.0,
+       "calendar": 44.9,
+       "all": 0.0
+      },
+      "1e-05": {
+       "bounds": 100.0,
+       "call_spread": 32.35,
+       "butterfly": 0.0,
+       "calendar": 50.3,
+       "all": 0.0
+      },
+      "0.0001": {
+       "bounds": 100.0,
+       "call_spread": 90.9,
+       "butterfly": 0.0,
+       "calendar": 91.4,
+       "all": 0.0
+      },
+      "0.001": {
+       "bounds": 100.0,
+       "call_spread": 99.3,
+       "butterfly": 0.05,
+       "calendar": 99.25,
+       "all": 0.05
+      },
+      "0.01": {
+       "bounds": 100.0,
+       "call_spread": 99.5,
+       "butterfly": 3.55,
+       "calendar": 99.95,
+       "all": 3.55
+      }
+     },
+     "battery_1e-7": {
+      "bounds": 100.0,
+      "call_spread": 23.599999999999998,
+      "butterfly": 0.0,
+      "calendar": 44.35,
+      "all": 0.0
+     },
+     "pointwise_fail_pct": {
+      "bounds": 0.0,
+      "call_spread": 1.3826612903225808,
+      "butterfly": 7.719254032258065,
+      "calendar": 0.7689583333333333
+     },
+     "median_worst_breach": 0.02935301354198866,
+     "battery_matches_slacks": true
+    }
+   },
+   "ASD": {
+    "recomputed": {
+     "n": 2000.0,
+     "W1": 0.33449824480547774,
+     "SWD": 0.4709652314738756,
+     "MMD ×1,000": 3.768993905263973,
+     "Q01": 0.6876016292226268,
+     "Q99": 5.125139280775334,
+     "W1_level": 0.6183382222037173,
+     "W1_term": 0.6540070046212465,
+     "W1_skew": 0.31092623174851125,
+     "W1_curvature": 0.17831449221128076
+    },
+    "banks": 1,
+    "recorded": {
+     "W1": 0.3310855669002601,
+     "SWD": 0.4858667125368779,
+     "MMD ×1,000": 4.101477238765572,
+     "Q01": null,
+     "Q99": 5.005667990690588,
+     "W1_level": 0.647028341664807,
+     "W1_term": 0.6567357105713454,
+     "W1_skew": 0.3160665190812052,
+     "W1_curvature": 0.18139315125762273
+    },
+    "recorded_valid": 0.0,
+    "validity": {
+     "n": 2000,
+     "sweep": {
+      "1e-09": {
+       "bounds": 100.0,
+       "call_spread": 21.099999999999998,
+       "butterfly": 0.0,
+       "calendar": 98.25,
+       "all": 0.0
+      },
+      "1e-07": {
+       "bounds": 100.0,
+       "call_spread": 21.3,
+       "butterfly": 0.0,
+       "calendar": 98.3,
+       "all": 0.0
+      },
+      "1e-06": {
+       "bounds": 100.0,
+       "call_spread": 21.8,
+       "butterfly": 0.0,
+       "calendar": 98.55000000000001,
+       "all": 0.0
+      },
+      "1e-05": {
+       "bounds": 100.0,
+       "call_spread": 36.5,
+       "butterfly": 0.0,
+       "calendar": 99.8,
+       "all": 0.0
+      },
+      "0.0001": {
+       "bounds": 100.0,
+       "call_spread": 94.19999999999999,
+       "butterfly": 0.0,
+       "calendar": 100.0,
+       "all": 0.0
+      },
+      "0.001": {
+       "bounds": 100.0,
+       "call_spread": 99.55000000000001,
+       "butterfly": 0.0,
+       "calendar": 100.0,
+       "all": 0.0
+      },
+      "0.01": {
+       "bounds": 100.0,
+       "call_spread": 99.8,
+       "butterfly": 0.25,
+       "calendar": 100.0,
+       "all": 0.25
+      }
+     },
+     "battery_1e-7": {
+      "bounds": 100.0,
+      "call_spread": 21.3,
+      "butterfly": 0.0,
+      "calendar": 98.3,
+      "all": 0.0
+     },
+     "pointwise_fail_pct": {
+      "bounds": 0.0,
+      "call_spread": 1.0495967741935484,
+      "butterfly": 12.25766129032258,
+      "calendar": 0.0043749999999999995
+     },
+     "median_worst_breach": 0.07000355777092487,
+     "battery_matches_slacks": true
+    }
+   },
+   "ASD + limited LoRA": {
+    "recomputed": {
+     "n": 2000.0,
+     "W1": 0.4170623777246096,
+     "SWD": 0.5304430338478849,
+     "MMD ×1,000": 4.227615682188657,
+     "Q01": 0.664062150666723,
+     "Q99": 6.87507434742293,
+     "W1_level": 0.6657638848156832,
+     "W1_term": 0.878046853686609,
+     "W1_skew": 0.3112021232233568,
+     "W1_curvature": 0.1604362937080349
+    },
+    "banks": 1,
+    "recorded": {
+     "W1": 0.4054472973746811,
+     "SWD": 0.5477461045635293,
+     "MMD ×1,000": 4.584840007939994,
+     "Q01": null,
+     "Q99": 6.772370832809273,
+     "W1_level": 0.6962489224718714,
+     "W1_term": 0.8906340901669125,
+     "W1_skew": 0.3173301405165474,
+     "W1_curvature": 0.1644897114395311
+    },
+    "recorded_valid": 0.0,
+    "validity": {
+     "n": 2000,
+     "sweep": {
+      "1e-09": {
+       "bounds": 100.0,
+       "call_spread": 20.0,
+       "butterfly": 0.0,
+       "calendar": 98.25,
+       "all": 0.0
+      },
+      "1e-07": {
+       "bounds": 100.0,
+       "call_spread": 20.150000000000002,
+       "butterfly": 0.0,
+       "calendar": 98.25,
+       "all": 0.0
+      },
+      "1e-06": {
+       "bounds": 100.0,
+       "call_spread": 20.8,
+       "butterfly": 0.0,
+       "calendar": 98.5,
+       "all": 0.0
+      },
+      "1e-05": {
+       "bounds": 100.0,
+       "call_spread": 36.15,
+       "butterfly": 0.0,
+       "calendar": 99.8,
+       "all": 0.0
+      },
+      "0.0001": {
+       "bounds": 100.0,
+       "call_spread": 94.25,
+       "butterfly": 0.0,
+       "calendar": 100.0,
+       "all": 0.0
+      },
+      "0.001": {
+       "bounds": 100.0,
+       "call_spread": 99.55000000000001,
+       "butterfly": 0.0,
+       "calendar": 100.0,
+       "all": 0.0
+      },
+      "0.01": {
+       "bounds": 100.0,
+       "call_spread": 99.75,
+       "butterfly": 0.05,
+       "calendar": 100.0,
+       "all": 0.05
+      }
+     },
+     "battery_1e-7": {
+      "bounds": 100.0,
+      "call_spread": 20.150000000000002,
+      "butterfly": 0.0,
+      "calendar": 98.25,
+      "all": 0.0
+     },
+     "pointwise_fail_pct": {
+      "bounds": 0.0,
+      "call_spread": 1.0466733870967742,
+      "butterfly": 12.005645161290323,
+      "calendar": 0.004479166666666667
+     },
+     "median_worst_breach": 0.06262515417563647,
+     "battery_matches_slacks": true
+    }
+   },
+   "VolGAN raw": {
+    "recomputed": {
+     "n": 2000.0,
+     "W1": 1.355742564316253,
+     "SWD": 1.276524728788353,
+     "MMD ×1,000": 19.57648992538452,
+     "Q01": 0.39298394694924355,
+     "Q99": 6.436996906995773,
+     "W1_level": 1.081816799205447,
+     "W1_term": 1.9079687741718123,
+     "W1_skew": 1.5535125660636115,
+     "W1_curvature": 0.6835014739561649
+    },
+    "banks": 1,
+    "recorded": {
+     "W1": 0.3030977031831416,
+     "SWD": 0.3822989770054214,
+     "MMD ×1,000": 4.3901801109313965,
+     "Q01": null,
+     "Q99": 2.3896773159503937,
+     "W1_level": 0.28042497595815236,
+     "W1_term": 0.8751586267803255,
+     "W1_skew": 0.3149497899523076,
+     "W1_curvature": 0.16475033002202896
+    },
+    "recorded_valid": 0.0,
+    "validity": {
+     "n": 2000,
+     "sweep": {
+      "1e-09": {
+       "bounds": 100.0,
+       "call_spread": 2.35,
+       "butterfly": 0.0,
+       "calendar": 44.25,
+       "all": 0.0
+      },
+      "1e-07": {
+       "bounds": 100.0,
+       "call_spread": 2.35,
+       "butterfly": 0.0,
+       "calendar": 44.45,
+       "all": 0.0
+      },
+      "1e-06": {
+       "bounds": 100.0,
+       "call_spread": 2.35,
+       "butterfly": 0.0,
+       "calendar": 44.65,
+       "all": 0.0
+      },
+      "1e-05": {
+       "bounds": 100.0,
+       "call_spread": 2.9000000000000004,
+       "butterfly": 0.0,
+       "calendar": 50.8,
+       "all": 0.0
+      },
+      "0.0001": {
+       "bounds": 100.0,
+       "call_spread": 26.35,
+       "butterfly": 0.0,
+       "calendar": 91.9,
+       "all": 0.0
+      },
+      "0.001": {
+       "bounds": 100.0,
+       "call_spread": 88.05,
+       "butterfly": 0.0,
+       "calendar": 99.1,
+       "all": 0.0
+      },
+      "0.01": {
+       "bounds": 100.0,
+       "call_spread": 92.95,
+       "butterfly": 0.0,
+       "calendar": 99.95,
+       "all": 0.0
+      }
+     },
+     "battery_1e-7": {
+      "bounds": 100.0,
+      "call_spread": 2.35,
+      "butterfly": 0.0,
+      "calendar": 44.45,
+      "all": 0.0
+     },
+     "pointwise_fail_pct": {
+      "bounds": 0.0,
+      "call_spread": 2.722681451612903,
+      "butterfly": 16.554334677419355,
+      "calendar": 0.49031250000000004
+     },
+     "median_worst_breach": 0.14144531311914293,
+     "battery_matches_slacks": true
+    }
+   },
+   "VolGAN reweighted": {
+    "recomputed": {
+     "n": 2000.0,
+     "W1": 0.8418109760125166,
+     "SWD": 0.8867208987799481,
+     "MMD ×1,000": 18.415451049804688,
+     "Q01": 0.40058535523712635,
+     "Q99": 2.812693640589714,
+     "W1_level": 0.5232340422828519,
+     "W1_term": 1.0098636583439888,
+     "W1_skew": 1.1349098338967276,
+     "W1_curvature": 0.6579159586261661
+    },
+    "banks": 1,
+    "recorded": {
+     "W1": 0.6238750281605866,
+     "SWD": 0.5915382466053877,
+     "MMD ×1,000": 6.330990791320801,
+     "Q01": null,
+     "Q99": 5.88840939104557,
+     "W1_level": 0.722203635835322,
+     "W1_term": 1.3527102176447368,
+     "W1_skew": 0.4238796933234199,
+     "W1_curvature": 0.16800571084329574
+    },
+    "recorded_valid": 0.0,
+    "validity": {
+     "n": 2000,
+     "sweep": {
+      "1e-09": {
+       "bounds": 100.0,
+       "call_spread": 2.1999999999999997,
+       "butterfly": 0.0,
+       "calendar": 45.85,
+       "all": 0.0
+      },
+      "1e-07": {
+       "bounds": 100.0,
+       "call_spread": 2.1999999999999997,
+       "butterfly": 0.0,
+       "calendar": 45.95,
+       "all": 0.0
+      },
+      "1e-06": {
+       "bounds": 100.0,
+       "call_spread": 2.1999999999999997,
+       "butterfly": 0.0,
+       "calendar": 46.85,
+       "all": 0.0
+      },
+      "1e-05": {
+       "bounds": 100.0,
+       "call_spread": 2.75,
+       "butterfly": 0.0,
+       "calendar": 52.65,
+       "all": 0.0
+      },
+      "0.0001": {
+       "bounds": 100.0,
+       "call_spread": 30.049999999999997,
+       "butterfly": 0.0,
+       "calendar": 94.3,
+       "all": 0.0
+      },
+      "0.001": {
+       "bounds": 100.0,
+       "call_spread": 90.35,
+       "butterfly": 0.0,
+       "calendar": 99.3,
+       "all": 0.0
+      },
+      "0.01": {
+       "bounds": 100.0,
+       "call_spread": 94.6,
+       "butterfly": 0.0,
+       "calendar": 100.0,
+       "all": 0.0
+      }
+     },
+     "battery_1e-7": {
+      "bounds": 100.0,
+      "call_spread": 2.1999999999999997,
+      "butterfly": 0.0,
+      "calendar": 45.95,
+      "all": 0.0
+     },
+     "pointwise_fail_pct": {
+      "bounds": 0.0,
+      "call_spread": 2.532157258064516,
+      "butterfly": 15.30030241935484,
+      "calendar": 0.4619791666666667
+     },
+     "median_worst_breach": 0.12671289128192426,
+     "battery_matches_slacks": true
+    }
+   }
+  },
+  "observed": {
+   "n": 1008,
+   "sweep": {
+    "1e-09": {
+     "bounds": 100.0,
+     "call_spread": 27.579365079365083,
+     "butterfly": 45.43650793650794,
+     "calendar": 98.61111111111111,
+     "all": 15.773809523809524
+    },
+    "1e-07": {
+     "bounds": 100.0,
+     "call_spread": 28.373015873015873,
+     "butterfly": 46.230158730158735,
+     "calendar": 100.0,
+     "all": 16.567460317460316
+    },
+    "1e-06": {
+     "bounds": 100.0,
+     "call_spread": 32.93650793650794,
+     "butterfly": 51.28968253968254,
+     "calendar": 100.0,
+     "all": 19.74206349206349
+    },
+    "1e-05": {
+     "bounds": 100.0,
+     "call_spread": 72.32142857142857,
+     "butterfly": 91.07142857142857,
+     "calendar": 100.0,
+     "all": 68.25396825396825
+    },
+    "0.0001": {
+     "bounds": 100.0,
+     "call_spread": 96.92460317460318,
+     "butterfly": 95.03968253968253,
+     "calendar": 100.0,
+     "all": 94.54365079365078
+    },
+    "0.001": {
+     "bounds": 100.0,
+     "call_spread": 98.71031746031747,
+     "butterfly": 96.82539682539682,
+     "calendar": 100.0,
+     "all": 96.72619047619048
+    },
+    "0.01": {
+     "bounds": 100.0,
+     "call_spread": 99.90079365079364,
+     "butterfly": 98.71031746031747,
+     "calendar": 100.0,
+     "all": 98.71031746031747
+    }
+   },
+   "battery_1e-7": {
+    "bounds": 100.0,
+    "call_spread": 28.373015873015873,
+    "butterfly": 46.230158730158735,
+    "calendar": 100.0,
+    "all": 16.567460317460316
+   },
+   "pointwise_fail_pct": {
+    "bounds": 0.0,
+    "call_spread": 1.0256656426011264,
+    "butterfly": 1.1586741551459294,
+    "calendar": 0.0
+   },
+   "median_worst_breach": 7.685277120874627e-06,
+   "battery_matches_slacks": true
+  },
+  "swd_gap": {
+   "a": "Exact LFM ×3 (3 trainings)",
+   "b": "Adapted DDPM",
+   "point": -0.031620685322785974,
+   "ci95": [
+    -0.1509965139450402,
+    0.13517756962041014
+   ],
+   "reps": 300,
+   "projections": 100
+  }
+ }
+}

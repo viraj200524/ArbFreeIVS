@@ -509,6 +509,7 @@ def page_validator(market):
         run = c4.button("Run validation", type="primary", key="batch_check", icon=":material/play_arrow:", width="stretch")
     if run or f"validation_{market}" not in st.session_state:
         rows = []
+        started = time.perf_counter()
         with st.spinner("Checking bounds, call spreads, butterflies and calendars on every node…"):
             for label in chosen:
                 if label == "Observed market grids":
@@ -517,7 +518,11 @@ def page_validator(market):
                     bank = arrays(sources[label])["iv"]
                 bank = bank[:count]
                 rows.append({"Source": label, "Surfaces": len(bank), **validity_rates(bank, days, x, market, tol)})
-        st.session_state[f"validation_{market}"] = {"rows": rows, "tol": tol}
+        runs = st.session_state.get(f"validation_{market}", {}).get("run", 0) + 1
+        st.session_state[f"validation_{market}"] = {"rows": rows, "tol": tol, "run": runs, "seconds": time.perf_counter() - started,
+                                                    "at": time.strftime("%H:%M:%S")}
+        if run:
+            st.toast(f"Validation run {runs} finished", icon=":material/verified:")
     result = st.session_state.get(f"validation_{market}")
     if not result:
         st.info("Select sources and press **Run validation**. Every surface is converted to call prices and checked at every grid node.",
@@ -528,6 +533,8 @@ def page_validator(market):
         st.warning("No sources selected.")
         return
     frame = frame.sort_values("All constraints", ascending=False)
+    st.success(f"Run {result['run']} at {result['at']}: {int(frame['Surfaces'].sum()):,} surfaces checked in {result['seconds']:.2f}s "
+               f"at tolerance {result['tol']:g}.", icon=":material/verified:")
     pct = {c: st.column_config.ProgressColumn(c, min_value=0, max_value=100, format="%.1f%%") for c in CHECKS.values()}
     st.dataframe(frame, hide_index=True, width="stretch", column_config=pct, height=38 * (len(frame) + 1) + 4)
     colours = [ACCENT if s.startswith("Exact LFM") else (CONTROL if s.startswith("Observed") else MUTED) for s in frame["Source"]]
@@ -622,7 +629,7 @@ def page_benchmarks(market):
 
     if market == "SPY":
         st.info("Baselines were run from each method's public code, adapted to this SPY dataset. Validity uses one strict whole-surface "
-                "battery (tolerance 1e-7 over 512 nodes); the observed SPY cube itself passes 16.6%. Conditional models (DDPM, ASD, VolGAN) "
+                "battery (tolerance 1e-7 over 512 nodes); the observed SPY cube passes 16.6% at that tolerance and 94.5% at 1e-4, while baselines stay near 0% even at 1e-3. Conditional models (DDPM, ASD, VolGAN) "
                 "generate next-day surfaces from the previous day, a different task from unconditional generation.", icon=":material/info:")
         path = ROOT / "results/spy/reference_eval.json"
         if path.exists():

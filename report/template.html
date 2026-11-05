@@ -1,0 +1,569 @@
+<title>ArbFreeIVS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*__FONTS__*/
+/* Layout: a fixed section rail plus one long stage-paced page; each section is one talking point.
+   Colour: petrol ink ground, a single blue for "our model", grey for every baseline, status colours only for pass/fail. */
+:root{
+  --bg:#0d151b; --panel:#131e26; --panel2:#1a2832; --ink:#eef2ef; --ink2:#b9c4c2; --ink3:#83918f; --line:#263640; --line2:#35484f;
+  --ours:#4c9bff; --ours-soft:rgba(76,155,255,.15); --rival:#566772; --rival2:#7a8a93; --warm:#ef7d45; --cool:#2fbf9b;
+  --good:#0ca30c; --good-ink:#5fd36a; --warn:#fab219; --warn-ink:#fcd06a; --bad:#d03b3b; --bad-ink:#f58a8a; --on-status:#fff;
+  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif; --body:'IBM Plex Sans','Segoe UI',system-ui,sans-serif; --mono:'IBM Plex Mono',Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --bg:#f6f7f4; --panel:#ffffff; --panel2:#edf0ec; --ink:#14202a; --ink2:#44535c; --ink3:#6a7880; --line:#dbe0dc; --line2:#c5cdc9;
+  --ours:#1f6fd6; --ours-soft:rgba(31,111,214,.1); --rival:#a4b0b5; --rival2:#7d8b92; --warm:#d4581f; --cool:#0f8f73;
+  --good-ink:#0a7a0a; --warn-ink:#8a5a00; --bad-ink:#b32a2a; color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#f6f7f4; --panel:#ffffff; --panel2:#edf0ec; --ink:#14202a; --ink2:#44535c; --ink3:#6a7880; --line:#dbe0dc; --line2:#c5cdc9;
+  --ours:#1f6fd6; --ours-soft:rgba(31,111,214,.1); --rival:#a4b0b5; --rival2:#7d8b92; --warm:#d4581f; --cool:#0f8f73;
+  --good-ink:#0a7a0a; --warn-ink:#8a5a00; --bad-ink:#b32a2a; color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.018em;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,3.6vw,46px)} h3{font-size:21px;letter-spacing:-.01em;line-height:1.2}
+p{margin:0;max-width:68ch} a{color:var(--ours)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ours);outline-offset:2px;border-radius:4px}
+.mono,table{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono)}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px;padding:26px 16px 18px 22px;border-right:1px solid var(--line);background:var(--bg);z-index:20;overflow-y:auto}
+.brand{font:800 21px/1 var(--display);letter-spacing:-.02em} .brand small{display:block;font:400 12px/1.35 var(--body);letter-spacing:0;color:var(--ink3);margin-top:7px}
+.toc{list-style:none;margin:0;padding:0;display:grid;gap:1px;counter-reset:s}
+.toc a{display:flex;gap:9px;align-items:baseline;padding:6px 9px;border-radius:7px;color:var(--ink2);text-decoration:none;font-size:14.5px;line-height:1.25}
+.toc a::before{counter-increment:s;content:counter(s);font:500 11px var(--mono);color:var(--ink3);min-width:15px}
+.toc a:hover{background:var(--panel)} .toc a.on{background:var(--ours-soft);color:var(--ink);font-weight:600} .toc a.on::before{color:var(--ours)}
+.railctl{margin-top:auto;display:grid;gap:10px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;padding:2px;background:var(--panel)}
+.seg button{border:0;background:none;padding:5px 13px;border-radius:7px;cursor:pointer;color:var(--ink2);font-size:14px;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ours);color:#fff}
+:root[data-theme="light"] .seg button[aria-pressed="true"]{color:#fff}
+.ctlrow{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:9px;padding:6px 11px;cursor:pointer;font-size:13.5px;color:var(--ink2)}
+.btn:hover{border-color:var(--ours);color:var(--ink)}
+.btn.primary{background:var(--ours);border-color:var(--ours);color:#fff;font-weight:600;padding:9px 20px;font-size:15.5px}
+.btn.primary[disabled]{opacity:.7;cursor:progress}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.45}
+kbd{font:500 10.5px var(--mono);border:1px solid var(--line2);border-radius:4px;padding:0 4px}
+main{min-width:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:clamp(4px,3vw,44px)}
+section{padding-block:clamp(52px,8vh,92px);border-bottom:1px solid var(--line);display:grid;gap:30px}
+section>.wrap{display:grid;gap:28px;width:100%}
+.kick{font:500 12.5px var(--mono);color:var(--ours);letter-spacing:.09em;text-transform:uppercase}
+.lede{font-size:clamp(18px,1.7vw,21px);color:var(--ink2);max-width:62ch;line-height:1.5}
+.head{display:grid;gap:13px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,3.5vw,48px);align-items:start}
+.w60{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2vw,24px);min-width:0;display:grid;gap:14px;align-content:start}
+.panel>*,.wrap>*,.two>*{min-width:0}
+.note{font-size:14px;color:var(--ink3);line-height:1.5;max-width:80ch}
+.takeaway{font:600 clamp(19px,1.9vw,23px)/1.32 var(--display);letter-spacing:-.01em;max-width:46ch}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:30px;align-items:center}
+h1{font-size:clamp(42px,5.6vw,76px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.hero canvas{width:100%;aspect-ratio:1.12;display:block;cursor:grab;touch-action:pan-y}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line2)}
+.fig{padding:14px 16px 2px 0;min-width:0}
+.fig+.fig{padding-left:16px;border-left:1px solid var(--line)}
+.fig b{display:block;font:700 clamp(29px,3.2vw,43px)/1.05 var(--display);letter-spacing:-.02em}
+.fig b small{font:500 15px var(--mono);color:var(--ink3);letter-spacing:0}
+.fig span{display:block;font-size:14px;color:var(--ink2);margin-top:6px;line-height:1.35}
+/* rules + widget */
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 26px;margin:0;padding:0;list-style:none}
+.rules b{display:block;font:700 17.5px var(--display)} .rules li{font-size:15.5px;color:var(--ink2);line-height:1.42}
+label.f{display:grid;gap:5px;font-size:13.5px;color:var(--ink2);min-width:0}
+select{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:7px 9px;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--ours)}
+.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pair div{background:var(--panel2);border-radius:9px;padding:8px 11px}
+.pair span{display:block;font-size:12.5px;color:var(--ink3)} .pair b{font:500 19px var(--mono)}
+.big{font:700 clamp(30px,3.4vw,42px)/1 var(--display)}
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid}
+.pill.good{color:var(--good-ink);border-color:color-mix(in srgb,var(--good) 55%,transparent);background:color-mix(in srgb,var(--good) 13%,transparent)}
+.pill.bad{color:var(--bad-ink);border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad) 13%,transparent)}
+.pill.warn{color:var(--warn-ink);border-color:color-mix(in srgb,var(--warn) 55%,transparent);background:color-mix(in srgb,var(--warn) 13%,transparent)}
+.pill.tie{color:var(--ink2);border-color:var(--line2);background:var(--panel2)}
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font:500 12.5px var(--body);text-align:right;color:var(--ink3);padding:10px 12px;border-bottom:1px solid var(--line2);white-space:nowrap;cursor:default}
+th.s{cursor:pointer} th.s:hover{color:var(--ink)} th.l,td.l{text-align:left}
+td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono);font-size:14px;white-space:nowrap}
+td.l{font-family:var(--body);font-size:15px;white-space:normal;min-width:190px}
+tr:last-child td{border-bottom:0}
+tr.ours td{background:var(--ours-soft);font-weight:500} tr.ctrl td{color:var(--ink3)}
+td.best{color:var(--good-ink);font-weight:500}
+.tag{display:inline-block;font:500 11px var(--mono);border-radius:5px;padding:0 5px;margin-left:6px;color:var(--ink2);background:var(--panel2);vertical-align:1px}
+/* comparison */
+.vs{display:grid;gap:9px}
+.vsrow{display:grid;grid-template-columns:minmax(92px,1fr) minmax(0,3fr) 74px;gap:10px;align-items:center;font-size:14.5px}
+.vsrow .pill{justify-self:end}
+.vsbars{display:grid;gap:3px;min-width:0}
+.vsb{display:flex;align-items:center;gap:7px;font:500 13px var(--mono);color:var(--ink2);min-width:0}
+.vsb i{display:block;height:11px;border-radius:0 3px 3px 0;background:var(--rival);min-width:2px}
+.vsb.o i{background:var(--ours)} .vsb.o{color:var(--ink)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--ink2)}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* decoder diagram */
+.pipe{display:grid;gap:12px}
+.pipe .ln{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pipe .ttl{flex:0 0 100%;font-size:14px;color:var(--ink2);font-weight:600}
+.st{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:5px 10px;font-size:14px}
+.st.hot{background:var(--ours-soft);border-color:var(--ours);color:var(--ink);font-weight:600}
+.ar{color:var(--ink3)}
+/* validator */
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+.srcs{display:flex;flex-wrap:wrap;gap:6px}
+.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:4px 9px;cursor:pointer}
+.bar{height:7px;border-radius:9px;background:var(--panel2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ours);width:0;transition:width .12s linear}
+.status{font:500 14px var(--mono);color:var(--ink2);min-height:22px}
+td .cell{display:inline-grid;grid-template-columns:62px 42px;gap:7px;align-items:center;justify-content:end}
+td .cell u{display:block;height:6px;border-radius:9px;background:var(--panel2);overflow:hidden;text-decoration:none}
+td .cell u i{display:block;height:100%;background:var(--ours)}
+/* matrix */
+.mx{display:grid;gap:3px;min-width:640px}
+.mxr{display:grid;grid-template-columns:minmax(230px,1.5fr) repeat(4,minmax(70px,1fr));gap:3px;align-items:stretch}
+.mxr>div{padding:7px 9px;font-size:14.5px;display:flex;align-items:center}
+.mxr .h{font-size:12.5px;color:var(--ink3);justify-content:center;text-align:center;line-height:1.2}
+.mxr .n{color:var(--ink2);font-size:14px;line-height:1.25}
+.mxr.hl .n{color:var(--ink);font-weight:600}
+.c{justify-content:center;font:500 15px var(--mono);border-radius:6px;color:var(--on-status);cursor:default}
+.c.ok{background:var(--good)} .c.lo{background:var(--warn);color:#14202a} .c.hi{background:var(--bad)}
+/* audit */
+.chk-list{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.chk-list li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.chk-list li:last-child{border-bottom:0}
+.chk-list b{display:block;font-weight:600;color:var(--ink)} .chk-list span.t{color:var(--ink2);font-size:15.5px;line-height:1.45}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--ink2);font:400 13px var(--body)} svg text.m{font-family:var(--mono)}
+svg .ax{stroke:var(--line2)} svg .gr{stroke:var(--line);stroke-width:1}
+#tip{position:fixed;z-index:60;pointer-events:none;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;font-size:13.5px;line-height:1.35;max-width:300px;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+canvas.s3{width:100%;aspect-ratio:1.42;display:block;cursor:grab;touch-action:pan-y}
+footer{padding-block:34px;color:var(--ink3);font-size:13.5px}
+@media (max-width:1040px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .rail{position:sticky;top:env(safe-area-inset-top,0px);height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-right:0;border-bottom:1px solid var(--line);gap:10px}
+  .brand small,.hint{display:none}.toc{display:flex;overflow-x:auto;width:100%;order:3}.toc a{white-space:nowrap}.railctl{margin:0 0 0 auto;display:flex}
+  .hero,.two,.w60{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.fig:nth-child(3){padding-left:0;border-left:0}.rules{grid-template-columns:minmax(0,1fr)}.chk-list li{grid-template-columns:minmax(0,1fr);gap:4px}.vsrow{grid-template-columns:minmax(0,1fr) 66px}.vsrow>.vsbars{grid-column:1/-1;grid-row:2}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
+</style>
+
+<div class="shell">
+<nav class="rail" aria-label="Sections">
+  <div class="brand">ArbFreeIVS<small>Arbitrage-free volatility surfaces<br>VJTI · Final Year Project</small></div>
+  <ol class="toc" id="toc"></ol>
+  <div class="railctl">
+    <div class="seg" role="group" aria-label="Market"><button id="mN" data-m="NIFTY">NIFTY</button><button id="mS" data-m="SPY">SPY</button></div>
+    <div class="ctlrow"><button class="btn" id="fs">Full screen</button><button class="btn" id="th">Theme</button></div>
+    <div class="hint"><kbd>←</kbd> <kbd>→</kbd> sections · <kbd>F</kbd> full screen · <kbd>M</kbd> market · <kbd>T</kbd> theme</div>
+  </div>
+</nav>
+<main>
+
+<section id="top"><div class="wrap">
+  <div class="hero">
+    <div class="head">
+      <div class="kick">Generative modelling of option markets</div>
+      <h1>Realistic volatility surfaces, free of static arbitrage by construction</h1>
+      <p class="lede">We generate implied volatility surfaces for NIFTY and SPY with a decoder that is an option-pricing map. Static no-arbitrage comes from the construction, so no penalty term and no filtering are needed.</p>
+    </div>
+    <div><canvas id="hero3d" width="760" height="680" aria-label="Rotating 3D volatility surface generated by the model"></canvas>
+    <div class="note" style="text-align:right;max-width:none;margin-top:6px">A generated NIFTY surface. Drag to rotate.</div></div>
+  </div>
+  <div class="figs" id="figs"></div>
+</div></section>
+
+<section id="problem"><div class="wrap">
+  <div class="head"><div class="kick">The problem</div><h2>A surface can look right and still be illegal</h2>
+  <p class="lede">An implied volatility surface gives one volatility for every strike and expiry. Option prices across that grid must agree with each other. If they don't, a combination of trades makes risk-free money, and the surface describes no possible market.</p></div>
+  <div class="two">
+    <div style="display:grid;gap:20px">
+      <ul class="rules">
+        <li><b>Bounds</b>A call costs less than the forward and at least its intrinsic value.</li>
+        <li><b>Call spread</b>Call prices fall as the strike rises, never faster than one for one.</li>
+        <li><b>Butterfly</b>Prices are convex in strike, so the implied probability density is never negative.</li>
+        <li><b>Calendar</b>Total variance T·σ² never falls with maturity at fixed moneyness.</li>
+      </ul>
+      <p class="takeaway">One bad grid point breaks the whole surface. A neural network that draws 54 numbers has no idea these rules exist.</p>
+    </div>
+    <div class="panel">
+      <h3>Try it: push one volatility too high</h3>
+      <p class="note">NIFTY at 24,000, 30-day calls. Buy 23,500, sell two 24,000, buy 24,500. That butterfly never pays less than zero, so its price cannot be negative.</p>
+      <label class="f" for="bf">Middle implied volatility: <span class="mono" id="bfv"></span></label>
+      <input id="bf" type="range" min="13" max="19" step="0.1" value="14">
+      <div class="pair" id="bfp"></div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="big mono" id="bfc"></span><span id="bfs"></span></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="prior-work"><div class="wrap">
+  <div class="head"><div class="kick">Where the field stood</div><h2>Two schools, each missing what the other has</h2></div>
+  <div class="two">
+    <div class="panel"><h3>Structural: Ning, Jaimungal, Zhang, Bergeron (2023)</h3>
+      <p>Calibrate a regime-switching or Lévy model to each day, train a VAE on the parameters, then price new parameters. Valid because surfaces come from a model.</p>
+      <p class="note">Limits: stiff model family, a dated VAE, slow calibration, FX data only. Its per-maturity normalisation in the regime-switching branch also permits calendar arbitrage (our counterexample: a 60-day call at 0.2802 above a 91-day call at 0.2755, confirmed with the authors' pricer). The Lévy branch is a separate construction and is not covered by this finding.</p></div>
+    <div class="panel"><h3>Grid generators: Bajalica, Brooks, Ben Tahar, Liu (2026)</h3>
+      <p>A VAE with arbitrage penalties, then flow matching in the latent space. The strongest published fidelity, on SPX.</p>
+      <p class="note">Limit: a penalty discourages violations but cannot forbid them. Published compliance is <span id="pubv"></span>, with real SPX data at <span id="pubd"></span> under the same check.</p></div>
+  </div>
+  <div class="tw"><table id="pubt"></table></div>
+  <p class="note">Published numbers for orientation only: SPX is a different underlying from our SPY cube, W1 and SWD converted to vol points. Source: <span id="pubs"></span>.</p>
+</div></section>
+
+<section id="novelty"><div class="wrap">
+  <div class="head"><div class="kick">What is new</div><h2>Keep the modern generator. Replace the decoder.</h2>
+  <p class="lede">Our architecture follows latent flow matching, with one structural change. The decoder outputs parameters of a globally constrained model, and surfaces are mixed in price space. Whatever the network emits, the result is admissible.</p></div>
+  <div class="panel pipe">
+    <div class="ln"><span class="ttl">Penalty route (Bajalica et al.)</span><span class="st">noise</span><span class="ar">→</span><span class="st">latent flow</span><span class="ar">→</span><span class="st">z</span><span class="ar">→</span><span class="st">neural decoder</span><span class="ar">→</span><span class="st">IV grid + penalty in the loss</span></div>
+    <div class="ln"><span class="ttl">Exact LFM (ours)</span><span class="st">noise</span><span class="ar">→</span><span class="st">latent flow</span><span class="ar">→</span><span class="st">z ∈ ℝ⁶</span><span class="ar">→</span><span class="st">MLP</span><span class="ar">→</span><span class="st hot">admissibility maps</span><span class="ar">→</span><span class="st hot">3 × global eSSVI</span><span class="ar">→</span><span class="st hot">shared-weight price mixture</span><span class="ar">→</span><span class="st">IV surface</span></div>
+  </div>
+  <div class="two w60">
+    <div class="panel"><h3>What each idea bought on NIFTY</h3><div id="ladder"></div>
+      <p class="note">Same reference set and metric code. SWD in vol points, lower is better; all rows are 100% valid on the grid battery. Each step is a single configuration, so read the direction, not small gaps.</p></div>
+    <div style="display:grid;gap:18px">
+      <div class="panel"><h3>Mixture size is the main lever</h3><div id="abl"></div><p class="note">SPY ablation at latent size 6, single trainings.</p></div>
+      <div class="panel"><h3>Scope of the claim</h3>
+      <p class="note"><b style="color:var(--ink)">Ours:</b> the shared-weight price-mixture decoder inside a surface-trained VAE with latent flow; the NIFTY study from NSE bhavcopies; the calendar counterexample; MRS-J; the audited risk study.</p>
+      <p class="note"><b style="color:var(--ink)">Prior work we build on:</b> eSSVI (Hendriks–Martini, Mingone), flow matching, and the convexity argument for price mixtures.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="head-to-head"><div class="wrap">
+  <div class="head"><div class="kick">Head to head</div><h2>Against the two base papers</h2>
+  <p class="lede" id="h2hl"></p></div>
+  <div class="two"><div class="panel" id="vsN"></div><div class="panel" id="vsB"></div></div>
+  <div class="key"><span><i style="background:var(--ours)"></i>Exact LFM ×3</span><span><i style="background:var(--rival)"></i>Baseline</span><span><span class="pill good">Win</span> ahead by more than the noise floor</span><span><span class="pill tie">Tie</span> within it</span><span><span class="pill bad">Loss</span> behind by more</span></div>
+  <p class="note" id="h2hn"></p>
+</div></section>
+
+<section id="benchmarks"><div class="wrap">
+  <div class="head"><div class="kick">Full benchmark · <span class="mk"></span></div><h2>Every model, every metric</h2>
+  <p class="lede" id="bl"></p></div>
+  <div class="tw"><table id="lb"></table></div>
+  <p class="note">Distances in vol points, lower is better; MMD ×1,000. Green marks the best generator in each column. Click a column to sort. ± for Exact LFM ×3 is across 3 trainings. Scores describe the match to historical surfaces; they are not forecasts.</p>
+  <div class="two">
+    <div class="panel"><label class="f" for="msel">Compare by<select id="msel"></select></label><div id="mbar"></div></div>
+    <div class="panel"><h3>Fidelity against validity</h3><div id="front"></div><p class="note">Upper left is best. Hover a point for the model.</p></div>
+  </div>
+  <div class="panel"><h3>Surface shape</h3><div id="shape"></div><p class="note">Distance between real and generated distributions of each shape factor. Lower is better.</p></div>
+</div></section>
+
+<section id="validator"><div class="wrap">
+  <div class="head"><div class="kick">Live arbitrage validator · <span class="mk"></span></div><h2>Run the battery in this browser</h2>
+  <p class="lede">Press Run. Each surface is converted to call prices and every inequality is checked at every grid node, in JavaScript, on real sample banks stored in this page.</p></div>
+  <div class="panel">
+    <div class="srcs" id="vsrc"></div>
+    <div class="ctl">
+      <label class="f" for="vtol">Tolerance<select id="vtol"></select></label>
+      <button class="btn primary" id="vrun">Run validation</button>
+      <div style="flex:1 1 240px;min-width:0;display:grid;gap:6px"><div class="status" id="vstat" role="status" aria-live="polite"></div><div class="bar"><i id="vbar"></i></div></div>
+    </div>
+  </div>
+  <div class="tw"><table id="vt"></table></div>
+  <p class="note" id="vnote"></p>
+  <div class="two w60">
+    <div class="panel"><h3>Is the result a tolerance artefact?</h3><div id="tolc"></div><p class="note">Share of surfaces passing every condition as the tolerance is relaxed, on 2,000 stored surfaces per model. Slack is in normalised price units.</p></div>
+    <div class="panel"><p class="takeaway" id="tolt"></p><p class="note" id="toln"></p></div>
+  </div>
+</div></section>
+
+<section id="lab"><div class="wrap">
+  <div class="head"><div class="kick">Surface lab · <span class="mk"></span></div><h2>Look at the surfaces</h2></div>
+  <div class="panel"><div class="ctl">
+    <label class="f" for="lsrc">Source<select id="lsrc"></select></label>
+    <label class="f" for="li" style="flex:1 1 220px">Sample <span class="mono" id="liv"></span><input id="li" type="range" min="0" max="10" value="0"></label>
+    <label class="f" for="lt">Smile maturity<select id="lt"></select></label>
+    <label class="f" for="lw" style="flex:1 1 200px">Price-mix weight on sample 2: <span class="mono" id="lwv"></span><input id="lw" type="range" min="0" max="1" step="0.05" value="0"></label>
+  </div></div>
+  <div class="two w60">
+    <div class="panel"><canvas class="s3" id="lab3d" width="820" height="578" aria-label="3D view of the selected surface"></canvas></div>
+    <div style="display:grid;gap:14px"><div class="panel"><div id="lchk"></div></div><div class="panel"><div id="smile"></div></div><div class="panel"><div id="term"></div></div></div>
+  </div>
+  <p class="note" id="lnote"></p>
+</div></section>
+
+<section id="risk"><div class="wrap">
+  <div class="head"><div class="kick">Downstream test · NIFTY</div><h2>Are the scenarios useful for risk?</h2>
+  <p class="lede">We forecast tomorrow's 99% and 97.5% VaR for four option books over 554 days and count breaches. A correct 99% VaR should be breached about 5.5 times.</p></div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group" aria-label="VaR level"><button id="r99">99%</button><button id="r975">97.5%</button></div>
+    <span class="key"><span class="pill good">✓ accepted</span><span class="pill warn">↓ too cautious</span><span class="pill bad">↑ risk under-stated</span></span></div></div>
+  <div class="tw" style="padding:10px"><div class="mx" id="mx"></div></div>
+  <p class="note">Cell = breaches in the backtest, judged by the Kupiec test at 5%. Causal rows use only information available at each date. Retrospective rows use the earlier jointly smoothed calibration, so rows from the two protocols are not a matched ranking. The window was also used during development, so nothing here is an untouched holdout.</p>
+  <div class="panel"><div class="ctl">
+    <label class="f" for="rm">Model<select id="rm"></select></label><label class="f" for="rb">Book<select id="rb"></select></label>
+    <span id="rv"></span></div><div id="rchart"></div>
+    <div class="key"><span><i style="background:var(--ours)"></i>Realised P&amp;L</span><span><i style="background:var(--warm)"></i>VaR forecast</span><span><i style="background:var(--cool)"></i>ES forecast</span><span><i style="background:var(--bad);border-radius:50%"></i>Breach</span></div></div>
+  <p class="takeaway">Static validity and realistic surfaces do not guarantee correct day-to-day risk. The memoryless model is usable, the 21-day history model failed, and the classical benchmark remains strong.</p>
+</div></section>
+
+<section id="audit"><div class="wrap">
+  <div class="head"><div class="kick">Metric audit</div><h2>We rechecked the benchmark before presenting it</h2>
+  <p class="lede">Each benchmark figure was traced to its source file and recomputed from stored samples, and the headline models were redrawn from their saved weights. Some numbers held, and some needed correcting.</p></div>
+  <div class="tw"><table id="at"></table></div>
+  <p class="note">Recorded: 5 seeds × 5,000 surfaces from the original run. Fresh: new draws from the saved weights in this audit, same size; Exact LFM pools its 3 trainings (15 seeds). Stored: the 2,000 surfaces kept on disk from one seed, so this column is noisier.</p>
+  <ul class="chk-list" id="findings"></ul>
+</div></section>
+
+<section id="limits"><div class="wrap">
+  <div class="head"><div class="kick">Limits and next steps</div><h2>What this work does not show</h2></div>
+  <div class="two">
+    <ul class="chk-list" style="align-self:start" id="limitlist"></ul>
+    <div class="panel"><h3>Next</h3>
+      <ol style="margin:0;padding-left:20px;display:grid;gap:8px;color:var(--ink2)">
+        <li>Score the frozen models on genuinely new dates as an untouched holdout.</li>
+        <li>Diagnose the history model and improve surface dynamics.</li>
+        <li>Run matched conditional baselines on NIFTY under the causal protocol.</li>
+        <li>Train the Ning et al. recipe on SPY so both base papers appear in both markets.</li>
+        <li>Add significance tests on common dates.</li></ol></div>
+  </div>
+  <footer>ArbFreeIVS · B.Tech Computer Engineering, VJTI Mumbai · All figures generated from the project's result files by scripts/build_report.py</footer>
+</div></section>
+</main></div>
+<div id="tip" hidden></div>
+
+<script>
+const D=/*__DATA__*/null, B=/*__BANKS__*/null;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const f=(v,n=3)=>v==null||!isFinite(v)?'—':(+v).toFixed(n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const OURS='Exact LFM ×3 (3 trainings)';
+let market='NIFTY';
+
+/* ---------- numerics: Cephes ndtr, identical formula to the Python battery ---------- */
+const P=[2.46196981473530512524e-10,5.64189564831068821977e-1,7.46321056442269912687,4.86371970985681366614e1,1.96520832956077098242e2,5.26445194995477358631e2,9.3452852717195760754e2,1.02755188689515710272e3,5.57535335369399327526e2],
+Q=[1.32281951154744992508e1,8.67072140885989742329e1,3.54937778887819891062e2,9.75708501743205489753e2,1.82390916687909736289e3,2.24633760818710981792e3,1.65666309194161350182e3,5.57535340817727675546e2],
+R=[5.64189583547755073984e-1,1.27536670759978104416,5.01905042251180477414,6.16021097993053585195,7.4097426995044893916,2.9788666537210024067],
+S=[2.2605286322011727659,9.39603524938001434673,1.20489539808096656605e1,1.70814450747565897222e1,9.60896809063285307486,3.36907645100081516267],
+T=[9.60497373987051638749,9.00260197203842689217e1,2.23200534594684319226e3,7.00332514112805075473e3,5.55923013010394962768e4],
+U=[3.35617141647503099647e1,5.21357949780152679795e2,4.59432382970980127987e3,2.26290000613890934246e4,4.92673942608635921086e4];
+const polevl=(x,c)=>{let a=c[0];for(let i=1;i<c.length;i++)a=a*x+c[i];return a};
+const p1evl=(x,c)=>{let a=x+c[0];for(let i=1;i<c.length;i++)a=a*x+c[i];return a};
+function erfc(a){const x=Math.abs(a);if(x<1)return 1-erf(a);const z=Math.exp(-a*a);if(z===0)return a<0?2:0;
+  const y=x<8?z*polevl(x,P)/p1evl(x,Q):z*polevl(x,R)/p1evl(x,S);return a<0?2-y:y}
+function erf(x){if(Math.abs(x)>1)return 1-erfc(x);const z=x*x;return x*polevl(z,T)/p1evl(z,U)}
+const SQRTH=Math.SQRT1_2;
+function ndtr(a){const x=a*SQRTH,z=Math.abs(x);if(z<SQRTH)return .5+.5*erf(x);const y=.5*erfc(z);return x>0?1-y:y}
+const call=(kap,v)=>{const d1=-Math.log(kap)/v+.5*v;return ndtr(d1)-kap*ndtr(d1-v)};
+
+/* battery on one surface: returns the smallest slack of each condition */
+function grid(m){const g=D.grids[m],tau=g.days.map(d=>d/365),nT=tau.length,nX=g.x.length;
+  const kap=tau.map(t=>g.x.map(x=>m==='SPY'?x:Math.exp(x*Math.sqrt(t))));return {...g,tau,nT,nX,kap}}
+const GR={NIFTY:grid('NIFTY'),SPY:grid('SPY')};
+function slack(iv,o,G){let bd=Infinity,sp=Infinity,fl=Infinity,ca=Infinity;const {tau,nT,nX,kap}=G,c=new Float64Array(nX);
+  for(let i=0;i<nT;i++){const sq=Math.sqrt(tau[i]),K=kap[i];let prev=(0);
+    for(let j=0;j<nX;j++){const s=iv[o+i*nX+j];if(!(s>0)||!isFinite(s))return null;c[j]=call(K[j],s*sq);
+      const lo=Math.max(1-K[j],0);bd=Math.min(bd,c[j]-lo,1-c[j])}
+    prev=(c[0]-1)/K[0];
+    for(let j=1;j<nX;j++){const s=(c[j]-c[j-1])/(K[j]-K[j-1]);sp=Math.min(sp,-s,s+1);fl=Math.min(fl,s-prev);prev=s}}
+  for(let i=0;i<nT-1;i++){const k0=kap[i].map(Math.log),k1=kap[i+1].map(Math.log);
+    for(let j=0;j<nX;j++){const q=k0[j];let a=0;while(a<nX-2&&k1[a+1]<q)a++;
+      const w1a=iv[o+(i+1)*nX+a]**2*tau[i+1],w1b=iv[o+(i+1)*nX+a+1]**2*tau[i+1];
+      const wn=w1a+(w1b-w1a)/(k1[a+1]-k1[a])*(q-k1[a]);ca=Math.min(ca,wn-iv[o+i*nX+j]**2*tau[i])}}
+  return {bounds:bd,call_spread:sp,butterfly:fl,calendar:ca,all:Math.min(bd,sp,fl,ca)}}
+const CHK=[['bounds','Bounds'],['call_spread','Call spread'],['butterfly','Butterfly'],['calendar','Calendar'],['all','All conditions']];
+function bank(b){if(!b._a){const s=atob(b.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);b._a=new Float64Array(u.buffer)}return b._a}
+function impliedV(price,kap){let lo=1e-5,hi=6;const otm=v=>{const c=call(kap,v);return kap<1?c-(1-kap):c};
+  for(let i=0;i<80;i++){const m=(lo+hi)/2;otm(m)<price?lo=m:hi=m}return (lo+hi)/2}
+
+/* ---------- small chart kit ---------- */
+const tip=$('#tip');
+document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.hidden=true;return}
+  tip.innerHTML=t.dataset.tip;tip.hidden=false;const w=tip.offsetWidth;tip.style.left=Math.min(e.clientX+14,innerWidth-w-10)+'px';tip.style.top=(e.clientY+14)+'px'});
+function hbars(rows,{w=640,fmt=v=>f(v),max,err}={}){const lab=Math.min(250,Math.max(...rows.map(r=>r.name.length))*6.7+8),rh=26,h=rows.length*rh+22,W=w-lab-58;
+  const m=max||Math.max(...rows.map(r=>r.v+(r.e||0)))*1.02||1;let o=`<svg viewBox="0 0 ${w} ${h}" role="img">`;
+  for(const t of [0,.25,.5,.75,1]){const x=lab+W*t;o+=`<line class="gr" x1="${x}" x2="${x}" y1="0" y2="${h-20}"/><text class="m" x="${x}" y="${h-5}" text-anchor="middle">${(m*t).toFixed(m<3?2:0)}</text>`}
+  rows.forEach((r,i)=>{const y=i*rh+3,bw=Math.max(1.5,W*r.v/m),col=r.col||'var(--rival)';
+    o+=`<g data-tip="<b>${esc(r.name)}</b><br>${fmt(r.v)}${r.e?' ± '+fmt(r.e):''}"><rect x="0" y="${y-3}" width="${w}" height="${rh}" fill="transparent"/><text x="${lab-8}" y="${y+14}" text-anchor="end" ${r.hl?'style="fill:var(--ink);font-weight:600"':''}>${esc(r.name)}</text>
+    <path d="M${lab} ${y+1}h${Math.max(bw-4,0)}q4 0 4 4v10q0 4-4 4h-${Math.max(bw-4,0)}z" fill="${col}" ${r.hatch?'fill-opacity=".55"':''}/>`;
+    if(r.e)o+=`<line x1="${lab+W*(r.v-r.e)/m}" x2="${lab+W*(r.v+r.e)/m}" y1="${y+10}" y2="${y+10}" stroke="var(--ink2)"/>`;
+    o+=`<text class="m" x="${lab+bw+(r.e?W*r.e/m:0)+6}" y="${y+14}" ${r.hl?'style="fill:var(--ink)"':''}>${fmt(r.v)}</text></g>`});
+  return o+'</svg>'}
+function lines(series,{w=620,h=280,xs,xfmt=v=>v,yfmt=v=>v.toFixed(0),xlog=false,ylab='',xlab='',ymin,ymax,xt}={}){const L=52,Bm=xlab?44:28,Tp=10,Rt=16,W=w-L-Rt,H=h-Bm-Tp;
+  const all=series.flatMap(s=>s.y).filter(v=>v!=null);let lo=ymin??Math.min(...all),hi=ymax??Math.max(...all);if(ymin==null){const p=(hi-lo)*.08||1;lo-=p;hi+=p}
+  const X=i=>{const a=xlog?Math.log10(xs[0]):xs[0],b=xlog?Math.log10(xs[xs.length-1]):xs[xs.length-1],v=xlog?Math.log10(xs[i]):xs[i];return L+W*(v-a)/(b-a)},Y=v=>Tp+H*(1-(v-lo)/(hi-lo));
+  let o=`<svg viewBox="0 0 ${w} ${h}" role="img">`;const raw=(hi-lo)/4,mag=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(q=>q*mag).find(q=>q>=raw);for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st){const y=Y(v);o+=`<line class="gr" x1="${L}" x2="${w-Rt}" y1="${y}" y2="${y}"/><text class="m" x="${L-7}" y="${y+4}" text-anchor="end">${yfmt(v)}</text>`}
+  (xt||xs.map((_,i)=>i)).forEach(i=>{o+=`<text class="m" x="${X(i)}" y="${Tp+H+17}" text-anchor="middle">${xfmt(xs[i])}</text>`});
+  if(xlab)o+=`<text x="${L+W/2}" y="${h-5}" text-anchor="middle">${xlab}</text>`;if(ylab)o+=`<text x="10" y="${Tp+H/2}" transform="rotate(-90 10 ${Tp+H/2})" text-anchor="middle">${ylab}</text>`;
+  series.forEach(s=>{let d='';s.y.forEach((v,i)=>{if(v!=null)d+=(d?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)});
+    o+=`<path d="${d}" fill="none" stroke="${s.col}" stroke-width="${s.w||2}" ${s.dash?`stroke-dasharray="${s.dash}"`:''}/>`;
+    if(s.dots)s.y.forEach((v,i)=>{if(v!=null)o+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${s.col}" stroke="var(--panel)" stroke-width="1.5" data-tip="<b>${esc(s.name)}</b><br>${xfmt(xs[i])}: ${yfmt(v)}"/>`});
+    if(s.label){const i=s.y.length-1;o+=`<text x="${X(i)-4}" y="${Y(s.y[i])+(s.ly||-8)}" text-anchor="end" style="fill:var(--ink)">${esc(s.label)}</text>`}});
+  (series.marks||[]).forEach(p=>{o+=`<circle cx="${X(p.i)}" cy="${Y(p.v)}" r="5" fill="var(--bad)" stroke="var(--panel)" stroke-width="1.5" data-tip="${esc(p.t)}"/>`});
+  return o+'</svg>'}
+
+/* ---------- 3D surface ---------- */
+function Surface3D(cv,opts={}){const ctx=cv.getContext('2d');let az=opts.az??-.72,el=opts.el??.5,z=null,spin=!!opts.spin,zr=[0,1],drag=null,obs=null;
+  const ramp=[[13,54,107],[28,92,171],[57,135,229],[134,182,239],[220,235,250]];
+  const col=t=>{t=Math.max(0,Math.min(.999,t))*(ramp.length-1);const i=t|0,u=t-i,a=ramp[i],b=ramp[i+1];return `rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*u)).join(',')})`};
+  function draw(){const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);if(!z)return;const nT=z.g.nT,nX=z.g.nX,ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el),sc=Math.min(W,H)*.42;
+    const pr=(u,v,w)=>{const x=u*ca-v*sa,y=u*sa+v*ca,yy=y*ce-w*se,zz=y*se+w*ce;return [W/2+x*sc,H*.5-zz*sc,y]};
+    const U=j=>(j/(nX-1)-.5)*2*.82,V=i=>(Math.log(z.g.days[i]/z.g.days[0])/Math.log(z.g.days[nT-1]/z.g.days[0])-.5)*2*.82,Wz=s=>((s-zr[0])/(zr[1]-zr[0])-.5)*1.1;
+    const ink=css('--ink3'),line=css('--line2');ctx.strokeStyle=line;ctx.lineWidth=1;ctx.beginPath();
+    for(const t of [0,.25,.5,.75,1]){let a=pr(-.82+1.64*t,-.82,-.55),b=pr(-.82+1.64*t,.82,-.55);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);a=pr(-.82,-.82+1.64*t,-.55);b=pr(.82,-.82+1.64*t,-.55);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}ctx.stroke();
+    const quads=[];for(let i=0;i<nT-1;i++)for(let j=0;j<nX-1;j++){const pts=[[i,j],[i,j+1],[i+1,j+1],[i+1,j]].map(([a,b])=>pr(U(b),V(a),Wz(z.a[a*nX+b])));
+      const m=(z.a[i*nX+j]+z.a[i*nX+j+1]+z.a[(i+1)*nX+j]+z.a[(i+1)*nX+j+1])/4;quads.push({pts,d:pts.reduce((s,p)=>s+p[2],0),t:(m-zr[0])/(zr[1]-zr[0])})}
+    quads.sort((a,b)=>b.d-a.d);for(const q of quads){const c=col(q.t);ctx.fillStyle=c;ctx.strokeStyle=c;ctx.lineWidth=.8;ctx.beginPath();q.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill();ctx.stroke()}
+    if(obs){ctx.fillStyle=css('--warm');for(let i=0;i<nT;i++)for(let j=0;j<nX;j++){const s=obs[i][j];if(s==null)continue;const p=pr(U(j),V(i),Wz(s));ctx.beginPath();ctx.arc(p[0],p[1],W/190,0,7);ctx.fill()}}
+    ctx.fillStyle=ink;ctx.font=`${Math.round(W/44)}px IBM Plex Sans,sans-serif`;ctx.textAlign='center';const near=(p,q)=>p[2]<q[2]?p:q;let a=near(pr(0,-1,-.6),pr(0,1,-.6));ctx.fillText('moneyness',a[0],a[1]+14);a=near(pr(1,0,-.6),pr(-1,0,-.6));ctx.fillText('maturity',a[0],a[1]+14);
+    ctx.textAlign='left';ctx.font=`${Math.round(W/50)}px IBM Plex Mono,monospace`;ctx.fillText(`IV ${(zr[0]*100).toFixed(0)}–${(zr[1]*100).toFixed(0)}%`,10,22)}
+  function tick(){if(spin&&!drag&&!reduced&&document.visibilityState==='visible'){az+=.0028;draw()}requestAnimationFrame(tick)}
+  cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;az+=(drag[0]-e.clientX)*.008;el=Math.max(.08,Math.min(1.3,el+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY];draw()});
+  cv.addEventListener('pointerup',()=>{drag=null;cv.style.cursor='grab'});if(opts.spin)requestAnimationFrame(tick);
+  return {set(a,g,o=null){z={a,g};obs=o;let lo=Infinity,hi=-Infinity;for(const v of a){if(v<lo)lo=v;if(v>hi)hi=v}zr=[lo,hi+1e-9];draw()},draw}}
+
+/* ---------- static sections ---------- */
+const SECTIONS=[['top','Overview'],['problem','The problem'],['prior-work','Where the field stood'],['novelty','What is new'],['head-to-head','Head to head'],['benchmarks','Full benchmark'],['validator','Live validator'],['lab','Surface lab'],['risk','Risk test'],['audit','Metric audit'],['limits','Limits']];
+$('#toc').innerHTML=SECTIONS.map(([id,t])=>`<li><a href="#${id}" data-s="${id}">${t}</a></li>`).join('');
+const row=(m,k)=>D.bench[m].find(r=>r.key===k);
+function figures(){const n=row('NIFTY',OURS),s=row('SPY',OURS),a=row('SPY','Adapted official latent FM'),ni=row('NIFTY','NJZB + VAE (local)');
+  $('#figs').innerHTML=[[`100<small>%</small>`,'of benchmark samples pass every static test, both markets'],[`${f(n.SWD)}<small> ± ${f(n.swd_sd)}</small>`,'NIFTY SWD, within noise of the best grid model'],
+  [`${(ni.SWD/n.SWD).toFixed(1)}<small>×</small>`,'closer to real NIFTY surfaces than the Ning et al. recipe'],[`${f(s.SWD)}<small> vs ${f(a.SWD)}</small>`,'SPY SWD against the adapted official latent FM code']].map(([b,t])=>`<div class="fig"><b>${b}</b><span>${t}</span></div>`).join('')}
+function butterfly(){const F=24000,Tm=30/365,Ks=[23500,24000,24500],mid=+$('#bf').value/100,ivs=[.16,mid,.13];
+  const pr=Ks.map((K,i)=>{const v=ivs[i]*Math.sqrt(Tm);return F*call(K/F,v)}),c=pr[0]-2*pr[1]+pr[2],ok=c>=0;
+  $('#bfv').textContent=(mid*100).toFixed(1)+'%';$('#bfp').innerHTML=Ks.map((K,i)=>`<div><span>${K.toLocaleString()} call</span><b>₹${pr[i].toFixed(0)}</b></div>`).join('');
+  $('#bfc').textContent=(c<0?'−':'')+'₹'+Math.abs(c).toFixed(0);$('#bfc').style.color=ok?'var(--good-ink)':'var(--bad-ink)';
+  $('#bfs').innerHTML=ok?'<span class="pill good">✓ Valid: butterfly costs money</span>':'<span class="pill bad">✗ Arbitrage: you are paid to take a ticket that cannot lose</span>'}
+function prior(){const p=D.published;$('#pubv').textContent=p.rows[0][4]+'%';$('#pubd').textContent=p.data_compliance+'%';$('#pubs').textContent=p.source;
+  $('#pubt').innerHTML='<tr><th class="l">Published on SPX</th><th>W1</th><th>SWD</th><th>Q99</th><th>Compliance</th></tr>'+p.rows.map(r=>`<tr><td class="l">${r[0]}</td><td>${f(r[1])}</td><td>${f(r[2])}</td><td>${f(r[3],2)}</td><td>${f(r[4],1)}%</td></tr>`).join('')+`<tr class="ctrl"><td class="l">Real SPX data</td><td>—</td><td>—</td><td>—</td><td>${p.data_compliance}%</td></tr>`}
+function novelty(){const k=[['NJZB + VAE (local)','Ning et al. recipe','NJZB + VAE'],['NJZB + CFM (local)','Swap VAE for flow matching','NJZB + CFM'],['MRS-J + CFM (Phase 1)','Make the model a true martingale','MRS-J + CFM'],['eSSVI ×2 parameter CFM','Flexible global eSSVI decoder','eSSVI ×2, parameter flow'],[OURS,'Train through the decoder, 3 components','Exact LFM ×3']];
+  $('#ladder').innerHTML=hbars(k.map(([key,t],i)=>({name:t,v:row('NIFTY',key).SWD,col:i===4?'var(--ours)':'var(--rival)',hl:i===4})),{w:560});
+  const a=D.ablation.SPY.filter(r=>r[1]===6);$('#abl').innerHTML=hbars(a.map(r=>({name:`${r[0]} component${r[0]>1?'s':''}`,v:r[3],col:r[0]===3?'var(--ours)':'var(--rival)',hl:r[0]===3})),{w:430})}
+const FLOOR={SWD:'SWD',W1:'W1','MMD ×1,000':'MMD',Q01:'Q01',Q99:'Q99',W1_skew:'W1_skew',W1_term:'W1_term',W1_level:'W1_level',W1_curvature:'W1_curvature'};
+function noiseSD(m,k){const v=(D.floors[m]||{})[FLOOR[k]];if(!v)return 0;return (k==='MMD ×1,000'?1000:1)*v[1]}
+function vsCard(title,sub,m,rival,keys,extra=''){const o=row(m,OURS),r=row(m,rival);
+  const rows=keys.map(([k,t])=>{const a=o[k],b=r[k];if(a==null||b==null)return '';const mx=Math.max(a,b)||1,sd=noiseSD(m,k),v=Math.abs(a-b)<=sd?['tie','Tie']:a<b?['good','Win']:['bad','Loss'];
+    return `<div class="vsrow"><span>${t}</span><div class="vsbars"><div class="vsb o"><i style="width:${Math.max(1,78*a/mx)}%"></i>${f(a,k==='Q99'||k==='MMD ×1,000'?2:3)}</div><div class="vsb"><i style="width:${Math.max(1,78*b/mx)}%"></i>${f(b,k==='Q99'||k==='MMD ×1,000'?2:3)}</div></div><span class="pill ${v[0]}">${v[1]}</span></div>`}).join('');
+  const va=o.valid,vb=r.valid,vv=va>vb+1e-9?['good','Win']:['tie','Tie'];
+  return `<h3>${title}</h3><p class="note">${sub}</p><div class="vs">${rows}<div class="vsrow"><span>Valid surfaces</span><div class="vsbars"><div class="vsb o"><i style="width:${78*va/100}%"></i>${f(va,1)}%</div><div class="vsb"><i style="width:${Math.max(.5,78*vb/100)}%"></i>${f(vb,1)}%</div></div><span class="pill ${vv[0]}">${vv[1]}</span></div></div>${extra}`}
+const KEYS=[['SWD','SWD'],['W1','W1'],['MMD ×1,000','MMD ×1,000'],['Q99','Q99 tail'],['W1_skew','Skew'],['W1_term','Term']];
+function h2h(){const g=D.audit[market].swd_gap,half=(g.ci95[1]-g.ci95[0])/2,gap=(a,b)=>{const d=row(market,a).SWD-row(market,b).SWD;return (d<0?'−':'+')+f(Math.abs(d))};
+  if(market==='NIFTY'){$('#h2hl').textContent='On NIFTY we are far ahead of the Ning et al. recipe and level with the Bajalica-style model on realism, with no invalid surfaces.';
+    $('#vsN').innerHTML=vsCard('Ning et al. recipe','NJZB + VAE, our re-implementation on NIFTY. The original paper used FX data.','NIFTY','NJZB + VAE (local)',KEYS,'<p class="note">Grid validity reads 100%, but this family admits calendar arbitrage: it appeared on 2 calibrated days and in 0.05% of NJZB + flow samples under the continuum test. Exact LFM is constrained by construction at the listed maturities.</p>');
+    $('#vsB').innerHTML=vsCard('Bajalica-style latent FM','Local simplified build on NIFTY, trained on the same days.','NIFTY','Local penalised latent FM',KEYS,`<p class="note">Recorded SWD gap ${gap(OURS,'Local penalised latent FM')} vol points. Bootstrapping a stored batch gives a 95% spread of about ±${f(half,2)}, so the two cannot be told apart on realism.</p>`);
+    $('#h2hn').textContent='Verdicts compare the gap with the noise floor of each metric (real data resampled against itself). Q99 is very noisy, so treat it as a tie unless the gap is large.'}
+  else{$('#h2hl').textContent="On SPY we run the Bajalica et al. official code on the same cube. Our SWD is far lower and every surface is valid. We did not train the Ning et al. recipe on SPY.";
+    $('#vsB').innerHTML=vsCard('Bajalica et al. latent FM','Official code, adapted to our SPY cube. Published results are on SPX.','SPY','Adapted official latent FM',KEYS,`<p class="note">Our rerun did not reach the published SPX numbers (W1 ${f(row('SPY','Adapted official latent FM').W1,2)} vs 0.28, SWD ${f(row('SPY','Adapted official latent FM').SWD,2)} vs 0.70). This is a comparison on our cube and says nothing about their SPX result.</p>`);
+    $('#vsN').innerHTML=vsCard('Closest other model: DDPM','Jin–Agarwal diffusion, adapted. It sees the previous day, so it solves an easier, conditional task.','SPY','Adapted DDPM',KEYS,`<p class="note">Recorded SWD gap ${gap(OURS,'Adapted DDPM')}, inside a 95% bootstrap spread of about ±${f(half,2)}: statistically tied. Copying yesterday's surface scores ${f(Object.entries(D.persistence).find(([k])=>k.startsWith('persistence'))[1][0],2)} on the matching test, so one-step conditional scores reward staying close to the input.</p>`);
+    $('#h2hn').textContent='Ning et al. on SPY is a gap in this study: the recipe needs a full structural calibration of the SPY panel, which was not run.'}}
+let sortKey='SWD',sortDir=1;
+const COLS=[['SWD','SWD'],['W1','W1'],['MMD ×1,000','MMD'],['Q01','Q01'],['Q99','Q99'],['W1_level','Level'],['W1_term','Term'],['W1_skew','Skew'],['W1_curvature','Curv.'],['valid','Valid']];
+function board(){const rows=D.bench[market],cols=COLS.filter(([k])=>rows.some(r=>r[k]!=null)),gen=rows.filter(r=>r.task!=='Control');
+  const best=Object.fromEntries(cols.map(([k])=>[k,k==='valid'?Math.max(...gen.map(r=>r[k]??-1)):Math.min(...gen.map(r=>r[k]??1e9))]));
+  const sorted=[...rows].sort((a,b)=>(a.task==='Control')-(b.task==='Control')||sortDir*((a[sortKey]??1e9)-(b[sortKey]??1e9)));
+  $('#lb').innerHTML=`<tr><th class="l">Model</th>${cols.map(([k,t])=>`<th class="s" data-k="${k}" tabindex="0">${t}${k===sortKey?(sortDir>0?' ↑':' ↓'):''}</th>`).join('')}</tr>`+sorted.map(r=>`<tr class="${r.key===OURS?'ours':r.task==='Control'?'ctrl':''}"><td class="l">${esc(r.name)}${r.task==='Conditional'?'<span class="tag">conditional</span>':''}</td>${cols.map(([k])=>{const v=r[k],b=r.task!=='Control'&&v!=null&&v===best[k];
+    return `<td class="${b?'best':''}">${k==='valid'?(v==null?'—':f(v,1)+'%'):k==='SWD'&&r.key===OURS?f(v)+' ± '+f(r.swd_sd):f(v,k==='MMD ×1,000'||k==='Q99'?2:3)}</td>`}).join('')}</tr>`).join('');
+  const n=rows.length-1;$('#bl').textContent=market==='NIFTY'?`${n} generators against ${D.audit.NIFTY.n_reference.toLocaleString()} complete NIFTY surfaces from before July 2024.`:`${n} generators against all ${D.audit.SPY.n_reference.toLocaleString()} surfaces of the SPY cube, 2020–2023. Conditional models see the previous day.`;
+  const sel=$('#msel'),cur=sel.value;sel.innerHTML=cols.map(([k,t])=>`<option value="${k}">${k==='valid'?'Valid surfaces (%)':t}</option>`).join('');sel.value=cols.some(c=>c[0]===cur)?cur:'SWD';metricBar();
+  $('#front').innerHTML=frontier(rows);shapes(rows)}
+function metricBar(){const k=$('#msel').value,hi=k==='valid',rows=D.bench[market].filter(r=>r[k]!=null).sort((a,b)=>hi?b[k]-a[k]:a[k]-b[k]);
+  $('#mbar').innerHTML=hbars(rows.map(r=>({name:r.name,v:r[k],e:k==='SWD'?r.swd_sd:k==='W1'?r.w1_sd:0,col:r.key===OURS?'var(--ours)':r.group==='control'?'var(--rival2)':'var(--rival)',hl:r.key===OURS,hatch:r.group==='control'})),{w:560,fmt:v=>f(v,k==='valid'?1:3),max:hi?100:0})}
+function frontier(rows){const w=560,h=330,L=46,Bm=42,T=20,R=18,W=w-L-R,H=h-Bm-T,rs=rows.filter(r=>r.task!=='Control'&&r.valid!=null),mx=Math.max(...rs.map(r=>r.SWD))*1.08,X=v=>L+W*v/mx,Y=v=>T+H*(1-v/100);
+  let o=`<svg viewBox="0 0 ${w} ${h}" role="img">`;for(const v of [0,25,50,75,100])o+=`<line class="gr" x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="m" x="${L-7}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  for(let t=0;t<=4;t++){const v=mx*t/4;o+=`<text class="m" x="${X(v)}" y="${T+H+17}" text-anchor="middle">${v.toFixed(1)}</text>`}
+  o+=`<text x="${L+W/2}" y="${h-5}" text-anchor="middle">SWD, vol points (lower is better)</text><text x="11" y="${T+H/2}" transform="rotate(-90 11 ${T+H/2})" text-anchor="middle">Valid surfaces (%)</text>`;
+  const c=rows.find(r=>r.task==='Control');if(c)o+=`<line x1="${X(c.SWD)}" x2="${X(c.SWD)}" y1="${T}" y2="${T+H}" stroke="var(--rival2)" stroke-dasharray="4 4"/><text x="${X(c.SWD)+5}" y="${T+H-8}">noise floor</text>`;
+  rs.filter(r=>r.key!==OURS).forEach(r=>o+=`<circle cx="${X(r.SWD)}" cy="${Y(r.valid)}" r="7" fill="var(--rival)" stroke="var(--panel)" stroke-width="2" data-tip="<b>${esc(r.name)}</b><br>SWD ${f(r.SWD)} · ${f(r.valid,1)}% valid"/>`);
+  const u=rs.find(r=>r.key===OURS);if(u)o+=`<circle cx="${X(u.SWD)}" cy="${Y(u.valid)}" r="9" fill="var(--ours)" stroke="var(--panel)" stroke-width="2" data-tip="<b>Exact LFM ×3</b><br>SWD ${f(u.SWD)} · 100% valid"/><text x="${X(u.SWD)+14}" y="${Y(u.valid)-9}" style="fill:var(--ink);font-weight:600">Exact LFM ×3</text>`;return o+'</svg>'}
+function shapes(rows){const ks=[['W1_level','ATM level'],['W1_term','Term structure'],['W1_skew','Skew'],['W1_curvature','Curvature']],rs=rows.filter(r=>r.task!=='Control'&&r.W1_level!=null).sort((a,b)=>a.SWD-b.SWD),w=1080,lab=250,gw=(w-lab)/4,rh=24,h=rs.length*rh+30;
+  let o=`<svg viewBox="0 0 ${w} ${h}" role="img">`;rs.forEach((r,i)=>o+=`<text x="${lab-10}" y="${i*rh+40}" text-anchor="end" ${r.key===OURS?'style="fill:var(--ink);font-weight:600"':''}>${esc(r.name)}</text>`);
+  ks.forEach(([k,t],c)=>{const x0=lab+c*gw,m=Math.max(...rs.map(r=>r[k]));o+=`<text x="${x0}" y="14" style="fill:var(--ink);font-weight:600">${t}</text>`;rs.forEach((r,i)=>{const bw=(gw-60)*r[k]/m;o+=`<g data-tip="<b>${esc(r.name)}</b><br>${t}: ${f(r[k])}"><rect x="${x0}" y="${i*rh+28}" width="${Math.max(bw,1.5)}" height="16" rx="3" fill="${r.key===OURS?'var(--ours)':'var(--rival)'}"/><text class="m" x="${x0+bw+5}" y="${i*rh+40}">${f(r[k],2)}</text></g>`})});
+  $('#shape').innerHTML=`<div style="overflow-x:auto"><div style="min-width:760px">${o}</svg></div></div>`}
+
+/* ---------- validator ---------- */
+const TOLS=['1e-9','1e-7','1e-6','1e-5','1e-4','1e-3','1e-2'];let runs=0,running=false,results={};
+function vsetup(){const all=B[market];$('#vsrc').innerHTML=all.map((b,i)=>`<label class="chk"><input type="checkbox" checked data-i="${i}">${esc(b.label)}</label>`).join('')+(market==='SPY'?'<label class="chk"><input type="checkbox" checked data-i="obs">Real SPY cube (recorded)</label>':'');
+  $('#vtol').innerHTML=TOLS.map(t=>`<option ${t==='1e-7'?'selected':''}>${t}</option>`).join('');vtable();tolcurve()}
+const fromAudit=t=>{const k=String(+t).replace('e-0','e-');const a=D.audit.SPY.observed;return {label:'Real SPY cube (recorded)',group:'control',n:a.n,rates:a.sweep[Object.keys(a.sweep).find(x=>+x===+t)],rec:true}};
+async function vrun(){if(running)return;running=true;const btn=$('#vrun');btn.disabled=true;btn.textContent='Running…';const tol=+$('#vtol').value,picks=$$('#vsrc input:checked').map(c=>c.dataset.i);
+  const G=GR[market],t0=performance.now(),out=[];let done=0,ineq=0;const total=picks.filter(p=>p!=='obs').reduce((s,i)=>s+B[market][i].n,0)||1,per=G.nT*G.nX*4;
+  for(const p of picks){if(p==='obs'){out.push(fromAudit($('#vtol').value));continue}const b=B[market][p],a=bank(b),sz=G.nT*G.nX,cnt=Object.fromEntries(CHK.map(c=>[c[0],0]));
+    for(let s=0;s<b.n;s++){const r=slack(a,s*sz,G);if(r)for(const [k] of CHK)if(r[k]>=-tol)cnt[k]++;done++;ineq+=per;
+      if(s%(market==='SPY'?4:25)===0){$('#vbar').style.width=(100*done/total)+'%';$('#vstat').textContent=`Checking ${b.label}: ${done.toLocaleString()} of ${total.toLocaleString()} surfaces`;await new Promise(r=>setTimeout(r,market==='SPY'?12:8))}}
+    out.push({label:b.label,group:b.group,n:b.n,rates:Object.fromEntries(CHK.map(([k])=>[k,100*cnt[k]/b.n]))})}
+  runs++;results[market]={rows:out,tol:$('#vtol').value,run:runs};$('#vbar').style.width='100%';
+  $('#vstat').textContent=out.length?`Run ${runs} complete: ${done.toLocaleString()} surfaces, about ${(ineq/1e6).toFixed(1)}M inequalities, tolerance ${$('#vtol').value}, ${((performance.now()-t0)/1000).toFixed(1)}s`:'Select at least one source.';
+  vtable();btn.disabled=false;btn.textContent='Run validation';running=false}
+function vtable(){const r=results[market];if(!r){$('#vt').innerHTML='';return}const rows=[...r.rows].sort((a,b)=>b.rates.all-a.rates.all);
+  $('#vt').innerHTML=`<tr><th class="l">Source</th><th>Surfaces</th>${CHK.map(c=>`<th>${c[1]}</th>`).join('')}</tr>`+rows.map(x=>`<tr class="${x.group==='ours'?'ours':x.group==='control'?'ctrl':''}"><td class="l">${esc(x.label)}${x.rec?'<span class="tag">recorded</span>':''}</td><td>${x.n.toLocaleString()}</td>${CHK.map(([k])=>`<td><span class="cell"><u><i style="width:${x.rates[k]}%"></i></u><span>${x.rates[k].toFixed(x.rates[k]%1?1:0)}%</span></span></td>`).join('')}</tr>`).join('');
+  const b=B[market][0];$('#vnote').textContent=`The page holds ${b.n} evenly spaced surfaces per source out of ${b.total.toLocaleString()} stored; the recorded benchmark covers 5 × 5,000 draws. A surface counts as valid only if every node passes every condition.`+(market==='SPY'?' Real SPY quotes are licensed data, so that row uses the recorded audit of all 1,008 surfaces. VolGAN banks cover mainly 2020–21.':'')}
+function tolcurve(){const a=D.audit[market],xs=TOLS.map(Number),ks=Object.keys(a.observed.sweep),get=o=>ks.map(k=>o.validity?o.validity.sweep[k].all:o.sweep[k].all),M=a.models;
+  const pick=market==='NIFTY'?[['Local penalised latent FM','Bajalica-style','var(--rival2)',''],['NJZB + VAE (local)',null,null]]:[['Adapted official latent FM','Bajalica et al.','var(--rival2)',''],['Adapted DDPM','DDPM','var(--warm)','6 4']];
+  const s=[{name:'Exact LFM ×3',y:get(M[OURS]),col:'var(--ours)',w:3,dots:true}];s.push({name:market==='SPY'?'Real SPY cube':'Real NIFTY grids',y:get(a.observed),col:'var(--cool)',w:2.5,dots:true});pick.filter(p=>p[1]).forEach(p=>s.push({name:p[1],y:get(M[p[0]]),col:p[2],w:2.5,dash:p[3],dots:true}));
+  $('#tolc').innerHTML=lines(s,{w:620,h:300,xs,xlog:true,xfmt:v=>v.toExponential(0).replace('e-','e-'),yfmt:v=>v.toFixed(0)+'%',ymin:0,ymax:100,xlab:'Tolerance (looser to the right)'})+`<div class="key">${s.map(x=>`<span><i style="background:${x.col}"></i>${x.name}</span>`).join('')}</div>`;
+  const o=a.observed.sweep,oo=k=>o[Object.keys(o).find(x=>+x===k)].all;
+  if(market==='SPY'){const d=M['Adapted DDPM'].validity,m=M['Adapted official latent FM'].validity;$('#tolt').textContent=`Real SPY data jumps from ${oo(1e-7).toFixed(1)}% to ${oo(1e-4).toFixed(1)}% at a tolerance of 1e-4. The baselines stay near zero.`;
+    $('#toln').textContent=`Real-data violations are tiny (median worst breach ${a.observed.median_worst_breach.toExponential(1)}), so the 16.6% figure mostly reflects a very strict tolerance. Baseline breaches are far larger (${m.median_worst_breach.toExponential(1)} for latent FM, ${d.median_worst_breach.toExponential(1)} for DDPM), which is why their 0% holds up when the test is relaxed.`}
+  else{const m=M['Local penalised latent FM'].validity;$('#tolt').textContent=`The NIFTY result barely depends on tolerance. Real grids move from ${oo(1e-7).toFixed(1)}% to ${oo(1e-2).toFixed(1)}%.`;$('#toln').textContent=`Exact LFM passes at every tolerance tested, down to 1e-9. The Bajalica-style model moves from ${m.sweep['1e-07'].all.toFixed(1)}% to ${m.sweep['0.01'].all.toFixed(1)}%, so its failures are genuine violations and not rounding.`}}
+
+/* ---------- lab ---------- */
+let L3;function lsetup(){const fits=D.grids[market].fits||[];$('#lsrc').innerHTML=B[market].filter(b=>b.group!=='control').map((b,i)=>`<option value="b${i}">${esc(b.label)}</option>`).join('')+fits.map((x,i)=>`<option value="f${i}">Market vs fit: ${x.name} (${x.date})</option>`).join('');
+  const g=GR[market];$('#lt').innerHTML=g.days.map((d,i)=>`<option value="${i}">${d.toFixed(0)} days</option>`).join('');$('#lt').value=Math.min(2,g.nT-1);lrender()}
+function lrender(){const v=$('#lsrc').value,G=GR[market],sz=G.nT*G.nX,isFit=v[0]==='f';let a,obs=null,second=null;const li=$('#li'),lw=$('#lw');li.disabled=isFit;lw.disabled=isFit;
+  if(isFit){const x=D.grids[market].fits[+v.slice(1)];a=Float64Array.from(x.fit.flat());obs=x.mkt;$('#liv').textContent='';$('#lwv').textContent='—'}
+  else{const b=B[market][+v.slice(1)],arr=bank(b);li.max=b.n-1;if(+li.value>=b.n)li.value=0;const i=+li.value,w=+lw.value;$('#liv').textContent=`${i+1} of ${b.n}`;$('#lwv').textContent=w.toFixed(2);a=arr.slice(i*sz,(i+1)*sz);
+    if(w>0){const j=(i+Math.floor(b.n/2))%b.n,c=arr.subarray(j*sz,(j+1)*sz),m=new Float64Array(sz);for(let t=0;t<G.nT;t++){const q=Math.sqrt(G.tau[t]);for(let x=0;x<G.nX;x++){const K=G.kap[t][x],e=t*G.nX+x,otm=s=>{const cc=call(K,s*q);return K<1?cc-(1-K):cc};m[e]=impliedV((1-w)*otm(a[e])+w*otm(c[e]),K)/q}}a=m}}
+  L3.set(a,G,obs);const r=slack(a,0,G),tol=1e-7;$('#lchk').innerHTML='<div style="display:flex;flex-wrap:wrap;gap:6px">'+CHK.map(([k,t])=>{const ok=r&&r[k]>=-tol;return `<span class="pill ${ok?'good':'bad'}">${ok?'✓':'✗'} ${t}</span>`}).join('')+'</div>';
+  const it=+$('#lt').value,xs=G.x,sm=[...Array(G.nX).keys()].map(j=>a[it*G.nX+j]*100),atm=xs.reduce((b,x,i)=>Math.abs(x-(market==='SPY'?1:0))<Math.abs(xs[b]-(market==='SPY'?1:0))?i:b,0),tm=G.days.map((_,t)=>a[t*G.nX+atm]*100);
+  const s1=[{name:'Surface',y:sm,col:'var(--ours)',dots:G.nX<12}],s2=[{name:'Surface',y:tm,col:'var(--ours)',dots:G.nT<8}];if(obs){s1.push({name:'Market',y:obs[it].map(v=>v==null?null:v*100),col:'var(--warm)',dots:true,w:1});s2.push({name:'Market',y:obs.map(r=>r[atm]==null?null:r[atm]*100),col:'var(--warm)',dots:true,w:1})}
+  const pt=n=>[0,Math.floor(n/2),n-1];$('#smile').innerHTML=`<h3 style="font-size:16px;margin-bottom:6px">Smile, ${G.days[it].toFixed(0)} days</h3>`+lines(s1,{w:420,h:190,xs,xfmt:v=>v.toFixed(2),yfmt:v=>v.toFixed(0)+'%',xt:pt(G.nX)});
+  $('#term').innerHTML='<h3 style="font-size:16px;margin-bottom:6px">At-the-money term structure</h3>'+lines(s2,{w:420,h:190,xs:G.days,xfmt:v=>v.toFixed(0)+'d',yfmt:v=>v.toFixed(0)+'%',xt:pt(G.nT)});
+  $('#lnote').textContent=(isFit?'Orange points are NIFTY market quotes; the blue surface is the eSSVI ×3 fit. Calibration is retrospective.':'Move the price-mix weight above zero to blend this sample with a second one. Prices are mixed with one weight at every node and converted back to volatility, so two valid surfaces stay valid.')+(market==='SPY'?' Market quotes are not embedded for SPY.':'')}
+
+/* ---------- risk ---------- */
+let level='0.99';const status=(c,lv)=>c.p!=null&&c.p>.05?'ok':c.k<c.n*(1-+lv)?'lo':'hi';
+function matrix(){const R=D.risk;$('#r99').setAttribute('aria-pressed',level==='0.99');$('#r975').setAttribute('aria-pressed',level!=='0.99');
+  $('#mx').innerHTML=`<div class="mxr"><div></div>${R.books.map(b=>`<div class="h">${b}</div>`).join('')}</div>`+R.models.map(m=>`<div class="mxr ${m.key.startsWith('Causal')?'hl':''}"><div class="n">${esc(m.name)}</div>${m.cells[level].map((c,i)=>{const s=status(c,level);return `<div class="c ${s}" data-tip="<b>${esc(R.books[i])}</b><br>${c.k} of ${c.n} breaches, expected ${(c.n*(1-+level)).toFixed(1)}<br>Kupiec p = ${c.p==null?'—':(+c.p).toPrecision(3)}">${c.k} ${{ok:'✓',lo:'↓',hi:'↑'}[s]}</div>`}).join('')}</div>`).join('');rchart()}
+function rsetup(){const R=D.risk;$('#rm').innerHTML=Object.keys(R.series).sort((a,b)=>R.models.findIndex(m=>m.key===a)-R.models.findIndex(m=>m.key===b)).map(k=>`<option value="${k}">${esc(R.models.find(m=>m.key===k).name)}</option>`).join('');$('#rb').innerHTML=R.book_keys.map((k,i)=>`<option value="${k}">${R.books[i]}</option>`).join('');matrix()}
+function rchart(){const R=D.risk,mk=$('#rm').value,bk=$('#rb').value,s=R.series[mk][`${bk}|${+level}`],m=R.models.find(x=>x.key===mk),c=m.cells[level][R.book_keys.indexOf(bk)],st=status(c,level);
+  $('#rv').innerHTML=`<span class="pill ${{ok:'good',lo:'warn',hi:'bad'}[st]}">${c.k} breaches, expected ${(c.n*(1-+level)).toFixed(1)} · p = ${c.p==null?'—':(+c.p).toPrecision(3)}</span>`;
+  const xs=R.dates.map((_,i)=>i),ser=[{name:'ES',y:s.es,col:'var(--cool)',w:1.2},{name:'VaR',y:s.var,col:'var(--warm)',w:1.2},{name:'P&L',y:s.pnl,col:'var(--ours)',w:1.2}];ser.marks=[];s.pnl.forEach((v,i)=>{if(v!=null&&s.var[i]!=null&&v<s.var[i])ser.marks.push({i,v,t:`${R.dates[i]}: P&L ${v.toFixed(0)}, VaR ${s.var[i].toFixed(0)}`})});
+  if(ser.marks.length>60)ser.marks=ser.marks.filter((_,i)=>i%5===0);const n=xs.length;$('#rchart').innerHTML=lines(ser,{w:1080,h:330,xs,xfmt:i=>R.dates[i].slice(0,7),xt:[0,Math.floor(n/4),Math.floor(n/2),Math.floor(3*n/4),n-1],ylab:'Index points'})}
+
+/* ---------- audit ---------- */
+function audit(){const rows=[];for(const m of ['NIFTY','SPY']){const fr=D.fresh[m]||{},au=D.audit[m].models;for(const k of Object.keys(fr)){const b=D.bench[m].find(r=>r.key===k),a=au[k];if(!b)continue;rows.push([m,b.name,b.SWD,fr[k].SWD,a.recomputed.SWD,b.valid,fr[k].valid])}}
+  $('#at').innerHTML='<tr><th class="l">Market</th><th class="l">Model</th><th>SWD recorded</th><th>SWD fresh draws</th><th>SWD stored 2,000</th><th>Valid recorded</th><th>Valid fresh</th></tr>'+rows.map(r=>`<tr><td class="l" style="min-width:0">${r[0]}</td><td class="l">${esc(r[1])}</td><td>${f(r[2])}</td><td>${f(r[3])}</td><td>${f(r[4])}</td><td>${f(r[5],1)}%</td><td>${f(r[6],1)}%</td></tr>`).join('');
+  const sp=D.audit.SPY.observed.sweep,F=[['good','Confirmed','Table values','All 153 cells of the two benchmark tables in the paper match the result files. The MMD scale was confirmed by recomputing it from samples.'],
+  ['good','Confirmed','Headline models redrawn','New draws from saved weights land near every recorded SWD, and validity matches: 100% for exact models, '+f(D.fresh.NIFTY['Local penalised latent FM'].valid,1)+'% for the Bajalica-style model.'],
+  ['warn','Clarified','Uncertainty on our SWD','Fresh draws gave '+f(D.fresh.NIFTY[OURS].SWD)+' on NIFTY against the recorded '+f(row('NIFTY',OURS).SWD)+'. The ± '+f(row('NIFTY',OURS).swd_sd)+' is the spread between three training averages, while single seeds vary by about '+f(D.fresh.NIFTY[OURS].swd_seed_sd,2)+'. The NIFTY comparison is a tie under either number.'],
+  ['good','Confirmed','Validity battery','An independent slack calculation agrees with the battery for every bank, and this page\'s JavaScript agrees with Python on every embedded surface at every tolerance.'],
+  ['warn','Corrected','Real SPY validity','The 16.6% figure holds at tolerance 1e-7 but rises to '+sp[Object.keys(sp).find(x=>+x===1e-4)].all.toFixed(1)+'% at 1e-4. It should always be quoted with its tolerance.'],
+  ['warn','Corrected','Attribution of the IV test','The rule that IV must rise with maturity is the form of Bajalica et al.\'s training penalty. Their paper does not state the exact evaluation test and reports 51.2% for real SPX, so the strict version we ran is our reading, not their published check.'],
+  ['warn','Limitation','Stored VolGAN banks','These two files hold an early-history slice (consecutive rows correlate 0.94+), so they recompute worse than the table. The per-seed run logs support the recorded values, and their 0% validity holds.'],
+  ['warn','Limitation','Stored 2,000-surface subsets','SWD varies widely between seeds at this size, so the stored-subset column can sit away from the recorded mean. The fresh 5 × 5,000 draws are the fair check.'],
+  ['warn','Limitation','Baseline reproduction','Our run of the official Bajalica et al. code did not reach their SPX numbers, and the NIFTY version is a simplified local build. Ning et al. was not run on SPY.']];
+  $('#findings').innerHTML=F.map(([c,l,t,x])=>`<li><span><span class="pill ${c}">${l}</span></span><span class="t"><b>${t}</b>${x}</span></li>`).join('');
+  const Lm=[['Static, not dynamic','Each surface is valid on its own. Nothing guarantees a sequence of days is free of dynamic arbitrage.'],['Guarantee scope','Exact at the listed maturities in exact arithmetic. At 10-sigma latent inputs 2 of 200 surfaces failed from floating-point saturation, and causal risk scenarios were 99.9989% valid.'],['Risk','Filtered historical simulation still passes all four books at 99%; our causal memoryless model passes three.'],['Evaluation window','The 554 risk days were seen during development.'],['Data','Under 2,000 surfaces per market, so tail metrics such as Q99 are noisy.'],['SPY approximations','SPY options are American with dividends, and the battery treats K/S as forward moneyness.']];
+  $('#limitlist').innerHTML=Lm.map(([t,x])=>`<li style="grid-template-columns:minmax(0,1fr)"><span class="t"><b>${t}</b>${x}</span></li>`).join('')}
+
+/* ---------- shell ---------- */
+function setMarket(m){market=m;$('#mN').setAttribute('aria-pressed',m==='NIFTY');$('#mS').setAttribute('aria-pressed',m==='SPY');$$('.mk').forEach(e=>e.textContent=m);h2h();board();vsetup();lsetup();$('#vbar').style.width='0';if(!results[m])vrun();else $('#vstat').textContent=''}
+$('#mN').onclick=()=>setMarket('NIFTY');$('#mS').onclick=()=>setMarket('SPY');
+$('#bf').oninput=butterfly;$('#vrun').onclick=vrun;$('#msel').onchange=metricBar;['#lsrc','#li','#lt','#lw'].forEach(s=>$(s).addEventListener('input',lrender));
+$('#r99').onclick=()=>{level='0.99';matrix()};$('#r975').onclick=()=>{level='0.975';matrix()};$('#rm').onchange=rchart;$('#rb').onchange=rchart;
+$('#lb').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;if(k===sortKey)sortDir*=-1;else{sortKey=k;sortDir=k==='valid'?-1:1}board()});
+$('#lb').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.click()});
+function theme(){const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=cur==='dark'?'light':'dark';H3.draw();L3.draw()}
+function full(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+$('#th').onclick=theme;$('#fs').onclick=full;
+const links=$$('#toc a'),secs=SECTIONS.map(s=>document.getElementById(s[0]));let cur=0;
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){cur=secs.indexOf(e.target);links.forEach((l,i)=>l.classList.toggle('on',i===cur))}})},{rootMargin:'-35% 0px -60% 0px'});secs.forEach(s=>io.observe(s));
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='checkbox')return;if(e.ctrlKey||e.metaKey||e.altKey)return;const go=i=>{i=Math.max(0,Math.min(secs.length-1,i));secs[i].scrollIntoView({behavior:reduced?'auto':'smooth'})};
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}else if(e.key==='f'||e.key==='F')full();else if(e.key==='t'||e.key==='T')theme();else if(e.key==='m'||e.key==='M')setMarket(market==='NIFTY'?'SPY':'NIFTY')});
+
+const H3=Surface3D($('#hero3d'),{spin:true});L3=Surface3D($('#lab3d'),{az:-.72});
+{const g=GR.NIFTY,sz=g.nT*g.nX,b=bank(B.NIFTY[0]);H3.set(b.slice(40*sz,41*sz),g)}
+figures();butterfly();prior();novelty();audit();rsetup();setMarket('NIFTY');
+</script>
