@@ -1,3 +1,45 @@
 \subsection{Every model of the base paper, on its own protocol}
 \label{sec:bp_results}
-(Results pending.)
+Tables~\ref{tab:bp_calib}, \ref{tab:bp_gen_nifty} and \ref{tab:bp_gen_spy} compare every model of \cite{arbfree23} with ours under the protocol of
+Section~\ref{sec:bp_protocol}; Fig.~\ref{fig:bp_w1} shows the latent-dimension sweep.
+
+\textbf{Projection families.} Fitted with one objective, the base paper's L\'evy families are more accurate on NIFTY than its
+CTMC model (GM-JD \bpCalNiftyGMJD, DE-JD \bpCalNiftyDEJD, CGMY \bpCalNiftyCGMY{} against \bpCalNiftyNJZB{} volatility points),
+reversing its FX ranking, but every structural family is less accurate than the eSSVI mixtures
+(\bpCalNiftyESSVIXThree{} on NIFTY, \bpCalSpyESSVIXThree{} on SPY). \BPspyCalibSentence{} The decoder is therefore the first source of
+the gain: an exact generator inherits the error of its family, and ours is the most accurate exact family tested.
+
+\input{tab_bp_calib}
+
+\textbf{Conditional generation.} The base paper's best model, the VIX-conditioned CTMC-CVAE, is also the best of its models on
+NIFTY: \bpNiftyCvaeAvgMin--\bpNiftyCvaeAvgMax{} averaged over $\beta$ and \bpNiftyCvaeBest{} for the best of its 16 settings
+(\bpNiftyCvaeBestSetting, chosen on the test set). Exact LFM conditioned on the same India VIX, with one configuration fixed in
+advance, reaches $\bpNiftyOursExactLFMxThreeVIX\pm\bpNiftyOursExactLFMxThreeVIXSd$ over three trainings. Against the CVAE's
+test-selected best the $\mathcal W_1$ gap is a tie (bootstrap \bpNiftyCiCvaeMean, 95\% interval
+$[\bpNiftyCiCvaeLo,\bpNiftyCiCvaeHi]$), while every other distance favours ours: SWD \bpNiftyOursVIXSwd{} against
+\bpNiftyCvaeSwd, MMD \bpNiftyOursVIXMmd{} against \bpNiftyCvaeMmd{} ($\times10^3$), pooled $\mathcal W_1$ \bpNiftyOursVIXPool{}
+against \bpNiftyCvaePool. \BPspyCondSentence
+
+\textbf{Unconditional generation.} The NIFTY test period (July 2024 onwards) is calmer than most of the training history, so no
+unconditional model transfers: the training surfaces themselves score \bpNiftyEmpirical, the $\beta$-averaged base-paper models
+\bpNiftyUncAvgMin--\bpNiftyUncAvgMax{} and Exact LFM $\bpNiftyOursExactLFMxThree\pm\bpNiftyOursExactLFMxThreeSd$, all statistically
+close to the empirical reference. The best single base-paper settings (\bpNiftyBestUnc{} for the \bpNiftyBestUncModel{} with
+\bpNiftyBestUncSetting) come from heavily regularised VAEs whose wider samples happen to overlap the shifted test period; that
+choice is made on the test set. Exact LFM reproduces the training distribution, which is what it was built to do (SWD 0.178 against
+the training surfaces, Table~\ref{tab:nifty}); conditioning, not unconditional fidelity, is what the held-out protocol rewards.
+\BPspyUncSentence
+
+\input{tab_bp_gen_nifty}
+\IfFileExists{tab_bp_gen_spy.tex}{\input{tab_bp_gen_spy}}{}
+
+\textbf{Validity.} Every structural model of the base paper passes the grid battery, as do ours; the IV-VAE does not (it has no
+constraint), and \bpNiftyRealValid\% of the real NIFTY test surfaces pass. The grid battery does not see the calendar gap of the
+CTMC normalisation (Proposition 4), which a continuum test finds on calibrated days.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figs/fig_bp_w1_latent.png}
+\caption{The base paper's latent-dimension sweep on its own protocol: $\mathcal W_1$ to the held-out test surfaces, averaged over
+$\beta$, for every base-paper model, against the empirical training set and Exact LFM (horizontal lines, no grid search).}
+\label{fig:bp_w1}
+\end{figure*}

@@ -1,2 +1,38 @@
-% novelty section (written after results)
-Pending.
+% Novelty and innovation, argued from the comparisons of this chapter
+The comparisons of this chapter support five claims of novelty relative to the base paper, each tied to a measurement rather than
+to a description of the method.
+
+\textbf{1. A more expressive exact decoder.} The base paper keeps validity by generating the parameters of one stochastic model,
+so its generators inherit that model's fitting error. Our decoder is a convex mixture, in price space, of globally constrained eSSVI
+surfaces (Proposition~\ref{prop:mixture}). It is still exact, and it fits real surfaces more closely than every family of the base
+paper on both markets: \bpCalNiftyESSVIXThree{} volatility points on NIFTY against \bpCalNiftyGMJD--\bpCalNiftyNJZB{} for the base
+paper's four families (Table~\ref{tab:bp_calib}). \BPspyNoveltyCalib
+
+\textbf{2. No calendar arbitrage.} The base paper's CTMC model normalises each maturity separately, and we proved that this admits
+calendar arbitrage (Proposition~\ref{prop:njzb}); it appears on calibrated market days. Every one of our decoders, and the compensated
+L\'evy families we implemented for the comparison, are true martingales and exclude it.
+
+\textbf{3. A stronger density model.} Replacing the base paper's $\beta$-VAE by flow matching in a six-dimensional latent space gives
+the best conditional generator in the comparison without any hyper-parameter search: $\bpNiftyOursExactLFMxThreeVIX$ against
+\bpNiftyCvaeBest{} for the best of 16 CVAE settings on NIFTY, with lower SWD (\bpNiftyOursVIXSwd{} against \bpNiftyCvaeSwd) and MMD
+(\bpNiftyOursVIXMmd{} against \bpNiftyCvaeMmd). \BPspyNoveltyCond{} On the protocol that measures how well the training distribution is
+learned, Exact LFM is five times closer to the real surfaces than the base paper's CTMC-VAE (SWD 0.178 against 0.895,
+Table~\ref{tab:nifty}).
+
+\textbf{4. Fidelity of modern grid generators with exact validity.} The base paper did not compare with grid generators. Against
+four published ones on SPY, Exact LFM is the most accurate unconditional generator and the only one whose samples pass the strict
+price-space battery (Table~\ref{tab:spy}); on NIFTY it matches the best grid generator within noise while being exact.
+
+\textbf{5. Engineering and evaluation.} A differentiable COS pricer and a GPU panel calibrator fit every day of a history jointly
+(the base paper fits each day maturity by maturity); the evaluation adds an input-arbitrage audit, noise floors, persistence and
+arbitrage-free references, bootstrap intervals and a downstream risk study; and the whole comparison was run on a new market.
+
+Table~\ref{tab:bp_novelty} summarises the capabilities.
+
+\input{../research_paper/tab_bp_novelty}
+
+\textbf{What the comparison does not show.} On the held-out \emph{unconditional} task, no model, of the base paper or ours,
+generalises to a test period that is a different volatility regime from its training data; the base paper's best single settings
+there are heavily regularised VAEs selected on the test set, and our unconditional model is not better than them. The advantage of
+our method on the base paper's protocol comes from conditional generation, from the decoder's accuracy and from exactness, not from
+unconditional extrapolation.

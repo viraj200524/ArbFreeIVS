@@ -1,1 +1,25 @@
-% base-paper calibration comparison (written after results)
+% Calibration accuracy of the base paper's families against ours (numbers from bp_macros.tex)
+Table~\ref{tab:bp_calib} extends the comparison to every projection family of the base paper, each fitted with the same
+panel objective, on both markets. Three observations follow.
+
+\begin{enumerate}
+\item \textbf{The ranking of the base paper's families changes on equity-index data.} On FX, Ning et al.\ found the CTMC
+model most accurate and CGMY least accurate. On NIFTY the L\'evy families fit better than the CTMC model: Gaussian-mixture
+JD \bpCalNiftyGMJD, double-exponential JD \bpCalNiftyDEJD{} and CGMY \bpCalNiftyCGMY{} volatility points, against
+\bpCalNiftyNJZB{} for the CTMC model. \BPspyCalibSentence
+\item \textbf{Every structural family is less accurate than the eSSVI mixtures.} The three-component mixture fits NIFTY to
+\bpCalNiftyESSVIXThree{} and SPY to \bpCalSpyESSVIXThree{} volatility points. Since an exact generator can never be more
+accurate than its decoder family, this is the first and most direct source of the improvement over the base paper.
+\item \textbf{Only the CTMC normalisation produces calendar arbitrage.} Its calibrated parameters admit calendar arbitrage on
+a small share of days under the continuum test (column ``cal.''), as Proposition~\ref{prop:njzb} predicts; the compensated
+L\'evy families, MRS-J and the eSSVI mixtures never do.
+\end{enumerate}
+
+\input{../research_paper/tab_bp_calib}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_bp_calib_tenor.png}
+\caption{Calibration RMSE by tenor for every family of the base paper and for ours, on NIFTY and SPY.}
+\label{fig:bp_calib_tenor}
+\end{figure}
