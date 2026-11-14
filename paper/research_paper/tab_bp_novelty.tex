@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\footnotesize
+\caption{Capabilities of the base paper's models and of Exact LFM. $^a$our compensated implementation; $^b$per-maturity
+normalisation admits calendar arbitrage (Proposition on the CTMC model).}
+\label{tab:bp_novelty}
+\begin{tabularx}{\textwidth}{@{}X ccccc@{}}
+\toprule
+\hdr \textbf{Capability} & \textbf{CTMC-VAE} & \textbf{CTMC-CVAE} & \textbf{L\'evy-VAEs} & \textbf{IV-VAE} & \textbf{Exact LFM} \\
+\midrule
+Generates arbitrage-free surfaces by construction & \checkmark & \checkmark & \checkmark$^a$ & -- & \checkmark \\
+True martingale across maturities (no calendar arbitrage) & \checkmark & --$^b$ & \checkmark & -- & \checkmark \\
+Decoder more expressive than one stochastic model & -- & -- & -- & \checkmark & \checkmark \\
+Density model & $\beta$-VAE & $\beta$-VAE & $\beta$-VAE & $\beta$-VAE & flow matching \\
+Conditional generation (VIX) & -- & \checkmark & -- & -- & \checkmark \\
+GPU panel calibration of the whole history & -- & -- & -- & -- & \checkmark \\
+Validity tested with a price-space battery & -- & -- & -- & -- & \checkmark \\
+Evaluated on NIFTY and SPY with noise floors & -- & -- & -- & -- & \checkmark \\
+\bottomrule
+\end{tabularx}
+\end{table*}

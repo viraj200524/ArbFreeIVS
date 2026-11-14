@@ -1,0 +1,31 @@
+\begin{table*}[t]
+\footnotesize
+\caption{The base paper's protocol on NIFTY (train $<$ 1 July 2024, test after): 1-Wasserstein distance between generated and held-out test surfaces
+(multivariate, on the grid; volatility points $=$ the $\times10^{-2}$ scale of \cite{arbfree23}). Base-paper rows: average over
+$\beta\in\{0.01,0.1,1,10\}$ for each latent dimension (their Table~4 layout) and the best of the 16 settings, posterior latent
+sampling. Ours: no grid search (configuration fixed in advance); mean $\pm$ s.d.\ over three trainings where available. 5
+generated sets of 555 surfaces each. Valid: share passing the static battery (\%); cal.: share passing its calendar test.
+Real test surfaces: 91.4\% valid.}
+\label{tab:bp_gen_nifty}
+\begin{tabularx}{\textwidth}{@{}X rrrr rrr@{}}
+\toprule
+\hdr & \multicolumn{4}{c}{\textbf{latent dimension (avg.\ over $\beta$)}} & & & \\
+\hdr \textbf{Model} & 3 & 5 & 10 & 15 & \textbf{best} & valid & cal. \\
+\midrule
+CTMC-CVAE (VIX) & 8.38 & 8.36 & 8.29 & 8.39 & 8.00 & 100.0 & 100.0 \\
+CTMC-VAE & 27.62 & 28.25 & 27.19 & 27.90 & 22.90 & 100.0 & 100.0 \\
+DE-JD-VAE & 26.71 & 27.43 & 26.72 & 26.97 & 22.21 & 100.0 & 100.0 \\
+GM-JD-VAE & 26.77 & 26.96 & 26.49 & 26.46 & 21.99 & 100.0 & 100.0 \\
+CGMY/KoBoL-VAE & 28.17 & 27.39 & 27.19 & 27.13 & 23.27 & 100.0 & 100.0 \\
+IV-VAE & 29.27 & 30.02 & 30.08 & 30.34 & 27.68 & 99.7 & 100.0 \\
+PCA+KDE (CTMC) & 28.06 & 27.04 & 29.03 & 28.88 & 27.04 & 100.0 & 100.0 \\
+Empirical (training set) & 28.34 & 28.34 & 28.34 & 28.34 & 28.34 & 94.7 & 96.7 \\
+\midrule
+MRS-J + CFM (ours) & -- & -- & -- & -- & 30.62 & 100.0 & 100.0 \\
+\textbf{Exact LFM eSSVI$\times$3 (ours)} & -- & -- & -- & -- & 29.35$\pm$0.46 & 100.0 & 100.0 \\
+Exact LFM eSSVI$\times$2 (ours) & -- & -- & -- & -- & 29.16 & 100.0 & 100.0 \\
+\textbf{Exact LFM eSSVI$\times$3 + VIX (ours)} & -- & -- & -- & -- & 7.75$\pm$0.04 & 100.0 & 100.0 \\
+Exact LFM eSSVI$\times$2 + VIX (ours) & -- & -- & -- & -- & 7.84 & 100.0 & 100.0 \\
+\bottomrule
+\end{tabularx}
+\end{table*}

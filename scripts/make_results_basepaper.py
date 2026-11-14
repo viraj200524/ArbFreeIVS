@@ -198,6 +198,36 @@ def tab_gen(mk):
             macro(f"bp{M}Ours{key}", m)
             if s is not None:
                 macro(f"bp{M}Ours{key}Sd", s)
+    # extra numbers quoted in the prose: conditional head-to-head, bootstrap intervals, beta-averaged ranges
+    cv_avg = list(grid_rows(R, "CVAE", "NJZB")[0].values())
+    if cv_avg:
+        macro(f"bp{M}CvaeAvgMin", min(cv_avg)), macro(f"bp{M}CvaeAvgMax", max(cv_avg))
+    unc = [v for fam in ("NJZB", "DEJD", "GMJD", "CGMY", "IV") for v in grid_rows(R, "VAE", fam)[0].values()]
+    unc += list(grid_rows(R, "PCA", "NJZB", "kde")[0].values())
+    if unc:
+        macro(f"bp{M}UncAvgMin", min(unc)), macro(f"bp{M}UncAvgMax", max(unc))
+    bc = grid_rows(R, "CVAE", "NJZB")[1]
+    hv = [n for n in R if n.startswith("OursVIX_") and R[n].get("seed", 0) == 0 and "x3" in R[n]["family"]]
+    hu = [n for n in R if n.startswith("Ours_") and R[n].get("seed", 0) == 0 and "x3" in R[n]["family"]]
+    if bc and hv:
+        for key, metric, f_ in (("Swd", "SWD", "{:.2f}"), ("Mmd", "MMD", "{:.0f}"), ("Pool", "W1_pooled", "{:.2f}")):
+            macro(f"bp{M}OursVIX{key}", R[hv[0]][metric][0], f_)
+            macro(f"bp{M}Cvae{key}", R[bc][metric][0], f_)
+        ci = R.get("_bootstrap", {}).get(f"{hv[0]}__vs__{bc}")
+        if ci:
+            macro(f"bp{M}CiCvaeLo", ci["lo"], "{:+.2f}"), macro(f"bp{M}CiCvaeHi", ci["hi"], "{:+.2f}")
+            macro(f"bp{M}CiCvaeMean", ci["mean"], "{:+.2f}")
+        bset = R[bc]
+        macro(f"bp{M}CvaeBestSetting", f"$\\beta={bset['beta']:g}$, $z={bset['latent']}$")
+    best_unc = min((R[n]["W1_ning"][0], n) for n in R.get("_base_best", {}).values()
+                   if n != "Empirical" and not R[n]["model"].endswith("CVAE")) if R.get("_base_best") else None
+    if best_unc and hu:
+        n = best_unc[1]
+        macro(f"bp{M}BestUnc", best_unc[0]), macro(f"bp{M}BestUncModel", R[n]["model"])
+        macro(f"bp{M}BestUncSetting", f"$\\beta={R[n]['beta']:g}$" if "beta" in R[n] else f"$k={R[n].get('latent')}$")
+        ci = R.get("_bootstrap", {}).get(f"{hu[0]}__vs__{n}")
+        if ci:
+            macro(f"bp{M}CiUncLo", ci["lo"], "{:+.2f}"), macro(f"bp{M}CiUncHi", ci["hi"], "{:+.2f}")
     rt = R["_real_test"]
     macro(f"bp{M}RealValid", rt["valid_all"], "{:.1f}")
     macro(f"bp{M}Ntest", R["_meta"]["n_test"], "{:d}")

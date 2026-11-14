@@ -1,0 +1,24 @@
+\begin{table*}[t]
+\footnotesize
+\caption{Calibration accuracy of every projection family of the base paper \cite{arbfree23} and of ours, fitted with the
+same panel objective. RMSE in volatility points over all calibrated days; p50: median daily RMSE; cal.: share of days whose
+fitted parameters admit calendar arbitrage under a continuum test (\%). $^\dagger$eSSVI families are calendar-free by
+construction (Mingone's global parameterisation).}
+\label{tab:bp_calib}
+\begin{tabularx}{\textwidth}{@{}X rrrr rrrr@{}}
+\toprule
+\hdr & \multicolumn{4}{c}{\textbf{NIFTY} (6 tenors $\times$ 9 nodes)} & \multicolumn{4}{c}{\textbf{SPY} (16 tenors $\times$ 32 nodes)}\\
+\hdr \textbf{Family} & dim & RMSE & p50 & cal. & dim & RMSE & p50 & cal.\\
+\midrule
+CTMC regime switching & 54 & 0.79 & 0.54 & 0.1 & 144 & -- & -- & -- \\
+Double-exponential JD (Kou) & 30 & 0.66 & 0.41 & 0.0 & 80 & -- & -- & -- \\
+Gaussian-mixture JD & 42 & 0.57 & 0.32 & 0.0 & 112 & -- & -- & -- \\
+CGMY / KoBoL & 30 & 0.71 & 0.43 & 0.0 & 80 & -- & -- & -- \\
+\midrule
+MRS-J (ours) & 34 & 0.81 & 0.55 & 0.0 & 74 & -- & -- & -- \\
+global eSSVI & 18 & 0.54 & 0.29 & 0.0$^\dagger$ & 48 & 1.22 & 1.17 & 0.0$^\dagger$ \\
+eSSVI$\times$2 mixture (ours) & 37 & 0.45 & 0.18 & 0.0$^\dagger$ & 97 & 0.54 & 0.50 & 0.0$^\dagger$ \\
+eSSVI$\times$3 mixture (ours) & 56 & 0.45 & 0.18 & 0.0$^\dagger$ & 146 & 0.38 & 0.34 & 0.0$^\dagger$ \\
+\bottomrule
+\end{tabularx}
+\end{table*}

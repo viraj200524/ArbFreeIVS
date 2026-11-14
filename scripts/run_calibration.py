@@ -66,6 +66,8 @@ ap.add_argument("--quick", action="store_true", help="use 120 days for a smoke t
 ap.add_argument("--split_panels", type=int, default=None, help="1: separate train/test panels (default: 1 for SPY, 0 for NIFTY)")
 ap.add_argument("--device", default=None)
 ap.add_argument("--tag", default="")
+ap.add_argument("--eval_chunk", type=int, default=32, help="days per batch when pricing fitted surfaces (GPU memory)")
+ap.add_argument("--resume", action="store_true", help="reuse calib_<MODEL>_g<gamma>_U.npz if present (skip fitting)")
 a = ap.parse_args()
 split_panels = bool(a.split_panels if a.split_panels is not None else a.market == "spy")
 dev = a.device or ("cuda" if torch.cuda.is_available() else "cpu")
@@ -112,15 +114,22 @@ for mname in a.models.split(","):
     summary = {}
     sub = rng.choice(np.where(~is_test)[0], size=min(64, (~is_test).sum()), replace=False)
     iv_mean = np.nanmean(iv[sub], 0)
-    t0 = time.time()
-    u0, r0, allr = multistart_init(model, iv_mean, k, n_starts=a.n_starts, steps=300, device=dev)
-    t_ms = time.time() - t0
-    print(f"[{mname}] dim {model.dim}; multistart best RMSE on mean surface {r0*100:.2f} vol pts "
-          f"(median start {np.median(allr)*100:.2f}) in {t_ms:.0f}s", flush=True)
+    u0, t_ms = None, 0.0
     for g in [float(x) for x in a.gammas.split(",")]:
         panels = [~is_test, is_test] if split_panels else [np.ones(len(dates), bool)]
         U = torch.zeros(len(dates), model.dim, dtype=RDT)
         hist_fit, hist_smooth, secs = [], [], 0.0
+        ufile = out / f"calib_{mname}_g{g:g}_U.npz"
+        if a.resume and ufile.exists():
+            U = torch.as_tensor(np.load(ufile)["U"], dtype=RDT)
+            print(f"[{mname}] resumed fitted parameters from {ufile.name}", flush=True)
+            panels = []
+        elif u0 is None:
+            t0 = time.time()
+            u0, r0, allr = multistart_init(model, iv_mean, k, n_starts=a.n_starts, steps=300, device=dev)
+            t_ms = time.time() - t0
+            print(f"[{mname}] dim {model.dim}; multistart best RMSE on mean surface {r0*100:.2f} vol pts "
+                  f"(median start {np.median(allr)*100:.2f}) in {t_ms:.0f}s", flush=True)
         for pm in panels:
             if not pm.any():
                 continue
@@ -129,8 +138,11 @@ for mname in a.models.split(","):
             U[torch.as_tensor(pm)] = Up.cpu()
             hist_fit.append(hist["fit"]), hist_smooth.append(hist["smooth"])
             secs += hist["time"][-1]
-        ivf, err = evaluate_fit(model, U, iv, k, N=None, device=dev)
         tag = f"{mname}_g{g:g}"
+        # checkpoint the fitted parameters before any evaluation (an evaluation failure must not lose hours of fitting)
+        np.savez_compressed(out / f"calib_{tag}_U.npz", U=U.numpy(), dates=dates, names=np.array(model.names))
+        torch.cuda.empty_cache() if dev.startswith("cuda") else None
+        ivf, err = evaluate_fit(model, U, iv, k, N=None, chunk=a.eval_chunk, device=dev)
         np.savez_compressed(out / f"calib_{tag}.npz", U=U.numpy(), iv_fit=ivf, iv_mkt=iv,
                             dates=dates, names=np.array(model.names), tenor_days=tenor_days, x_grid=x_grid,
                             hist_fit=np.array(hist_fit), hist_smooth=np.array(hist_smooth),
@@ -154,7 +166,7 @@ for mname in a.models.split(","):
         kC = kc[None].repeat(len(tenors), 1).to(dev)
         worst, frac_bad, n_ok = [], 0, 0
         with torch.no_grad():
-            for st in range(0, U.shape[0], 128):
+            for st in range(0, U.shape[0], a.eval_chunk):
                 th = model.unpack(U[st:st + 128].to(dev))
                 p = cos_otm(model, th, kC, N=1024).cpu().numpy()
                 valid = p > 1e-7

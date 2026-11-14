@@ -30,10 +30,9 @@ NOTEBOOKS = {
         intro=("Panel calibration of the base paper's projection families (Ning et al. 2023, Table 2): CTMC "
                "(our re-implementation NJZB), double-exponential JD, Gaussian-mixture JD and CGMY/KoBoL additive "
                "processes, plus our MRS-J, with one shared objective. NIFTY NJZB/MRS-J fits already exist "
-               "(Phase 1); here: SPY for all five families and NIFTY for the three Levy families. SPY uses "
-               "separate train (< 2022-01-01) and test panels."),
-        jobs=[[f"{CAL} --market spy --models NJZB --steps 200",
-               f"{CAL} --market nifty --models DEJD,GMJD,CGMY --steps 400"],
+               "(Phase 1) and the NIFTY Levy fits run in notebook 2/3; here: SPY for all five families, with "
+               "separate train (< 2022-01-01) and test panels. Fitted parameters are saved before evaluation."),
+        jobs=[[f"{CAL} --market spy --models NJZB --steps 200"],
               [f"{CAL} --market spy --models MRSJ --steps 200",
                f"{CAL} --market spy --models DEJD,GMJD,CGMY --steps 400"]],
         summary="calib"),
@@ -62,7 +61,7 @@ NOTEBOOKS = {
                "LFM checkpoints of notebook 2/3. Stage 1 trains (two GPUs), stage 2 evaluates (posterior sampling)."),
         stages=[[[f"{BP} --market spy --stage train --families NJZB"],
                  [f"{BP} --market spy --stage train --families DEJD,GMJD,CGMY --skip_common"]],
-                [[f"{BP} --market spy --stage eval --no_prior"]]],
+                [[f"{BP} --market spy --stage eval --no_prior --chunk 64"]]],
         summary="bp"),
     "bp-latex": dict(
         title="Build the research paper and the project report (blackbook) with TeX Live",
@@ -124,7 +123,7 @@ SUMMARY = {
 rows = []
 for f in sorted(glob.glob(f"{res}/calibration/calib_summary_*.json") + glob.glob(f"{res}/spy/calib_summary_SPY_*.json")):
     for tag, s in json.load(open(f)).items():
-        if "family" in s:
+        if isinstance(s, dict) and "family" in s:
             rows.append((s["market"], s["family"], s["dim"], s["rmse_all"], s["rmse_train"], s["rmse_test"], s["day_rmse_median"],
                          100 * s["fitted_grid_battery"]["all"], 100 * s["continuum_calendar_violation_rate"]))
 print(f"{'market':6s} {'family':6s} {'dim':>4s} {'RMSE':>6s} {'train':>6s} {'test':>6s} {'p50day':>7s} {'valid%':>7s} {'cal-viol%':>9s}")
@@ -182,6 +181,12 @@ for p in sorted(glob.glob(f"{out}/**/*", recursive=True)):
 CELL_NO = [0]
 
 
+def guarded(src):
+    """Wrap a summary cell so an error in it can never stop the collect cell from saving the outputs."""
+    body = "\n".join("    " + line for line in src.splitlines())
+    return "try:\n" + body + "\nexcept Exception as e:\n    print('summary failed (outputs are still collected below):', repr(e))"
+
+
 def cell(src, kind="code"):
     """Code cells start by printing a marker so that scripts/fetch_kaggle_notebook.py can put every line of the
     Kaggle execution log back into the cell that produced it."""
@@ -203,7 +208,7 @@ for name, nb in NOTEBOOKS.items():
              cell("## Setup", "markdown"), cell(SETUP.format(stage=a.stage)),
              cell("## Run the chains (chain i on T4 number i; stages in sequence)", "markdown"), cell(RUN.format(stages=json.dumps(nb.get("stages") or [nb["jobs"]], indent=1))),
              cell("## Logs", "markdown"), cell(LOGS),
-             cell("## Results", "markdown"), cell(SUMMARY[nb["summary"]]),
+             cell("## Results", "markdown"), cell(guarded(SUMMARY[nb["summary"]])),
              cell("## Collect outputs", "markdown"), cell(COLLECT)]
     ipynb = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
                                            "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}

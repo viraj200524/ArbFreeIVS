@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\footnotesize
+\caption{The base paper's protocol on SPY (train 2020--2021, test 2022--2023): 1-Wasserstein distance between generated and held-out test surfaces
+(multivariate, on the grid; volatility points $=$ the $\times10^{-2}$ scale of \cite{arbfree23}). Base-paper rows: average over
+$\beta\in\{0.01,0.1,1,10\}$ for each latent dimension (their Table~4 layout) and the best of the 16 settings, posterior latent
+sampling. Ours: no grid search (configuration fixed in advance); mean $\pm$ s.d.\ over three trainings where available. 5
+generated sets of 506 surfaces each. Valid: share passing the static battery (\%); cal.: share passing its calendar test.
+Real test surfaces: 17.8\% valid.}
+\label{tab:bp_gen_spy}
+\begin{tabularx}{\textwidth}{@{}X rrrr rrr@{}}
+\toprule
+\hdr & \multicolumn{4}{c}{\textbf{latent dimension (avg.\ over $\beta$)}} & & & \\
+\hdr \textbf{Model} & 3 & 5 & 10 & 15 & \textbf{best} & valid & cal. \\
+\midrule
+IV-VAE & 86.23 & -- & -- & -- & 86.23 & 0.0 & 43.5 \\
+Empirical (training set) & 63.21 & 63.21 & 63.21 & 63.21 & 63.21 & 15.7 & 100.0 \\
+\midrule
+\textbf{Exact LFM eSSVI$\times$3 (ours)} & -- & -- & -- & -- & 109.41 & 100.0 & 100.0 \\
+\textbf{Exact LFM eSSVI$\times$3 + VIX (ours)} & -- & -- & -- & -- & 70.68 & 100.0 & 100.0 \\
+\bottomrule
+\end{tabularx}
+\end{table*}

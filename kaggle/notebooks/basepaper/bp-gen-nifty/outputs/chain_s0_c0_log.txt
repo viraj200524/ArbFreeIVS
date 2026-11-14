@@ -1,0 +1,291 @@
+[nifty] days 1900; 2019-01-03T00:00:00.000000000 .. 2026-09-25T00:00:00.000000000; test 555; missing nodes 1.298%; split panels False; device cuda
+[DEJD] dim 30; multistart best RMSE on mean surface 0.07 vol pts (median start 0.20) in 55s
+[DEJD] step     0  fit-MSE 4.520e-03 (RMSE 6.72 vol pts)  smooth 0.000e+00  1s
+[DEJD] step    25  fit-MSE 7.507e-04 (RMSE 2.74 vol pts)  smooth 2.488e-02  22s
+[DEJD] step    50  fit-MSE 9.462e-05 (RMSE 0.97 vol pts)  smooth 2.147e-02  44s
+[DEJD] step    75  fit-MSE 5.178e-05 (RMSE 0.72 vol pts)  smooth 2.025e-02  65s
+[DEJD] step   100  fit-MSE 4.765e-05 (RMSE 0.69 vol pts)  smooth 2.022e-02  87s
+[DEJD] step   125  fit-MSE 4.608e-05 (RMSE 0.68 vol pts)  smooth 2.018e-02  108s
+[DEJD] step   150  fit-MSE 4.517e-05 (RMSE 0.67 vol pts)  smooth 2.016e-02  129s
+[DEJD] step   175  fit-MSE 4.455e-05 (RMSE 0.67 vol pts)  smooth 2.015e-02  151s
+[DEJD] step   200  fit-MSE 4.410e-05 (RMSE 0.66 vol pts)  smooth 2.013e-02  172s
+[DEJD] step   225  fit-MSE 4.377e-05 (RMSE 0.66 vol pts)  smooth 2.012e-02  194s
+[DEJD] step   250  fit-MSE 4.353e-05 (RMSE 0.66 vol pts)  smooth 2.011e-02  215s
+[DEJD] step   275  fit-MSE 4.336e-05 (RMSE 0.66 vol pts)  smooth 2.010e-02  236s
+[DEJD] step   300  fit-MSE 4.324e-05 (RMSE 0.66 vol pts)  smooth 2.010e-02  258s
+[DEJD] step   325  fit-MSE 4.317e-05 (RMSE 0.66 vol pts)  smooth 2.009e-02  279s
+[DEJD] step   350  fit-MSE 4.312e-05 (RMSE 0.66 vol pts)  smooth 2.009e-02  300s
+[DEJD] step   375  fit-MSE 4.309e-05 (RMSE 0.66 vol pts)  smooth 2.009e-02  321s
+[DEJD] step   399  fit-MSE 4.308e-05 (RMSE 0.66 vol pts)  smooth 2.009e-02  341s
+{
+ "DEJD_g0.001": {
+  "market": "nifty",
+  "family": "DEJD",
+  "dim": 30,
+  "gamma": 0.001,
+  "steps": 400,
+  "split_panels": false,
+  "rmse_all": 0.6576703977325071,
+  "rmse_train": 0.6978510842249861,
+  "rmse_test": 0.5504156588950526,
+  "rmse_by_tenor": {
+   "7": 0.5322717154501215,
+   "14": 0.8231200682930215,
+   "30": 0.6886341703399862,
+   "60": 0.621445346392282,
+   "91": 0.6252764987918619,
+   "182": 0.6146994844320856
+  },
+  "mae_all": 0.34970017905182776,
+  "day_rmse_median": 0.4075825199059621,
+  "day_rmse_p50_p90_p99": [
+   0.4075825199059621,
+   0.6961335656990535,
+   1.9750216857364178
+  ],
+  "roughness": 0.015584342627925858,
+  "param_std": 0.23096979208356797,
+  "calib_seconds": 341.3564374446869,
+  "multistart_seconds": 55.36888360977173,
+  "fitted_grid_battery": {
+   "bounds": 1.0,
+   "call_spread": 1.0,
+   "butterfly": 1.0,
+   "calendar": 1.0,
+   "all": 1.0,
+   "durrleman_fd": 1.0,
+   "calendar_iv_naive": 0.004736842105263158
+  },
+  "continuum_calendar_violation_rate": 0.0,
+  "continuum_calendar_worst": 0.0
+ }
+}
+wrote /kaggle/working/FYP/results/calibration/calib_summary_DEJD.json
+[GMJD] dim 42; multistart best RMSE on mean surface 0.11 vol pts (median start 0.18) in 48s
+[GMJD] step     0  fit-MSE 4.522e-03 (RMSE 6.72 vol pts)  smooth 0.000e+00  1s
+[GMJD] step    25  fit-MSE 2.438e-04 (RMSE 1.56 vol pts)  smooth 1.763e-02  23s
+[GMJD] step    50  fit-MSE 7.024e-05 (RMSE 0.84 vol pts)  smooth 1.528e-02  45s
+[GMJD] step    75  fit-MSE 4.736e-05 (RMSE 0.69 vol pts)  smooth 1.385e-02  68s
+[GMJD] step   100  fit-MSE 4.093e-05 (RMSE 0.64 vol pts)  smooth 1.370e-02  91s
+[GMJD] step   125  fit-MSE 3.772e-05 (RMSE 0.61 vol pts)  smooth 1.357e-02  113s
+[GMJD] step   150  fit-MSE 3.574e-05 (RMSE 0.60 vol pts)  smooth 1.350e-02  135s
+[GMJD] step   175  fit-MSE 3.447e-05 (RMSE 0.59 vol pts)  smooth 1.342e-02  157s
+[GMJD] step   200  fit-MSE 3.364e-05 (RMSE 0.58 vol pts)  smooth 1.336e-02  179s
+[GMJD] step   225  fit-MSE 3.309e-05 (RMSE 0.58 vol pts)  smooth 1.330e-02  201s
+[GMJD] step   250  fit-MSE 3.270e-05 (RMSE 0.57 vol pts)  smooth 1.325e-02  224s
+[GMJD] step   275  fit-MSE 3.242e-05 (RMSE 0.57 vol pts)  smooth 1.322e-02  246s
+[GMJD] step   300  fit-MSE 3.225e-05 (RMSE 0.57 vol pts)  smooth 1.319e-02  268s
+[GMJD] step   325  fit-MSE 3.214e-05 (RMSE 0.57 vol pts)  smooth 1.317e-02  291s
+[GMJD] step   350  fit-MSE 3.207e-05 (RMSE 0.57 vol pts)  smooth 1.316e-02  313s
+[GMJD] step   375  fit-MSE 3.204e-05 (RMSE 0.57 vol pts)  smooth 1.315e-02  336s
+[GMJD] step   399  fit-MSE 3.202e-05 (RMSE 0.57 vol pts)  smooth 1.315e-02  357s
+{
+ "GMJD_g0.001": {
+  "market": "nifty",
+  "family": "GMJD",
+  "dim": 42,
+  "gamma": 0.001,
+  "steps": 400,
+  "split_panels": false,
+  "rmse_all": 0.5676704886831299,
+  "rmse_train": 0.6131604095699082,
+  "rmse_test": 0.4409770707538137,
+  "rmse_by_tenor": {
+   "7": 0.45437207928027246,
+   "14": 0.7202198996759485,
+   "30": 0.5495163785711067,
+   "60": 0.537383895557912,
+   "91": 0.5554330140599189,
+   "182": 0.5540612464194594
+  },
+  "mae_all": 0.2757856752129004,
+  "day_rmse_median": 0.31766038988299805,
+  "day_rmse_p50_p90_p99": [
+   0.31766038988299805,
+   0.5490538910506063,
+   1.599101440450603
+  ],
+  "roughness": 0.010362126450671312,
+  "param_std": 0.15807073911282588,
+  "calib_seconds": 357.23892092704773,
+  "multistart_seconds": 47.889800786972046,
+  "fitted_grid_battery": {
+   "bounds": 1.0,
+   "call_spread": 1.0,
+   "butterfly": 1.0,
+   "calendar": 1.0,
+   "all": 1.0,
+   "durrleman_fd": 1.0,
+   "calendar_iv_naive": 0.011052631578947368
+  },
+  "continuum_calendar_violation_rate": 0.0,
+  "continuum_calendar_worst": 0.0
+ }
+}
+wrote /kaggle/working/FYP/results/calibration/calib_summary_GMJD.json
+[CGMY] dim 30; multistart best RMSE on mean surface 0.08 vol pts (median start 0.19) in 50s
+[CGMY] step     0  fit-MSE 4.690e-03 (RMSE 6.85 vol pts)  smooth 0.000e+00  1s
+[CGMY] step    25  fit-MSE 7.158e-04 (RMSE 2.68 vol pts)  smooth 2.691e-02  24s
+[CGMY] step    50  fit-MSE 1.016e-04 (RMSE 1.01 vol pts)  smooth 2.492e-02  47s
+[CGMY] step    75  fit-MSE 6.222e-05 (RMSE 0.79 vol pts)  smooth 2.373e-02  71s
+[CGMY] step   100  fit-MSE 5.694e-05 (RMSE 0.75 vol pts)  smooth 2.377e-02  94s
+[CGMY] step   125  fit-MSE 5.509e-05 (RMSE 0.74 vol pts)  smooth 2.375e-02  117s
+[CGMY] step   150  fit-MSE 5.384e-05 (RMSE 0.73 vol pts)  smooth 2.373e-02  140s
+[CGMY] step   175  fit-MSE 5.288e-05 (RMSE 0.73 vol pts)  smooth 2.371e-02  163s
+[CGMY] step   200  fit-MSE 5.213e-05 (RMSE 0.72 vol pts)  smooth 2.369e-02  186s
+[CGMY] step   225  fit-MSE 5.155e-05 (RMSE 0.72 vol pts)  smooth 2.367e-02  209s
+[CGMY] step   250  fit-MSE 5.111e-05 (RMSE 0.71 vol pts)  smooth 2.366e-02  233s
+[CGMY] step   275  fit-MSE 5.079e-05 (RMSE 0.71 vol pts)  smooth 2.364e-02  256s
+[CGMY] step   300  fit-MSE 5.056e-05 (RMSE 0.71 vol pts)  smooth 2.363e-02  279s
+[CGMY] step   325  fit-MSE 5.041e-05 (RMSE 0.71 vol pts)  smooth 2.363e-02  303s
+[CGMY] step   350  fit-MSE 5.032e-05 (RMSE 0.71 vol pts)  smooth 2.362e-02  326s
+[CGMY] step   375  fit-MSE 5.027e-05 (RMSE 0.71 vol pts)  smooth 2.362e-02  349s
+[CGMY] step   399  fit-MSE 5.024e-05 (RMSE 0.71 vol pts)  smooth 2.362e-02  371s
+{
+ "CGMY_g0.001": {
+  "market": "nifty",
+  "family": "CGMY",
+  "dim": 30,
+  "gamma": 0.001,
+  "steps": 400,
+  "split_panels": false,
+  "rmse_all": 0.7095995386374737,
+  "rmse_train": 0.7624971696135638,
+  "rmse_test": 0.5641625589362638,
+  "rmse_by_tenor": {
+   "7": 0.6045933013062461,
+   "14": 0.8878763219258021,
+   "30": 0.7481886295195348,
+   "60": 0.6648877154730142,
+   "91": 0.6680919854605533,
+   "182": 0.6415184493978779
+  },
+  "mae_all": 0.37477097472357845,
+  "day_rmse_median": 0.426237513940622,
+  "day_rmse_p50_p90_p99": [
+   0.426237513940622,
+   0.7516631838345836,
+   2.3081490846043486
+  ],
+  "roughness": 0.01830730013909303,
+  "param_std": 0.24312817908322812,
+  "calib_seconds": 370.95597100257874,
+  "multistart_seconds": 50.365328788757324,
+  "fitted_grid_battery": {
+   "bounds": 1.0,
+   "call_spread": 1.0,
+   "butterfly": 1.0,
+   "calendar": 1.0,
+   "all": 1.0,
+   "durrleman_fd": 1.0,
+   "calendar_iv_naive": 0.015789473684210527
+  },
+  "continuum_calendar_violation_rate": 0.0,
+  "continuum_calendar_worst": 0.0
+ }
+}
+wrote /kaggle/working/FYP/results/calibration/calib_summary_CGMY.json
+MARKET grid battery: {"bounds": 0.9221052631578948, "call_spread": 0.8873684210526316, "butterfly": 0.8852631578947369, "calendar": 0.8773684210526316, "all": 0.8610526315789474, "durrleman_fd": 0.9189473684210526, "calendar_iv_naive": 0.002631578947368421}
+[      1s] market nifty: train surfaces 1197, test surfaces 555, grid (6, 9), device cuda
+[     53s] VAE_DEJD_b0.01_z3: rec 0.056 kl 11.95 (52s)
+[    104s] VAE_DEJD_b0.01_z5: rec 0.052 kl 13.83 (51s)
+[    153s] VAE_DEJD_b0.01_z10: rec 0.053 kl 13.32 (50s)
+[    205s] VAE_DEJD_b0.01_z15: rec 0.044 kl 13.43 (52s)
+[    255s] VAE_DEJD_b0.1_z3: rec 0.202 kl 7.79 (50s)
+[    306s] VAE_DEJD_b0.1_z5: rec 0.198 kl 7.85 (51s)
+[    360s] VAE_DEJD_b0.1_z10: rec 0.292 kl 8.10 (54s)
+[    410s] VAE_DEJD_b0.1_z15: rec 0.238 kl 8.22 (50s)
+[    460s] VAE_DEJD_b1_z3: rec 1.710 kl 4.23 (50s)
+[    511s] VAE_DEJD_b1_z5: rec 1.737 kl 4.25 (51s)
+[    561s] VAE_DEJD_b1_z10: rec 2.063 kl 4.10 (51s)
+[    611s] VAE_DEJD_b1_z15: rec 1.898 kl 4.18 (49s)
+[    660s] VAE_DEJD_b10_z3: rec 13.048 kl 0.64 (49s)
+[    710s] VAE_DEJD_b10_z5: rec 12.849 kl 0.64 (50s)
+[    760s] VAE_DEJD_b10_z10: rec 13.085 kl 0.63 (50s)
+[    811s] VAE_DEJD_b10_z15: rec 13.562 kl 0.63 (51s)
+[    862s] VAE_GMJD_b0.01_z3: rec 0.108 kl 12.81 (51s)
+[    914s] VAE_GMJD_b0.01_z5: rec 0.151 kl 16.35 (52s)
+[    964s] VAE_GMJD_b0.01_z10: rec 0.095 kl 17.58 (50s)
+[   1015s] VAE_GMJD_b0.01_z15: rec 0.195 kl 16.49 (51s)
+[   1066s] VAE_GMJD_b0.1_z3: rec 0.348 kl 8.28 (51s)
+[   1117s] VAE_GMJD_b0.1_z5: rec 0.320 kl 8.72 (50s)
+[   1168s] VAE_GMJD_b0.1_z10: rec 0.303 kl 8.69 (51s)
+[   1219s] VAE_GMJD_b0.1_z15: rec 0.305 kl 8.86 (51s)
+[   1271s] VAE_GMJD_b1_z3: rec 1.687 kl 4.90 (52s)
+[   1322s] VAE_GMJD_b1_z5: rec 1.656 kl 4.93 (51s)
+[   1373s] VAE_GMJD_b1_z10: rec 2.166 kl 4.63 (51s)
+[   1425s] VAE_GMJD_b1_z15: rec 1.701 kl 4.90 (52s)
+[   1476s] VAE_GMJD_b10_z3: rec 17.161 kl 0.73 (50s)
+[   1526s] VAE_GMJD_b10_z5: rec 14.991 kl 0.83 (51s)
+[   1578s] VAE_GMJD_b10_z10: rec 15.449 kl 0.82 (51s)
+[   1629s] VAE_GMJD_b10_z15: rec 14.753 kl 0.86 (51s)
+[   1680s] VAE_CGMY_b0.01_z3: rec 0.047 kl 11.92 (51s)
+[   1732s] VAE_CGMY_b0.01_z5: rec 0.057 kl 13.66 (52s)
+[   1784s] VAE_CGMY_b0.01_z10: rec 0.060 kl 14.85 (52s)
+[   1837s] VAE_CGMY_b0.01_z15: rec 0.063 kl 14.72 (53s)
+[   1889s] VAE_CGMY_b0.1_z3: rec 0.199 kl 7.84 (52s)
+[   1940s] VAE_CGMY_b0.1_z5: rec 0.253 kl 8.47 (51s)
+[   1993s] VAE_CGMY_b0.1_z10: rec 0.256 kl 8.28 (53s)
+[   2047s] VAE_CGMY_b0.1_z15: rec 0.246 kl 8.39 (54s)
+[   2098s] VAE_CGMY_b1_z3: rec 1.720 kl 4.47 (51s)
+[   2148s] VAE_CGMY_b1_z5: rec 1.665 kl 4.47 (50s)
+[   2198s] VAE_CGMY_b1_z10: rec 2.117 kl 4.39 (51s)
+[   2248s] VAE_CGMY_b1_z15: rec 2.030 kl 4.41 (50s)
+[   2298s] VAE_CGMY_b10_z3: rec 15.687 kl 0.62 (50s)
+[   2349s] VAE_CGMY_b10_z5: rec 15.565 kl 0.65 (51s)
+[   2399s] VAE_CGMY_b10_z10: rec 16.996 kl 0.60 (50s)
+[   2450s] VAE_CGMY_b10_z15: rec 15.570 kl 0.65 (51s)
+[      1s] market nifty: train surfaces 1197, test surfaces 555, grid (6, 9), device cuda
+[     53s] VAE_NJZB_b0.01_z3: rec 0.078 kl 12.31 (52s)
+[    105s] VAE_NJZB_b0.01_z5: rec 0.070 kl 15.21 (52s)
+[    155s] VAE_NJZB_b0.01_z10: rec 0.077 kl 15.55 (50s)
+[    204s] VAE_NJZB_b0.01_z15: rec 0.058 kl 14.22 (49s)
+[    256s] VAE_NJZB_b0.1_z3: rec 0.226 kl 7.82 (52s)
+[    306s] VAE_NJZB_b0.1_z5: rec 0.234 kl 8.23 (50s)
+[    357s] VAE_NJZB_b0.1_z10: rec 0.256 kl 7.99 (51s)
+[    408s] VAE_NJZB_b0.1_z15: rec 0.261 kl 8.43 (51s)
+[    459s] VAE_NJZB_b1_z3: rec 1.744 kl 4.49 (51s)
+[    510s] VAE_NJZB_b1_z5: rec 2.081 kl 4.24 (51s)
+[    562s] VAE_NJZB_b1_z10: rec 2.151 kl 4.26 (52s)
+[    613s] VAE_NJZB_b1_z15: rec 2.040 kl 4.34 (51s)
+[    662s] VAE_NJZB_b10_z3: rec 14.791 kl 0.91 (50s)
+[    713s] VAE_NJZB_b10_z5: rec 14.871 kl 0.85 (51s)
+[    764s] VAE_NJZB_b10_z10: rec 15.766 kl 0.88 (51s)
+[    814s] VAE_NJZB_b10_z15: rec 15.171 kl 0.89 (50s)
+[    865s] CVAE_NJZB_b0.01_z3: rec 0.073 kl 10.93 (51s)
+[    918s] CVAE_NJZB_b0.01_z5: rec 0.075 kl 14.00 (52s)
+[    971s] CVAE_NJZB_b0.01_z10: rec 0.060 kl 13.64 (53s)
+[   1025s] CVAE_NJZB_b0.01_z15: rec 0.058 kl 13.76 (54s)
+[   1080s] CVAE_NJZB_b0.1_z3: rec 0.215 kl 6.25 (55s)
+[   1134s] CVAE_NJZB_b0.1_z5: rec 0.254 kl 6.52 (54s)
+[   1186s] CVAE_NJZB_b0.1_z10: rec 0.212 kl 6.56 (53s)
+[   1239s] CVAE_NJZB_b0.1_z15: rec 0.235 kl 6.48 (53s)
+[   1295s] CVAE_NJZB_b1_z3: rec 1.428 kl 2.85 (56s)
+[   1347s] CVAE_NJZB_b1_z5: rec 1.334 kl 2.81 (52s)
+[   1399s] CVAE_NJZB_b1_z10: rec 1.599 kl 2.88 (51s)
+[   1450s] CVAE_NJZB_b1_z15: rec 1.640 kl 2.78 (51s)
+[   1501s] CVAE_NJZB_b10_z3: rec 10.657 kl 0.16 (51s)
+[   1553s] CVAE_NJZB_b10_z5: rec 10.909 kl 0.14 (51s)
+[   1604s] CVAE_NJZB_b10_z10: rec 10.374 kl 0.16 (51s)
+[   1656s] CVAE_NJZB_b10_z15: rec 11.195 kl 0.15 (52s)
+[   1699s] VAE_IV_b0.01_z3: rec 0.293 (43s)
+[   1743s] VAE_IV_b0.01_z5: rec 0.176 (44s)
+[   1787s] VAE_IV_b0.01_z10: rec 0.179 (44s)
+[   1831s] VAE_IV_b0.01_z15: rec 0.247 (44s)
+[   1875s] VAE_IV_b0.1_z3: rec 0.582 (43s)
+[   1917s] VAE_IV_b0.1_z5: rec 0.531 (43s)
+[   1961s] VAE_IV_b0.1_z10: rec 0.575 (44s)
+[   2005s] VAE_IV_b0.1_z15: rec 0.570 (44s)
+[   2049s] VAE_IV_b1_z3: rec 1.899 (44s)
+[   2094s] VAE_IV_b1_z5: rec 1.828 (44s)
+[   2138s] VAE_IV_b1_z10: rec 1.837 (44s)
+[   2181s] VAE_IV_b1_z15: rec 1.820 (44s)
+[   2224s] VAE_IV_b10_z3: rec 7.911 (43s)
+[   2267s] VAE_IV_b10_z5: rec 6.648 (43s)
+[   2311s] VAE_IV_b10_z10: rec 8.016 (44s)
+[   2354s] VAE_IV_b10_z15: rec 6.850 (44s)
+[   2477s] CFM_MRSJ trained
+[   2596s] VIXFLOW_ExactLFM_ESSVIx3_z6_complete_fm512 trained (final loss 5.560)
+[   2714s] VIXFLOW_ExactLFM_ESSVIx3_z6_complete_fm512_ts1 trained (final loss 5.535)
+[   2826s] VIXFLOW_ExactLFM_ESSVIx3_z6_complete_fm512_ts2 trained (final loss 6.061)
+[   2937s] VIXFLOW_ExactLFM_ESSVIx2_z6_complete_fm512 trained (final loss 5.458)

@@ -1,0 +1,43 @@
+{
+ "GMJD_g0.001": {
+  "market": "nifty",
+  "family": "GMJD",
+  "dim": 42,
+  "gamma": 0.001,
+  "steps": 400,
+  "split_panels": false,
+  "rmse_all": 0.5676704886831299,
+  "rmse_train": 0.6131604095699082,
+  "rmse_test": 0.4409770707538137,
+  "rmse_by_tenor": {
+   "7": 0.45437207928027246,
+   "14": 0.7202198996759485,
+   "30": 0.5495163785711067,
+   "60": 0.537383895557912,
+   "91": 0.5554330140599189,
+   "182": 0.5540612464194594
+  },
+  "mae_all": 0.2757856752129004,
+  "day_rmse_median": 0.31766038988299805,
+  "day_rmse_p50_p90_p99": [
+   0.31766038988299805,
+   0.5490538910506063,
+   1.599101440450603
+  ],
+  "roughness": 0.010362126450671312,
+  "param_std": 0.15807073911282588,
+  "calib_seconds": 357.23892092704773,
+  "multistart_seconds": 47.889800786972046,
+  "fitted_grid_battery": {
+   "bounds": 1.0,
+   "call_spread": 1.0,
+   "butterfly": 1.0,
+   "calendar": 1.0,
+   "all": 1.0,
+   "durrleman_fd": 1.0,
+   "calendar_iv_naive": 0.011052631578947368
+  },
+  "continuum_calendar_violation_rate": 0.0,
+  "continuum_calendar_worst": 0.0
+ }
+}
