@@ -38,3 +38,6 @@ docs/independent_audit/evidence/paper_contact_sheet.png
 docs/independent_audit/evidence/Reference_paper.txt
 docs/independent_audit/evidence/ArbFreeIVS_Survey_preview.txt
 .verification/
+
+# raw Kaggle output downloads (scripts/fetch_kaggle_notebook.py keeps the executed notebook, log and text outputs)
+kaggle/notebooks/basepaper/*/_download/
