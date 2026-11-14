@@ -32,7 +32,11 @@ compliance under a strict $10^{-7}$ price-space battery, while only 16.6\% of th
 This dataset-specific result does not imply universal failure of those methods. Recorded three-training
 sliced Wasserstein distances are $0.159\pm0.024$ volatility points on SPY and $0.178\pm0.004$ on NIFTY.
 The SPY DDPM comparison (0.167) is within training variability; NIFTY grid baselines retain
-94.6--97.4\% compliance. We provide persistence and decoder-family projection references, distinguish
+94.6--97.4\% compliance. Re-implementing every model of the base paper of Ning et al.\ (four stochastic
+families, their $\beta$-VAE grid, VIX-conditioned CVAE and benchmarks) on its own held-out protocol, our decoder fits real
+surfaces more closely than all four families, and VIX-conditioned Exact LFM matches or beats their best model without a grid
+search (NIFTY Wasserstein \bpNiftyOursExactLFMxThreeVIX{} against \bpNiftyCvaeBest{} for the best of 16 settings).\BPspyAbstractPaper{}
+No unconditional model, theirs or ours, generalises to the regime-shifted test periods. We provide persistence and decoder-family projection references, distinguish
 conditional from unconditional tasks, and examine four option-book risk forecasts. An independent audit
 rejects an earlier claim of simultaneous four-book coverage: a historical history-conditioned refit
 improves the calendar book but under-covers the other three. A repaired forecasting pipeline uses

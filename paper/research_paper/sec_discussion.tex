@@ -5,6 +5,13 @@ of this family. The convexity proof is elementary prior mathematics, while its i
 surface-trained VAE and latent flow model is the project's architectural contribution. We do not infer
 universal approximation from a finite three-component ablation.
 
+Against the base paper on its own protocol, the gain has three identifiable sources: a decoder family that fits
+real surfaces more closely than any of its four stochastic families, a density model that matches or beats its best
+(VIX-conditioned) model without a grid search, and the absence of the calendar arbitrage its regime-switching normalisation
+allows. The same comparison exposes a shared limit: the held-out test periods are different volatility regimes from the training
+histories, and no unconditional generator, theirs or ours, transfers to them; the best single base-paper settings there are
+heavily regularised VAEs selected on the test set.
+
 The benchmark highlights the importance of input validity, numerical tests and conditioning tasks.
 On SPY the strict battery rejects most real inputs and all inspected baseline samples; on NIFTY the
 local grid baselines retain 94.6--97.4\% validity. A fitted eSSVI reference is one family-dependent
