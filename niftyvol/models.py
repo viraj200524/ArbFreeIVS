@@ -169,6 +169,154 @@ class NJZB:
         return v.amax(-1), torch.zeros_like(v.amax(-1))
 
 
+# ------------------------------------------------------------------------------ Levy additive (Ning et al. Sec. 3.2)
+
+class _LevyAdditive:
+    """Additive process with per-segment Levy triplet (Ning et al. 2023, eq. 3.3): within maturity
+    segment s the log-forward has diffusion sigma_s and Levy measure nu_s. The exponent is compensated,
+    psi_s(-i) = 0, so exp(X_t) is a true martingale and every parameter vector decodes to a surface
+    free of butterfly, call-spread and calendar arbitrage. Implemented as a one-state CTMC with a zero
+    generator, so the shared COS engine prices it (char_fn takes the closed-form d == 1 fast path).
+
+    Subclasses define P (parameters per segment), `pnames`, `_unpack_seg(r)` mapping raw (B,S,P) to a
+    dict of (B,S) tensors including 'sig', `_jump(th, u)` returning the uncompensated jump exponent
+    (B,S,N) at complex u (B,1,N), `_moments(th)` -> (variance rate, 4th-cumulant rate) of the jumps, and
+    `init_raw` (P,) giving a plausible centre for random starts."""
+    P = 0
+    pnames = ()
+    init_raw = ()
+    init_scale = 0.3
+
+    def __init__(self, tenors):
+        self.spec = Spec(self.__class__.__name__, 1, torch.as_tensor(tenors, dtype=RDT))
+        S = self.spec.n_seg
+        self.blocks = dict(seg=S * self.P)
+        self.dim = S * self.P
+        self.names = [f"{p}_s{s}" for s in range(S) for p in self.pnames]
+
+    def unpack(self, u):
+        B, S = u.shape[0], self.spec.n_seg
+        th = self._unpack_seg(u.view(B, S, self.P))
+        th["sig"] = th["sig"][..., None]                                   # (B,S,1), engine convention
+        th["pi"] = torch.ones(B, 1, dtype=u.dtype, device=u.device)
+        return th
+
+    def exponent(self, th, u):
+        """psi (B,S,1,N): -sigma^2/2 (u^2 + iu) + J(u) - iu J(-i)."""
+        uc = u.to(CDT)[:, None, :]                                         # (B,1,N)
+        s2 = th["sig"][..., 0].to(CDT)[..., None] ** 2                     # (B,S,1)
+        mi = torch.full_like(uc[..., :1], -1j)
+        comp = self._jump(th, mi)                                          # (B,S,1)
+        psi = -0.5 * s2 * (uc ** 2 + 1j * uc) + self._jump(th, uc) - 1j * uc * comp
+        return psi[:, :, None, :]
+
+    def generators(self, th):
+        B, S = th["sig"].shape[:2]
+        return torch.zeros(B, S, 1, 1, dtype=th["sig"].dtype, device=th["sig"].device)
+
+    def normalise(self, logphi, logphi_mi):
+        return logphi
+
+    def var_bound(self, th):
+        v, c4 = self._moments(th)
+        return th["sig"][..., 0] ** 2 + v, c4
+
+    def sensible_init(self, U):
+        S = self.spec.n_seg
+        c = torch.as_tensor(self.init_raw, dtype=U.dtype)
+        return (U.view(U.shape[0], S, self.P) * self.init_scale + c).reshape(U.shape[0], -1)
+
+
+class DEJD(_LevyAdditive):
+    """Double-exponential (Kou) jump diffusion per segment. Raw: log sigma, log lambda, logit p,
+    log(a+ - 1) (a+ > 1 keeps E[e^J] finite), log a-."""
+    P = 5
+    pnames = ("logsig", "loglam", "logit_p", "log_ap_m1", "log_am")
+    init_raw = (math.log(0.12), 0.0, -0.85, math.log(20.0), math.log(10.0))
+
+    def _unpack_seg(self, r):
+        return dict(sig=0.01 + _exp(r[..., 0], -8, 1.5), lam=_exp(r[..., 1], -10, 5),
+                    p=torch.sigmoid(r[..., 2]), ap=1.0 + _exp(r[..., 3], -3, 5), am=_exp(r[..., 4], -3, 5))
+
+    def _jump(self, th, u):
+        lam, p = th["lam"].to(CDT)[..., None], th["p"].to(CDT)[..., None]
+        ap, am = th["ap"].to(CDT)[..., None], th["am"].to(CDT)[..., None]
+        return lam * (p * ap / (ap - 1j * u) + (1 - p) * am / (am + 1j * u) - 1)
+
+    def _moments(self, th):
+        lam, p, ap, am = th["lam"], th["p"], th["ap"], th["am"]
+        v = lam * (p * 2 / ap ** 2 + (1 - p) * 2 / am ** 2)
+        c4 = lam * (p * 24 / ap ** 4 + (1 - p) * 24 / am ** 4)
+        return v, c4
+
+
+class GMJD(_LevyAdditive):
+    """Two-component Gaussian-mixture jump diffusion per segment (Ning et al. use K = 2). Raw: log sigma,
+    log lambda, logit pi_1, mu_1, log s_1, mu_2, log s_2 (means mapped by 0.5 tanh)."""
+    P = 7
+    pnames = ("logsig", "loglam", "logit_pi", "mu1", "logs1", "mu2", "logs2")
+    init_raw = (math.log(0.12), 0.0, 0.0, -0.16, math.log(0.05), 0.04, math.log(0.03))
+
+    def _unpack_seg(self, r):
+        return dict(sig=0.01 + _exp(r[..., 0], -8, 1.5), lam=_exp(r[..., 1], -10, 5),
+                    w=torch.sigmoid(r[..., 2]), m1=0.5 * torch.tanh(r[..., 3]), s1=_exp(r[..., 4], -7, 0),
+                    m2=0.5 * torch.tanh(r[..., 5]), s2=_exp(r[..., 6], -7, 0))
+
+    def _jump(self, th, u):
+        g = lambda k: th[k].to(CDT)[..., None]
+        w = g("w")
+        f = w * torch.exp(1j * u * g("m1") - 0.5 * g("s1") ** 2 * u ** 2) \
+            + (1 - w) * torch.exp(1j * u * g("m2") - 0.5 * g("s2") ** 2 * u ** 2)
+        return g("lam") * (f - 1)
+
+    def _moments(self, th):
+        w, lam = th["w"], th["lam"]
+        m2 = lambda m, s: m ** 2 + s ** 2
+        m4 = lambda m, s: m ** 4 + 6 * m ** 2 * s ** 2 + 3 * s ** 4
+        v = lam * (w * m2(th["m1"], th["s1"]) + (1 - w) * m2(th["m2"], th["s2"]))
+        c4 = lam * (w * m4(th["m1"], th["s1"]) + (1 - w) * m4(th["m2"], th["s2"]))
+        return v, c4
+
+
+class CGMY(_LevyAdditive):
+    """Additive CGMY / KoBoL (tempered stable) with diffusion, per segment. Raw: log sigma, log C, log G,
+    log(M - 1) (M > 1 keeps E[e^X] finite), logit of Y / 0.98 (Y in (0.01, 0.99): the Gamma(-Y) pole
+    at Y = 1 is excluded, a restriction relative to the full (0, 2) range)."""
+    P = 5
+    pnames = ("logsig", "logC", "logG", "logM_m1", "logit_Y")
+    init_raw = (math.log(0.08), math.log(0.3), math.log(5.0), math.log(10.0), 0.0)
+
+    def _unpack_seg(self, r):
+        return dict(sig=0.01 + _exp(r[..., 0], -8, 1.5), C=_exp(r[..., 1], -10, 3), G=_exp(r[..., 2], -3, 5),
+                    M=1.0 + _exp(r[..., 3], -3, 5), Y=0.01 + 0.98 * torch.sigmoid(r[..., 4]))
+
+    def _jump(self, th, u):
+        g = lambda k: th[k].to(CDT)[..., None]
+        Y = th["Y"]
+        gam = (torch.exp(torch.lgamma(1 - Y)) / (-Y)).to(CDT)[..., None]   # Gamma(-Y), Y in (0,1)
+        Yc, M, G = g("Y"), g("M"), g("G")
+        return g("C") * gam * ((M - 1j * u) ** Yc - M ** Yc + (G + 1j * u) ** Yc - G ** Yc)
+
+    def _moments(self, th):
+        C, G, M, Y = th["C"], th["G"], th["M"], th["Y"]
+        gm = lambda a: torch.exp(torch.lgamma(a))
+        v = C * gm(2 - Y) * (M ** (Y - 2) + G ** (Y - 2))
+        c4 = C * gm(4 - Y) * (M ** (Y - 4) + G ** (Y - 4))
+        return v, c4
+
+
+LEVY_FAMILIES = {"DEJD": DEJD, "GMJD": GMJD, "CGMY": CGMY}
+
+
+def make_model(name, tenors):
+    """Model factory used by the calibration and base-paper scripts."""
+    if name == "MRSJ":
+        return MRSJ(tenors)
+    if name == "NJZB":
+        return NJZB(tenors)
+    return LEVY_FAMILIES[name](tenors)
+
+
 # ------------------------------------------------------------------------------ CF engine
 
 def char_fn(model, th, u):
@@ -179,8 +327,10 @@ def char_fn(model, th, u):
     tau = model.spec.tenors.to(th["pi"].device)
     dt = torch.diff(tau, prepend=torch.zeros(1, dtype=RDT, device=tau.device))
     psi = model.exponent(th, u)                                        # (B,S,d,N)
-    G = model.generators(th).to(CDT)                                   # (B,S,d,d)
     B, S, d, N = psi.shape
+    if d == 1:                                                         # additive process: closed form
+        return torch.exp(torch.cumsum(psi[:, :, 0, :] * dt.to(CDT)[None, :, None], 1))
+    G = model.generators(th).to(CDT)                                   # (B,S,d,d)
     M = G[:, :, None] + torch.diag_embed(psi.permute(0, 1, 3, 2))       # (B,S,N,d,d)
     E = torch.linalg.matrix_exp(M * dt.to(CDT)[None, :, None, None, None])
     v = th["pi"].to(CDT)[:, None, None, :].expand(B, N, 1, d)          # (B,N,1,d)

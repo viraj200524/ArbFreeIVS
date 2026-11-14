@@ -53,6 +53,8 @@ def multistart_init(model, iv_mean, k, n_starts=128, steps=300, lr=0.05, N=256, 
 def _sensible_init(model, U):
     """Shift random starts into a financially plausible region (vols 5-40%, modest jumps)."""
     U = U.clone()
+    if hasattr(model, "sensible_init"):                                 # Levy additive families
+        return model.sensible_init(U)
     if model.spec.name == "MRSJ":
         b = model.blocks
         i = 0

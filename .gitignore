@@ -20,7 +20,8 @@ kaggle/out_*/
 !data/logs/*.log
 
 # third-party data (OptionsDX-derived, not redistributable)
-data/external/
+data/external/*
+!data/external/vix/
 kaggle/repo_ds/
 kaggle/.stage_id
 *.egg-info/

@@ -44,6 +44,8 @@ ap.add_argument("--hist_len", type=int, default=21, help="temporal lookback wind
 ap.add_argument("--hist_hidden", type=int, default=64, help="hidden dimension of CausalHistoryEncoder")
 ap.add_argument("--hist_layers", type=int, default=2, help="number of layers in CausalHistoryEncoder")
 ap.add_argument("--load_vae", default=None, help="path to existing VAE checkpoint to skip VAE training")
+ap.add_argument("--train_end", default=None, help="train only on dates < this (YYYY-MM-DD); base-paper protocol uses 2022-01-01 for SPY")
+ap.add_argument("--out_dir", default=None, help="output directory (default results/generation_v2 or results/spy)")
 a = ap.parse_args()
 print('DESCRIPTIVE/RETROSPECTIVE pipeline: panel calibration may use future dates. '
       'For causal risk training use scripts/run_risk_v2.py train.', flush=True)
@@ -62,6 +64,8 @@ if a.market == "nifty":
 else:                                    # Bajalica et al. protocol: train and evaluate on every surface
     train = np.ones(len(dates), bool)
     kgrid = np.log(x)[None, :].repeat(len(tau), 0)
+if a.train_end:                          # base-paper protocol (Ning et al.): held-out later period
+    train = np.asarray(dates).astype("datetime64[D]") < np.datetime64(a.train_end)
 real = iv_mkt[train & np.all(np.isfinite(iv_mkt), (1, 2))]
 if a.complete_only:
     train = train & np.all(np.isfinite(iv_mkt), (1, 2))
@@ -113,7 +117,7 @@ with torch.no_grad():
 rmse = float(np.sqrt(np.nanmean(np.where(mask, rec_iv - Y, np.nan) ** 2)) * 100)
 print(f"reconstruction RMSE through the exact decoder: {rmse:.3f} vol pts", flush=True)
 
-out = ROOT / "results" / ("generation_v2" if a.market == "nifty" else "spy")
+out = Path(a.out_dir) if a.out_dir else ROOT / "results" / ("generation_v2" if a.market == "nifty" else "spy")
 out.mkdir(parents=True, exist_ok=True)
 
 if not a.cond_history:

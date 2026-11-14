@@ -36,11 +36,13 @@ for d in ("niftyvol", "arbfreeivs", "protocols", "environment", "scripts", "base
 for f in ("pyproject.toml", "requirements.txt", "README.md", "REPORT.md"):
     cp(ROOT / f)
 cp(ROOT / "data/raw/index_close.parquet")
+cp(ROOT / "data/external/vix")                       # public CBOE VIX history (base-paper CVAE protocol, SPY)
 for f in list((ROOT / "data/external/spy_optionsdx/cube").glob("*.npz")) + list((ROOT / "data/external/spy_optionsdx/cube").glob("*.csv")):
     cp(f)
 for pat in ("results/calibration/calib_*", "results/spy/*.npz", "results/spy/*.json", "results/spy/*.pt",
             "results/spy/bajalica_lfm/*", "results/spy/asd/asd_base.pt", "results/generation_v2/*.pt", "results/generation_v2/*.json",
-            "results/generation/gen_results.json", "results/risk/risk_sigma.json", "results/risk/risk_results.json"):
+            "results/generation/gen_results.json", "results/risk/risk_sigma.json", "results/risk/risk_results.json",
+            "results/basepaper/*/exact_lfm/*.pt", "results/basepaper/*/models/*.pt"):
     for f in ROOT.glob(pat):
         cp(f)
 for repo in ("ivs_path_generation", "VolGAN", "diffusion-paper-code", "volatility-surface-simulation"):

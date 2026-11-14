@@ -1,0 +1,161 @@
+"""Write the Kaggle notebooks of the base-paper comparison (kaggle/notebooks/basepaper/<name>/<name>.ipynb).
+
+Each notebook mounts the private dataset `niftyvol-repo` (scripts/stage_kaggle_repo.py), checks its stage
+id, runs two command chains in parallel (chain i on T4 number i), prints each chain's log and the key
+result tables, and copies every new or changed file under FYP/results to /kaggle/working/results_out.
+The executed notebooks (cells + outputs) are downloaded back into the same folders.
+
+    python scripts/make_bp_notebooks.py --stage <id from kaggle/.stage_id>
+"""
+import argparse
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ap = argparse.ArgumentParser()
+ap.add_argument("--stage", default=(ROOT / "kaggle" / ".stage_id").read_text().strip()
+                if (ROOT / "kaggle" / ".stage_id").exists() else "")
+a = ap.parse_args()
+
+CAL = "python -u scripts/run_calibration.py"
+LFM = ("python -u scripts/run_exact_lfm.py --market spy --anchor 0 --epochs 1200 --fm_hidden 512 --fm_depth 6 "
+       "--fm_steps 40000 --fm_lr 3e-4 --latent 6 --train_end 2022-01-01 --out_dir results/basepaper/spy/exact_lfm")
+BP = "python -u scripts/run_basepaper_protocol.py"
+
+NOTEBOOKS = {
+    "bp-calibrate": dict(
+        title="Base-paper comparison 1/3: calibrate every SDE family (NIFTY + SPY)",
+        intro=("Panel calibration of the base paper's projection families (Ning et al. 2023, Table 2): CTMC "
+               "(our re-implementation NJZB), double-exponential JD, Gaussian-mixture JD and CGMY/KoBoL additive "
+               "processes, plus our MRS-J, with one shared objective. NIFTY NJZB/MRS-J fits already exist "
+               "(Phase 1); here: SPY for all five families and NIFTY for the three Levy families. SPY uses "
+               "separate train (< 2022-01-01) and test panels."),
+        jobs=[[f"{CAL} --market spy --models NJZB --steps 200",
+               f"{CAL} --market nifty --models DEJD,GMJD,CGMY --steps 400"],
+              [f"{CAL} --market spy --models MRSJ --steps 200",
+               f"{CAL} --market spy --models DEJD,GMJD,CGMY --steps 400"]],
+        summary="calib"),
+    "bp-spy-exactlfm": dict(
+        title="Base-paper comparison 2/3: retrain Exact LFM on the SPY training half",
+        intro=("The headline SPY Exact LFM was trained on all 1,008 days. For the base paper's held-out "
+               "protocol it is retrained on 2020-2021 only (three training seeds for eSSVIx3, one for eSSVIx2), "
+               "with the published hyper-parameters (z = 6, 1,200 VAE epochs, 40k flow steps, 512x6 flow)."),
+        jobs=[[f"{LFM} --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --train_seed 0 --tag SPYtrain_ExactLFM_ESSVIx3_z6_ts0",
+               f"{LFM} --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --train_seed 1 --tag SPYtrain_ExactLFM_ESSVIx3_z6_ts1"],
+              [f"{LFM} --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --train_seed 2 --tag SPYtrain_ExactLFM_ESSVIx3_z6_ts2",
+               f"{LFM} --calib results/spy/calib_SPY_ESSVIx2_g3e-05.npz --mix 2 --train_seed 0 --tag SPYtrain_ExactLFM_ESSVIx2_z6_ts0"]],
+        summary="lfm"),
+    "bp-generators": dict(
+        title="Base-paper comparison 3/3: every generator of the base paper vs ours (NIFTY + SPY)",
+        intro=("Ning et al.'s full grid (beta in {0.01, 0.1, 1, 10} x latent in {3, 5, 10, 15}) of beta-VAEs over "
+               "CTMC, DE-JD, GM-JD and CGMY parameters, the VIX-conditioned CTMC-CVAE, IV-VAE, PCA+KDE and "
+               "Empirical, against our Exact LFM (unconditional and VIX-conditioned) and MRS-J+CFM. Scored with "
+               "their metric: exact multivariate 1-Wasserstein to the held-out test surfaces (vol points = their "
+               "x1e-2 scale), 5 generated sets per model, plus validity and bootstrap CIs."),
+        jobs=[[f"{BP} --market nifty --stage train", f"{BP} --market nifty --stage eval"],
+              [f"{BP} --market spy --stage train", f"{BP} --market spy --stage eval --no_prior"]],
+        summary="bp"),
+}
+
+SETUP = '''import glob, os, shutil, subprocess, sys, time, json
+STAGE = "{stage}"   # written by scripts/stage_kaggle_repo.py; abort on a stale dataset version
+src = glob.glob("/kaggle/input/**/FYP/niftyvol/models.py", recursive=True)[0]
+fyp_src = os.path.dirname(os.path.dirname(src))
+found = open(os.path.join(fyp_src, "stage_id.txt")).read().strip()
+assert found == STAGE, f"stale dataset: mounted stage {{found}}, expected {{STAGE}}"
+work = "/kaggle/working"
+shutil.copytree(fyp_src, f"{{work}}/FYP", dirs_exist_ok=True)
+before = {{p: os.path.getmtime(p) for p in glob.glob(f"{{work}}/FYP/results/**/*", recursive=True) if os.path.isfile(p)}}
+print("dataset stage", found)
+subprocess.run("nvidia-smi --query-gpu=name,memory.total --format=csv", shell=True)
+import torch; print("torch", torch.__version__, "GPUs", torch.cuda.device_count())'''
+
+RUN = '''JOBS = {jobs}
+procs = []
+for i, chain in enumerate(JOBS):
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(i % 2), PYTHONIOENCODING="utf-8")
+    cmd = " && ".join(c.replace("python ", f"{{sys.executable}} ", 1) for c in chain)
+    print(f"[chain {{i}}]", cmd, flush=True)
+    procs.append(subprocess.Popen(cmd, shell=True, cwd=f"{{work}}/FYP", env=env,
+                                  stdout=open(f"{{work}}/chain_{{i}}.txt", "w"), stderr=subprocess.STDOUT))
+t0 = time.time()
+codes = [p.wait() for p in procs]
+for i, c in enumerate(codes):
+    print(f"===== chain {{i}}: exit code {{c}} after {{(time.time()-t0)/60:.1f}} min")'''
+
+LOGS = r"""for i in range(len(JOBS)):
+    lines = open(f"{work}/chain_{i}.txt", encoding="utf-8", errors="replace").read().splitlines()
+    keep = [l for l in lines if l and not l.startswith((" ", "{", "}", "\t"))
+            and not (("] step " in l) and not any(f"step {s:5d}" in l for s in (0, 100, 199, 200, 300, 399)))]
+    print(f"===================== chain {i}: {len(lines)} log lines, {len(keep)} shown")
+    print("\n".join(keep[-500:]))"""
+
+SUMMARY = {
+    "calib": '''res = f"{work}/FYP/results"
+rows = []
+for f in sorted(glob.glob(f"{res}/calibration/calib_summary_*.json") + glob.glob(f"{res}/spy/calib_summary_SPY_*.json")):
+    for tag, s in json.load(open(f)).items():
+        if "family" in s:
+            rows.append((s["market"], s["family"], s["dim"], s["rmse_all"], s["rmse_train"], s["rmse_test"], s["day_rmse_median"],
+                         100 * s["fitted_grid_battery"]["all"], 100 * s["continuum_calendar_violation_rate"]))
+print(f"{'market':6s} {'family':6s} {'dim':>4s} {'RMSE':>6s} {'train':>6s} {'test':>6s} {'p50day':>7s} {'valid%':>7s} {'cal-viol%':>9s}")
+for r in rows:
+    print(f"{r[0]:6s} {r[1]:6s} {r[2]:4d} {r[3]:6.2f} {r[4]:6.2f} {r[5]:6.2f} {r[6]:7.2f} {r[7]:7.1f} {r[8]:9.2f}")''',
+    "lfm": '''res = json.load(open(f"{work}/FYP/results/basepaper/spy/exact_lfm/gen_results_v2.json"))
+for tag, v in res.items():
+    print(tag, {k: round(v[k][0], 3) for k in ("W1", "SWD", "MMD", "pass_all") if k in v}, "recon", round(v["recon_rmse_volpts"], 3), "min", round(v["minutes"], 1))''',
+    "bp": '''for mk in ("nifty", "spy"):
+    f = f"{work}/FYP/results/basepaper/{mk}/basepaper_results.json"
+    if not os.path.exists(f):
+        print(mk, "missing"); continue
+    R = json.load(open(f))
+    print(f"==== {mk}: n_test {R['_meta']['n_test']}, real test valid {R['_real_test']['valid_all']:.1f}%")
+    best = {}
+    for n, r in R.items():
+        if n.startswith("_"): continue
+        key = (r["model"], r.get("sampling"))
+        if key not in best or r["W1_ning"][0] < R[best[key]]["W1_ning"][0]: best[key] = n
+    for key, n in sorted(best.items(), key=lambda kv: R[kv[1]]["W1_ning"][0]):
+        r = R[n]
+        print(f"{r['model']:28s} {str(r.get('sampling')):10s} best {n:42s} W1 {r['W1_ning'][0]:7.3f}+-{r['W1_ning'][1]:.3f} "
+              f"SWD {r['SWD'][0]:6.3f} valid {r['valid_all'][0]:5.1f}% calendar {r['valid_calendar'][0]:5.1f}%")
+    for k, v in R["_bootstrap"].items():
+        print(f"  {k}: {v['mean']:+.3f} [{v['lo']:+.3f}, {v['hi']:+.3f}]")''',
+}
+
+COLLECT = '''out = f"{work}/results_out"
+n = 0
+for p in glob.glob(f"{work}/FYP/results/**/*", recursive=True):
+    if os.path.isfile(p) and (p not in before or os.path.getmtime(p) > before[p]):
+        dst = os.path.join(out, os.path.relpath(p, f"{work}/FYP/results"))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(p, dst); n += 1
+for i in range(len(JOBS)):
+    shutil.copy2(f"{work}/chain_{i}.txt", os.path.join(out, f"chain_{i}_log.txt"))
+shutil.rmtree(f"{work}/FYP", ignore_errors=True)
+print(n, "result files collected")
+for p in sorted(glob.glob(f"{out}/**/*", recursive=True)):
+    if os.path.isfile(p): print(f"{os.path.getsize(p)/1e6:8.2f} MB  {os.path.relpath(p, out)}")'''
+
+
+def cell(src, kind="code"):
+    c = {"cell_type": kind, "metadata": {}, "source": src}
+    if kind == "code":
+        c.update(execution_count=None, outputs=[])
+    return c
+
+
+for name, nb in NOTEBOOKS.items():
+    cells = [cell(f"# {nb['title']}\n\n{nb['intro']}\n\nRepository: `FYP` (private dataset `niftyvol-repo`, "
+                  f"stage `{a.stage}`). Generated by `scripts/make_bp_notebooks.py`.", "markdown"),
+             cell("## Setup", "markdown"), cell(SETUP.format(stage=a.stage)),
+             cell("## Run both chains (one per T4)", "markdown"), cell(RUN.format(jobs=json.dumps(nb["jobs"], indent=1))),
+             cell("## Logs", "markdown"), cell(LOGS),
+             cell("## Results", "markdown"), cell(SUMMARY[nb["summary"]]),
+             cell("## Collect outputs", "markdown"), cell(COLLECT)]
+    ipynb = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+                                           "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
+    d = ROOT / "kaggle" / "notebooks" / "basepaper" / name
+    d.mkdir(parents=True, exist_ok=True)
+    (d / f"{name}.ipynb").write_text(json.dumps(ipynb, indent=1), encoding="utf-8")
+    print("wrote", d / f"{name}.ipynb")
