@@ -1,0 +1,15 @@
+{
+ "id": "viraj24092005/bp-generators",
+ "title": "bp-generators",
+ "code_file": "bp-generators.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": false,
+ "dataset_sources": [
+  "viraj24092005/niftyvol-repo"
+ ],
+ "competition_sources": [],
+ "kernel_sources": []
+}

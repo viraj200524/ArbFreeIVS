@@ -1,0 +1,47 @@
+% ==========================================================================================
+%  B.Tech project report (blackbook), Department of Computer Engineering & IT, VJTI Mumbai
+%  Build (Kaggle CPU kernel, TeX Live):  pdflatex main && pdflatex main && pdflatex main
+%  Tables of results are \input from ../research_paper/ (generated from result JSON files).
+% ==========================================================================================
+\documentclass[12pt,oneside]{report}
+\input{preamble}
+\input{bp_numbers}
+
+\begin{document}
+\pagenumbering{roman}
+\input{frontmatter/title}
+\input{frontmatter/statement}
+\input{frontmatter/approval}
+\input{frontmatter/certificate}
+\input{frontmatter/acknowledgement}
+\input{frontmatter/synopsis}
+\input{frontmatter/orientation}
+\input{frontmatter/abstract}
+\input{frontmatter/arrangement}
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+\input{frontmatter/abbreviations}
+
+\clearpage
+\pagenumbering{arabic}
+\input{chapters/ch1_introduction}
+\input{chapters/ch2_literature}
+\input{chapters/ch3_design}
+\input{chapters/ch4_methodology}
+\input{chapters/ch5_implementation}
+\input{chapters/ch6_results}
+\input{chapters/ch7_conclusion}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{References}
+\input{refs}
+
+\appendix
+\input{appendix/appendix_a}
+\input{appendix/appendix_b}
+\end{document}

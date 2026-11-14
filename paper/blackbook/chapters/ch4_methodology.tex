@@ -1,0 +1,400 @@
+% =====================================================================================
+\chapter{Methodology and Mathematical Formulation}
+\label{ch:method}
+% =====================================================================================
+
+This chapter develops the mathematics of the system: the static-arbitrage battery used to test every surface,
+the exact decoder (global eSSVI and its price-space mixtures), Exact Latent Flow Matching, the structural models
+(the base paper's CTMC and L\'evy families and our MRS-J), the COS pricer and panel calibration, the base paper's
+generators as re-implemented here, and the evaluation and risk metrics.
+
+\section{Notation and Coordinates}
+
+Let $F_T$ be the forward price and $D_T$ the discount factor for maturity $T$. For a strike $K$ define forward
+moneyness $\kappa=K/F_T$, log-moneyness $k=\log\kappa$, the forward-normalised call price $c(\kappa,T)=C(K,T)/(D_TF_T)$
+and total implied variance $w(k,T)=T\,\sigma^2(k,T)$. On NIFTY the grid uses the standardised moneyness
+$x=k/\sqrt T$, with nine nodes from $-0.40$ to $+0.18$ and six tenors $T\in\{7,14,30,60,91,182\}$ days; scaling by
+$\sqrt T$ keeps the weekly slice inside its quoted range. On SPY the grid uses $K/S\in[0.8,1.2]$ (32 nodes) and
+16 tenors from 7 to 365 days. All volatilities in tables are in volatility points (one point is one percentage
+point of annualised volatility).
+
+\section{The Static-Arbitrage Battery}
+\label{sec:battery}
+
+Every surface, market or generated, is tested with one discrete battery in price space. Implied volatilities on
+the grid are converted to forward-normalised Black call prices $c_{ij}=c(\kappa_j,T_i)$. A surface passes when
+all of the following hold, with tolerance $\epsilon=10^{-7}$:
+\begin{align}
+&\text{Bounds:} && (1-\kappa_j)^+-\epsilon\le c_{ij}\le 1+\epsilon,\\
+&\text{Call spread:} && -1-\epsilon\le s_{ij}=\frac{c_{i,j+1}-c_{ij}}{\kappa_{j+1}-\kappa_j}\le \epsilon,\\
+&\text{Butterfly:} && s_{i,j}-s_{i,j-1}\ge-\epsilon,\ \text{including the slope } s_{i,0}=\frac{c_{i1}-1}{\kappa_1}\text{ to the zero-strike call},\\
+&\text{Calendar:} && w_{i+1}(k)\ge w_i(k)-\epsilon\ \text{at the nodes } k \text{ of tenor } i,
+\end{align}
+where in the calendar test $w_{i+1}$ is linearly interpolated in $k$. These are linear inequalities in the
+prices, which matters for the mixture argument below. A surface fails if any single inequality fails anywhere on
+the grid; the reported \emph{validity} is the share of surfaces that pass every test.
+
+\begin{remark}
+Testing in volatility space by finite differences is unreliable on a coarse grid. On 60,000 random eSSVI surfaces,
+all provably free of butterfly arbitrage, the finite-difference Durrleman test flags 30\%. A ``calendar'' test that
+requires implied volatility itself to increase with maturity rejects every real SPY surface and 99.7\% of real
+NIFTY surfaces, because on a fixed $K/S$ grid short-dated wing volatilities exceed long-dated ones. The price-space
+battery has neither problem.
+\end{remark}
+
+\section{The Exact Decoder}
+
+\subsection{Global eSSVI}
+
+An eSSVI slice \cite{hm17} has total variance
+\begin{equation}
+w(k)=\tfrac12\Big(\theta+\rho\psi k+\sqrt{(\psi k+\theta\rho)^2+\theta^2(1-\rho^2)}\Big),
+\label{eq:essvi}
+\end{equation}
+with ATM total variance $\theta$, correlation $\rho$ and $\psi=\theta\varphi$. For $N$ maturities the parameters
+$(\theta_i,\rho_i,\psi_i)_{i=1}^N$ must satisfy butterfly conditions within each slice and calendar conditions between
+slices. Mingone \cite{mingone22} gives a global construction in which every free parameter vector is admissible. For
+$i\ge2$ let
+\begin{equation}
+p_i=\max\Big\{\frac{1+\rho_{i-1}}{1+\rho_i},\frac{1-\rho_{i-1}}{1-\rho_i}\Big\},\qquad \theta_i=\theta_{i-1}p_i+a_i,
+\qquad f_i=\min\Big\{\frac{4}{1+|\rho_i|},\sqrt{\frac{4\theta_i}{1+|\rho_i|}}\Big\},
+\end{equation}
+and define the backward bounds $b_N=f_N$, $b_i=\min(f_i,b_{i+1}/p_{i+1})$. Then
+\begin{equation}
+A_1=0,\ C_1=b_1;\quad A_i=\psi_{i-1}p_i,\ C_i=\min(\psi_{i-1}\theta_i/\theta_{i-1},b_i);\quad \psi_i=A_i+c_i(C_i-A_i),
+\end{equation}
+with free parameters $\rho_i\in(-1,1)$, $\theta_1,a_i>0$ and $c_i\in(0,1)$. We map an unconstrained vector
+$u\in\mathbb R^{3N}$ onto the free parameters by $\rho=0.999\tanh u$, $\theta_1=\exp(\mathrm{clip}(u,-12,3))$,
+$a=\exp(\mathrm{clip}(u,-14,2))$ and $c=10^{-6}+(1-2\cdot10^{-6})\,\mathrm{sigmoid}(u)$.
+
+\begin{proposition}[Mingone, 2022]
+For every admissible free parameter vector the eSSVI surface (\ref{eq:essvi}) is free of butterfly arbitrage at every
+$k$ and of calendar arbitrage between the $N$ maturities.
+\end{proposition}
+
+\subsection{Mixtures of martingales}
+
+A single eSSVI surface has three parameters per maturity. It cannot represent a smile whose wings and curvature move
+independently of its level; on SPY the panel fit error of one eSSVI is 1.22 volatility points. To increase
+expressiveness without losing exactness we mix surfaces \emph{in price space}.
+
+\begin{proposition}
+\label{prop:mixture}
+Let $c_1,\dots,c_M$ be call-price surfaces that are free of static arbitrage on the same forward-moneyness domain and
+maturities, and let $\omega\in\Delta^{M-1}$ be a probability vector that does not depend on $\kappa$ or $T$. Then
+$c=\sum_{m=1}^M\omega_mc_m$ is free of static arbitrage.
+\end{proposition}
+
+\begin{proof}
+The bounds, call-spread, butterfly and calendar conditions are linear inequalities in $c$ (or, in the continuum, in
+$c$ and its first two strike derivatives) with the same constants on both sides for every component. Each $c_m$
+satisfies them, and a convex combination of solutions of a system of linear inequalities with common right-hand
+sides is a solution. Probabilistically, $c$ is the price under the mixture law: draw component $m$ with probability
+$\omega_m$ once, then follow its martingale; the mixture of martingale laws is a martingale law.
+\end{proof}
+
+The weights must be shared across maturities: weights that varied with $T$ could break the calendar condition. The
+mixture decoder maps $u\in\mathbb R^{3MN+M-1}$ to $M$ eSSVI component vectors and a softmax weight vector, prices every
+component with Black's formula, mixes the \emph{prices} (never the volatilities) and inverts to implied volatility.
+Components are ordered by their first-maturity variance, which removes label switching without affecting validity.
+The parameter dimension is 37 (NIFTY, $M=2$), 56 (NIFTY, $M=3$), 97 (SPY, $M=2$) and 146 (SPY, $M=3$).
+
+Two caveats are part of the method. Proposition~\ref{prop:mixture} applies at the represented maturities and on a
+common domain where each component is admissible; it does not prove that an arbitrary interpolation between
+maturities is admissible. And the guarantee is analytic, not a floating-point guarantee: in a 10-sigma latent stress
+test 2 of 200 decoded surfaces failed the calendar check because implied-volatility inversion saturated.
+
+\section{Exact Latent Flow Matching}
+\label{sec:exact_lfm}
+
+Figure~\ref{fig:meth_lfm} shows the model.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=6mm and 5mm, every node/.style={font=\small}]
+\node[dbox] (y) {Observed IV grid $y$\\ ($6\times9$ or $16\times32$)};
+\node[box, right=of y] (enc) {Encoder $E_\phi$\\ 256--128--64};
+\node[gbox, right=of enc] (z) {Latent $z\in\mathbb R^6$\\ $q_\phi(z|y)$};
+\node[box, right=of z] (dec) {MLP $D_\vartheta$\\ $u=\bar u+s\odot D_\vartheta(z)$};
+\node[rbox, below=of dec] (mix) {Mixture decoder $\Sigma(u)$:\\ $M$ global eSSVI surfaces,\\ Black prices, softmax mix,\\ invert to IV};
+\node[dbox, left=of mix] (out) {Arbitrage-free\\ surface $\hat y$};
+\node[box, below=of z, yshift=-14mm] (flow) {Flow ODE $\dot x=v_\xi(x,s)$\\ $x_0\sim\mathcal N(0,I)\rightarrow x_1$};
+\node[gbox, left=of flow] (noise) {Gaussian noise};
+\node[box, right=of flow, xshift=2mm] (cond) {optional condition\\ $c=\log$ VIX};
+\draw[arr] (y)--(enc); \draw[arr] (enc)--(z); \draw[arr] (z)--(dec); \draw[arr] (dec)--(mix); \draw[arr] (mix)--(out);
+\draw[arr] (noise)--(flow); \draw[arr] (flow)-- node[left,font=\scriptsize]{generated $z$} (z); \draw[arr, dashed] (cond)--(flow);
+\end{tikzpicture}
+\caption{Exact Latent Flow Matching. The VAE is trained through the exact decoder; the flow learns the distribution
+of latent codes; every generated code decodes to an arbitrage-free surface.}
+\label{fig:meth_lfm}
+\end{figure}
+
+\subsection{Exact VAE}
+
+Let $\Sigma(u)$ be the mixture decoder and $D_\vartheta:\mathbb R^6\to\mathbb R^{3MN+M-1}$ an MLP. The surface model is
+$\sigma=\Sigma(\bar u+s\odot D_\vartheta(z))$, where $\bar u$ and $s$ are the mean and standard deviation of a panel
+calibration of the mixture, and the last layer of $D_\vartheta$ is initialised to zero, so that training starts at the
+average calibrated surface. An encoder $E_\phi$ with widths 256, 128 and 64 maps the standardised grid to a Gaussian
+posterior over $z$. The VAE is trained in surface space:
+\begin{equation}
+\mathcal L_{\text{VAE}}=\mathbb E_{q_\phi(z|y)}\sum_{(i,j)\in\Omega}\Big(\frac{\Sigma_{ij}(z)-\sigma^{\text{mkt}}_{ij}}{s_{ij}}\Big)^2
++\beta\,\mathrm{KL}\big(q_\phi(z|y)\,\|\,\mathcal N(0,I)\big)+\lambda_a\,\big\|D_\vartheta(\mu_\phi(y))-\tfrac{u^{\text{cal}}-\bar u}{s}\big\|^2,
+\end{equation}
+where $\Omega$ is the set of observed nodes, $s_{ij}$ the node standard deviation, $\beta=0.01$ after a 200-epoch
+warm-up, and the optional anchor ($\lambda_a=0.01$ on NIFTY, 0 on SPY) keeps decoded parameters close to the day's
+calibrated mixture. Training uses 1,200 epochs of Adam with cosine decay and batch 64. Because the reconstruction
+error is computed \emph{through} the exact decoder, the VAE learns only surfaces the family can represent.
+
+\subsection{Latent flow matching}
+
+The posterior means $\mu_\phi(y_t)$ of the training surfaces are standardised and a flow-matching model is trained on
+them with the straight path:
+\begin{equation}
+x_s=(1-s)x_0+sx_1,\quad x_0\sim\mathcal N(0,I),\qquad
+\mathcal L_{\text{FM}}=\mathbb E_{s,x_0,x_1}\big\|v_\xi(x_s,s)-(x_1-x_0)\big\|^2 ,
+\end{equation}
+using a residual MLP of width 512 and depth 6 with a sinusoidal time embedding, 40,000 steps at learning rate
+$3\times10^{-4}$ and an exponential moving average of the weights. Samples are drawn by integrating the ODE with 128
+Heun steps and decoded through $\Sigma$. Algorithm~\ref{alg:lfm} summarises training and sampling.
+
+\begin{algorithm}[H]
+\caption{Exact Latent Flow Matching}
+\label{alg:lfm}
+\begin{algorithmic}[1]
+\Require surfaces $\{y_t\}$, calibrated mixture parameters $\{u^{\text{cal}}_t\}$, latent size $d_z=6$
+\State $\bar u,s\gets$ mean and std of $u^{\text{cal}}$ \Comment{decoder scaling}
+\For{epoch $=1,\dots,1200$}
+  \For{minibatch $B$}
+    \State $(\mu,\log\nu)\gets E_\phi(\mathrm{std}(y_B))$; \quad $z\gets\mu+\sqrt{\nu}\odot\varepsilon$
+    \State $\hat\sigma\gets\Sigma(\bar u+s\odot D_\vartheta(z))$ \Comment{exact, arbitrage-free}
+    \State minimise masked reconstruction $+\ \beta\,$KL $+$ anchor
+  \EndFor
+\EndFor
+\State $Z\gets\mathrm{std}(\{\mu_\phi(y_t)\})$
+\For{step $=1,\dots,40000$}
+  \State draw $x_1\in Z$, $x_0\sim\mathcal N(0,I)$, $s\sim U(0,1)$; \quad $x_s\gets(1-s)x_0+sx_1$
+  \State minimise $\|v_\xi(x_s,s)-(x_1-x_0)\|^2$ \Comment{EMA of weights}
+\EndFor
+\State \textbf{Sampling:} $x_0\sim\mathcal N(0,I)$; integrate $\dot x=v_\xi(x,s)$ from $s=0$ to 1 (Heun, 128 steps);
+$z\gets\mathrm{std}^{-1}(x_1)$; return $\Sigma(\bar u+s\odot D_\vartheta(z))$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Validity is independent of training quality.} Any $z\in\mathbb R^6$ decodes to an admissible parameter vector,
+so the no-arbitrage property does not depend on how well the VAE or the flow is trained. Training quality affects only
+fidelity.
+
+\subsection{VIX-conditioned Exact LFM}
+\label{sec:vix_lfm}
+
+The base paper's best model conditions on the VIX close. For a like-for-like comparison we condition the latent flow
+on the same variable: the exact VAE is frozen, and a conditional flow $v_\xi(x,s;c)$ with $c=\mathrm{std}(\log
+\mathrm{VIX}_t)$ (India VIX for NIFTY, CBOE VIX for SPY) is trained on pairs $(\mu_\phi(y_t),c_t)$ of the training
+days, with a residual MLP of width 256 and depth 4 and 20,000 steps. At test time a surface for day $t$ is generated by
+integrating the flow with that day's VIX. The decoder is unchanged, so the conditional model is exactly
+arbitrage-free as well.
+
+\section{Structural Models}
+
+\subsection{Regime-switching characteristic functions}
+
+Let $X_t=\log(S_t/F_t)$ and let $\alpha_t\in\{1,\dots,d\}$ be a continuous-time Markov chain with generator $Q_s$ and
+initial law $\pi$, constant on maturity segments $(T_{s-1},T_s]$. Given the regime path, $X$ has independent increments
+with exponent $\psi_{s,j}(u)$ while $\alpha=j$ in segment $s$. By the Feynman--Kac formula,
+\begin{equation}
+\phi_{T_i}(u)=\mathbb E\big[e^{iuX_{T_i}}\big]=\pi^\top\prod_{s\le i}\exp\big(\Delta_s(Q_s+\mathrm{diag}\,\psi_s(u))\big)\mathbf 1 ,
+\qquad \Delta_s=T_s-T_{s-1}.
+\label{eq:ctmc_cf}
+\end{equation}
+One cumulative pass computes $\phi$ at every tenor with $S$ matrix exponentials per sample and frequency.
+
+\subsection{The base paper's CTMC model (NJZB) and its calendar gap}
+
+In the base paper's regime-switching model each regime is a Brownian motion with drift,
+$\psi_{s,j}(u)=iu(\mu_{s,j}-\tfrac12\sigma_{s,j}^2)-\tfrac12\sigma_{s,j}^2u^2$, the chain jumps to either neighbour at
+rate $\lambda_{s,j}/2$, the initial law is uniform and the drifts are ordered for identifiability. Each maturity is
+normalised separately, $S_T=F_Te^{X_T}/\mathbb E[e^{X_T}]$, so each slice has the correct forward. With 6 segments and 3
+regimes the model has 54 parameters on NIFTY (144 on SPY).
+
+\begin{proposition}
+\label{prop:njzb}
+Under the per-maturity normalisation each maturity slice is free of butterfly and call-spread arbitrage, but calendar
+arbitrage is not excluded.
+\end{proposition}
+
+\begin{proof}
+Each normalised slice is the law of a positive random variable with mean $F_T$, so its call prices are convex and
+bounded, which gives the first claim. For the second, take two equally likely regimes, no switching, $\sigma\to0$, and
+drifts $(+a,-a)$ on $(0,T_1]$ and $(-a,+a)$ on $(T_1,2T_1]$. Then $X_{2T_1}=0$ in both regimes, so after normalisation
+$S_{2T_1}=F$ almost surely and $C(F,2T_1)=0$, while $S_{T_1}$ takes the two values $F e^{\pm aT_1}/\cosh(aT_1)$, so
+$C(F,T_1)>0$. The longer-dated at-the-money call is cheaper than the shorter one: calendar arbitrage.
+\end{proof}
+
+The construction is not only theoretical. An adversarial search inside the drift-ordered family of the original code
+finds calendar arbitrage from 66\% of 64 random starts (confirmed with the authors' own quadrature pricer), and two
+calibrated NIFTY days realise it.
+
+\subsection{MRS-J: a true-martingale regime-switching jump model}
+
+MRS-J replaces drifts by compensated jumps, so that no normalisation is needed. Three ordered regimes have their own
+volatility in every segment and their own jump intensity; jumps are log-normal with mean $m_J$ and standard deviation
+$s_J$:
+\begin{equation}
+\psi_{s,j}(u)=-\tfrac12\sigma_{s,j}^2(u^2+iu)+\lambda_j\kappa_s\Big(e^{ium_J-\frac12 s_J^2u^2}-1-iu\bar\kappa\Big),\qquad \bar\kappa=e^{m_J+s_J^2/2}-1 .
+\end{equation}
+The regime chain is a birth--death process with 34 parameters in total on NIFTY.
+
+\begin{proposition}
+Under MRS-J, $e^{X_t}$ is a martingale in the joint filtration, so every parameter vector gives a surface free of all
+static arbitrage, including calendar arbitrage.
+\end{proposition}
+
+\begin{proof}
+Each exponent satisfies $\psi_{s,j}(-i)=0$. Conditional on the regime path, $X$ is additive with
+$\mathbb E[e^{X_t}\mid\alpha]=1$, and the tower property removes the conditioning. A martingale's marginals increase in
+convex order (Jensen's inequality), which is the calendar condition.
+\end{proof}
+
+\subsection{The base paper's L\'evy additive families}
+\label{sec:levy}
+
+To reproduce the base paper completely we implemented its three L\'evy additive families. In segment $s$ the
+log-forward has diffusion $\sigma_s$ and L\'evy measure $\nu_s$; the exponent is compensated,
+\begin{equation}
+\psi_s(u)=-\tfrac12\sigma_s^2(u^2+iu)+J_s(u)-iu\,J_s(-i),
+\end{equation}
+so that $\psi_s(-i)=0$, $e^{X}$ is a martingale and every parameter vector is arbitrage-free. The jump exponents are:
+\begin{align}
+\text{DE-JD (Kou):}\quad & J(u)=\lambda\Big(p\frac{a_+}{a_+-iu}+(1-p)\frac{a_-}{a_-+iu}-1\Big),\quad a_+>1,\\
+\text{GM-JD:}\quad & J(u)=\lambda\Big(\textstyle\sum_{k=1}^2\tilde\pi_k e^{iu\tilde\mu_k-\frac12\tilde\sigma_k^2u^2}-1\Big),\\
+\text{CGMY:}\quad & J(u)=C\,\Gamma(-Y)\big[(M-iu)^Y-M^Y+(G+iu)^Y-G^Y\big],\quad M>1 .
+\end{align}
+Parameters are mapped from unconstrained values by exponentials, logistic functions and $0.5\tanh$; $a_+>1$ and $M>1$
+keep $\mathbb E[e^{X}]$ finite. For CGMY we restrict $Y\in(0.01,0.99)$ to avoid the pole of $\Gamma(-Y)$ at $Y=1$, a
+documented restriction relative to the full range $(0,2)$. The families have 5, 7 and 5 parameters per segment (30, 42
+and 30 on NIFTY; 80, 112 and 80 on SPY). Since these are one-state processes, (\ref{eq:ctmc_cf}) reduces to the closed
+form $\phi_{T_i}(u)=\exp\big(\sum_{s\le i}\Delta_s\psi_s(u)\big)$, which our engine evaluates without matrix exponentials.
+Cumulant bounds for the COS truncation range use the jump variance rates $\lambda\,\mathbb E[J^2]$ and fourth-cumulant
+rates, e.g.\ $C\,\Gamma(2-Y)(M^{Y-2}+G^{Y-2})$ for CGMY.
+
+\section{COS Pricing and GPU Panel Calibration}
+
+\subsection{Batched differentiable COS pricer}
+
+Out-of-the-money prices are computed by the COS method \cite{cos08}. For each sample the truncation range $[a,b]$ covers
+every tenor's $c_1\pm L\sqrt{c_2+\sqrt{c_4}}$ (with $L=10$) and every strike, where the cumulants are estimated by finite
+differences of $\log\phi$ and bounded using the model's variance and fourth-cumulant rates. The number of cosine terms
+is chosen adaptively as three terms per core width (the diffusive standard deviation of the calmest regime at the first
+tenor), rounded to a multiple of 32 and clipped to $[128,1024]$. Put coefficients on $[a,k]$ are analytic; calls follow
+from put--call parity. Implied volatilities are obtained by 80 bisection steps without gradient followed by one Newton
+step attached to the computation graph, which gives the exact implicit-function gradient $\partial\sigma/\partial p=
+1/\text{vega}$. The whole pipeline runs in complex128 on the GPU and is differentiable by automatic differentiation.
+Table~\ref{tab:meth_pricer} lists its validation.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Validation of the batched COS engine (complex128). Errors are maxima over all grid nodes and tenors.}
+\label{tab:meth_pricer}
+\begin{tabularx}{0.9\textwidth}{@{}X r@{}}
+\toprule
+\hdr \textbf{Check} & \textbf{Result}\\
+\midrule
+Black--Scholes (one state, no jumps), price & $2.3\times10^{-16}$\\
+Merton jump diffusion vs Poisson series, price & $1.6\times10^{-6}$\\
+Full MRS-J vs 400k-path exact simulation & max $|z|=1.70$\\
+Martingale identity $\max|\mathbb E e^{X_T}-1|$ & $1.6\times10^{-14}$\\
+NJZB vs the base paper's quadrature pricer & $5.5\times10^{-11}$\\
+DE-JD, GM-JD, CGMY vs Lewis Fourier integral, price & $<2\times10^{-5}$\\
+Adaptive $N$, realistic / extreme parameters, IV & $6\times10^{-6}$ / 0.03 vol pts\\
+Autograd vs central differences (all blocks) & $<10^{-8}$ relative\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Panel calibration}
+
+The base paper calibrates each day separately, maturity by maturity. We instead solve one problem for the whole
+history of surfaces:
+\begin{equation}
+\min_{u_1,\dots,u_T}\ \sum_t\overline{\big(\Sigma(u_t)-\sigma^{\text{mkt}}_t\big)^2}+\gamma\sum_t\frac{\|u_t-u_{t-1}\|^2}{\mathrm{gap}_t},
+\label{eq:panel}
+\end{equation}
+where the bar is a mean over the observed nodes of day $t$ and $\mathrm{gap}_t$ is the number of calendar days between
+consecutive observations (clipped to $[1,10]$). All days are optimised simultaneously on the GPU with Adam, a cosine
+learning-rate schedule and gradient clipping; the initial point is the best of 128 random starts fitted to an average
+training surface. The temporal penalty plays the role of the base paper's penalty on day-to-day parameter changes. For
+the structural families we use $\gamma=10^{-3}$ and 200 (CTMC, MRS-J) or 400 (L\'evy families) steps; for eSSVI
+mixtures $\gamma=3\times10^{-5}$ and 3,000 steps. The panel is retrospective: a fitted $u_t$ may depend on later
+observations. On SPY we therefore calibrate the training and test periods as two separate panels, so no training-day
+parameter is influenced by test data. The base paper uses a Wasserstein density penalty instead of our smoothness
+penalty; we use one objective for every family so that their calibration errors are comparable.
+
+\section{The Base Paper's Generators as Re-implemented}
+\label{sec:bp_gen}
+
+\textbf{$\beta$-VAE over parameters.} For each family the calibrated unconstrained parameters of the training days are
+standardised and a $\beta$-VAE is trained with Ning et al.'s architecture: encoder and decoder with four fully connected
+hidden layers of 64, 128, 256 and 512 units, AdamW at a learning rate of $10^{-3}$, batches of 200 random days and
+2,000 epochs (one epoch is $\lceil n/200\rceil$ batches), with a linear KL warm-up over the first 10\% of steps. The grid
+is $\beta\in\{0.01,0.1,1,10\}\times d_z\in\{3,5,10,15\}$, i.e.\ 16 models per family.
+
+\textbf{Posterior sampling.} Following Section~4.3 of \cite{arbfree23}, a sample is generated by choosing a random
+training day $i$, drawing $z\sim\mathcal N(\mu_\phi(x_i),\mathrm{diag}\,\nu_\phi(x_i))$ and decoding. We also report prior
+sampling $z\sim\mathcal N(0,I)$.
+
+\textbf{CTMC-CVAE.} The encoder and decoder receive the standardised log VIX of the day. A test surface for day $t$ is
+generated by encoding a random training day with its own VIX and decoding with the VIX of day $t$.
+
+\textbf{IV-VAE.} The same $\beta$-VAE trained directly on the standardised IV grid of complete training surfaces, without
+any arbitrage constraint.
+
+\textbf{PCA+KDE.} Principal component analysis of the standardised CTMC parameters with $k\in\{3,5,10,15\}$ components,
+and a Gaussian kernel density in the component space whose bandwidth maximises the 20-fold cross-validated
+log-likelihood over 40 log-spaced values; samples are mapped back through the PCA basis and priced.
+
+\textbf{Empirical.} A random subset of the training surfaces of the same size as the test set.
+
+\section{Evaluation Metrics}
+
+\subsection{The base paper's Wasserstein metric}
+
+Let $\{y^{\text{gen}}_a\}_{a=1}^n$ and $\{y^{\text{test}}_b\}_{b=1}^n$ be generated and held-out test surfaces, flattened to
+vectors of grid IVs. The 1-Wasserstein distance between the two empirical distributions with Euclidean ground cost is
+\begin{equation}
+\mathcal W_1=\min_{\pi\in\mathcal S_n}\frac1n\sum_{a=1}^n\big\|y^{\text{gen}}_a-y^{\text{test}}_{\pi(a)}\big\|_2 ,
+\end{equation}
+an optimal assignment problem that we solve exactly with the Hungarian algorithm. Each model generates $n$ surfaces,
+with $n$ equal to the number of complete test surfaces, five times with different seeds. The metric is reported in
+volatility points, which equals the $\times10^{-2}$ scale of the base paper's tables. For the comparison between our model
+and each base-paper model we bootstrap the test set and the generated sets 200 times and report a 95\% interval for
+the difference.
+
+\subsection{Distributional metrics of the grid-generator literature}
+
+Following \cite{lfm26}, we also report: marginal $\mathcal W_1$ between pooled node values; the sliced Wasserstein
+distance (SWD), the mean $\mathcal W_1$ over 200--300 random unit projections of the flattened surfaces; the RBF maximum
+mean discrepancy (MMD) with the median heuristic; the mean absolute error of the 1\% and 99\% quantile surfaces; and
+$\mathcal W_1$ between the distributions of four shape factors: ATM level, term structure (long minus short ATM),
+skew (put wing minus call wing) and curvature.
+
+\subsection{Noise floors}
+
+Every metric is accompanied by its noise floor: the score of a perfect generator that resamples from the real set
+itself. On NIFTY the 99\% quantile error of a perfect resampler is $3.94\pm2.53$ volatility points, because that quantile
+rests on a dozen crash days, so Q99 cannot rank methods on these data.
+
+\section{Downstream Risk Evaluation}
+
+Scenario surfaces are used to forecast the one-day Value-at-Risk of four option books on NIFTY: a short one-month
+at-the-money straddle (vega and gamma), a one-week risk reversal, long the $x=-0.30$ put and short the $x=+0.18$ call
+(skew), a three-month versus one-month calendar spread of straddles (term structure), and a tail-put seller, short the
+$x=-0.30$ put at every tenor (crash risk). For each test day the books are revalued under 1,000 scenarios of the next day's index return and surface, and
+the 1\% quantile of the P\&L gives the 99\% VaR. With $k$ exceptions in $n$ days and nominal probability $p$, Kupiec's
+proportion-of-failures statistic \cite{kupiec95} is
+\begin{equation}
+LR_{\text{POF}}=-2\log\frac{(1-p)^{n-k}p^k}{(1-\hat p)^{n-k}\hat p^k},\qquad \hat p=k/n,
+\end{equation}
+asymptotically $\chi^2_1$. At $n=554$ and 99\% VaR the expected count is 5.54 and the 5\% acceptance region is 2 to 10
+exceptions. Christoffersen's test \cite{christoffersen98} checks independence of exceptions, and the Fissler--Ziegel
+FZ0 score \cite{fz16} evaluates VaR and expected shortfall jointly.

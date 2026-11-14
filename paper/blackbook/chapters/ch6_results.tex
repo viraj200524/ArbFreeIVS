@@ -1,0 +1,198 @@
+% =====================================================================================
+\chapter{Results and Comparison}
+\label{ch:results}
+% =====================================================================================
+
+\section{Introduction}
+
+This chapter reports the experimental results. Section~\ref{sec:res_calib} compares the decoder families by calibration
+accuracy. Section~\ref{sec:res_base} is the central comparison of this report: every model of the base paper against ours,
+on the base paper's own held-out protocol, on NIFTY and SPY. Sections~\ref{sec:res_spy}--\ref{sec:res_arb} compare Exact
+LFM with four published grid generators and report ablations and arbitrage tests. Section~\ref{sec:res_risk} reports the
+downstream risk study, Section~\ref{sec:res_sig} statistical significance, and Section~\ref{sec:res_novelty} draws the
+results together into the case for the novelty of the method. Every number in this chapter is generated from a stored
+result file by a script; the scripts are listed in Appendix~\ref{app:repro}.
+
+\section{Calibration Accuracy of the Decoder Families}
+\label{sec:res_calib}
+
+A structural or exact generator can never be more accurate than its decoder family. Calibration accuracy is therefore the
+first comparison. Table~\ref{tab:decoders} reports the panel calibration of our exact decoders and of MRS-J;
+Table~\ref{tab:bp_calib} adds the four families of the base paper on both markets.
+
+\input{../research_paper/tab_decoders}
+
+A single global eSSVI surface fits NIFTY to 0.49 volatility points, already better than the 34-parameter MRS-J (0.68) and
+the 54-parameter CTMC family of the base paper (0.71), but it cannot represent SPY (1.22), whose 32-node smiles carry wing and
+curvature dynamics that three parameters per maturity do not span. Mixtures close most of that gap: two components reach
+0.32 on NIFTY (median day 0.18) and 0.54 on SPY; three reach 0.38 on SPY (median day 0.34, 99th percentile 0.65). Every
+fitted surface of every exact decoder passes the discrete battery.
+
+\input{bp_calib_section}
+
+The structural models remain economically interpretable (Figure~\ref{fig:res_calib}): the calibrated MRS-J stress-state
+probability has a correlation of 0.87 with India VIX, which is never used in calibration, and MRS-J fits the weekly and
+fortnightly tenors that dominate NIFTY trading better than the CTMC model, with fewer parameters. Two calibrated CTMC
+surfaces (0.1\% of days) admit calendar arbitrage under a continuum test, realising Proposition~\ref{prop:njzb} on market
+data; no MRS-J, L\'evy-family or eSSVI surface does.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_calibration.png}
+\caption{Panel calibration of the structural models on NIFTY. (a) RMSE by tenor: the jump-driven MRS-J is more accurate at
+weekly and fortnightly tenors, the drift-driven CTMC at two months and beyond. (b) The MRS-J stress-state probability against
+India VIX (rescaled); VIX is not an input to calibration.}
+\label{fig:res_calib}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{res_02_fit_examples.png}
+\caption{Example calibrated smiles of the CTMC (base paper) and MRS-J families against the market on representative days.}
+\label{fig:res_fits}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{res_03_regime_paths.png}
+\caption{Calibrated MRS-J regime probabilities through time: the stress regime rises in the COVID crash and other
+volatility events.}
+\label{fig:res_regimes}
+\end{figure}
+
+% ---------------------------------------------------------------- the central comparison
+\section{Comparison with Every Model of the Base Paper}
+\label{sec:res_base}
+\input{bp_results_section}
+
+% ---------------------------------------------------------------- grid generators
+\section{SPY: Head-to-Head with Published Grid Generators}
+\label{sec:res_spy}
+
+The base paper predates the current generation of grid generators. To position Exact LFM against them we ran the public code
+of four published methods on one SPY cube with one metric code (Table~\ref{tab:spy}, Figure~\ref{fig:res_spyshapes}).
+
+\input{../research_paper/tab_spy}
+
+\textbf{No inspected SPY baseline sample passes the strict battery.} Under the discrete price-space battery the share of
+arbitrage-free samples is 0\% for every baseline, conditional or not, with or without its own arbitrage mechanism. The
+mechanisms work on their own penalties (LoRA fine-tuning halves the ASD arbitrage reward from $-0.69$ to $-0.39$), but every
+sample keeps butterfly violations, and both fine-tuning and VolGAN's re-weighting cost fidelity. The noisy grid and the
+whole-surface criterion matter: 83\% of the real training cube fails as well. This is a result on this cube, not a universal
+compliance rate for these methods.
+
+\textbf{Exact LFM is the most accurate unconditional generator by a wide margin.} Against the official latent flow matching of
+\cite{lfm26}, the only other unconditional method, it reduces $\mathcal W_1$ from 0.546 to $0.103\pm0.036$ and SWD from 0.924
+to $0.159\pm0.024$ (three independent trainings), the 99\% quantile error from 7.07 to 2.19, and the shape-factor errors by
+factors of 2.9 to 6.1.
+
+\textbf{Against conditional generators.} The DDPM of \cite{diffusion25}, conditioned on the previous day's real surface,
+reaches the lowest global $\mathcal W_1$ (0.082, at the noise floor of 0.080). On SWD it ties with our unconditional generator
+(0.167 against $0.159\pm0.024$), and on the shape factors it is clearly behind: term structure 0.48 against 0.23, skew 0.12
+against 0.07, curvature 0.21 against 0.09. ASD and VolGAN are worse than ours on every metric.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_spy_shapes.png}
+\caption{SPY shape-factor distributions of the real cube and of 2,000 samples of three generators. Exact LFM follows all
+four; the adapted latent FM collapses term structure and curvature onto narrow modes.}
+\label{fig:res_spyshapes}
+\end{figure}
+
+\textbf{What the protocol rewards.} Table~\ref{tab:spyref} separates two effects. A conditional generator evaluated by
+conditioning on every real day is scored against the days it was conditioned on: copying yesterday's surface (persistence)
+reaches SWD 0.199 against the real cube, better than the DDPM (0.235). And the real cube is mostly not arbitrage-free, so it is
+the wrong target for an exact generator. Against an arbitrage-free reference (the eSSVI$\times$3 panel fit of the same history),
+Exact LFM has the smallest distances among these runs (SWD 0.252 against 0.298 for persistence, 0.305 for the DDPM and 0.499 for
+ASD).
+
+\input{../research_paper/tab_spyref}
+
+\section{NIFTY: Exact LFM against Structural and Grid Generators}
+\label{sec:res_nifty}
+
+Table~\ref{tab:nifty} compares Exact LFM with the structural generators of the first phase of the project and with grid
+generators, scored against the NIFTY training surfaces (the protocol of \cite{lfm26}). Exact LFM reduces every error of the
+best structural generator (MRS-J + CFM) by a factor of at least 2 (13 for MMD) and of the base paper's CTMC + VAE by factors of
+2.5 to 25. Against the best grid generator it is within noise on SWD (0.178 against 0.173), level, term structure and
+curvature, behind on $\mathcal W_1$ and MMD, and better on the 1\% quantile (0.17 against 0.24) and skew (0.05 against 0.08),
+while every sample is valid and 2.6\% of the grid generator's samples are not.
+
+\input{../research_paper/tab_nifty}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_shapes.png}
+\caption{NIFTY shape-factor distributions of the real training surfaces and of generated samples.}
+\label{fig:res_niftyshapes}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{res_05_quantile_smiles.png}
+\caption{Quantile smiles (1\%, 50\%, 99\%) of real and generated NIFTY surfaces at three tenors.}
+\label{fig:res_qsmiles}
+\end{figure}
+
+\section{Ablations and Robustness}
+\label{sec:res_ablation}
+
+Table~\ref{tab:ablation} varies the two architectural choices. The number of mixture components matters more than the latent
+dimension: one eSSVI component cannot represent SPY (SWD 0.95) and misses NIFTY curvature (0.19); two components fix NIFTY;
+three fix SPY. Differences between latent sizes 4, 6 and 8 are within the spread between independent trainings, so $z=6$, fixed
+before these runs, is kept. Over three trainings the main configuration varies by 0.004 in NIFTY SWD and 0.024 in SPY SWD, and
+every sample of every run is arbitrage-free. Training only on complete surfaces mattered more than any architectural choice on
+NIFTY: with the 148 incomplete days included, $\mathcal W_1$ of the two-component model was 0.27 instead of 0.15.
+
+\input{../research_paper/tab_ablation}
+
+\section{Testing for Arbitrage}
+\label{sec:res_arb}
+
+Two common tests mislead. The finite-difference Durrleman test flags 30\% of provably arbitrage-free eSSVI surfaces, so it can
+neither certify nor refute validity on a grid. The implied-volatility monotonicity test of \cite{lfm26} rejects every real SPY
+surface, 99.7\% of real NIFTY surfaces and most samples of exact generators. Compliance rates are therefore comparable only
+under a common price-space battery, reported together with the violation rate of the training data. Under the price-space
+battery, a 10-sigma latent stress test of Exact LFM produced 2 failures in 200 surfaces, both due to saturation of the
+implied-volatility inversion, not to the decoder; at 1, 3 and 5 sigma no surface failed.
+
+\section{Downstream Risk}
+\label{sec:res_risk}
+
+\textbf{Books and protocol.} Joint next-day returns and surfaces are simulated on 554 eligible NIFTY test origins and four
+fixed-strike books are revalued (Chapter~\ref{ch:method}). P\&L is in index points without transaction costs.
+
+\textbf{Historical audit.} Stored memoryless forecasts have 99\% exception counts 4, 9, 0 and 9; the calendar book is rejected
+for excessive conservatism. A history-conditioned refit has 14, 23, 5 and 23 exceptions: the calendar passes while the other
+books fail. An earlier claim that the history model passes all four books was therefore not supported and was withdrawn.
+
+\textbf{Repaired causal protocol.} A repaired pipeline uses independent per-date calibration, a VAE fitted strictly before the
+validation boundary, standardisers fitted on training origins only, and selection of the condition noise by validation CRPS
+(Table~\ref{tab:noise}). The causal memoryless model passes the Kupiec test on three of four books at 99\% and on all four at
+97.5\% (Table~\ref{tab:risk}); the causal history model fails all four. Test origins begin in July 2024 and were inspected
+earlier in the project, so these remain retrospective results.
+
+\input{../research_paper/tab_noise}
+\input{../research_paper/tab_risk}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_risk.png}
+\caption{Archived and repaired VaR forecast series. Top: short one-month straddle. Bottom: calendar spread.}
+\label{fig:res_risk}
+\end{figure}
+
+\section{Statistical Significance}
+\label{sec:res_sig}
+
+Differences between generators are compared with three yardsticks: (i) the noise floor of each metric, the score of a perfect
+resampler of the real set; (ii) the spread of the main configuration over independent trainings; and (iii) bootstrap
+confidence intervals of metric differences. On the grid-generator protocols, neither the NIFTY SWD gap between Exact LFM and
+the local latent FM (95\% interval $[-0.29,0.23]$) nor the SPY gap between Exact LFM and the DDPM ($[-0.15,0.14]$) is
+significant: on these protocols Exact LFM matches the best unconstrained generators while being exact, rather than beating
+them. On the base paper's protocol the bootstrap intervals of Section~\ref{sec:res_base} determine which differences are
+significant.
+
+\section{Novelty and Innovation}
+\label{sec:res_novelty}
+\input{bp_novelty_section}

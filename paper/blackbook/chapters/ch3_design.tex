@@ -1,0 +1,459 @@
+% =====================================================================================
+\chapter{System Analysis and Design}
+\label{ch:design}
+% =====================================================================================
+
+This chapter is divided into system analysis, which states what the system must do and describes the data it
+works on, and system design, which describes how it is organised. UML diagrams describe the interactions of
+the users with the system and of its components with each other.
+
+\section{Requirement Analysis}
+
+\subsection{Stakeholders}
+
+Three kinds of users interact with the system. A \emph{researcher} builds datasets, calibrates models, trains
+generators and runs benchmarks. A \emph{risk analyst} draws scenario surfaces, inspects them and uses them to
+compute option-book Value-at-Risk. An \emph{examiner or reviewer} inspects results, re-runs the arbitrage battery
+on any surface and checks that every number in the report is traceable to an artifact.
+
+\subsection{Functional requirements}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Functional requirements of the system.}
+\label{tab:fr}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\hdr \textbf{ID} & \textbf{Requirement}\\
+\midrule
+FR1 & Download and archive daily NSE F\&O bhavcopies, NIFTY 50 and India VIX closes for a date range.\\
+FR2 & Clean option quotes, estimate forwards and discount factors, invert implied volatilities and grid each day's surface.\\
+FR3 & Audit every market surface with the static-arbitrage battery and report violation rates.\\
+FR4 & Price any supported stochastic model (CTMC, DE-JD, GM-JD, CGMY, MRS-J) and any eSSVI or mixture decoder on any grid.\\
+FR5 & Calibrate a model family to every day of a history jointly, with a temporal smoothness penalty.\\
+FR6 & Train generators: Exact LFM (unconditional and VIX-conditioned), parameter-space VAE/CVAE/CFM, grid baselines.\\
+FR7 & Sample any number of surfaces from a trained generator, optionally conditioned on VIX or on a history window.\\
+FR8 & Score generated surfaces against a reference set with W1, SWD, MMD, quantile and shape metrics, noise floors and the base paper's multivariate Wasserstein metric.\\
+FR9 & Revalue four option books under scenario surfaces and backtest VaR and ES with Kupiec, Christoffersen and FZ0 tests.\\
+FR10 & Present surfaces, comparisons and an interactive arbitrage validator in a web console.\\
+FR11 & Regenerate every table and figure of the paper and report from stored result files.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Non-functional requirements}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Non-functional requirements.}
+\label{tab:nfr}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\hdr \textbf{ID} & \textbf{Quality} & \textbf{Requirement}\\
+\midrule
+NFR1 & Correctness & Every decoded surface must pass the static battery at tolerance $10^{-7}$ for ordinary latent inputs; pricers validated to at least $10^{-6}$.\\
+NFR2 & Reproducibility & Fixed seeds, pinned package versions, staged datasets with identifiers, executed notebooks stored with outputs.\\
+NFR3 & Performance & One Exact LFM training under one hour on a T4 GPU; calibration of a full history in hours, not days.\\
+NFR4 & Traceability & Every number in the paper and report generated from a JSON or NPZ artifact by a script.\\
+NFR5 & Portability & Runs on Windows (local RTX 3050) and on Linux Kaggle kernels with the same code paths.\\
+NFR6 & Usability & Web console usable without programming; command-line interfaces for every pipeline step.\\
+NFR7 & Honesty & Negative results, noise floors and limitations reported alongside positive results.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Datasets}
+
+\subsection{NIFTY 50 index options (new market)}
+
+\textbf{Obtaining the data.} The NSE publishes a daily F\&O \emph{bhavcopy} with the open, high, low, close,
+settlement price, open interest and contracts traded for every listed derivative. We downloaded every bhavcopy
+from 1 January 2019 to 25 September 2026, together with the daily closes of the NIFTY 50 index and India VIX.
+NIFTY options are European and cash-settled, so Black-76 is the correct inversion model.
+
+\textbf{Data set information.} Table~\ref{tab:nifty_data} summarises the dataset and Figure~\ref{fig:des_liq}
+shows the distribution of quotes over maturity.
+
+\begin{table}[H]
+\centering
+\small
+\caption{NIFTY dataset summary (2019--2026).}
+\label{tab:nifty_data}
+\begin{tabularx}{0.85\textwidth}{@{}X r@{}}
+\toprule
+\hdr \textbf{Quantity} & \textbf{Value}\\
+\midrule
+Date range & 1 Jan 2019 -- 25 Sep 2026\\
+Trading days / days with a complete $6\times9$ grid & 1,909 / 1,752\\
+Traded out-of-the-money quotes used & 689,329\\
+Expiry slices (day $\times$ expiry) & 14,823\\
+Median quotes per slice & 41\\
+Contracts traded behind the quotes & $3.0\times10^{10}$\\
+SVI slice fit error, median / 90th percentile (vol pts) & 0.44 / 1.08\\
+Grid tenors (days) & 7, 14, 30, 60, 91, 182\\
+Grid moneyness $x=\log(K/F)/\sqrt\tau$ & $-0.40$ to $+0.18$ (9 nodes)\\
+Train / test split & before / from 1 July 2024\\
+Correlation of 1M ATM IV with India VIX & 0.986\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{eda_01_liquidity.png}
+\caption{Liquidity of the NIFTY option market: number of traded quotes by days to expiry and moneyness. Weekly
+expiries dominate after 2020.}
+\label{fig:des_liq}
+\end{figure}
+
+\textbf{Description of the dataset.} Each processed quote carries the strike, closing price, contracts traded,
+option type, trade date, expiry, days and years to expiry, forward $F$, discount factor $D$, forward moneyness
+$\kappa$, log-moneyness $k$, implied volatility and total variance. The gridded panel stores, for each day, a
+$6\times9$ array of implied volatilities with missing nodes as NaN and a flag for extrapolated nodes. Features used
+for conditioning are the daily index log-return, 5-day and 22-day realised volatility and India VIX.
+Figure~\ref{fig:des_overview} shows the surface level against India VIX and two example days.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_data_overview.png}
+\caption{The NIFTY surface data. (a) One-month ATM implied volatility tracks India VIX (correlation 0.986);
+the dashed line marks the train/test split. (b) Smiles by tenor on a calm day. (c) The COVID crash of March 2020.}
+\label{fig:des_overview}
+\end{figure}
+
+\textbf{Arbitrage in the input.} Closing prices of different strikes are not synchronous, so raw quotes are badly
+contaminated: 85.1\% of raw expiry slices violate at least one discrete static condition. SVI smoothing removes most
+of it, but 6.6\% of complete gridded surfaces still fail at least one test (butterfly 4.0\%, calendar 4.9\%, call
+spread 3.8\%), rising to 14\% in 2025 (Figure~\ref{fig:des_audit}). These surfaces are the training data of every
+grid generator, which is one reason a grid generator cannot be expected to be fully arbitrage-free.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig_input_audit.png}
+\caption{Share of complete gridded NIFTY surfaces violating the discrete butterfly, calendar and combined static
+tests, by year.}
+\label{fig:des_audit}
+\end{figure}
+
+\textbf{Stylised facts.} The NIFTY data reproduce the stylised facts of equity-index surfaces
+(Figures~\ref{fig:des_term}--\ref{fig:des_pca}): a steep negative skew, an upward-sloping term structure that
+inverts in crises, a skew that steepens as VIX rises, and daily changes dominated by a level factor.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{eda_02_term_structure.png}
+\caption{ATM term structure of NIFTY implied volatility over time.}
+\label{fig:des_term}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{eda_04_skew_vs_vix.png}
+\caption{One-month put skew through time and against India VIX.}
+\label{fig:des_skew}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{eda_05_pca.png}
+\caption{Principal components of daily changes of complete NIFTY surfaces: level, slope and curvature factors.}
+\label{fig:des_pca}
+\end{figure}
+
+\subsection{SPY options (benchmark market)}
+
+For the comparison with published grid generators we use the end-of-day chains of SPY options from January 2020 to
+December 2023 (1,008 trading days) and pass them unchanged through the public surface constructor of Bajalica et
+al.\ \cite{lfm26}, which fits SVI slices and interpolates total variance onto 16 tenors log-spaced between 7 and 365
+days and 32 moneyness nodes $K/S\in[0.8,1.2]$. Only 16.6\% of these surfaces pass the strict discrete battery, mostly
+because of short-tenor butterfly and call-spread violations of the smoothed input. For the base-paper protocol the
+SPY cube is split chronologically 50/50 as in \cite{arbfree23}: training 2020--2021, testing 2022--2023. The CBOE VIX
+daily close is used as the conditioning variable.
+
+\section{System Architecture}
+
+Figure~\ref{fig:des_arch} shows the layered architecture. The data layer turns raw exchange files into gridded
+surfaces and features. The model layer contains pricers, decoders and calibrators. The learning layer trains
+density models. The evaluation layer scores and backtests. The presentation layer exposes results through the web
+console, the HTML report and the generated paper tables.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm and 4mm, every node/.style={font=\small}]
+\node[box, minimum width=14.5cm, fill=gray!10] (pres) {\textbf{Presentation layer}: Streamlit console (\texttt{app.py}) \;|\; HTML report \;|\; paper / blackbook tables and figures};
+\node[box, minimum width=14.5cm, below=of pres, fill=green!8] (eval) {\textbf{Evaluation layer}: static battery (\texttt{arbitrage.py}, \texttt{protocol.py}) \;|\; metrics, noise floors \;|\; base-paper W1 (\texttt{basepaper.py}) \;|\; VaR backtest (\texttt{risk.py})};
+\node[box, minimum width=14.5cm, below=of eval, fill=orange!10] (learn) {\textbf{Learning layer}: Exact VAE + latent flow (\texttt{exact\_lfm.py}) \;|\; $\beta$-VAE/CVAE, CFM (\texttt{generative.py}, \texttt{basepaper.py}) \;|\; grid baselines};
+\node[box, minimum width=14.5cm, below=of learn, fill=blue!6] (model) {\textbf{Model layer}: COS pricer, CTMC/L\'evy/MRS-J (\texttt{models.py}) \;|\; eSSVI, mixtures (\texttt{essvi.py}, \texttt{mixture.py}) \;|\; panel calibration (\texttt{calibrate.py})};
+\node[box, minimum width=14.5cm, below=of model, fill=yellow!10] (data) {\textbf{Data layer}: NSE download (\texttt{download\_nse.py}) \;|\; surfaces (\texttt{surface.py}, \texttt{black.py}) \;|\; SPY cube \;|\; features, VIX};
+\node[box, minimum width=14.5cm, below=of data, fill=red!6] (infra) {\textbf{Infrastructure}: local venv (RTX 3050) \;|\; Kaggle 2$\times$T4 notebooks \;|\; private Kaggle dataset \;|\; Git repository};
+\foreach \a/\b in {data/model, model/learn, learn/eval, eval/pres} \draw[arr] (\a) -- (\b);
+\end{tikzpicture}
+\caption{Layered architecture of the system.}
+\label{fig:des_arch}
+\end{figure}
+
+\subsection{Data flow}
+
+Figure~\ref{fig:des_dfd} is a level-1 data-flow diagram of the complete pipeline.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=7mm and 6mm, every node/.style={font=\small}]
+\node[dbox] (nse) {NSE bhavcopies\\ index, India VIX};
+\node[box, right=of nse] (clean) {1. Clean, forwards,\\ IV inversion};
+\node[box, right=of clean] (grid) {2. SVI smoothing,\\ $6\times9$ grid};
+\node[dbox, right=of grid] (panel) {Surface panel\\ (NPZ)};
+\node[box, below=of panel] (cal) {3. Panel calibration\\ (COS / eSSVI)};
+\node[dbox, left=of cal] (theta) {Parameter\\ history $u_{1:T}$};
+\node[box, left=of theta] (train) {4. Train generators\\ (VAE, flow, CVAE)};
+\node[dbox, left=of train] (ckpt) {Checkpoints\\ (.pt)};
+\node[box, below=of ckpt] (sample) {5. Sample and\\ decode surfaces};
+\node[box, right=of sample] (score) {6. Battery, metrics,\\ base-paper W1};
+\node[box, right=of score] (risk) {7. Book revaluation,\\ VaR backtest};
+\node[dbox, right=of risk] (res) {Result JSON\\ tables, figures};
+\draw[arr] (nse)--(clean); \draw[arr] (clean)--(grid); \draw[arr] (grid)--(panel); \draw[arr] (panel)--(cal);
+\draw[arr] (cal)--(theta); \draw[arr] (theta)--(train); \draw[arr] (train)--(ckpt); \draw[arr] (ckpt)--(sample);
+\draw[arr] (sample)--(score); \draw[arr] (score)--(risk); \draw[arr] (risk)--(res);
+\draw[arr, dashed] (panel.south east) to[bend left=25] node[right, font=\scriptsize]{test surfaces} (res.north);
+\end{tikzpicture}
+\caption{Level-1 data-flow diagram from raw exchange files to result tables.}
+\label{fig:des_dfd}
+\end{figure}
+
+\section{Analysis of the System: UML Diagrams}
+
+\subsection{Use-case diagram}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+\node[draw, rounded corners, minimum width=9.6cm, minimum height=12.6cm, thick] (sys) at (0,0) {};
+\node[font=\bfseries] at (0,6.0) {IVS Generation System};
+\node[usecase] (u1) at (0,5.0) {Build NIFTY dataset};
+\node[usecase] (u2) at (0,3.8) {Audit input arbitrage};
+\node[usecase] (u3) at (0,2.6) {Calibrate model families};
+\node[usecase] (u4) at (0,1.4) {Train generator};
+\node[usecase] (u5) at (0,0.2) {Generate scenario surfaces};
+\node[usecase] (u6) at (0,-1.0) {Run base-paper comparison};
+\node[usecase] (u7) at (0,-2.2) {Validate surface (battery)};
+\node[usecase] (u8) at (0,-3.4) {Backtest option-book VaR};
+\node[usecase] (u9) at (0,-4.6) {View dashboard and report};
+\node[usecase] (u10) at (0,-5.7) {Regenerate tables / figures};
+\node[actor, label=below:Researcher] (a1) at (-6.6,2.5) {};
+\node[actor, label=below:Risk analyst] (a2) at (6.6,0.5) {};
+\node[actor, label=below:Examiner] (a3) at (6.6,-4.2) {};
+\node[actor, label=below:Kaggle GPU] (a4) at (-6.6,-2.6) {};
+\foreach \u in {u1,u2,u3,u4,u6,u10} \draw (a1) -- (\u);
+\foreach \u in {u5,u7,u8,u9} \draw (a2) -- (\u);
+\foreach \u in {u7,u9,u10} \draw (a3) -- (\u);
+\foreach \u in {u3,u4,u6} \draw[dashed] (a4) -- (\u);
+\end{tikzpicture}
+\caption{Use-case diagram.}
+\label{fig:des_usecase}
+\end{figure}
+
+Table~\ref{tab:usecases} describes the main use cases.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Description of the main use cases.}
+\label{tab:usecases}
+\begin{tabularx}{\textwidth}{@{}L{3.4cm} L{2.3cm} X@{}}
+\toprule
+\hdr \textbf{Use case} & \textbf{Actor} & \textbf{Main flow}\\
+\midrule
+Build NIFTY dataset & Researcher & Download bhavcopies $\rightarrow$ clean $\rightarrow$ forwards $\rightarrow$ IV $\rightarrow$ SVI $\rightarrow$ grid $\rightarrow$ save panel.\\
+Calibrate families & Researcher, Kaggle & Choose family and market $\rightarrow$ multistart $\rightarrow$ panel optimisation $\rightarrow$ save $u_{1:T}$ and diagnostics.\\
+Train generator & Researcher, Kaggle & Load surfaces/parameters $\rightarrow$ train VAE $\rightarrow$ train flow $\rightarrow$ save checkpoint.\\
+Run base-paper comparison & Researcher & Train $\beta\times z$ grid of VAEs, CVAE, IV-VAE, PCA+KDE $\rightarrow$ sample $\rightarrow$ score on held-out test set.\\
+Generate scenarios & Risk analyst & Select model and condition $\rightarrow$ sample latent codes $\rightarrow$ decode $\rightarrow$ display / export.\\
+Validate surface & Analyst, Examiner & Upload or pick a surface $\rightarrow$ run price-space battery $\rightarrow$ show violations.\\
+Backtest VaR & Risk analyst & Build books $\rightarrow$ revalue under scenarios $\rightarrow$ VaR/ES $\rightarrow$ Kupiec, Christoffersen, FZ0.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Sequence diagram}
+
+Figure~\ref{fig:des_seq} shows the sequence of messages when a researcher trains and evaluates Exact LFM.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+\foreach \x/\n/\l in {0/R/Researcher, 2.6/S/Script, 5.2/C/Calibrator, 7.8/V/Exact VAE, 10.4/F/Flow, 13.0/E/Evaluator}{
+  \node[draw, fill=blue!6, minimum width=2.1cm, minimum height=0.8cm] (\n) at (\x,0) {\l};
+  \draw[dashed, gray] (\x,-0.4) -- (\x,-11.3);
+}
+\newcommand{\msg}[4]{\draw[arr] (#1,#3) -- node[above, font=\scriptsize] {#4} (#2,#3);}
+\msg{0}{2.6}{-1.0}{run\_exact\_lfm.py}
+\msg{2.6}{5.2}{-1.8}{load / fit eSSVI$\times$3 panel}
+\msg{5.2}{2.6}{-2.6}{$\bar u$, $s_u$}
+\msg{2.6}{7.8}{-3.4}{train 1,200 epochs}
+\draw[arr] (7.8,-3.9) -- ++(0.6,0) -- ++(0,-0.5) -- node[right,font=\scriptsize]{decode via mixture} ++(-0.6,0);
+\msg{7.8}{2.6}{-5.0}{posterior means $\mu$}
+\msg{2.6}{10.4}{-5.8}{train flow on std($\mu$), 40k steps}
+\msg{10.4}{2.6}{-6.6}{velocity field $v_\xi$}
+\msg{2.6}{10.4}{-7.4}{sample 5$\times$5,000 latents}
+\msg{10.4}{7.8}{-8.2}{$z$ codes}
+\msg{7.8}{13.0}{-9.0}{decoded surfaces}
+\msg{13.0}{2.6}{-9.8}{metrics, battery}
+\msg{2.6}{0}{-10.6}{gen\_results\_v2.json, checkpoint}
+\end{tikzpicture}
+\caption{Sequence diagram for training and evaluating Exact LFM.}
+\label{fig:des_seq}
+\end{figure}
+
+\subsection{Activity diagram}
+
+Figure~\ref{fig:des_activity} is the activity diagram of the base-paper comparison.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5.5mm, every node/.style={font=\small}]
+\node[circle, fill=black, minimum size=4mm] (st) {};
+\node[box, below=of st] (a1) {Load market: surfaces, split, VIX};
+\node[box, below=of a1] (a2) {Load calibrated parameters of CTMC, DE-JD, GM-JD, CGMY, MRS-J};
+\node[diamond, draw, aspect=2.4, below=of a2, fill=yellow!10, inner sep=1pt] (d1) {stage?};
+\node[box, below left=7mm and 4mm of d1] (t1) {For each family, $\beta$, $z$:\\ train $\beta$-VAE; CTMC also CVAE};
+\node[box, below=of t1] (t2) {Train IV-VAE grid, MRS-J CFM,\\ VIX flows for Exact LFM};
+\node[box, below right=7mm and 4mm of d1] (e1) {Sample (posterior / prior /\\ KDE / flow), price, decode};
+\node[box, below=of e1] (e2) {Exact W1 to test set, SWD, MMD,\\ validity; bootstrap CIs};
+\node[box] (m) at ($(t2.south)!0.5!(e2.south)+(0,-1.1)$) {Write models / results JSON};
+\node[circle, draw, below=of m, minimum size=5mm, double] (en) {};
+\draw[arr] (st)--(a1); \draw[arr] (a1)--(a2); \draw[arr] (a2)--(d1);
+\draw[arr] (d1) -| node[above left, font=\scriptsize]{train} (t1); \draw[arr] (t1)--(t2);
+\draw[arr] (d1) -| node[above right, font=\scriptsize]{eval} (e1); \draw[arr] (e1)--(e2);
+\draw[arr] (t2) |- (m); \draw[arr] (e2) |- (m); \draw[arr] (m)--(en);
+\end{tikzpicture}
+\caption{Activity diagram of the base-paper comparison (\texttt{run\_basepaper\_protocol.py}).}
+\label{fig:des_activity}
+\end{figure}
+
+\subsection{Collaboration diagram}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+\node[box] (ui) at (0,0) {:Streamlit console};
+\node[box] (dash) at (5,0) {:dashboard backend};
+\node[box] (ck) at (10,0) {:checkpoint loader};
+\node[box] (vae) at (10,-3) {:ExactVAE};
+\node[box] (mix) at (5,-3) {:Mixture decoder};
+\node[box] (arb) at (0,-3) {:arbitrage battery};
+\draw[arr] (ui) -- node[above,font=\scriptsize]{1: request scenarios} (dash);
+\draw[arr] (dash) -- node[above,font=\scriptsize]{2: load model} (ck);
+\draw[arr] (ck) -- node[right,font=\scriptsize]{3: restore weights} (vae);
+\draw[arr] (vae) -- node[above,font=\scriptsize]{4: parameters $u$} (mix);
+\draw[arr] (mix) -- node[above,font=\scriptsize]{5: IV surfaces} (arb);
+\draw[arr] (arb) -- node[left,font=\scriptsize]{6: pass/fail + surfaces} (ui);
+\end{tikzpicture}
+\caption{Collaboration diagram for generating and validating scenarios in the web console.}
+\label{fig:des_collab}
+\end{figure}
+
+\section{System Design}
+
+\subsection{Component diagram}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}, comp/.style={draw, fill=blue!5, minimum width=3.3cm, minimum height=1.0cm, align=center}]
+\node[comp] (data) at (0,0) {\texttt{surface.py}\\ \texttt{black.py}};
+\node[comp] (models) at (4.3,0) {\texttt{models.py}\\ COS, CTMC, L\'evy, MRS-J};
+\node[comp] (ess) at (8.6,0) {\texttt{essvi.py}\\ \texttt{mixture.py}};
+\node[comp] (cal) at (4.3,-2.2) {\texttt{calibrate.py}};
+\node[comp] (gen) at (0,-4.4) {\texttt{generative.py}\\ VAE, CFM, GridVAE};
+\node[comp] (lfm) at (4.3,-4.4) {\texttt{exact\_lfm.py}};
+\node[comp] (bp) at (8.6,-4.4) {\texttt{basepaper.py}\\ $\beta$-VAE, PCA+KDE, W1};
+\node[comp] (arb) at (0,-6.6) {\texttt{arbitrage.py}\\ \texttt{protocol.py}};
+\node[comp] (risk) at (4.3,-6.6) {\texttt{risk.py}\\ \texttt{risk\_pipeline.py}};
+\node[comp] (dash) at (8.6,-6.6) {\texttt{dashboard.py}\\ \texttt{app.py}};
+\draw[arr] (models)--(cal); \draw[arr] (ess)--(cal); \draw[arr] (data)--(cal);
+\draw[arr] (gen)--(lfm); \draw[arr] (ess)--(lfm); \draw[arr] (cal)--(lfm); \draw[arr] (gen)--(bp); \draw[arr] (models) to[bend left=20] (bp);
+\draw[arr] (lfm)--(risk); \draw[arr] (arb)--(risk); \draw[arr] (lfm)--(dash); \draw[arr] (arb) to[bend right=15] (dash); \draw[arr] (bp)--(dash);
+\end{tikzpicture}
+\caption{Component diagram of the \texttt{niftyvol} package (arrows: ``is used by'').}
+\label{fig:des_comp}
+\end{figure}
+
+\subsection{Deployment diagram}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+\node[draw, thick, minimum width=6.0cm, minimum height=4.6cm, label={[font=\bfseries\small]above:Local workstation (Windows 11)}] (loc) at (0,0) {};
+\node[box, text width=5.0cm, font=\footnotesize] at (0,1.3) {venv \texttt{viraj}: Python 3.13, PyTorch 2.14};
+\node[box, text width=5.0cm, font=\footnotesize] at (0,0.1) {RTX 3050 6 GB: inference, metrics};
+\node[box, text width=5.0cm, font=\footnotesize] at (0,-1.1) {Streamlit console, tables, figures};
+\node[draw, thick, minimum width=6.0cm, minimum height=4.6cm, label={[font=\bfseries\small]above:Kaggle cloud}] (kag) at (9.4,0) {};
+\node[box, text width=5.0cm, font=\footnotesize] at (9.4,1.3) {Private dataset \texttt{niftyvol-repo}};
+\node[box, text width=5.0cm, font=\footnotesize] at (9.4,0.1) {GPU notebook: 2$\times$ NVIDIA T4};
+\node[box, text width=5.0cm, font=\footnotesize] at (9.4,-1.1) {CPU notebook: TeX Live build};
+\node[draw, thick, minimum width=4.2cm, minimum height=1.2cm, label={[font=\bfseries\small]below:GitHub}] (gh) at (4.7,-4.0) {Repository \texttt{feature/viraj}};
+\draw[arr] (3.1,0.7) -- node[above,font=\scriptsize]{stage, version} (6.3,0.7);
+\draw[arr] (6.3,-0.7) -- node[below,font=\scriptsize,align=center]{executed notebooks,\\ results} (3.1,-0.7);
+\draw[arr, <->] (0,-2.3) |- (gh.west);
+\end{tikzpicture}
+\caption{Deployment diagram: local development and inference, Kaggle GPU training, Git versioning.}
+\label{fig:des_deploy}
+\end{figure}
+
+\subsection{Module design}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Main modules of the \texttt{niftyvol} package.}
+\label{tab:modules}
+\begin{tabularx}{\textwidth}{@{}L{3.3cm} X@{}}
+\toprule
+\hdr \textbf{Module} & \textbf{Responsibility}\\
+\midrule
+\texttt{surface.py} & Quote cleaning, forward estimation by put--call parity, SVI slice fitting, gridding.\\
+\texttt{black.py} & Black-76 prices and robust implied-volatility inversion.\\
+\texttt{models.py} & Batched differentiable COS pricer; CTMC (NJZB), DE-JD, GM-JD, CGMY, MRS-J; IV in PyTorch.\\
+\texttt{calibrate.py} & Multistart initialisation and joint GPU panel calibration with temporal smoothing.\\
+\texttt{essvi.py}, \texttt{mixture.py} & Global eSSVI parameterisation and shared-weight price mixtures.\\
+\texttt{exact\_lfm.py} & Exact VAE with the mixture decoder; latent flow model wrapper.\\
+\texttt{generative.py} & Parameter VAE, conditional flow matching, grid VAE with penalties, GRU history encoder.\\
+\texttt{basepaper.py} & Base-paper $\beta$-VAE/CVAE, posterior sampling, PCA+KDE, exact multivariate W1.\\
+\texttt{arbitrage.py}, \texttt{protocol.py} & Discrete static battery; metrics of \cite{lfm26}; noise floors.\\
+\texttt{risk.py}, \texttt{risk\_pipeline.py} & Option books, VaR/ES, Kupiec, Christoffersen, FZ0; causal risk pipeline.\\
+\texttt{dashboard.py} & Back end of the Streamlit web console.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Timeline Chart}
+
+\begin{figure}[H]
+\centering
+\begin{ganttchart}[hgrid, vgrid={*{6}{draw=none},dotted}, x unit=0.068cm, y unit chart=0.62cm,
+  time slot format=isodate, title height=1, bar height=0.55, bar/.append style={fill=blue!35},
+  group/.append style={fill=gray!60}, milestone/.append style={fill=red!70}, bar label font=\footnotesize]{2026-07-06}{2026-11-29}
+\gantttitlecalendar{month=name} \\
+\ganttgroup{Phase 0: study}{2026-07-06}{2026-08-30} \\
+\ganttbar{Literature survey}{2026-07-06}{2026-08-16} \\
+\ganttbar{Survey paper, base paper study}{2026-08-03}{2026-08-30} \\
+\ganttgroup{Phase 1: data + structural}{2026-08-31}{2026-10-01} \\
+\ganttbar{NSE download, surfaces, audit}{2026-08-31}{2026-09-20} \\
+\ganttbar{COS pricer, NJZB, MRS-J}{2026-09-07}{2026-09-28} \\
+\ganttbar{Calibration, VAE/CFM}{2026-09-21}{2026-10-01} \\
+\ganttgroup{Phase 2: Exact LFM}{2026-10-01}{2026-10-12} \\
+\ganttbar{eSSVI mixtures, Exact LFM}{2026-10-01}{2026-10-06} \\
+\ganttbar{SPY baselines, ablations}{2026-10-03}{2026-10-12} \\
+\ganttgroup{Phase 3: risk + audit}{2026-10-12}{2026-11-08} \\
+\ganttbar{History encoder, risk study}{2026-10-12}{2026-10-18} \\
+\ganttbar{Independent audit, remediation}{2026-10-18}{2026-10-25} \\
+\ganttbar{Web console, HTML report}{2026-10-25}{2026-11-08} \\
+\ganttgroup{Phase 4: base paper + report}{2026-11-09}{2026-11-29} \\
+\ganttbar{Base-paper comparison}{2026-11-14}{2026-11-22} \\
+\ganttbar{Blackbook, final paper}{2026-11-14}{2026-11-29} \\
+\ganttmilestone{Submission}{2026-11-29}
+\end{ganttchart}
+\caption{Gantt chart of the project.}
+\label{fig:des_gantt}
+\end{figure}

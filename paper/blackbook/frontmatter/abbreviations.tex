@@ -1,0 +1,62 @@
+% ---------------- Abbreviations and symbols ----------------
+\fronthead{LIST OF ABBREVIATIONS AND SYMBOLS}
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Abbreviations and Symbols}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}p{3.6cm}p{11.4cm}@{}}
+\toprule
+\textbf{Abbreviation} & \textbf{Meaning}\\
+\midrule
+\endhead
+ATM & At the money\\
+ASD & Adapted Sequential Diffusion (Han et al.)\\
+CFM & Conditional Flow Matching\\
+CGMY / KoBoL & Carr--Geman--Madan--Yor / Koponen--Boyarchenko--Levendorskii tempered stable process\\
+COS & Fourier-cosine series option pricing method (Fang and Oosterlee)\\
+CTMC & Continuous-Time Markov Chain\\
+CVAE & Conditional Variational Autoencoder\\
+DDPM & Denoising Diffusion Probabilistic Model\\
+DE-JD & Double-Exponential (Kou) Jump Diffusion\\
+ES & Expected Shortfall\\
+eSSVI & extended Surface SVI\\
+F\&O & Futures and Options (NSE segment)\\
+FZ0 & Fissler--Ziegel joint VaR--ES scoring function\\
+GAN & Generative Adversarial Network\\
+GM-JD & Gaussian-Mixture Jump Diffusion\\
+GRU & Gated Recurrent Unit\\
+IV / IVS & Implied Volatility / Implied Volatility Surface\\
+KDE & Kernel Density Estimation\\
+LFM & Latent Flow Matching\\
+LoRA & Low-Rank Adaptation\\
+MMD & Maximum Mean Discrepancy\\
+MRS-J & Markov Regime-Switching Jump diffusion (proposed structural model)\\
+NJZB & Ning--Jaimungal--Zhang--Bergeron CTMC model (base paper)\\
+NSE & National Stock Exchange of India\\
+OT & Optimal Transport\\
+OTM & Out of the money\\
+PCA & Principal Component Analysis\\
+RMSE & Root-Mean-Square Error\\
+SPY & SPDR S\&P 500 ETF Trust\\
+SSVI / SVI & Surface / Stochastic Volatility Inspired parameterisation\\
+SWD & Sliced Wasserstein Distance\\
+VAE & Variational Autoencoder\\
+VaR & Value at Risk\\
+VIX & Volatility index (CBOE VIX for the S\&P 500, India VIX for NIFTY)\\
+W1 & 1-Wasserstein distance\\
+\midrule
+\textbf{Symbol} & \textbf{Meaning}\\
+\midrule
+$S_t,\ F_T,\ D_T$ & Spot price, forward price for maturity $T$, discount factor\\
+$K,\ \kappa=K/F_T,\ k=\log\kappa$ & Strike, forward moneyness, log-moneyness\\
+$x=k/\sqrt{T}$ & Standardised moneyness of the NIFTY grid\\
+$\sigma(k,T),\ w(k,T)=T\sigma^2$ & Implied volatility and total implied variance\\
+$c(\kappa,T)$ & Forward-normalised call price $C/(D_TF_T)$\\
+$\theta,\ \rho,\ \psi$ & eSSVI ATM total variance, correlation and curvature parameters\\
+$\omega_m$ & Mixture weight of component $m$\\
+$\psi_{s,j}(u)$ & L\'evy exponent in maturity segment $s$ and regime $j$\\
+$Q$ & Generator matrix of the regime Markov chain\\
+$z,\ \beta$ & VAE latent vector and KL weight\\
+$v_\xi(x,s)$ & Flow-matching velocity field at flow time $s$\\
+$\mathcal{W}_1$ & 1-Wasserstein distance between distributions\\
+\bottomrule
+\end{longtable}

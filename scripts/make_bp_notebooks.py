@@ -3,7 +3,8 @@
 Each notebook mounts the private dataset `niftyvol-repo` (scripts/stage_kaggle_repo.py), checks its stage
 id, runs two command chains in parallel (chain i on T4 number i), prints each chain's log and the key
 result tables, and copies every new or changed file under FYP/results to /kaggle/working/results_out.
-The executed notebooks (cells + outputs) are downloaded back into the same folders.
+The executed notebooks (cells + outputs) are downloaded back into the same folders. Push with
+    kaggle kernels push -p kaggle/notebooks/basepaper/<name>
 
     python scripts/make_bp_notebooks.py --stage <id from kaggle/.stage_id>
 """
@@ -158,4 +159,9 @@ for name, nb in NOTEBOOKS.items():
     d = ROOT / "kaggle" / "notebooks" / "basepaper" / name
     d.mkdir(parents=True, exist_ok=True)
     (d / f"{name}.ipynb").write_text(json.dumps(ipynb, indent=1), encoding="utf-8")
+    # pushed with `kaggle kernels push -p <dir>`: the CLI attaches the dataset (the MCP save call did not)
+    (d / "kernel-metadata.json").write_text(json.dumps({
+        "id": f"viraj24092005/{name}", "title": name, "code_file": f"{name}.ipynb", "language": "python",
+        "kernel_type": "notebook", "is_private": True, "enable_gpu": True, "enable_internet": False,
+        "dataset_sources": ["viraj24092005/niftyvol-repo"], "competition_sources": [], "kernel_sources": []}, indent=1))
     print("wrote", d / f"{name}.ipynb")

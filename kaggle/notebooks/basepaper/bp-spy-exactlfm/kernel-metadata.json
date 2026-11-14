@@ -1,0 +1,15 @@
+{
+ "id": "viraj24092005/bp-spy-exactlfm",
+ "title": "bp-spy-exactlfm",
+ "code_file": "bp-spy-exactlfm.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": false,
+ "dataset_sources": [
+  "viraj24092005/niftyvol-repo"
+ ],
+ "competition_sources": [],
+ "kernel_sources": []
+}
