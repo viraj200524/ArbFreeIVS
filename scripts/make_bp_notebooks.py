@@ -26,7 +26,7 @@ BP = "python -u scripts/run_basepaper_protocol.py"
 
 NOTEBOOKS = {
     "bp-calibrate": dict(
-        title="Base-paper comparison 1/4: calibrate every SDE family (NIFTY + SPY)",
+        title="Base-paper comparison 1/3: calibrate every SDE family (NIFTY + SPY)",
         intro=("Panel calibration of the base paper's projection families (Ning et al. 2023, Table 2): CTMC "
                "(our re-implementation NJZB), double-exponential JD, Gaussian-mixture JD and CGMY/KoBoL additive "
                "processes, plus our MRS-J, with one shared objective. NIFTY NJZB/MRS-J fits already exist "
@@ -37,38 +37,49 @@ NOTEBOOKS = {
               [f"{CAL} --market spy --models MRSJ --steps 200",
                f"{CAL} --market spy --models DEJD,GMJD,CGMY --steps 400"]],
         summary="calib"),
-    "bp-spy-exactlfm": dict(
-        title="Base-paper comparison 2/4: retrain Exact LFM on the SPY training half",
-        intro=("The headline SPY Exact LFM was trained on all 1,008 days. For the base paper's held-out "
-               "protocol it is retrained on 2020-2021 only (three training seeds for eSSVIx3, one for eSSVIx2), "
-               "with the published hyper-parameters (z = 6, 1,200 VAE epochs, 40k flow steps, 512x6 flow)."),
-        jobs=[[f"{LFM} --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --train_seed 0 --tag SPYtrain_ExactLFM_ESSVIx3_z6_ts0",
-               f"{LFM} --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --train_seed 1 --tag SPYtrain_ExactLFM_ESSVIx3_z6_ts1"],
-              [f"{LFM} --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --train_seed 2 --tag SPYtrain_ExactLFM_ESSVIx3_z6_ts2",
-               f"{LFM} --calib results/spy/calib_SPY_ESSVIx2_g3e-05.npz --mix 2 --train_seed 0 --tag SPYtrain_ExactLFM_ESSVIx2_z6_ts0"]],
-        summary="lfm"),
     "bp-gen-nifty": dict(
-        title="Base-paper comparison 3/4: every generator of the base paper vs ours on NIFTY",
-        intro=("Ning et al.'s full grid (beta in {0.01, 0.1, 1, 10} x latent in {3, 5, 10, 15}) of beta-VAEs over "
-               "CTMC, DE-JD, GM-JD and CGMY parameters, the VIX-conditioned CTMC-CVAE, IV-VAE, PCA+KDE and "
-               "Empirical, against our Exact LFM (unconditional and India-VIX-conditioned) and MRS-J+CFM. Stage 1 "
-               "calibrates the three Levy families on NIFTY and trains every model (two GPUs in parallel); stage 2 "
-               "scores them with the base paper's metric: exact multivariate 1-Wasserstein to the held-out test "
-               "surfaces (vol points = their x1e-2 scale), 5 generated sets per model, validity and bootstrap CIs."),
+        title="Base-paper comparison 2/3: every generator of the base paper vs ours on NIFTY (+ SPY Exact LFM retraining)",
+        intro=("GPU 0: calibrates the three Levy families of the base paper on NIFTY, then trains Ning et al.'s full grid "
+               "(beta in {0.01, 0.1, 1, 10} x latent in {3, 5, 10, 15}) of beta-VAEs over CTMC, DE-JD, GM-JD and CGMY "
+               "parameters, the India-VIX-conditioned CTMC-CVAE, IV-VAE, MRS-J + CFM and the VIX-conditioned latent flows "
+               "of Exact LFM; stage 2 scores every model with the base paper's metric (exact multivariate 1-Wasserstein to "
+               "the held-out test surfaces, vol points = their x1e-2 scale; 5 generated sets per model; validity; "
+               "bootstrap CIs). GPU 1 (in parallel): retrains Exact LFM on the SPY training half (2020-2021), three "
+               "training seeds of eSSVIx3 and one of eSSVIx2, with the published hyper-parameters, for notebook 3/3."),
         stages=[[[f"{CAL} --market nifty --models DEJD,GMJD,CGMY --steps 400",
-                  f"{BP} --market nifty --stage train --families DEJD,GMJD,CGMY --skip_common"],
-                 [f"{BP} --market nifty --stage train --families NJZB"]],
+                  f"{BP} --market nifty --stage train --families DEJD,GMJD,CGMY --skip_common",
+                  f"{BP} --market nifty --stage train --families NJZB"],
+                 [f"{LFM} --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --train_seed 0 --tag SPYtrain_ExactLFM_ESSVIx3_z6_ts0",
+                  f"{LFM} --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --train_seed 1 --tag SPYtrain_ExactLFM_ESSVIx3_z6_ts1",
+                  f"{LFM} --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --train_seed 2 --tag SPYtrain_ExactLFM_ESSVIx3_z6_ts2",
+                  f"{LFM} --calib results/spy/calib_SPY_ESSVIx2_g3e-05.npz --mix 2 --train_seed 0 --tag SPYtrain_ExactLFM_ESSVIx2_z6_ts0"]],
                 [[f"{BP} --market nifty --stage eval"]]],
         summary="bp"),
     "bp-gen-spy": dict(
-        title="Base-paper comparison 4/4: every generator of the base paper vs ours on SPY",
+        title="Base-paper comparison 3/3: every generator of the base paper vs ours on SPY",
         intro=("The same grid on SPY (train 2020-2021, test 2022-2023, the base paper's 50/50 chronological split), "
                "conditioning on the CBOE VIX close. Uses the SPY calibrations of notebook 1/4 and the train-half Exact "
-               "LFM checkpoints of notebook 2/4. Stage 1 trains (two GPUs), stage 2 evaluates (posterior sampling)."),
+               "LFM checkpoints of notebook 2/3. Stage 1 trains (two GPUs), stage 2 evaluates (posterior sampling)."),
         stages=[[[f"{BP} --market spy --stage train --families NJZB"],
                  [f"{BP} --market spy --stage train --families DEJD,GMJD,CGMY --skip_common"]],
                 [[f"{BP} --market spy --stage eval --no_prior"]]],
         summary="bp"),
+    "bp-latex": dict(
+        title="Build the research paper and the project report (blackbook) with TeX Live",
+        intro=("CPU notebook. Installs TeX Live from the Ubuntu archive, compiles paper/research_paper/main.tex "
+               "(two passes) and then paper/blackbook/main.tex (three passes; its Appendix A embeds the compiled "
+               "paper), and keeps both PDFs, their logs and low-resolution page previews as outputs."),
+        gpu=False,
+        stages=[[["apt-get -qq update > /dev/null && DEBIAN_FRONTEND=noninteractive apt-get -qq install -y "
+                  "texlive-latex-extra texlive-fonts-recommended texlive-fonts-extra texlive-pictures texlive-science "
+                  "texlive-plain-generic lmodern poppler-utils > /dev/null && pdflatex --version | head -1",
+                  "(cd paper/research_paper && (pdflatex -interaction=nonstopmode main.tex > /dev/null; "
+                  "pdflatex -interaction=nonstopmode main.tex > /dev/null; true) && mkdir -p ../../results/paper && "
+                  "cp main.pdf main.log ../../results/paper/ && pdftoppm -r 60 -png main.pdf ../../results/paper/page)",
+                  "(cd paper/blackbook && (for i in 1 2 3; do pdflatex -interaction=nonstopmode main.tex > /dev/null; done; true) "
+                  "&& mkdir -p ../../results/blackbook && cp main.pdf main.log ../../results/blackbook/ && "
+                  "pdftoppm -r 40 -png main.pdf ../../results/blackbook/page)"]]],
+        summary="latex"),
 }
 
 SETUP = '''import glob, os, shutil, subprocess, sys, time, json
@@ -139,6 +150,18 @@ for tag, v in res.items():
               f"SWD {r['SWD'][0]:6.3f} valid {r['valid_all'][0]:5.1f}% calendar {r['valid_calendar'][0]:5.1f}%")
     for k, v in R["_bootstrap"].items():
         print(f"  {k}: {v['mean']:+.3f} [{v['lo']:+.3f}, {v['hi']:+.3f}]")''',
+    "latex": '''import re
+for doc in ("paper", "blackbook"):
+    log = f"{work}/FYP/results/{doc}/main.log"
+    if not os.path.exists(log):
+        print(doc, "NOT BUILT"); continue
+    t = open(log, encoding="latin-1").read()
+    pages = re.findall(r"Output written on main.pdf \\((\\d+) pages", t)
+    print(f"{doc}: {pages[-1] if pages else '?'} pages; errors {t.count(chr(10) + '!')}; overfull {t.count('Overfull')}; "
+          f"undefined refs {len(set(re.findall(r'Reference `([^\\']+)\\' on page', t)))}; undefined cites {len(set(re.findall(r'Citation `([^\\']+)\\'', t)))}")
+    for line in t.splitlines():
+        if line.startswith("!") or "undefined" in line:
+            print("   ", line[:160])''',
 }
 
 COLLECT = '''out = f"{work}/results_out"
@@ -156,7 +179,15 @@ for p in sorted(glob.glob(f"{out}/**/*", recursive=True)):
     if os.path.isfile(p): print(f"{os.path.getsize(p)/1e6:8.2f} MB  {os.path.relpath(p, out)}")'''
 
 
+CELL_NO = [0]
+
+
 def cell(src, kind="code"):
+    """Code cells start by printing a marker so that scripts/fetch_kaggle_notebook.py can put every line of the
+    Kaggle execution log back into the cell that produced it."""
+    if kind == "code":
+        CELL_NO[0] += 1
+        src = f'print("<<CELL {CELL_NO[0]}>>", flush=True)\n' + src
     c = {"cell_type": kind, "metadata": {}, "source": src}
     if kind == "code":
         c.update(execution_count=None, outputs=[])
@@ -166,6 +197,7 @@ def cell(src, kind="code"):
 for name, nb in NOTEBOOKS.items():
     if a.only and name not in a.only.split(","):
         continue
+    CELL_NO[0] = 0
     cells = [cell(f"# {nb['title']}\n\n{nb['intro']}\n\nRepository: `FYP` (private dataset `niftyvol-repo`, "
                   f"stage `{a.stage}`). Generated by `scripts/make_bp_notebooks.py`.", "markdown"),
              cell("## Setup", "markdown"), cell(SETUP.format(stage=a.stage)),
@@ -181,7 +213,8 @@ for name, nb in NOTEBOOKS.items():
     # pushed with `kaggle kernels push -p <dir>`: the CLI attaches the dataset (the MCP save call did not)
     (d / "kernel-metadata.json").write_text(json.dumps({
         "id": f"viraj24092005/{name}", "title": name, "code_file": f"{name}.ipynb", "language": "python",
-        "kernel_type": "notebook", "is_private": True, "enable_gpu": True, "enable_internet": False,
-        "machine_shape": "NvidiaTeslaT4",
+        "kernel_type": "notebook", "is_private": True, "enable_gpu": nb.get("gpu", True),
+        "enable_internet": not nb.get("gpu", True),
+        **({"machine_shape": "NvidiaTeslaT4"} if nb.get("gpu", True) else {}),
         "dataset_sources": ["viraj24092005/niftyvol-repo"], "competition_sources": [], "kernel_sources": []}, indent=1))
     print("wrote", d / f"{name}.ipynb")

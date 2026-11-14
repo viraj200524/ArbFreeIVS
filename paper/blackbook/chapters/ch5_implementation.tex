@@ -155,6 +155,90 @@ def surface_iv(self, u, k):
     return implied_vol_t(price, kk, tau[None].expand(u.shape[0], -1))
 \end{lstlisting}
 
+\subsection{The exact VAE}
+
+\begin{lstlisting}[caption={Surface VAE whose decoder is the exact mixture pricing map (\texttt{niftyvol/exact\_lfm.py}).}]
+class ExactVAE(nn.Module):
+    def __init__(self, decoder, k, n_nodes, u_mean, u_std, latent=6, hidden=(256, 128, 64), beta=0.01):
+        super().__init__()
+        self.decoder, self.k, self.latent, self.beta = decoder, k, latent, beta
+        enc, d = [], n_nodes
+        for w in hidden:
+            enc += [nn.Linear(d, w), nn.SiLU()]
+            d = w
+        self.enc = nn.Sequential(*enc, nn.Linear(d, 2 * latent))     # Gaussian posterior q(z | y)
+        self.dec = mlp(latent, decoder.dim, hidden[0], 3)              # z -> standardised parameters
+        nn.init.zeros_(self.dec[-1].weight); nn.init.zeros_(self.dec[-1].bias)   # start at the mean fit
+        self.register_buffer("u_mean", torch.as_tensor(u_mean, dtype=torch.float32))
+        self.register_buffer("u_std", torch.as_tensor(u_std, dtype=torch.float32))
+
+    def to_params(self, z):
+        return (self.u_mean + self.u_std * self.dec(z)).double()      # every u is admissible
+
+    def decode_iv(self, z):
+        return self.decoder.surface_iv(self.to_params(z), self.k)     # arbitrage-free by construction
+
+    def loss(self, y_norm, iv_true, mask, ymu, ysd, u_anchor=None, anchor_w=0.0, beta=None):
+        mu, logv = self.encode(y_norm)
+        z = mu + torch.randn_like(mu) * torch.exp(0.5 * logv)
+        err = torch.where(mask, (self.decode_iv(z) - iv_true) / ysd, torch.zeros_like(iv_true))
+        rec = (err ** 2).sum((1, 2)).mean()                            # through the exact decoder
+        kl = (-0.5 * (1 + logv - mu ** 2 - logv.exp()).sum(-1)).mean()
+        loss = rec + (self.beta if beta is None else beta) * kl
+        if anchor_w > 0 and u_anchor is not None:                      # optional anchor to calibration
+            ua = (self.to_params(mu).float() - u_anchor) / self.u_std
+            loss = loss + anchor_w * (ua ** 2).sum(-1).mean()
+        return loss, rec.detach(), kl.detach()
+\end{lstlisting}
+
+\subsection{The price-space static-arbitrage battery}
+
+\begin{lstlisting}[caption={Discrete static no-arbitrage battery on a common $K/F$ grid (\texttt{niftyvol/protocol.py}).}]
+def battery_discrete(iv, tau, m, tol=1e-7, fwd_carry=None):
+    fc = np.ones_like(tau) if fwd_carry is None else np.asarray(fwd_carry)
+    kap = m[None, :] / fc[:, None]                       # forward moneyness K/F per tenor
+    k = np.log(kap)
+    v = iv * np.sqrt(tau)[:, None]
+    d1 = -k / np.maximum(v, 1e-12) + 0.5 * v
+    c = ndtr(d1) - kap * ndtr(d1 - v)                     # forward-normalised Black call prices
+    bounds = np.all((c >= np.maximum(1 - kap, 0) - tol) & (c <= 1 + tol), axis=(-1, -2))
+    s = np.diff(c, axis=-1) / np.diff(kap, axis=-1)       # call-spread slopes
+    spread = np.all((s <= tol) & (s >= -1 - tol), axis=(-1, -2))
+    s0 = (c[..., :1] - 1.0) / kap[:, :1]                  # slope to the zero-strike call c(0) = 1
+    fly = np.all(np.diff(np.concatenate([s0, s], axis=-1), axis=-1) >= -tol, axis=(-1, -2))
+    w = iv ** 2 * tau[:, None]                            # total variance
+    cal = np.ones(iv.shape[:-2], bool)
+    for i in range(len(tau) - 1):                         # w(T_{i+1}) >= w(T_i) at fixed log K/F
+        wn = np.stack([np.interp(k[i], k[i + 1], row) for row in w[..., i + 1, :].reshape(-1, w.shape[-1])])
+        cal &= np.all(wn.reshape(w[..., i, :].shape) >= w[..., i, :] - tol, axis=-1)
+    allp = bounds & spread & fly & cal
+    return dict(bounds=bounds, call_spread=spread, butterfly=fly, calendar=cal, all=allp)
+\end{lstlisting}
+
+\subsection{Evaluation loop of the base-paper protocol}
+
+\begin{lstlisting}[caption={Scoring every generator against the held-out test surfaces.}]
+def score(g, rng):
+    fin = np.all(np.isfinite(g), (1, 2))
+    gf = g[fin]
+    r = dict(n=int(len(g)), nonfinite_pct=float((~fin).mean() * 100))
+    r["W1_ning"] = w1_exact(gf, real_test, rng) * 100        # the base paper's metric, vol points
+    r["SWD"] = protocol.swd(real_test, gf, n_proj=200) * 100
+    r["MMD"] = protocol.mmd_rbf(real_test, gf) * 1e3
+    r["W1_pooled"] = protocol.w1(real_test, gf) * 100
+    r.update({f"valid_{k}": v for k, v in validity(g).items()})  # bounds, spread, butterfly, calendar
+    return r
+
+for fam in FAMS:                                             # CTMC, DE-JD, GM-JD, CGMY
+    for kind in (["VAE", "CVAE"] if fam == "NJZB" else ["VAE"]):
+        for beta in BETAS:                                   # 0.01, 0.1, 1, 10
+            for lat in LATENTS:                              # 3, 5, 10, 15
+                vae, b = load_bvae(f"{kind}_{fam}_b{beta:g}_z{lat}")
+                gens = [price(fam, st.inv(posterior_sample(vae, X, n_test, Ctr, Ctg)).cpu().numpy())
+                        for _ in range(reps)]                # 5 generated sets of n_test surfaces
+                record(f"{kind}_{fam}_b{beta:g}_z{lat}_posterior", gens, meta)
+\end{lstlisting}
+
 \subsection{Panel calibration}
 
 \begin{lstlisting}[caption={One step of the joint GPU panel calibration (\texttt{niftyvol/calibrate.py}).}]
@@ -213,21 +297,23 @@ Kaggle MCP server.
 repository (\texttt{kaggle/notebooks/basepaper/}) and committed.
 \end{enumerate}
 
-The base-paper comparison used three such sessions: calibration of every family on both markets, retraining of Exact LFM on
-the SPY training half, and the full grid of base-paper generators with evaluation (Table~\ref{tab:kaggle_sessions}).
+The base-paper comparison used three GPU sessions (Table~\ref{tab:kaggle_sessions}) and one CPU session for the LaTeX
+builds. The GPU sessions ran one at a time, so each was arranged to keep both T4s busy: while one GPU trained the NIFTY
+generator grid, the other retrained Exact LFM on the SPY training half.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Kaggle GPU sessions of the base-paper comparison.}
+\caption{Kaggle sessions of the base-paper comparison.}
 \label{tab:kaggle_sessions}
-\begin{tabularx}{\textwidth}{@{}L{3.1cm} X X@{}}
+\begin{tabularx}{\textwidth}{@{}L{2.7cm} X X@{}}
 \toprule
-\hdr \textbf{Notebook} & \textbf{Chain on GPU 0} & \textbf{Chain on GPU 1}\\
+\hdr \textbf{Notebook} & \textbf{GPU 0} & \textbf{GPU 1}\\
 \midrule
 \texttt{bp-calibrate} & SPY CTMC (NJZB); NIFTY DE-JD, GM-JD, CGMY & SPY MRS-J; SPY DE-JD, GM-JD, CGMY\\
-\texttt{bp-spy-exactlfm} & Exact LFM $\times3$, seeds 0 and 1 (SPY train half) & Exact LFM $\times3$ seed 2; $\times2$ seed 0\\
-\texttt{bp-generators} & NIFTY: 80 VAEs + 16 CVAEs + 16 IV-VAEs, flows; evaluation & SPY: same grid; evaluation\\
+\texttt{bp-gen-nifty} & NIFTY L\'evy calibration; 64 parameter VAEs, 16 CVAEs, 16 IV-VAEs, flows; then evaluation & Exact LFM on the SPY training half: $\times3$ seeds 0--2, $\times2$ seed 0\\
+\texttt{bp-gen-spy} & SPY: CTMC VAEs and CVAEs, IV-VAEs, flows; then evaluation & SPY: DE-JD, GM-JD, CGMY VAEs\\
+\texttt{bp-latex} (CPU) & \multicolumn{2}{l}{TeX Live build of the research paper and of this report}\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -241,7 +327,7 @@ The project has 84 automated tests (pytest), run before every commit, and severa
 \small
 \caption{Automated test suites.}
 \label{tab:tests}
-\begin{tabularx}{\textwidth}{@{}L{5.0cm} r X@{}}
+\begin{tabularx}{\textwidth}{@{}L{6.0cm} r X@{}}
 \toprule
 \hdr \textbf{Suite} & \textbf{Tests} & \textbf{What it checks}\\
 \midrule

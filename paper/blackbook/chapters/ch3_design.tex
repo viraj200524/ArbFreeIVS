@@ -162,6 +162,33 @@ inverts in crises, a skew that steepens as VIX rises, and daily changes dominate
 \label{fig:des_pca}
 \end{figure}
 
+\textbf{Preprocessing algorithm.} Algorithm~\ref{alg:surface} turns one day's bhavcopy into a gridded surface. Two
+choices are specific to the Indian market. First, NSE closing prices are not synchronous across strikes, so the
+discount factor implied by a regression of $C-P$ on $K$ is biased (it implies rates near 9\%); the forward is instead the
+volume-weighted median of $K+(C-P)/D$ over near-the-money pairs with $D$ from a money-market proxy. Second, quotes below
+Rs 0.5 are dropped because the 0.05 tick makes their implied volatility meaningless.
+
+\begin{algorithm}[H]
+\caption{Construction of the daily NIFTY surface (\texttt{niftyvol/surface.py})}
+\label{alg:surface}
+\begin{algorithmic}[1]
+\Require bhavcopy rows of one day, NIFTY close $S$, grid tenors $\mathcal T$ and moneyness nodes $\mathcal X$
+\State keep traded contracts with 3--400 days to expiry and close $\ge$ Rs 0.5
+\For{each expiry $T$}
+  \State pair calls and puts at common strikes with $|K/S-1|<0.04$
+  \State $D\gets$ money-market proxy; \quad $F\gets$ weighted median of $K+(C-P)/D$ (weights: contracts)
+  \State OTM quotes $\rightarrow$ forward-normalised prices $\rightarrow$ Black-76 implied volatility by bisection
+  \State drop quotes with $|x|>0.9$; require at least 5 quotes
+  \State fit a raw-SVI slice to total variance, weights $\log(1+\text{contracts})$, soft Durrleman penalty
+\EndFor
+\For{each grid tenor $\tau\in\mathcal T$ and node $x\in\mathcal X$}
+  \State $k\gets x\sqrt\tau$; \quad interpolate total variance linearly in maturity between the bracketing SVI slices at fixed $k$
+  \State flag the node as extrapolated if $\tau$ or $k$ is outside the quoted range
+\EndFor
+\State \Return $\sigma(\tau,x)=\sqrt{w(\tau,k)/\tau}$ on the $6\times9$ grid (NaN where not identifiable)
+\end{algorithmic}
+\end{algorithm}
+
 \subsection{SPY options (benchmark market)}
 
 For the comparison with published grid generators we use the end-of-day chains of SPY options from January 2020 to
@@ -182,12 +209,12 @@ console, the HTML report and the generated paper tables.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[node distance=4mm and 4mm, every node/.style={font=\small}]
-\node[box, minimum width=14.5cm, fill=gray!10] (pres) {\textbf{Presentation layer}: Streamlit console (\texttt{app.py}) \;|\; HTML report \;|\; paper / blackbook tables and figures};
-\node[box, minimum width=14.5cm, below=of pres, fill=green!8] (eval) {\textbf{Evaluation layer}: static battery (\texttt{arbitrage.py}, \texttt{protocol.py}) \;|\; metrics, noise floors \;|\; base-paper W1 (\texttt{basepaper.py}) \;|\; VaR backtest (\texttt{risk.py})};
-\node[box, minimum width=14.5cm, below=of eval, fill=orange!10] (learn) {\textbf{Learning layer}: Exact VAE + latent flow (\texttt{exact\_lfm.py}) \;|\; $\beta$-VAE/CVAE, CFM (\texttt{generative.py}, \texttt{basepaper.py}) \;|\; grid baselines};
-\node[box, minimum width=14.5cm, below=of learn, fill=blue!6] (model) {\textbf{Model layer}: COS pricer, CTMC/L\'evy/MRS-J (\texttt{models.py}) \;|\; eSSVI, mixtures (\texttt{essvi.py}, \texttt{mixture.py}) \;|\; panel calibration (\texttt{calibrate.py})};
-\node[box, minimum width=14.5cm, below=of model, fill=yellow!10] (data) {\textbf{Data layer}: NSE download (\texttt{download\_nse.py}) \;|\; surfaces (\texttt{surface.py}, \texttt{black.py}) \;|\; SPY cube \;|\; features, VIX};
-\node[box, minimum width=14.5cm, below=of data, fill=red!6] (infra) {\textbf{Infrastructure}: local venv (RTX 3050) \;|\; Kaggle 2$\times$T4 notebooks \;|\; private Kaggle dataset \;|\; Git repository};
+\node[box, text width=14.6cm, font=\footnotesize, fill=gray!10] (pres) {\textbf{Presentation layer}: Streamlit console (\texttt{app.py}) \;|\; HTML report \;|\; paper / blackbook tables and figures};
+\node[box, text width=14.6cm, font=\footnotesize, below=of pres, fill=green!8] (eval) {\textbf{Evaluation layer}: static battery (\texttt{arbitrage.py}, \texttt{protocol.py}) \;|\; metrics, noise floors \;|\; base-paper W1 (\texttt{basepaper.py}) \;|\; VaR backtest (\texttt{risk.py})};
+\node[box, text width=14.6cm, font=\footnotesize, below=of eval, fill=orange!10] (learn) {\textbf{Learning layer}: Exact VAE + latent flow (\texttt{exact\_lfm.py}) \;|\; $\beta$-VAE/CVAE, CFM (\texttt{generative.py}, \texttt{basepaper.py}) \;|\; grid baselines};
+\node[box, text width=14.6cm, font=\footnotesize, below=of learn, fill=blue!6] (model) {\textbf{Model layer}: COS pricer, CTMC/L\'evy/MRS-J (\texttt{models.py}) \;|\; eSSVI, mixtures (\texttt{essvi.py}, \texttt{mixture.py}) \;|\; panel calibration (\texttt{calibrate.py})};
+\node[box, text width=14.6cm, font=\footnotesize, below=of model, fill=yellow!10] (data) {\textbf{Data layer}: NSE download (\texttt{download\_nse.py}) \;|\; surfaces (\texttt{surface.py}, \texttt{black.py}) \;|\; SPY cube \;|\; features, VIX};
+\node[box, text width=14.6cm, font=\footnotesize, below=of data, fill=red!6] (infra) {\textbf{Infrastructure}: local venv (RTX 3050) \;|\; Kaggle 2$\times$T4 notebooks \;|\; private Kaggle dataset \;|\; Git repository};
 \foreach \a/\b in {data/model, model/learn, learn/eval, eval/pres} \draw[arr] (\a) -- (\b);
 \end{tikzpicture}
 \caption{Layered architecture of the system.}
@@ -328,7 +355,8 @@ Figure~\ref{fig:des_activity} is the activity diagram of the base-paper comparis
 \draw[arr] (d1) -| node[above right, font=\scriptsize]{eval} (e1); \draw[arr] (e1)--(e2);
 \draw[arr] (t2) |- (m); \draw[arr] (e2) |- (m); \draw[arr] (m)--(en);
 \end{tikzpicture}
-\caption{Activity diagram of the base-paper comparison (\texttt{run\_basepaper\_protocol.py}).}
+\caption[Activity diagram of the base-paper comparison]{Activity diagram of the base-paper comparison
+(\texttt{run\_basepaper\_protocol.py}).}
 \label{fig:des_activity}
 \end{figure}
 
