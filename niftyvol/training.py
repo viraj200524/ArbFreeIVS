@@ -39,9 +39,9 @@ def _ema_train(model, loss_fn, steps, lr, sched):
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
         sch.step()
-        with torch.no_grad():
-            for e, p in zip(ema, model.parameters()):
-                e.mul_(0.999).add_(p.detach(), alpha=0.001)
+        with torch.no_grad():                       # same update as e = 0.999 e + 0.001 p, one fused launch
+            torch._foreach_mul_(ema, 0.999)
+            torch._foreach_add_(ema, [p.detach() for p in model.parameters()], alpha=0.001)
     with torch.no_grad():
         for e, p in zip(ema, model.parameters()):
             p.copy_(e)

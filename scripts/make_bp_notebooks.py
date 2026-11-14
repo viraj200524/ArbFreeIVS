@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ap = argparse.ArgumentParser()
 ap.add_argument("--stage", default=(ROOT / "kaggle" / ".stage_id").read_text().strip()
                 if (ROOT / "kaggle" / ".stage_id").exists() else "")
+ap.add_argument("--only", default=None, help="comma list of notebook names to (re)write")
 a = ap.parse_args()
 
 CAL = "python -u scripts/run_calibration.py"
@@ -25,7 +26,7 @@ BP = "python -u scripts/run_basepaper_protocol.py"
 
 NOTEBOOKS = {
     "bp-calibrate": dict(
-        title="Base-paper comparison 1/3: calibrate every SDE family (NIFTY + SPY)",
+        title="Base-paper comparison 1/4: calibrate every SDE family (NIFTY + SPY)",
         intro=("Panel calibration of the base paper's projection families (Ning et al. 2023, Table 2): CTMC "
                "(our re-implementation NJZB), double-exponential JD, Gaussian-mixture JD and CGMY/KoBoL additive "
                "processes, plus our MRS-J, with one shared objective. NIFTY NJZB/MRS-J fits already exist "
@@ -37,7 +38,7 @@ NOTEBOOKS = {
                f"{CAL} --market spy --models DEJD,GMJD,CGMY --steps 400"]],
         summary="calib"),
     "bp-spy-exactlfm": dict(
-        title="Base-paper comparison 2/3: retrain Exact LFM on the SPY training half",
+        title="Base-paper comparison 2/4: retrain Exact LFM on the SPY training half",
         intro=("The headline SPY Exact LFM was trained on all 1,008 days. For the base paper's held-out "
                "protocol it is retrained on 2020-2021 only (three training seeds for eSSVIx3, one for eSSVIx2), "
                "with the published hyper-parameters (z = 6, 1,200 VAE epochs, 40k flow steps, 512x6 flow)."),
@@ -46,15 +47,27 @@ NOTEBOOKS = {
               [f"{LFM} --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --train_seed 2 --tag SPYtrain_ExactLFM_ESSVIx3_z6_ts2",
                f"{LFM} --calib results/spy/calib_SPY_ESSVIx2_g3e-05.npz --mix 2 --train_seed 0 --tag SPYtrain_ExactLFM_ESSVIx2_z6_ts0"]],
         summary="lfm"),
-    "bp-generators": dict(
-        title="Base-paper comparison 3/3: every generator of the base paper vs ours (NIFTY + SPY)",
+    "bp-gen-nifty": dict(
+        title="Base-paper comparison 3/4: every generator of the base paper vs ours on NIFTY",
         intro=("Ning et al.'s full grid (beta in {0.01, 0.1, 1, 10} x latent in {3, 5, 10, 15}) of beta-VAEs over "
                "CTMC, DE-JD, GM-JD and CGMY parameters, the VIX-conditioned CTMC-CVAE, IV-VAE, PCA+KDE and "
-               "Empirical, against our Exact LFM (unconditional and VIX-conditioned) and MRS-J+CFM. Scored with "
-               "their metric: exact multivariate 1-Wasserstein to the held-out test surfaces (vol points = their "
-               "x1e-2 scale), 5 generated sets per model, plus validity and bootstrap CIs."),
-        jobs=[[f"{BP} --market nifty --stage train", f"{BP} --market nifty --stage eval"],
-              [f"{BP} --market spy --stage train", f"{BP} --market spy --stage eval --no_prior"]],
+               "Empirical, against our Exact LFM (unconditional and India-VIX-conditioned) and MRS-J+CFM. Stage 1 "
+               "calibrates the three Levy families on NIFTY and trains every model (two GPUs in parallel); stage 2 "
+               "scores them with the base paper's metric: exact multivariate 1-Wasserstein to the held-out test "
+               "surfaces (vol points = their x1e-2 scale), 5 generated sets per model, validity and bootstrap CIs."),
+        stages=[[[f"{CAL} --market nifty --models DEJD,GMJD,CGMY --steps 400",
+                  f"{BP} --market nifty --stage train --families DEJD,GMJD,CGMY --skip_common"],
+                 [f"{BP} --market nifty --stage train --families NJZB"]],
+                [[f"{BP} --market nifty --stage eval"]]],
+        summary="bp"),
+    "bp-gen-spy": dict(
+        title="Base-paper comparison 4/4: every generator of the base paper vs ours on SPY",
+        intro=("The same grid on SPY (train 2020-2021, test 2022-2023, the base paper's 50/50 chronological split), "
+               "conditioning on the CBOE VIX close. Uses the SPY calibrations of notebook 1/4 and the train-half Exact "
+               "LFM checkpoints of notebook 2/4. Stage 1 trains (two GPUs), stage 2 evaluates (posterior sampling)."),
+        stages=[[[f"{BP} --market spy --stage train --families NJZB"],
+                 [f"{BP} --market spy --stage train --families DEJD,GMJD,CGMY --skip_common"]],
+                [[f"{BP} --market spy --stage eval --no_prior"]]],
         summary="bp"),
 }
 
@@ -71,24 +84,28 @@ print("dataset stage", found)
 subprocess.run("nvidia-smi --query-gpu=name,memory.total --format=csv", shell=True)
 import torch; print("torch", torch.__version__, "GPUs", torch.cuda.device_count())'''
 
-RUN = '''JOBS = {jobs}
-procs = []
-for i, chain in enumerate(JOBS):
-    env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(i % 2), PYTHONIOENCODING="utf-8")
-    cmd = " && ".join(c.replace("python ", f"{{sys.executable}} ", 1) for c in chain)
-    print(f"[chain {{i}}]", cmd, flush=True)
-    procs.append(subprocess.Popen(cmd, shell=True, cwd=f"{{work}}/FYP", env=env,
-                                  stdout=open(f"{{work}}/chain_{{i}}.txt", "w"), stderr=subprocess.STDOUT))
-t0 = time.time()
-codes = [p.wait() for p in procs]
-for i, c in enumerate(codes):
-    print(f"===== chain {{i}}: exit code {{c}} after {{(time.time()-t0)/60:.1f}} min")'''
+RUN = """STAGES = {stages}
+JOBS = []          # every chain of every stage, for the log and collect cells
+for st, chains in enumerate(STAGES):
+    procs = []
+    for i, chain in enumerate(chains):
+        tag = f"s{{st}}_c{{i}}"
+        JOBS.append(tag)
+        env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(i % 2), PYTHONIOENCODING="utf-8")
+        cmd = " && ".join(c.replace("python ", f"{{sys.executable}} ", 1) for c in chain)
+        print(f"[stage {{st}} chain {{i}}]", cmd, flush=True)
+        procs.append(subprocess.Popen(cmd, shell=True, cwd=f"{{work}}/FYP", env=env,
+                                      stdout=open(f"{{work}}/chain_{{tag}}.txt", "w"), stderr=subprocess.STDOUT))
+    t0 = time.time()
+    codes = [p.wait() for p in procs]
+    for i, c in enumerate(codes):
+        print(f"===== stage {{st}} chain {{i}}: exit code {{c}} after {{(time.time()-t0)/60:.1f}} min", flush=True)"""
 
 LOGS = r"""for i in range(len(JOBS)):
-    lines = open(f"{work}/chain_{i}.txt", encoding="utf-8", errors="replace").read().splitlines()
+    lines = open(f"{work}/chain_{JOBS[i]}.txt", encoding="utf-8", errors="replace").read().splitlines()
     keep = [l for l in lines if l and not l.startswith((" ", "{", "}", "\t"))
             and not (("] step " in l) and not any(f"step {s:5d}" in l for s in (0, 100, 199, 200, 300, 399)))]
-    print(f"===================== chain {i}: {len(lines)} log lines, {len(keep)} shown")
+    print(f"===================== chain {JOBS[i]}: {len(lines)} log lines, {len(keep)} shown")
     print("\n".join(keep[-500:]))"""
 
 SUMMARY = {
@@ -132,7 +149,7 @@ for p in glob.glob(f"{work}/FYP/results/**/*", recursive=True):
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copy2(p, dst); n += 1
 for i in range(len(JOBS)):
-    shutil.copy2(f"{work}/chain_{i}.txt", os.path.join(out, f"chain_{i}_log.txt"))
+    shutil.copy2(f"{work}/chain_{JOBS[i]}.txt", os.path.join(out, f"chain_{JOBS[i]}_log.txt"))
 shutil.rmtree(f"{work}/FYP", ignore_errors=True)
 print(n, "result files collected")
 for p in sorted(glob.glob(f"{out}/**/*", recursive=True)):
@@ -147,10 +164,12 @@ def cell(src, kind="code"):
 
 
 for name, nb in NOTEBOOKS.items():
+    if a.only and name not in a.only.split(","):
+        continue
     cells = [cell(f"# {nb['title']}\n\n{nb['intro']}\n\nRepository: `FYP` (private dataset `niftyvol-repo`, "
                   f"stage `{a.stage}`). Generated by `scripts/make_bp_notebooks.py`.", "markdown"),
              cell("## Setup", "markdown"), cell(SETUP.format(stage=a.stage)),
-             cell("## Run both chains (one per T4)", "markdown"), cell(RUN.format(jobs=json.dumps(nb["jobs"], indent=1))),
+             cell("## Run the chains (chain i on T4 number i; stages in sequence)", "markdown"), cell(RUN.format(stages=json.dumps(nb.get("stages") or [nb["jobs"]], indent=1))),
              cell("## Logs", "markdown"), cell(LOGS),
              cell("## Results", "markdown"), cell(SUMMARY[nb["summary"]]),
              cell("## Collect outputs", "markdown"), cell(COLLECT)]
@@ -163,5 +182,6 @@ for name, nb in NOTEBOOKS.items():
     (d / "kernel-metadata.json").write_text(json.dumps({
         "id": f"viraj24092005/{name}", "title": name, "code_file": f"{name}.ipynb", "language": "python",
         "kernel_type": "notebook", "is_private": True, "enable_gpu": True, "enable_internet": False,
+        "machine_shape": "NvidiaTeslaT4",
         "dataset_sources": ["viraj24092005/niftyvol-repo"], "competition_sources": [], "kernel_sources": []}, indent=1))
     print("wrote", d / f"{name}.ipynb")

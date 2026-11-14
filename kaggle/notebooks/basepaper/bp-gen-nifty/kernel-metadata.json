@@ -1,0 +1,16 @@
+{
+ "id": "viraj24092005/bp-gen-nifty",
+ "title": "bp-gen-nifty",
+ "code_file": "bp-gen-nifty.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": false,
+ "machine_shape": "NvidiaTeslaT4",
+ "dataset_sources": [
+  "viraj24092005/niftyvol-repo"
+ ],
+ "competition_sources": [],
+ "kernel_sources": []
+}

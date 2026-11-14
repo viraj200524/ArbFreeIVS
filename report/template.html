@@ -245,6 +245,13 @@ footer{padding-block:34px;color:var(--ink3);font-size:13.5px}
   <p class="note" id="h2hn"></p>
 </div></section>
 
+<section id="basepaper"><div class="wrap">
+  <div class="head"><div class="kick">Base paper's own protocol · <span class="mk"></span></div><h2>Every model of Ning et al. (2023), on their test</h2>
+  <p class="lede" id="bpl"></p></div>
+  <div class="tw"><table id="bpt"></table></div>
+  <p class="note" id="bpn"></p>
+</div></section>
+
 <section id="benchmarks"><div class="wrap">
   <div class="head"><div class="kick">Full benchmark · <span class="mk"></span></div><h2>Every model, every metric</h2>
   <p class="lede" id="bl"></p></div>
@@ -323,7 +330,7 @@ footer{padding-block:34px;color:var(--ink3);font-size:13.5px}
         <li>Score the frozen models on genuinely new dates as an untouched holdout.</li>
         <li>Diagnose the history model and improve surface dynamics.</li>
         <li>Run matched conditional baselines on NIFTY under the causal protocol.</li>
-        <li>Train the Ning et al. recipe on SPY so both base papers appear in both markets.</li>
+        <li>Run the base paper's grid on its original FX markets (the data are not public).</li>
         <li>Add significance tests on common dates.</li></ol></div>
   </div>
   <footer>ArbFreeIVS · B.Tech Computer Engineering, VJTI Mumbai · All figures generated from the project's result files by scripts/build_report.py</footer>
@@ -460,6 +467,11 @@ function h2h(){const g=D.audit[market].swd_gap,half=(g.ci95[1]-g.ci95[0])/2,gap=
     $('#h2hn').textContent='Ning et al. on SPY is a gap in this study: the recipe needs a full structural calibration of the SPY panel, which was not run.'}}
 let sortKey='SWD',sortDir=1;
 const COLS=[['SWD','SWD'],['W1','W1'],['MMD ×1,000','MMD'],['Q01','Q01'],['Q99','Q99'],['W1_level','Level'],['W1_term','Term'],['W1_skew','Skew'],['W1_curvature','Curv.'],['valid','Valid']];
+function bp(){const B=(D.basepaper||{})[market];if(!B){$('#bpt').innerHTML='';$('#bpl').textContent='Base-paper protocol results are not available for this market.';return}
+  const best=Math.min(...B.rows.map(r=>r.W1));
+  $('#bpl').textContent=`Ning et al. train on an earlier period and score generated surfaces by the 1-Wasserstein distance to the held-out later period. Here: ${B.n_train.toLocaleString()} training and ${B.n_test.toLocaleString()} test ${market} surfaces (${B.split}). Base-paper models show their best of 16 β × latent settings; ours use one configuration fixed in advance.`;
+  $('#bpt').innerHTML='<tr><th class="l">Model</th><th>W1 to test</th><th>SWD</th><th>Valid</th><th>Calendar-valid</th><th>Setting</th></tr>'+B.rows.map(r=>`<tr class="${r.group==='ours'?'ours':r.group==='control'?'ctrl':''}"><td class="l">${esc(r.model)}${r.conditional?'<span class="tag">VIX-conditioned</span>':''}</td><td class="${r.W1===best?'best':''}">${f(r.W1,2)}${r.W1_sd!=null?' ± '+f(r.W1_sd,2):''}</td><td>${f(r.SWD,2)}</td><td>${f(r.valid,1)}%</td><td>${f(r.cal,1)}%</td><td>${esc(r.setting||'')}</td></tr>`).join('');
+  $('#bpn').textContent=`W1 in vol points (= the ×10⁻² scale of the base paper), multivariate over the ${B.grid} grid, mean over 5 generated sets (± over 3 trainings for ours). Real ${market} test surfaces are ${f(B.real_valid,1)}% valid under the same battery. ${B.note||''}`}
 function board(){const rows=D.bench[market],cols=COLS.filter(([k])=>rows.some(r=>r[k]!=null)),gen=rows.filter(r=>r.task!=='Control');
   const best=Object.fromEntries(cols.map(([k])=>[k,k==='valid'?Math.max(...gen.map(r=>r[k]??-1)):Math.min(...gen.map(r=>r[k]??1e9))]));
   const sorted=[...rows].sort((a,b)=>(a.task==='Control')-(b.task==='Control')||sortDir*((a[sortKey]??1e9)-(b[sortKey]??1e9)));
@@ -549,7 +561,7 @@ function audit(){const rows=[];for(const m of ['NIFTY','SPY']){const fr=D.fresh[
   $('#limitlist').innerHTML=Lm.map(([t,x])=>`<li style="grid-template-columns:minmax(0,1fr)"><span class="t"><b>${t}</b>${x}</span></li>`).join('')}
 
 /* ---------- shell ---------- */
-function setMarket(m){market=m;$('#mN').setAttribute('aria-pressed',m==='NIFTY');$('#mS').setAttribute('aria-pressed',m==='SPY');$$('.mk').forEach(e=>e.textContent=m);h2h();board();vsetup();lsetup();$('#vbar').style.width='0';if(!results[m])vrun();else $('#vstat').textContent=''}
+function setMarket(m){market=m;$('#mN').setAttribute('aria-pressed',m==='NIFTY');$('#mS').setAttribute('aria-pressed',m==='SPY');$$('.mk').forEach(e=>e.textContent=m);h2h();bp();board();vsetup();lsetup();$('#vbar').style.width='0';if(!results[m])vrun();else $('#vstat').textContent=''}
 $('#mN').onclick=()=>setMarket('NIFTY');$('#mS').onclick=()=>setMarket('SPY');
 $('#bf').oninput=butterfly;$('#vrun').onclick=vrun;$('#msel').onchange=metricBar;['#lsrc','#li','#lt','#lw'].forEach(s=>$(s).addEventListener('input',lrender));
 $('#r99').onclick=()=>{level='0.99';matrix()};$('#r975').onclick=()=>{level='0.975';matrix()};$('#rm').onchange=rchart;$('#rb').onchange=rchart;

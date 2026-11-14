@@ -31,7 +31,8 @@ def cp(src, rel=None):
         shutil.copy2(src, dst)
 
 
-for d in ("niftyvol", "arbfreeivs", "protocols", "environment", "scripts", "baselines", "tests", "reference", "data/processed", "paper/research_paper"):
+for d in ("niftyvol", "arbfreeivs", "protocols", "environment", "scripts", "baselines", "tests", "reference", "data/processed", "paper/research_paper",
+          "paper/blackbook", "paper/survey/figs", "figures"):
     cp(ROOT / d)
 for f in ("pyproject.toml", "requirements.txt", "README.md", "REPORT.md"):
     cp(ROOT / f)

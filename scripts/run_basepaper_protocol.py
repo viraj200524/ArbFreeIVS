@@ -61,6 +61,8 @@ ap.add_argument("--boot", type=int, default=200, help="bootstrap resamples for W
 ap.add_argument("--no_prior", action="store_true", help="skip prior-sampling variants of the VAEs")
 ap.add_argument("--ours", default=None, help="comma list of Exact LFM checkpoints (default per market)")
 ap.add_argument("--chunk", type=int, default=256)
+ap.add_argument("--skip_common", action="store_true",
+                help="train stage: only the parameter-family VAEs (no IV-VAE, MRS-J CFM, VIX flows), for parallel chains")
 ap.add_argument("--quick", action="store_true")
 a = ap.parse_args()
 if a.quick:
@@ -188,6 +190,10 @@ def stage_train():
                     manifest[name] = dict(seconds=time.time() - t0, final_rec=hist[-1][1], final_kl=hist[-1][2],
                                           n_train=int(X.shape[0]))
                     log(f"{name}: rec {hist[-1][1]:.3f} kl {hist[-1][2]:.2f} ({time.time()-t0:.0f}s)")
+    mfile = OUT / f"train_manifest_{'-'.join(FAMS) or 'none'}{'' if a.skip_common else '_common'}.json"
+    if a.skip_common:                      # parallel chains: only the parameter-family VAEs in this process
+        json.dump(manifest, open(mfile, "w"), indent=1)
+        return
     # 2) IV-VAE on the training IV grids (no arbitrage constraint)
     Y = torch.as_tensor(real_train.reshape(len(real_train), -1), dtype=torch.float32)
     yst = Standardiser(Y)
@@ -235,8 +241,8 @@ def stage_train():
             opt.step()
             sch.step()
             with torch.no_grad():
-                for e, q in zip(ema, cfm.parameters()):
-                    e.mul_(0.999).add_(q.detach(), alpha=0.001)
+                torch._foreach_mul_(ema, 0.999)
+                torch._foreach_add_(ema, [q.detach() for q in cfm.parameters()], alpha=0.001)
         with torch.no_grad():
             for e, q in zip(ema, cfm.parameters()):
                 q.copy_(e)
@@ -244,7 +250,7 @@ def stage_train():
                     "c_std": {"mu": cst.mu, "sd": cst.sd}, "base": str(p.name)},
                    OUT / "models" / f"VIXFLOW_{p.stem}.pt")
         log(f"VIXFLOW_{p.stem} trained (final loss {loss.item():.3f})")
-    json.dump(manifest, open(OUT / "train_manifest.json", "w"), indent=1)
+    json.dump(manifest, open(mfile, "w"), indent=1)
 
 
 # ------------------------------------------------------------------ stage: eval

@@ -138,6 +138,41 @@ def fresh_summary():
     return out
 
 
+def basepaper_payload():
+    """Base-paper protocol (Ning et al. 2023): best setting of each base-paper model, our models, empirical control."""
+    out = {}
+    for market in ("NIFTY", "SPY"):
+        f = ROOT / "results/basepaper" / market.lower() / "basepaper_results.json"
+        if not f.exists():
+            continue
+        R = json.loads(f.read_text(encoding="utf-8"))
+        rows = []
+        for model, name in R.get("_base_best", {}).items():
+            r = R[name]
+            setting = f"β={r['beta']:g}, z={r['latent']}" if "beta" in r else (f"k={r['latent']}" if "latent" in r else "")
+            rows.append(dict(model=f"{model} (Ning et al.)" if model != "Empirical" else "Empirical training set",
+                             group="control" if model == "Empirical" else "base", W1=r["W1_ning"][0], W1_sd=None,
+                             SWD=r["SWD"][0], valid=r["valid_all"][0], cal=r["valid_calendar"][0],
+                             conditional=model.endswith("CVAE"), setting=setting))
+        ours = {}
+        for n, r in R.items():
+            if not n.startswith("_") and r.get("group") == "ours":
+                ours.setdefault((r["model"], bool(r.get("conditional"))), []).append(r)
+        for (model, cond), rs in ours.items():
+            w = [r["W1_ning"][0] for r in rs]
+            rows.append(dict(model=model.replace("x3", "×3").replace("x2", "×2") + " (ours)", group="ours",
+                             W1=sum(w) / len(w), W1_sd=(float(np.std(w)) if len(w) > 1 else None),
+                             SWD=sum(r["SWD"][0] for r in rs) / len(rs), valid=sum(r["valid_all"][0] for r in rs) / len(rs),
+                             cal=sum(r["valid_calendar"][0] for r in rs) / len(rs), conditional=cond,
+                             setting=f"{len(rs)} training{'s' if len(rs) > 1 else ''}"))
+        rows.sort(key=lambda r: r["W1"])
+        meta = R["_meta"]
+        out[market] = dict(rows=rows, n_train=meta["n_train"], n_test=meta["n_test"], real_valid=R["_real_test"]["valid_all"],
+                           split="train before 1 July 2024" if market == "NIFTY" else "train 2020–2021, test 2022–2023",
+                           grid="6 × 9" if market == "NIFTY" else "16 × 32")
+    return out
+
+
 def payload():
     audit = json.loads((ROOT / "results/benchmark_audit.json").read_text(encoding="utf-8"))
     for market in audit:                      # bank-level detail stays in the JSON; the page needs the summary
@@ -156,7 +191,8 @@ def payload():
     return clean({"bench": {m: bench_rows(m) for m in ("NIFTY", "SPY")}, "audit": audit, "fresh": fresh_summary(), "published": PUBLISHED,
                   "floors": {m: {k: v for k, v in floors[m].items()} for m in floors}, "grids": grids, "calib": calib, "ablation": ablation,
                   "risk": risk_payload(), "persistence": persistence, "selection": {k: v["selected_noise"] for k, v in verified.items()},
-                  "data_audit": d.read_json(ROOT / "data/processed/audit_NIFTY.json")}), banks
+                  "data_audit": d.read_json(ROOT / "data/processed/audit_NIFTY.json"),
+                  "basepaper": basepaper_payload()}), banks
 
 
 def font_css():
