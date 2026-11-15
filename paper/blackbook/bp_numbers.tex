@@ -4,7 +4,7 @@
 \newcommand{\BPspyResultsParagraph}{%
 \textbf{Conditional generation.} SPY separates the models far more sharply than NIFTY. The CTMC-CVAE, conditioned on
 CBOE VIX, reaches \bpSpyCvaeAvgMin--\bpSpyCvaeAvgMax{} averaged over $\beta$ and \bpSpyCvaeBest{} for its best setting
-(\bpSpyCvaeBestSetting, selected on the test set), hardly better than the training surfaces themselves (\bpSpyEmpirical).
+(\bpSpyCvaeBestSetting, selected on the test set), no closer to the test period than simply replaying the training surfaces (\bpSpyEmpirical).
 VIX-conditioned Exact LFM, with the same configuration as on NIFTY, reaches
 $\bpSpyOursExactLFMxThreeVIX\pm\bpSpyOursExactLFMxThreeVIXSd$ over three independent trainings, and eSSVI$\times$2 gives
 \bpSpyOursExactLFMxTwoVIX. The difference to the CVAE's best setting is \bpSpyCiCvaeMean{} with a 95\% bootstrap interval of
