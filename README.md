@@ -96,9 +96,11 @@ $$w(k)=\frac12\left[\theta+\rho\psi k+\sqrt{(\psi k+\theta\rho)^2+\theta^2(1-\rh
 
 For $N$ tenors, `ESSVI` maps $3N$ unconstrained inputs into admissible parameters using Mingone's global constraints. The implementation uses $\rho=0.999\tanh(u)$, clamped exponentials for positive variances/increments and an interior sigmoid. Successive-tenor constraints include
 
-$$p_i=\max\left\{\frac{1+\rho_{i-1}}{1+\rho_i},\frac{1-\rho_{i-1}}{1-\rho_i}\right\},\quad
+$$
+p_i=\max\left\lbrace\frac{1+\rho_{i-1}}{1+\rho_i},\frac{1-\rho_{i-1}}{1-\rho_i}\right\rbrace,\quad
 \theta_i=p_i\theta_{i-1}+a_i,\quad
-f_i=\min\left\{\frac4{1+|\rho_i|},\sqrt{\frac{4\theta_i}{1+|\rho_i|}}\right\}.$$
+f_i=\min\left\lbrace\frac4{1+|\rho_i|},\sqrt{\frac{4\theta_i}{1+|\rho_i|}}\right\rbrace.
+$$
 
 `ESSVI.unpack` computes backward-propagated butterfly upper bounds and the admissible interval for each $\psi_i$. The construction guarantees admissibility across strikes at the **listed maturities**. Numerical clamps and implied-volatility inversion have additional limits.
 
@@ -146,7 +148,9 @@ The code adds small bridge noise. Main unconditional runs use a residual MLP of 
 
 The conditional target is **seven-dimensional**:
 
-$$Y_{t+1}=\left(r_{t+1}/0.01,\operatorname{Std}(z_{t+1}-z_t)\right).$$
+$$
+Y_{t+1}=\left(r_{t+1}/0.01,\mathrm{Std}(z_{t+1}-z_t)\right).
+$$
 
 Its static condition concatenates standardized $z_t$ and `(ret, rv5, rv22, vix)` into 10 values. The implemented window is **$t-20,\ldots,t$**, including the current close:
 
@@ -213,7 +217,7 @@ Main generation results use five sampling seeds of approximately 5,000 draws. Th
 | Shape W1 | Distance of level, term, skew, curvature distributions | ATM level, long-minus-short ATM, put-minus-call wings and curvature |
 | Whole-surface validity | Fraction passing every tested inequality | One local failure rejects a surface; 0% passing does not mean every price is invalid |
 | Pointwise violations | Fraction of tested locations/inequalities failing | Different denominator; report magnitudes and tolerances too |
-| 99% VaR | $-Q_{.01}(P\&L)$ | Loss threshold expected to be exceeded ~1% of days |
+| 99% VaR | $-Q_{0.01}(\text{PnL})$ | Loss threshold expected to be exceeded ~1% of days |
 | ES | Negative mean P&L below the quantile | Severity beyond VaR; only ~10 tail scenarios at n=1,000 and 99% |
 | Kupiec POF | Two-sided LR test of exception probability | Rejects too many or too few hits; non-rejection is not proof of correctness |
 | Christoffersen | Here: exception-independence LR test | Detects clustering; not full conditional-coverage testing alone |
@@ -807,7 +811,7 @@ Install JupyterLab separately if needed. Notebook 07 and the web console compute
 
 **Benchmark audit (November 2026).** `scripts/audit_benchmarks.py` recomputes every stored bank and sweeps the validity tolerance (`results/benchmark_audit.json`); `scripts/audit_fresh_draws.py` redraws the headline models from saved weights (`results/benchmark_fresh_draws.json`). All 153 cells of the paper's benchmark tables match the result files. Findings to carry forward: the real SPY cube passes 16.6% at tolerance 1e-7 but 94.5% at 1e-4, while baselines stay near 0% even at 1e-3; fresh NIFTY draws gave SWD 0.202 against the recorded 0.178, and the quoted ±0.004 is the spread between training averages, with single seeds varying by about 0.05; the stored VolGAN banks are an early-history slice, so use the run logs for their fidelity. The IV-monotonicity check labelled here and in the paper as the test of Bajalica et al. is our strict reading of their training penalty: their paper does not state the evaluation test and reports 51.2% for real SPX.
 
-**ArbFreeIVS web console (`app.py`).** A read-only front end over the trained models and recorded results, organised as eight modules: **Overview** (headline metrics, system pipeline, fidelity-vs-validity frontier), **Surface Generator** (live inference from the saved flow and exact decoder with seed, mixture-size, batch, Heun-step and CPU/CUDA controls; opens on a fresh batch), **Surface Explorer** (every model's stored samples, observed-vs-fitted market dates, shared-weight price-space mixing), **Arbitrage Validator** (runs the static battery live on any model's samples or on observed market grids), **Benchmarks** (leaderboard with best-per-metric highlighting, metric bars, fidelity–validity scatter, shape-factor small multiples, glossary), **Model Architecture** (diagram, checkpoint configuration, decoder capacity and ablations), **Risk Engine** (VaR/ES backtest per model and book, breach markers, Kupiec verdict, coverage matrix across all models and books) and **System & Artifacts** (model registry, SHA-256 integrity verification, data inventory, documentation downloads). `?page=` and `?market=` query parameters deep-link to a module. The demo walkthrough is in [docs/PROFESSOR_DEMO.md](docs/PROFESSOR_DEMO.md).
+**ArbFreeIVS web console (`app.py`).** A read-only front end over the trained models and recorded results, organised as eight modules: **Overview** (headline metrics, system pipeline, fidelity-vs-validity frontier), **Surface Generator** (live inference from the saved flow and exact decoder with seed, mixture-size, batch, Heun-step and CPU/CUDA controls; opens on a fresh batch), **Surface Explorer** (every model's stored samples, observed-vs-fitted market dates, shared-weight price-space mixing), **Arbitrage Validator** (runs the static battery live on any model's samples or on observed market grids), **Benchmarks** (leaderboard with best-per-metric highlighting, metric bars, fidelity–validity scatter, shape-factor small multiples, glossary), **Model Architecture** (diagram, checkpoint configuration, decoder capacity and ablations), **Risk Engine** (VaR/ES backtest per model and book, breach markers, Kupiec verdict, coverage matrix across all models and books) and **System & Artifacts** (model registry, SHA-256 integrity verification, data inventory, documentation downloads). `?page=` and `?market=` query parameters deep-link to a module.
 
 Run `python -m pytest tests/test_dashboard.py -q` for the console's 18 numerical/interaction cases (all eight pages in both markets, every stored sample bank, live validation, fresh inference for all six market/mixture checkpoints, risk controls, registry and hash checks). Tables and plots support CSV/NPZ exports.
 
