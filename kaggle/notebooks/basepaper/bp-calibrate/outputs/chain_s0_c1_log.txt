@@ -1,0 +1,336 @@
+[spy] days 1008; 2020-01-02 .. 2023-12-29; test 506; missing nodes 0.000%; split panels True; device cuda
+[MRSJ] dim 74; multistart best RMSE on mean surface 1.17 vol pts (median start 1.26) in 743s
+[MRSJ] step     0  fit-MSE 6.014e-03 (RMSE 7.75 vol pts)  smooth 0.000e+00  20s
+[MRSJ] step    25  fit-MSE 1.098e-03 (RMSE 3.31 vol pts)  smooth 3.263e-02  518s
+[MRSJ] step    50  fit-MSE 3.729e-04 (RMSE 1.93 vol pts)  smooth 3.239e-02  1014s
+[MRSJ] step    75  fit-MSE 3.334e-04 (RMSE 1.83 vol pts)  smooth 3.080e-02  1512s
+[MRSJ] step   100  fit-MSE 3.177e-04 (RMSE 1.78 vol pts)  smooth 2.997e-02  2009s
+[MRSJ] step   125  fit-MSE 3.102e-04 (RMSE 1.76 vol pts)  smooth 2.986e-02  2506s
+[MRSJ] step   150  fit-MSE 3.065e-04 (RMSE 1.75 vol pts)  smooth 2.979e-02  3004s
+[MRSJ] step   175  fit-MSE 3.050e-04 (RMSE 1.75 vol pts)  smooth 2.977e-02  3501s
+[MRSJ] step   199  fit-MSE 3.045e-04 (RMSE 1.75 vol pts)  smooth 2.976e-02  3979s
+[MRSJ] step     0  fit-MSE 1.667e-03 (RMSE 4.08 vol pts)  smooth 0.000e+00  20s
+[MRSJ] step    25  fit-MSE 2.179e-04 (RMSE 1.48 vol pts)  smooth 1.999e-02  530s
+[MRSJ] step    50  fit-MSE 1.744e-04 (RMSE 1.32 vol pts)  smooth 1.403e-02  1039s
+[MRSJ] step    75  fit-MSE 1.689e-04 (RMSE 1.30 vol pts)  smooth 1.349e-02  1550s
+[MRSJ] step   100  fit-MSE 1.671e-04 (RMSE 1.29 vol pts)  smooth 1.352e-02  2061s
+[MRSJ] step   125  fit-MSE 1.662e-04 (RMSE 1.29 vol pts)  smooth 1.355e-02  2573s
+[MRSJ] step   150  fit-MSE 1.657e-04 (RMSE 1.29 vol pts)  smooth 1.356e-02  3085s
+[MRSJ] step   175  fit-MSE 1.655e-04 (RMSE 1.29 vol pts)  smooth 1.356e-02  3597s
+[MRSJ] step   199  fit-MSE 1.655e-04 (RMSE 1.29 vol pts)  smooth 1.356e-02  4089s
+{
+ "MRSJ_g0.001": {
+  "market": "spy",
+  "family": "MRSJ",
+  "dim": 74,
+  "gamma": 0.001,
+  "steps": 200,
+  "split_panels": true,
+  "rmse_all": 1.5320516431367341,
+  "rmse_train": 1.7450125289700178,
+  "rmse_test": 1.286395210444635,
+  "rmse_by_tenor": {
+   "7": 3.0161214608013824,
+   "9": 2.2252225495089646,
+   "12": 1.914722964091655,
+   "15": 1.7040550244157622,
+   "20": 1.5186327737232006,
+   "26": 1.369501860027188,
+   "34": 1.203522835304353,
+   "44": 1.02658255732555,
+   "58": 0.8296838318883532,
+   "75": 0.6829815573768904,
+   "98": 0.6348801714233628,
+   "127": 0.7496899438043696,
+   "166": 0.9855732194258847,
+   "215": 1.2533203278851317,
+   "280": 1.4997877338681598,
+   "365": 1.827771264882449
+  },
+  "mae_all": 1.0648397830737848,
+  "day_rmse_median": 1.3127163933105181,
+  "day_rmse_p50_p90_p99": [
+   1.3127163933105181,
+   1.860567742342844,
+   4.014258596163979
+  ],
+  "roughness": 0.00854336603686106,
+  "param_std": 0.14808288062107697,
+  "calib_seconds": 8067.882300853729,
+  "multistart_seconds": 742.8030602931976,
+  "fitted_grid_battery": {
+   "bounds": 1.0,
+   "call_spread": 1.0,
+   "butterfly": 1.0,
+   "calendar": 1.0,
+   "all": 1.0
+  },
+  "continuum_calendar_violation_rate": 0.0,
+  "continuum_calendar_worst": 3.398467320891996e-07
+ }
+}
+wrote /kaggle/working/FYP/results/spy/calib_summary_SPY_MRSJ.json
+MARKET grid battery: {"bounds": 1.0, "call_spread": 0.2837301587301587, "butterfly": 0.4623015873015873, "calendar": 1.0, "all": 0.16567460317460317}
+[spy] days 1008; 2020-01-02 .. 2023-12-29; test 506; missing nodes 0.000%; split panels True; device cuda
+[DEJD] dim 80; multistart best RMSE on mean surface 0.89 vol pts (median start 1.37) in 58s
+[DEJD] step     0  fit-MSE 5.880e-03 (RMSE 7.67 vol pts)  smooth 0.000e+00  0s
+[DEJD] step    25  fit-MSE 8.439e-04 (RMSE 2.91 vol pts)  smooth 5.279e-02  13s
+[DEJD] step    50  fit-MSE 1.985e-04 (RMSE 1.41 vol pts)  smooth 5.018e-02  25s
+[DEJD] step    75  fit-MSE 1.502e-04 (RMSE 1.23 vol pts)  smooth 4.472e-02  37s
+[DEJD] step   100  fit-MSE 1.363e-04 (RMSE 1.17 vol pts)  smooth 4.425e-02  49s
+[DEJD] step   125  fit-MSE 1.309e-04 (RMSE 1.14 vol pts)  smooth 4.352e-02  61s
+[DEJD] step   150  fit-MSE 1.263e-04 (RMSE 1.12 vol pts)  smooth 4.330e-02  73s
+[DEJD] step   175  fit-MSE 1.221e-04 (RMSE 1.11 vol pts)  smooth 4.326e-02  85s
+[DEJD] step   200  fit-MSE 1.186e-04 (RMSE 1.09 vol pts)  smooth 4.307e-02  97s
+[DEJD] step   225  fit-MSE 1.165e-04 (RMSE 1.08 vol pts)  smooth 4.284e-02  109s
+[DEJD] step   250  fit-MSE 1.147e-04 (RMSE 1.07 vol pts)  smooth 4.272e-02  122s
+[DEJD] step   275  fit-MSE 1.133e-04 (RMSE 1.06 vol pts)  smooth 4.259e-02  134s
+[DEJD] step   300  fit-MSE 1.119e-04 (RMSE 1.06 vol pts)  smooth 4.254e-02  146s
+[DEJD] step   325  fit-MSE 1.113e-04 (RMSE 1.05 vol pts)  smooth 4.250e-02  158s
+[DEJD] step   350  fit-MSE 1.109e-04 (RMSE 1.05 vol pts)  smooth 4.247e-02  170s
+[DEJD] step   375  fit-MSE 1.107e-04 (RMSE 1.05 vol pts)  smooth 4.246e-02  182s
+[DEJD] step   399  fit-MSE 1.106e-04 (RMSE 1.05 vol pts)  smooth 4.246e-02  194s
+[DEJD] step     0  fit-MSE 1.610e-03 (RMSE 4.01 vol pts)  smooth 0.000e+00  0s
+[DEJD] step    25  fit-MSE 1.407e-04 (RMSE 1.19 vol pts)  smooth 2.483e-02  13s
+[DEJD] step    50  fit-MSE 8.465e-05 (RMSE 0.92 vol pts)  smooth 2.022e-02  25s
+[DEJD] step    75  fit-MSE 7.427e-05 (RMSE 0.86 vol pts)  smooth 1.941e-02  37s
+[DEJD] step   100  fit-MSE 6.946e-05 (RMSE 0.83 vol pts)  smooth 1.919e-02  49s
+[DEJD] step   125  fit-MSE 6.611e-05 (RMSE 0.81 vol pts)  smooth 1.918e-02  61s
+[DEJD] step   150  fit-MSE 6.354e-05 (RMSE 0.80 vol pts)  smooth 1.921e-02  73s
+[DEJD] step   175  fit-MSE 6.155e-05 (RMSE 0.78 vol pts)  smooth 1.925e-02  86s
+[DEJD] step   200  fit-MSE 6.003e-05 (RMSE 0.77 vol pts)  smooth 1.929e-02  98s
+[DEJD] step   225  fit-MSE 5.888e-05 (RMSE 0.77 vol pts)  smooth 1.933e-02  110s
+[DEJD] step   250  fit-MSE 5.779e-05 (RMSE 0.76 vol pts)  smooth 1.941e-02  122s
+[DEJD] step   275  fit-MSE 5.705e-05 (RMSE 0.76 vol pts)  smooth 1.941e-02  134s
+[DEJD] step   300  fit-MSE 5.657e-05 (RMSE 0.75 vol pts)  smooth 1.942e-02  146s
+[DEJD] step   325  fit-MSE 5.628e-05 (RMSE 0.75 vol pts)  smooth 1.943e-02  159s
+[DEJD] step   350  fit-MSE 5.611e-05 (RMSE 0.75 vol pts)  smooth 1.944e-02  171s
+[DEJD] step   375  fit-MSE 5.602e-05 (RMSE 0.75 vol pts)  smooth 1.944e-02  183s
+[DEJD] step   399  fit-MSE 5.597e-05 (RMSE 0.75 vol pts)  smooth 1.944e-02  195s
+{
+ "DEJD_g0.001": {
+  "market": "spy",
+  "family": "DEJD",
+  "dim": 80,
+  "gamma": 0.001,
+  "steps": 400,
+  "split_panels": true,
+  "rmse_all": 0.9028877908077338,
+  "rmse_train": 1.0386000463421696,
+  "rmse_test": 0.7441811233594917,
+  "rmse_by_tenor": {
+   "7": 1.7894006584834306,
+   "9": 1.5354402976799095,
+   "12": 1.4130352450696513,
+   "15": 1.1118146204326904,
+   "20": 0.9552285949414258,
+   "26": 0.7919997524038985,
+   "34": 0.7631661589041884,
+   "44": 0.7094956036866402,
+   "58": 0.566696252461296,
+   "75": 0.5097171329304359,
+   "98": 0.4632758336370497,
+   "127": 0.42791686525590084,
+   "166": 0.42330043561660824,
+   "215": 0.3848535016853325,
+   "280": 0.36965753987304756,
+   "365": 0.42755378498140006
+  },
+  "mae_all": 0.5741855022661758,
+  "day_rmse_median": 0.7136112515885908,
+  "day_rmse_p50_p90_p99": [
+   0.7136112515885908,
+   1.1020914316116985,
+   2.6229244811041075
+  ],
+  "roughness": 0.011350075362512124,
+  "param_std": 0.23676373870816492,
+  "calib_seconds": 388.43848299980164,
+  "multistart_seconds": 58.308818340301514,
+  "fitted_grid_battery": {
+   "bounds": 1.0,
+   "call_spread": 1.0,
+   "butterfly": 1.0,
+   "calendar": 1.0,
+   "all": 1.0
+  },
+  "continuum_calendar_violation_rate": 0.0,
+  "continuum_calendar_worst": 5.541550285315111e-08
+ }
+}
+wrote /kaggle/working/FYP/results/spy/calib_summary_SPY_DEJD.json
+[GMJD] dim 112; multistart best RMSE on mean surface 0.69 vol pts (median start 0.93) in 59s
+[GMJD] step     0  fit-MSE 5.679e-03 (RMSE 7.54 vol pts)  smooth 0.000e+00  0s
+[GMJD] step    25  fit-MSE 5.446e-04 (RMSE 2.33 vol pts)  smooth 5.083e-02  13s
+[GMJD] step    50  fit-MSE 1.662e-04 (RMSE 1.29 vol pts)  smooth 4.753e-02  25s
+[GMJD] step    75  fit-MSE 1.282e-04 (RMSE 1.13 vol pts)  smooth 3.885e-02  38s
+[GMJD] step   100  fit-MSE 1.082e-04 (RMSE 1.04 vol pts)  smooth 3.922e-02  50s
+[GMJD] step   125  fit-MSE 9.754e-05 (RMSE 0.99 vol pts)  smooth 3.865e-02  63s
+[GMJD] step   150  fit-MSE 9.057e-05 (RMSE 0.95 vol pts)  smooth 3.783e-02  75s
+[GMJD] step   175  fit-MSE 8.537e-05 (RMSE 0.92 vol pts)  smooth 3.700e-02  88s
+[GMJD] step   200  fit-MSE 8.130e-05 (RMSE 0.90 vol pts)  smooth 3.618e-02  100s
+[GMJD] step   225  fit-MSE 7.804e-05 (RMSE 0.88 vol pts)  smooth 3.550e-02  113s
+[GMJD] step   250  fit-MSE 7.555e-05 (RMSE 0.87 vol pts)  smooth 3.492e-02  125s
+[GMJD] step   275  fit-MSE 7.369e-05 (RMSE 0.86 vol pts)  smooth 3.449e-02  137s
+[GMJD] step   300  fit-MSE 7.243e-05 (RMSE 0.85 vol pts)  smooth 3.417e-02  150s
+[GMJD] step   325  fit-MSE 7.163e-05 (RMSE 0.85 vol pts)  smooth 3.396e-02  162s
+[GMJD] step   350  fit-MSE 7.114e-05 (RMSE 0.84 vol pts)  smooth 3.384e-02  174s
+[GMJD] step   375  fit-MSE 7.088e-05 (RMSE 0.84 vol pts)  smooth 3.378e-02  187s
+[GMJD] step   399  fit-MSE 7.074e-05 (RMSE 0.84 vol pts)  smooth 3.374e-02  199s
+[GMJD] step     0  fit-MSE 1.861e-03 (RMSE 4.31 vol pts)  smooth 0.000e+00  1s
+[GMJD] step    25  fit-MSE 9.867e-05 (RMSE 0.99 vol pts)  smooth 2.111e-02  13s
+[GMJD] step    50  fit-MSE 5.696e-05 (RMSE 0.75 vol pts)  smooth 1.672e-02  26s
+[GMJD] step    75  fit-MSE 4.850e-05 (RMSE 0.70 vol pts)  smooth 1.544e-02  38s
+[GMJD] step   100  fit-MSE 4.452e-05 (RMSE 0.67 vol pts)  smooth 1.510e-02  51s
+[GMJD] step   125  fit-MSE 4.193e-05 (RMSE 0.65 vol pts)  smooth 1.492e-02  63s
+[GMJD] step   150  fit-MSE 3.996e-05 (RMSE 0.63 vol pts)  smooth 1.479e-02  76s
+[GMJD] step   175  fit-MSE 3.843e-05 (RMSE 0.62 vol pts)  smooth 1.469e-02  88s
+[GMJD] step   200  fit-MSE 3.728e-05 (RMSE 0.61 vol pts)  smooth 1.460e-02  101s
+[GMJD] step   225  fit-MSE 3.641e-05 (RMSE 0.60 vol pts)  smooth 1.454e-02  114s
+[GMJD] step   250  fit-MSE 3.576e-05 (RMSE 0.60 vol pts)  smooth 1.449e-02  126s
+[GMJD] step   275  fit-MSE 3.529e-05 (RMSE 0.59 vol pts)  smooth 1.446e-02  139s
+[GMJD] step   300  fit-MSE 3.497e-05 (RMSE 0.59 vol pts)  smooth 1.443e-02  151s
+[GMJD] step   325  fit-MSE 3.476e-05 (RMSE 0.59 vol pts)  smooth 1.441e-02  164s
+[GMJD] step   350  fit-MSE 3.464e-05 (RMSE 0.59 vol pts)  smooth 1.440e-02  176s
+[GMJD] step   375  fit-MSE 3.457e-05 (RMSE 0.59 vol pts)  smooth 1.439e-02  189s
+[GMJD] step   399  fit-MSE 3.453e-05 (RMSE 0.59 vol pts)  smooth 1.439e-02  201s
+{
+ "GMJD_g0.001": {
+  "market": "spy",
+  "family": "GMJD",
+  "dim": 112,
+  "gamma": 0.001,
+  "steps": 400,
+  "split_panels": true,
+  "rmse_all": 0.7223901303357061,
+  "rmse_train": 0.8370369650471631,
+  "rmse_test": 0.586921994231634,
+  "rmse_by_tenor": {
+   "7": 1.3319426220981634,
+   "9": 1.276827951646065,
+   "12": 0.9714742223348215,
+   "15": 0.8440431469787553,
+   "20": 0.6888582050929304,
+   "26": 0.6735963899907483,
+   "34": 0.6783566140258137,
+   "44": 0.6563097876791371,
+   "58": 0.5070075630624168,
+   "75": 0.44275886836479883,
+   "98": 0.4321120174413137,
+   "127": 0.39761676934362417,
+   "166": 0.40430616961455396,
+   "215": 0.39264956565862347,
+   "280": 0.37165765228298314,
+   "365": 0.4649534800234286
+  },
+  "mae_all": 0.4554195335467131,
+  "day_rmse_median": 0.5440752657725781,
+  "day_rmse_p50_p90_p99": [
+   0.5440752657725781,
+   0.8207440852355306,
+   2.2688700564141526
+  ],
+  "roughness": 0.008115580885098457,
+  "param_std": 0.15468640909302275,
+  "calib_seconds": 399.1583092212677,
+  "multistart_seconds": 59.15690493583679,
+  "fitted_grid_battery": {
+   "bounds": 1.0,
+   "call_spread": 1.0,
+   "butterfly": 1.0,
+   "calendar": 1.0,
+   "all": 1.0
+  },
+  "continuum_calendar_violation_rate": 0.0,
+  "continuum_calendar_worst": 2.8385220840476677e-08
+ }
+}
+wrote /kaggle/working/FYP/results/spy/calib_summary_SPY_GMJD.json
+[CGMY] dim 80; multistart best RMSE on mean surface 1.27 vol pts (median start 2.02) in 62s
+[CGMY] step     0  fit-MSE 5.806e-03 (RMSE 7.62 vol pts)  smooth 0.000e+00  1s
+[CGMY] step    25  fit-MSE 8.769e-04 (RMSE 2.96 vol pts)  smooth 5.941e-02  14s
+[CGMY] step    50  fit-MSE 3.086e-04 (RMSE 1.76 vol pts)  smooth 5.902e-02  27s
+[CGMY] step    75  fit-MSE 2.614e-04 (RMSE 1.62 vol pts)  smooth 5.231e-02  40s
+[CGMY] step   100  fit-MSE 2.288e-04 (RMSE 1.51 vol pts)  smooth 5.255e-02  53s
+[CGMY] step   125  fit-MSE 2.169e-04 (RMSE 1.47 vol pts)  smooth 5.269e-02  66s
+[CGMY] step   150  fit-MSE 2.106e-04 (RMSE 1.45 vol pts)  smooth 5.204e-02  80s
+[CGMY] step   175  fit-MSE 2.063e-04 (RMSE 1.44 vol pts)  smooth 5.156e-02  93s
+[CGMY] step   200  fit-MSE 2.038e-04 (RMSE 1.43 vol pts)  smooth 5.120e-02  106s
+[CGMY] step   225  fit-MSE 2.008e-04 (RMSE 1.42 vol pts)  smooth 5.098e-02  119s
+[CGMY] step   250  fit-MSE 1.979e-04 (RMSE 1.41 vol pts)  smooth 5.094e-02  132s
+[CGMY] step   275  fit-MSE 1.964e-04 (RMSE 1.40 vol pts)  smooth 5.105e-02  146s
+[CGMY] step   300  fit-MSE 1.951e-04 (RMSE 1.40 vol pts)  smooth 5.107e-02  159s
+[CGMY] step   325  fit-MSE 1.940e-04 (RMSE 1.39 vol pts)  smooth 5.093e-02  172s
+[CGMY] step   350  fit-MSE 1.936e-04 (RMSE 1.39 vol pts)  smooth 5.086e-02  185s
+[CGMY] step   375  fit-MSE 1.934e-04 (RMSE 1.39 vol pts)  smooth 5.083e-02  198s
+[CGMY] step   399  fit-MSE 1.934e-04 (RMSE 1.39 vol pts)  smooth 5.081e-02  211s
+[CGMY] step     0  fit-MSE 2.170e-03 (RMSE 4.66 vol pts)  smooth 0.000e+00  1s
+[CGMY] step    25  fit-MSE 2.261e-04 (RMSE 1.50 vol pts)  smooth 2.683e-02  14s
+[CGMY] step    50  fit-MSE 1.353e-04 (RMSE 1.16 vol pts)  smooth 2.274e-02  27s
+[CGMY] step    75  fit-MSE 1.090e-04 (RMSE 1.04 vol pts)  smooth 2.250e-02  40s
+[CGMY] step   100  fit-MSE 1.005e-04 (RMSE 1.00 vol pts)  smooth 2.183e-02  53s
+[CGMY] step   125  fit-MSE 9.464e-05 (RMSE 0.97 vol pts)  smooth 2.147e-02  67s
+[CGMY] step   150  fit-MSE 9.163e-05 (RMSE 0.96 vol pts)  smooth 2.149e-02  80s
+[CGMY] step   175  fit-MSE 8.922e-05 (RMSE 0.94 vol pts)  smooth 2.136e-02  93s
+[CGMY] step   200  fit-MSE 8.727e-05 (RMSE 0.93 vol pts)  smooth 2.134e-02  106s
+[CGMY] step   225  fit-MSE 8.585e-05 (RMSE 0.93 vol pts)  smooth 2.133e-02  119s
+[CGMY] step   250  fit-MSE 8.496e-05 (RMSE 0.92 vol pts)  smooth 2.134e-02  132s
+[CGMY] step   275  fit-MSE 8.443e-05 (RMSE 0.92 vol pts)  smooth 2.143e-02  146s
+[CGMY] step   300  fit-MSE 8.403e-05 (RMSE 0.92 vol pts)  smooth 2.145e-02  159s
+[CGMY] step   325  fit-MSE 8.376e-05 (RMSE 0.92 vol pts)  smooth 2.146e-02  172s
+[CGMY] step   350  fit-MSE 8.359e-05 (RMSE 0.91 vol pts)  smooth 2.147e-02  185s
+[CGMY] step   375  fit-MSE 8.344e-05 (RMSE 0.91 vol pts)  smooth 2.148e-02  198s
+[CGMY] step   399  fit-MSE 8.339e-05 (RMSE 0.91 vol pts)  smooth 2.148e-02  211s
+{
+ "CGMY_g0.001": {
+  "market": "spy",
+  "family": "CGMY",
+  "dim": 80,
+  "gamma": 0.001,
+  "steps": 400,
+  "split_panels": true,
+  "rmse_all": 1.1230833263087556,
+  "rmse_train": 1.3235585911022396,
+  "rmse_test": 0.8801717856570576,
+  "rmse_by_tenor": {
+   "7": 2.629685361360938,
+   "9": 1.8691702229535787,
+   "12": 1.5110170901998956,
+   "15": 1.3993414707211436,
+   "20": 1.0141716120916993,
+   "26": 0.9069510773495699,
+   "34": 0.8680874013731579,
+   "44": 0.8079363751304001,
+   "58": 0.6857008375054107,
+   "75": 0.6175524222280409,
+   "98": 0.5591457425557305,
+   "127": 0.5146256573338174,
+   "166": 0.48581390743459807,
+   "215": 0.45186129117605917,
+   "280": 0.4284869651851266,
+   "365": 0.4694791227114476
+  },
+  "mae_all": 0.7106224708629129,
+  "day_rmse_median": 0.9720566952128782,
+  "day_rmse_p50_p90_p99": [
+   0.9720566952128782,
+   1.4383037138203367,
+   2.705891896797047
+  ],
+  "roughness": 0.01225786628070879,
+  "param_std": 0.24804725119952162,
+  "calib_seconds": 421.78242087364197,
+  "multistart_seconds": 62.19712781906128,
+  "fitted_grid_battery": {
+   "bounds": 1.0,
+   "call_spread": 1.0,
+   "butterfly": 1.0,
+   "calendar": 1.0,
+   "all": 1.0
+  },
+  "continuum_calendar_violation_rate": 0.0,
+  "continuum_calendar_worst": 3.094283407278908e-08
+ }
+}
+wrote /kaggle/working/FYP/results/spy/calib_summary_SPY_CGMY.json
+MARKET grid battery: {"bounds": 1.0, "call_spread": 0.2837301587301587, "butterfly": 0.4623015873015873, "calendar": 1.0, "all": 0.16567460317460317}

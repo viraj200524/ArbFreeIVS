@@ -512,7 +512,7 @@ Runs: three Kaggle 2×T4 notebooks, stored executed in `kaggle/notebooks/basepap
 - **NIFTY – conditional (the base paper's best model class).** Exact LFM + VIX: **7.75** ± 0.04 (one configuration fixed in advance). CTMC-CVAE: 8.29–8.39 averaged over β, 8.00 for the best of 16 settings (β=1, z=10, chosen on the test set). W1 gap to that best: -0.02 [-0.57, +0.55]; SWD 0.56 vs 0.64, MMD×10³ 33 vs 59.
 - **NIFTY – unconditional.** Empirical training set 28.34; β-averaged base-paper models 26.46–30.34; Exact LFM 29.35 ± 0.46. Best single base setting 21.99 (GM-JD-VAE, β=10, selected on the test set); interval of Exact LFM minus it: [-0.56, +13.24].
 - **SPY**: run pending.
-- **Calibration.** eSSVI×3: 0.45 (NIFTY), 0.38 (SPY) vol pts; base-paper families NIFTY CTMC 0.79, DE-JD 0.66, GM-JD 0.57, CGMY 0.71; SPY CTMC ?, DE-JD ?, GM-JD ?, CGMY ?.
+- **Calibration.** eSSVI×3: 0.45 (NIFTY), 0.38 (SPY) vol pts; base-paper families NIFTY CTMC 0.79, DE-JD 0.66, GM-JD 0.57, CGMY 0.71; SPY CTMC 2.62, DE-JD 0.90, GM-JD 0.72, CGMY 1.12.
 - **Reading.** The held-out periods are different volatility regimes from the training periods, so no unconditional model, ours or theirs, beats the empirical training set meaningfully; the base paper's best single settings are heavily regularised VAEs selected on the test set. Conditioned on VIX, Exact LFM matches or beats the base paper's best model with no grid search, while being exactly arbitrage-free through a decoder that fits real surfaces more closely than any of the base paper's families. The CTMC normalisation also admits calendar arbitrage (continuum test on calibrated days), which the other families, MRS-J and eSSVI exclude by construction.
 
 <!-- BP-FINDINGS:END -->
@@ -522,11 +522,11 @@ Runs: three Kaggle 2×T4 notebooks, stored executed in `kaggle/notebooks/basepap
 
 | Family | NIFTY dim | NIFTY RMSE | NIFTY p50 | SPY dim | SPY RMSE | SPY p50 | Calendar-free |
 |---|---:|---:|---:|---:|---:|---:|---|
-| CTMC regime switching | 54 | 0.79 | 0.54 | 144 | -- | -- | no (normalisation) |
-| Double-exponential JD (Kou) | 30 | 0.66 | 0.41 | 80 | -- | -- | yes |
-| Gaussian-mixture JD | 42 | 0.57 | 0.32 | 112 | -- | -- | yes |
-| CGMY / KoBoL | 30 | 0.71 | 0.43 | 80 | -- | -- | yes |
-| MRS-J (ours) | 34 | 0.81 | 0.55 | 74 | -- | -- | yes |
+| CTMC regime switching | 54 | 0.79 | 0.54 | 144 | 2.62 | 2.62 | no (normalisation) |
+| Double-exponential JD (Kou) | 30 | 0.66 | 0.41 | 80 | 0.90 | 0.71 | yes |
+| Gaussian-mixture JD | 42 | 0.57 | 0.32 | 112 | 0.72 | 0.54 | yes |
+| CGMY / KoBoL | 30 | 0.71 | 0.43 | 80 | 1.12 | 0.97 | yes |
+| MRS-J (ours) | 34 | 0.81 | 0.55 | 74 | 1.53 | 1.31 | yes |
 | global eSSVI | 18 | 0.54 | 0.29 | 48 | 1.22 | 1.17 | yes |
 | eSSVI×2 mixture (ours) | 37 | 0.45 | 0.18 | 97 | 0.54 | 0.50 | yes |
 | eSSVI×3 mixture (ours) | 56 | 0.45 | 0.18 | 146 | 0.38 | 0.34 | yes |

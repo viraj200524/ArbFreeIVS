@@ -2,11 +2,11 @@
 
 | Family | NIFTY dim | NIFTY RMSE | NIFTY p50 | SPY dim | SPY RMSE | SPY p50 | Calendar-free |
 |---|---:|---:|---:|---:|---:|---:|---|
-| CTMC regime switching | 54 | 0.79 | 0.54 | 144 | -- | -- | no (normalisation) |
-| Double-exponential JD (Kou) | 30 | 0.66 | 0.41 | 80 | -- | -- | yes |
-| Gaussian-mixture JD | 42 | 0.57 | 0.32 | 112 | -- | -- | yes |
-| CGMY / KoBoL | 30 | 0.71 | 0.43 | 80 | -- | -- | yes |
-| MRS-J (ours) | 34 | 0.81 | 0.55 | 74 | -- | -- | yes |
+| CTMC regime switching | 54 | 0.79 | 0.54 | 144 | 2.62 | 2.62 | no (normalisation) |
+| Double-exponential JD (Kou) | 30 | 0.66 | 0.41 | 80 | 0.90 | 0.71 | yes |
+| Gaussian-mixture JD | 42 | 0.57 | 0.32 | 112 | 0.72 | 0.54 | yes |
+| CGMY / KoBoL | 30 | 0.71 | 0.43 | 80 | 1.12 | 0.97 | yes |
+| MRS-J (ours) | 34 | 0.81 | 0.55 | 74 | 1.53 | 1.31 | yes |
 | global eSSVI | 18 | 0.54 | 0.29 | 48 | 1.22 | 1.17 | yes |
 | eSSVI×2 mixture (ours) | 37 | 0.45 | 0.18 | 97 | 0.54 | 0.50 | yes |
 | eSSVI×3 mixture (ours) | 56 | 0.45 | 0.18 | 146 | 0.38 | 0.34 | yes |

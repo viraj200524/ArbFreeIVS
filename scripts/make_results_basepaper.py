@@ -87,6 +87,10 @@ def tab_calib():
                       fmt(s and s["cal"], "{:.1f}") if fam in ("NJZB", "DEJD", "GMJD", "CGMY", "MRSJ") else "0.0$^\\dagger$"]
             if s:
                 macro(f"bpCal{mk.capitalize()}{fam.replace('x', 'X')}", s["rmse"])
+                if s.get("cal") is not None:
+                    macro(f"bpCalViol{mk.capitalize()}{fam}", s["cal"], "{:.1f}")
+                if np.isfinite(s.get("valid", float("nan"))):
+                    macro(f"bpCalValid{mk.capitalize()}{fam.replace('x', 'X')}", s["valid"], "{:.1f}")
         if grp == "ours" and fam == "MRSJ":
             rows.append("\\midrule")
         rows.append(" & ".join(cells) + " \\\\")

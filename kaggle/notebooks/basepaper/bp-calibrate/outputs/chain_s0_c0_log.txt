@@ -1,0 +1,73 @@
+[spy] days 1008; 2020-01-02 .. 2023-12-29; test 506; missing nodes 0.000%; split panels True; device cuda
+[NJZB] dim 144; multistart best RMSE on mean surface 2.39 vol pts (median start 2.64) in 979s
+[NJZB] step     0  fit-MSE 6.362e-03 (RMSE 7.98 vol pts)  smooth 0.000e+00  29s
+[NJZB] step    25  fit-MSE 1.709e-03 (RMSE 4.13 vol pts)  smooth 5.508e-02  736s
+[NJZB] step    50  fit-MSE 8.021e-04 (RMSE 2.83 vol pts)  smooth 6.374e-02  1444s
+[NJZB] step    75  fit-MSE 7.353e-04 (RMSE 2.71 vol pts)  smooth 5.725e-02  2151s
+[NJZB] step   100  fit-MSE 7.129e-04 (RMSE 2.67 vol pts)  smooth 5.468e-02  2858s
+[NJZB] step   125  fit-MSE 7.050e-04 (RMSE 2.66 vol pts)  smooth 5.393e-02  3565s
+[NJZB] step   150  fit-MSE 7.018e-04 (RMSE 2.65 vol pts)  smooth 5.350e-02  4271s
+[NJZB] step   175  fit-MSE 7.000e-04 (RMSE 2.65 vol pts)  smooth 5.336e-02  4978s
+[NJZB] step   199  fit-MSE 6.997e-04 (RMSE 2.65 vol pts)  smooth 5.332e-02  5656s
+[NJZB] step     0  fit-MSE 2.078e-03 (RMSE 4.56 vol pts)  smooth 0.000e+00  29s
+[NJZB] step    25  fit-MSE 7.386e-04 (RMSE 2.72 vol pts)  smooth 2.705e-02  740s
+[NJZB] step    50  fit-MSE 6.845e-04 (RMSE 2.62 vol pts)  smooth 2.294e-02  1442s
+[NJZB] step    75  fit-MSE 6.687e-04 (RMSE 2.59 vol pts)  smooth 2.133e-02  2143s
+[NJZB] step   100  fit-MSE 6.618e-04 (RMSE 2.57 vol pts)  smooth 2.124e-02  2844s
+[NJZB] step   125  fit-MSE 6.593e-04 (RMSE 2.57 vol pts)  smooth 2.132e-02  3545s
+[NJZB] step   150  fit-MSE 6.581e-04 (RMSE 2.57 vol pts)  smooth 2.136e-02  4245s
+[NJZB] step   175  fit-MSE 6.576e-04 (RMSE 2.56 vol pts)  smooth 2.137e-02  4946s
+[NJZB] step   199  fit-MSE 6.574e-04 (RMSE 2.56 vol pts)  smooth 2.137e-02  5619s
+{
+ "NJZB_g0.001": {
+  "market": "spy",
+  "family": "NJZB",
+  "dim": 144,
+  "gamma": 0.001,
+  "steps": 200,
+  "split_panels": true,
+  "rmse_all": 2.6153129068107037,
+  "rmse_train": 2.6493779346815334,
+  "rmse_test": 2.5810729323948234,
+  "rmse_by_tenor": {
+   "7": 6.269091289677342,
+   "9": 5.176417807263447,
+   "12": 4.219305507854007,
+   "15": 3.277254141955753,
+   "20": 2.5195483530612734,
+   "26": 1.840918997349376,
+   "34": 1.3378746449830554,
+   "44": 0.9816109993321236,
+   "58": 0.7482726625206545,
+   "75": 0.6296878685955005,
+   "98": 0.5591929369613663,
+   "127": 0.5029021315462925,
+   "166": 0.46525808955143955,
+   "215": 0.4400612957648632,
+   "280": 0.4009999102431305,
+   "365": 0.46316691527905307
+  },
+  "mae_all": 1.47305030067529,
+  "day_rmse_median": 2.616588926822791,
+  "day_rmse_p50_p90_p99": [
+   2.616588926822791,
+   3.3351634571763746,
+   3.5542246639683515
+  ],
+  "roughness": 0.007839788562360658,
+  "param_std": 0.18831753758879158,
+  "calib_seconds": 11274.876412391663,
+  "multistart_seconds": 978.9010007381439,
+  "fitted_grid_battery": {
+   "bounds": 1.0,
+   "call_spread": 1.0,
+   "butterfly": 1.0,
+   "calendar": 0.9682539682539683,
+   "all": 0.9682539682539683
+  },
+  "continuum_calendar_violation_rate": 0.03125,
+  "continuum_calendar_worst": -1.996286426320104e-05
+ }
+}
+wrote /kaggle/working/FYP/results/spy/calib_summary_SPY_NJZB.json
+MARKET grid battery: {"bounds": 1.0, "call_spread": 0.2837301587301587, "butterfly": 0.4623015873015873, "calendar": 1.0, "all": 0.16567460317460317}
