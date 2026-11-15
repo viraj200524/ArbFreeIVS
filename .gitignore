@@ -46,3 +46,5 @@ kaggle/notebooks/basepaper/*/_download/
 *.toc
 *.bbl
 *.blg
+results/paper/
+results/blackbook/
