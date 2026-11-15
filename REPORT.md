@@ -504,7 +504,7 @@ The professor's review asked for a comparison with **every model of the base pap
 
 Protocol: NIFTY train before 1 July 2024 / test after; SPY split 50/50 as in the base paper (2020-2021 / 2022-2023), with Exact LFM retrained on the training half. Calibration uses one panel objective for every family (the base paper uses a Wasserstein density penalty; documented deviation); SPY is calibrated as separate train and test panels. Ours adds **Exact LFM + VIX**: the exact VAE is frozen and the latent flow is conditioned on log VIX, for a conditional-vs-conditional comparison with the CTMC-CVAE. Both VIX indices are computed from the same index options (1M ATM IV vs India VIX correlation 0.986), so VIX conditioning nearly reveals the surface level; both conditional models receive exactly this information.
 
-Runs: three Kaggle 2×T4 notebooks, stored executed in `kaggle/notebooks/basepaper/` (`bp-calibrate`, `bp-spy-exactlfm`, `bp-generators`); scripts `scripts/run_calibration.py`, `scripts/run_basepaper_protocol.py`, tables by `scripts/make_results_basepaper.py`.
+Runs: three Kaggle 2×T4 notebooks, stored executed in `kaggle/notebooks/basepaper/`: `bp-calibrate` (SPY calibration of all five families), `bp-gen-nifty` (NIFTY Lévy calibration, the full NIFTY grid and evaluation; its second GPU retrained Exact LFM on the SPY training half) and `bp-gen-spy` (the SPY grid and evaluation); plus the CPU notebook `bp-latex` that compiles the paper and the report. Executed notebooks are rebuilt from Kaggle's execution log by `scripts/fetch_kaggle_notebook.py`. Scripts: `scripts/run_calibration.py`, `scripts/run_basepaper_protocol.py`; tables, figures, findings and the markdown below by `scripts/make_results_basepaper.py`.
 
 <!-- BP-FINDINGS:BEGIN -->
 ### Findings
