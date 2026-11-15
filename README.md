@@ -4,8 +4,6 @@
 
 **Exact Latent Flow Matching with global eSSVI price mixtures · NIFTY and SPY**
 
-Original independent audit: **20 October 2026**, base snapshot `8819006` and initial milestone `c5a5ee1`, using checkpoints, result arrays, raw agent logs and fresh GPU evaluations. The remediation release below records the subsequent fixes and verification.
-
 This project generates realistic option implied volatility surfaces (IVS) while enforcing static no-arbitrage through the decoder architecture. Its principal model, **Exact LFM**, combines a surface-trained variational autoencoder, a convex mixture of globally constrained eSSVI call-price surfaces, and flow matching in a low-dimensional latent space. The repository includes structural and neural baselines, data pipelines, numerical pricing, option-book risk experiments, notebooks and a research manuscript.
 
 The strongest supported result is **competitive generation fidelity with an exact static construction**: recorded three-training SWD is **0.178 ± 0.004 volatility points on NIFTY** and **0.159 ± 0.024 on SPY**. These are the unconditional ×3 model's results. They are not results of the later 21-day history checkpoints.
