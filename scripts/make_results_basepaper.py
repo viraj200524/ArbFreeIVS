@@ -234,6 +234,11 @@ def tab_gen(mk):
             macro(f"bp{M}CiUncLo", ci["lo"], "{:+.2f}"), macro(f"bp{M}CiUncHi", ci["hi"], "{:+.2f}")
     rt = R["_real_test"]
     macro(f"bp{M}RealValid", rt["valid_all"], "{:.1f}")
+    # static validity of generated sets quoted in the prose (best CVAE, best IV-VAE, empirical training set)
+    for key, nm in (("Cvae", bc), ("Ivvae", R.get("_base_best", {}).get("IV-VAE")), ("Emp", "Empirical")):
+        if nm in R:
+            macro(f"bp{M}{key}Valid", R[nm]["valid_all"][0], "{:.1f}")
+            macro(f"bp{M}{key}CalViol", 100 - R[nm]["valid_calendar"][0], "{:.1f}")
     macro(f"bp{M}Ntest", R["_meta"]["n_test"], "{:d}")
     macro(f"bp{M}Ntrain", R["_meta"]["n_train"], "{:d}")
     title = "NIFTY (train $<$ 1 July 2024, test after)" if mk == "nifty" else "SPY (train 2020--2021, test 2022--2023)"

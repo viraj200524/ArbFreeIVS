@@ -47,3 +47,40 @@ Bootstrap 95% intervals of W1(ours) − W1(base model), best setting of each bas
 - Exact LFM eSSVIx3 + VIX vs CGMY/KoBoL-VAE (VAE_CGMY_b10_z15_posterior): -16.40 [-20.41, -12.19]
 - Exact LFM eSSVIx3 + VIX vs IV-VAE (VAE_IV_b10_z3_posterior): -20.00 [-25.19, -15.43]
 - Exact LFM eSSVIx3 + VIX vs PCA+KDE (PCA_NJZB_k5): -18.99 [-23.13, -14.42]
+
+**SPY: base paper's held-out protocol** (multivariate W1 to the test set, vol points; 502 train / 506 test surfaces; real test valid 17.8%).
+
+| Model | z=3 | z=5 | z=10 | z=15 | Best | SWD (best) | Valid % | Calendar % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| CTMC-CVAE (VIX) | 68.18 | 68.06 | 67.41 | 67.61 | 65.49 | 2.15 | 98.8 | 98.8 |
+| CTMC-VAE | 91.39 | 93.10 | 93.78 | 95.24 | 89.29 | 3.00 | 100.0 | 100.0 |
+| DE-JD-VAE | 66.26 | 67.02 | 68.55 | 66.68 | 63.63 | 2.02 | 100.0 | 100.0 |
+| GM-JD-VAE | 66.43 | 67.72 | 65.58 | 65.78 | 62.63 | 2.01 | 100.0 | 100.0 |
+| CGMY/KoBoL-VAE | 67.32 | 70.70 | 70.83 | 67.90 | 63.99 | 2.09 | 100.0 | 100.0 |
+| IV-VAE | 67.60 | 66.41 | 67.50 | 67.84 | 65.50 | 2.13 | 4.8 | 89.1 |
+| PCA+KDE (CTMC) | 87.22 | 89.68 | 90.29 | 87.57 | 87.22 | 2.92 | 100.0 | 100.0 |
+| Empirical (training set) | | | | | 64.84 | 2.07 | 15.0 | 100.0 |
+| **MRS-J + CFM (ours)** | | | | | 68.06 | 2.31 | 100.0 | 100.0 |
+| **Exact LFM eSSVIx3 (ours)** | | | | | 62.51 ± 3.11 | 2.00 | 100.0 | 100.0 |
+| **Exact LFM eSSVIx2 (ours)** | | | | | 62.87 | 1.98 | 100.0 | 100.0 |
+| **Exact LFM eSSVIx3 + VIX (ours)** | | | | | 37.67 ± 0.21 | 1.08 | 100.0 | 100.0 |
+| **Exact LFM eSSVIx2 + VIX (ours)** | | | | | 39.88 | 1.14 | 100.0 | 100.0 |
+
+Bootstrap 95% intervals of W1(ours) − W1(base model), best setting of each base model:
+
+- Exact LFM eSSVIx3 vs Empirical (Empirical): -8.98 [-20.30, +5.49]
+- Exact LFM eSSVIx3 vs CTMC-VAE (VAE_NJZB_b10_z3_posterior): -29.44 [-42.52, -16.27]
+- Exact LFM eSSVIx3 vs CTMC-CVAE (CVAE_NJZB_b10_z15_posterior): -7.67 [-15.87, +3.47]
+- Exact LFM eSSVIx3 vs DE-JD-VAE (VAE_DEJD_b10_z3_posterior): -3.03 [-15.04, +7.86]
+- Exact LFM eSSVIx3 vs GM-JD-VAE (VAE_GMJD_b10_z15_posterior): -4.58 [-18.76, +8.08]
+- Exact LFM eSSVIx3 vs CGMY/KoBoL-VAE (VAE_CGMY_b10_z15_posterior): -3.84 [-15.31, +7.94]
+- Exact LFM eSSVIx3 vs IV-VAE (VAE_IV_b1_z5_posterior): -6.49 [-21.09, +7.63]
+- Exact LFM eSSVIx3 vs PCA+KDE (PCA_NJZB_k3): -28.71 [-40.82, -17.92]
+- Exact LFM eSSVIx3 + VIX vs Empirical (Empirical): -28.84 [-39.27, -18.73]
+- Exact LFM eSSVIx3 + VIX vs CTMC-VAE (VAE_NJZB_b10_z3_posterior): -48.44 [-61.74, -38.88]
+- Exact LFM eSSVIx3 + VIX vs CTMC-CVAE (CVAE_NJZB_b10_z15_posterior): -27.03 [-29.81, -22.95]
+- Exact LFM eSSVIx3 + VIX vs DE-JD-VAE (VAE_DEJD_b10_z3_posterior): -22.98 [-33.10, -14.59]
+- Exact LFM eSSVIx3 + VIX vs GM-JD-VAE (VAE_GMJD_b10_z15_posterior): -23.72 [-36.31, -13.71]
+- Exact LFM eSSVIx3 + VIX vs CGMY/KoBoL-VAE (VAE_CGMY_b10_z15_posterior): -22.89 [-33.36, -14.78]
+- Exact LFM eSSVIx3 + VIX vs IV-VAE (VAE_IV_b1_z5_posterior): -25.62 [-36.91, -14.68]
+- Exact LFM eSSVIx3 + VIX vs PCA+KDE (PCA_NJZB_k3): -47.43 [-56.40, -37.47]

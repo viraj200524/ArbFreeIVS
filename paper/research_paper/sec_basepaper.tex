@@ -32,9 +32,9 @@ the training surfaces, Table~\ref{tab:nifty}); conditioning, not unconditional f
 \input{tab_bp_gen_nifty}
 \IfFileExists{tab_bp_gen_spy.tex}{\input{tab_bp_gen_spy}}{}
 
-\textbf{Validity.} Every structural model of the base paper passes the grid battery, as do ours; the IV-VAE does not (it has no
+\textbf{Validity.} On NIFTY every structural model of the base paper passes the grid battery, as do ours; the IV-VAE does not (it has no
 constraint), and \bpNiftyRealValid\% of the real NIFTY test surfaces pass. The grid battery does not see the calendar gap of the
-CTMC normalisation (Proposition 4), which a continuum test finds on calibrated days.
+CTMC normalisation (Proposition 4), which a continuum test finds on calibrated days. \BPspyValiditySentence
 
 \begin{figure*}[t]
 \centering
@@ -42,4 +42,13 @@ CTMC normalisation (Proposition 4), which a continuum test finds on calibrated d
 \caption{The base paper's latent-dimension sweep on its own protocol: $\mathcal W_1$ to the held-out test surfaces, averaged over
 $\beta$, for every base-paper model, against the empirical training set and Exact LFM (horizontal lines, no grid search).}
 \label{fig:bp_w1}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/fig_bp_level.png}
+\caption{ATM volatility level (mean over tenors) of the held-out test surfaces and of four generators. The NIFTY test period is
+calmer than its training history and the SPY test period lacks the 2020 crash tail; the conditional models follow the test
+distribution, the unconditional ones reproduce the training history.}
+\label{fig:bp_level}
 \end{figure*}

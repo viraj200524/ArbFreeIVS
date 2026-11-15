@@ -1,0 +1,128 @@
+[      1s] market spy: train surfaces 502, test surfaces 506, grid (16, 32), device cuda
+[      2s] Empirical                                W1 64.842+-5.046  SWD 2.069  valid 15.0%  cal 100.0%
+[    169s] VAE_NJZB_b0.01_z3_posterior              W1 94.901+-2.564  SWD 3.210  valid 99.0%  cal 99.0%
+[    333s] VAE_NJZB_b0.01_z5_posterior              W1 93.302+-2.458  SWD 3.154  valid 98.6%  cal 98.6%
+[    498s] VAE_NJZB_b0.01_z10_posterior             W1 94.774+-2.680  SWD 3.208  valid 99.2%  cal 99.2%
+[    663s] VAE_NJZB_b0.01_z15_posterior             W1 94.120+-2.682  SWD 3.185  valid 99.3%  cal 99.3%
+[    827s] VAE_NJZB_b0.1_z3_posterior               W1 90.845+-2.384  SWD 3.063  valid 99.2%  cal 99.2%
+[    992s] VAE_NJZB_b0.1_z5_posterior               W1 93.711+-2.520  SWD 3.169  valid 99.4%  cal 99.4%
+[   1156s] VAE_NJZB_b0.1_z10_posterior              W1 93.425+-2.570  SWD 3.158  valid 99.0%  cal 99.0%
+[   1321s] VAE_NJZB_b0.1_z15_posterior              W1 95.081+-2.681  SWD 3.223  valid 99.5%  cal 99.5%
+[   1486s] VAE_NJZB_b1_z3_posterior                 W1 90.528+-2.125  SWD 3.051  valid 100.0%  cal 100.0%
+[   1650s] VAE_NJZB_b1_z5_posterior                 W1 92.643+-2.584  SWD 3.133  valid 100.0%  cal 100.0%
+[   1815s] VAE_NJZB_b1_z10_posterior                W1 94.491+-3.199  SWD 3.202  valid 100.0%  cal 100.0%
+[   1980s] VAE_NJZB_b1_z15_posterior                W1 95.252+-2.930  SWD 3.227  valid 99.9%  cal 99.9%
+[   2144s] VAE_NJZB_b10_z3_posterior                W1 89.285+-2.170  SWD 2.996  valid 100.0%  cal 100.0%
+[   2309s] VAE_NJZB_b10_z5_posterior                W1 92.757+-3.671  SWD 3.125  valid 100.0%  cal 100.0%
+[   2474s] VAE_NJZB_b10_z10_posterior               W1 92.440+-3.362  SWD 3.125  valid 100.0%  cal 100.0%
+[   2639s] VAE_NJZB_b10_z15_posterior               W1 96.491+-3.400  SWD 3.265  valid 100.0%  cal 100.0%
+[   2803s] CVAE_NJZB_b0.01_z3_posterior             W1 73.757+-0.434  SWD 2.257  valid 82.9%  cal 82.9%
+[   2968s] CVAE_NJZB_b0.01_z5_posterior             W1 71.690+-0.468  SWD 2.244  valid 86.0%  cal 86.1%
+[   3132s] CVAE_NJZB_b0.01_z10_posterior            W1 71.423+-0.337  SWD 2.225  valid 85.1%  cal 85.1%
+[   3297s] CVAE_NJZB_b0.01_z15_posterior            W1 71.773+-0.433  SWD 2.244  valid 89.0%  cal 89.0%
+[   3461s] CVAE_NJZB_b0.1_z3_posterior              W1 67.370+-0.295  SWD 2.160  valid 93.0%  cal 93.0%
+[   3626s] CVAE_NJZB_b0.1_z5_posterior              W1 69.019+-0.413  SWD 2.202  valid 92.7%  cal 92.7%
+[   3790s] CVAE_NJZB_b0.1_z10_posterior             W1 66.994+-0.225  SWD 2.151  valid 93.4%  cal 93.4%
+[   3955s] CVAE_NJZB_b0.1_z15_posterior             W1 67.053+-0.396  SWD 2.161  valid 97.2%  cal 97.2%
+[   4119s] CVAE_NJZB_b1_z3_posterior                W1 65.713+-0.210  SWD 2.142  valid 98.2%  cal 98.2%
+[   4284s] CVAE_NJZB_b1_z5_posterior                W1 65.642+-0.139  SWD 2.140  valid 98.1%  cal 98.1%
+[   4448s] CVAE_NJZB_b1_z10_posterior               W1 65.536+-0.173  SWD 2.135  valid 97.9%  cal 97.9%
+[   4612s] CVAE_NJZB_b1_z15_posterior               W1 66.136+-0.260  SWD 2.148  valid 97.4%  cal 97.4%
+[   4777s] CVAE_NJZB_b10_z3_posterior               W1 65.890+-0.137  SWD 2.154  valid 98.7%  cal 98.7%
+[   4942s] CVAE_NJZB_b10_z5_posterior               W1 65.903+-0.130  SWD 2.155  valid 99.3%  cal 99.3%
+[   5106s] CVAE_NJZB_b10_z10_posterior              W1 65.700+-0.126  SWD 2.153  valid 99.2%  cal 99.2%
+[   5271s] CVAE_NJZB_b10_z15_posterior              W1 65.492+-0.092  SWD 2.148  valid 98.8%  cal 98.8%
+[   5276s] VAE_DEJD_b0.01_z3_posterior              W1 66.771+-2.578  SWD 2.157  valid 100.0%  cal 100.0%
+[   5281s] VAE_DEJD_b0.01_z5_posterior              W1 68.760+-2.691  SWD 2.233  valid 100.0%  cal 100.0%
+[   5287s] VAE_DEJD_b0.01_z10_posterior             W1 69.537+-2.835  SWD 2.261  valid 100.0%  cal 100.0%
+[   5292s] VAE_DEJD_b0.01_z15_posterior             W1 69.726+-2.753  SWD 2.267  valid 100.0%  cal 100.0%
+[   5297s] VAE_DEJD_b0.1_z3_posterior               W1 68.539+-2.530  SWD 2.231  valid 100.0%  cal 100.0%
+[   5303s] VAE_DEJD_b0.1_z5_posterior               W1 68.096+-2.692  SWD 2.209  valid 100.0%  cal 100.0%
+[   5308s] VAE_DEJD_b0.1_z10_posterior              W1 69.865+-2.846  SWD 2.278  valid 100.0%  cal 100.0%
+[   5313s] VAE_DEJD_b0.1_z15_posterior              W1 66.591+-2.641  SWD 2.151  valid 100.0%  cal 100.0%
+[   5319s] VAE_DEJD_b1_z3_posterior                 W1 66.090+-2.113  SWD 2.138  valid 100.0%  cal 100.0%
+[   5324s] VAE_DEJD_b1_z5_posterior                 W1 67.235+-2.909  SWD 2.170  valid 100.0%  cal 100.0%
+[   5329s] VAE_DEJD_b1_z10_posterior                W1 68.193+-3.234  SWD 2.218  valid 100.0%  cal 100.0%
+[   5335s] VAE_DEJD_b1_z15_posterior                W1 64.090+-2.733  SWD 2.061  valid 100.0%  cal 100.0%
+[   5340s] VAE_DEJD_b10_z3_posterior                W1 63.633+-1.809  SWD 2.023  valid 100.0%  cal 100.0%
+[   5346s] VAE_DEJD_b10_z5_posterior                W1 63.985+-2.954  SWD 2.040  valid 100.0%  cal 100.0%
+[   5351s] VAE_DEJD_b10_z10_posterior               W1 66.621+-2.860  SWD 2.157  valid 100.0%  cal 100.0%
+[   5357s] VAE_DEJD_b10_z15_posterior               W1 66.324+-3.386  SWD 2.148  valid 100.0%  cal 100.0%
+[   5362s] VAE_GMJD_b0.01_z3_posterior              W1 67.941+-2.677  SWD 2.194  valid 100.0%  cal 100.0%
+[   5367s] VAE_GMJD_b0.01_z5_posterior              W1 66.335+-2.612  SWD 2.136  valid 100.0%  cal 100.0%
+[   5373s] VAE_GMJD_b0.01_z10_posterior             W1 65.945+-2.598  SWD 2.120  valid 100.0%  cal 100.0%
+[   5378s] VAE_GMJD_b0.01_z15_posterior             W1 66.389+-2.602  SWD 2.139  valid 100.0%  cal 100.0%
+[   5383s] VAE_GMJD_b0.1_z3_posterior               W1 68.546+-3.012  SWD 2.223  valid 100.0%  cal 100.0%
+[   5389s] VAE_GMJD_b0.1_z5_posterior               W1 66.886+-2.676  SWD 2.156  valid 100.0%  cal 100.0%
+[   5394s] VAE_GMJD_b0.1_z10_posterior              W1 65.925+-2.551  SWD 2.122  valid 100.0%  cal 100.0%
+[   5400s] VAE_GMJD_b0.1_z15_posterior              W1 65.497+-2.460  SWD 2.103  valid 100.0%  cal 100.0%
+[   5405s] VAE_GMJD_b1_z3_posterior                 W1 64.792+-3.002  SWD 2.082  valid 100.0%  cal 100.0%
+[   5411s] VAE_GMJD_b1_z5_posterior                 W1 71.170+-3.299  SWD 2.322  valid 100.0%  cal 100.0%
+[   5416s] VAE_GMJD_b1_z10_posterior                W1 67.534+-3.197  SWD 2.197  valid 100.0%  cal 100.0%
+[   5422s] VAE_GMJD_b1_z15_posterior                W1 68.627+-2.682  SWD 2.225  valid 100.0%  cal 100.0%
+[   5427s] VAE_GMJD_b10_z3_posterior                W1 64.459+-2.340  SWD 2.073  valid 100.0%  cal 100.0%
+[   5433s] VAE_GMJD_b10_z5_posterior                W1 66.503+-3.137  SWD 2.136  valid 100.0%  cal 100.0%
+[   5438s] VAE_GMJD_b10_z10_posterior               W1 62.928+-2.468  SWD 2.025  valid 100.0%  cal 100.0%
+[   5444s] VAE_GMJD_b10_z15_posterior               W1 62.625+-3.202  SWD 2.009  valid 100.0%  cal 100.0%
+[   5449s] VAE_CGMY_b0.01_z3_posterior              W1 68.834+-2.889  SWD 2.256  valid 100.0%  cal 100.0%
+[   5455s] VAE_CGMY_b0.01_z5_posterior              W1 70.138+-2.755  SWD 2.311  valid 100.0%  cal 100.0%
+[   5460s] VAE_CGMY_b0.01_z10_posterior             W1 70.238+-2.747  SWD 2.315  valid 100.0%  cal 100.0%
+[   5466s] VAE_CGMY_b0.01_z15_posterior             W1 69.718+-2.733  SWD 2.296  valid 100.0%  cal 100.0%
+[   5472s] VAE_CGMY_b0.1_z3_posterior               W1 66.570+-2.749  SWD 2.178  valid 100.0%  cal 100.0%
+[   5477s] VAE_CGMY_b0.1_z5_posterior               W1 69.439+-2.739  SWD 2.285  valid 100.0%  cal 100.0%
+[   5483s] VAE_CGMY_b0.1_z10_posterior              W1 69.994+-2.823  SWD 2.303  valid 100.0%  cal 100.0%
+[   5488s] VAE_CGMY_b0.1_z15_posterior              W1 69.669+-2.772  SWD 2.290  valid 100.0%  cal 100.0%
+[   5494s] VAE_CGMY_b1_z3_posterior                 W1 67.948+-2.661  SWD 2.228  valid 100.0%  cal 100.0%
+[   5499s] VAE_CGMY_b1_z5_posterior                 W1 69.914+-3.059  SWD 2.301  valid 100.0%  cal 100.0%
+[   5505s] VAE_CGMY_b1_z10_posterior                W1 75.105+-3.473  SWD 2.500  valid 100.0%  cal 100.0%
+[   5510s] VAE_CGMY_b1_z15_posterior                W1 68.234+-2.995  SWD 2.245  valid 100.0%  cal 100.0%
+[   5516s] VAE_CGMY_b10_z3_posterior                W1 65.917+-1.849  SWD 2.140  valid 100.0%  cal 100.0%
+[   5521s] VAE_CGMY_b10_z5_posterior                W1 73.320+-3.704  SWD 2.432  valid 100.0%  cal 100.0%
+[   5527s] VAE_CGMY_b10_z10_posterior               W1 67.982+-2.846  SWD 2.232  valid 100.0%  cal 100.0%
+[   5532s] VAE_CGMY_b10_z15_posterior               W1 63.993+-2.956  SWD 2.088  valid 100.0%  cal 100.0%
+[   5534s] VAE_IV_b0.01_z3_posterior                W1 68.014+-2.821  SWD 2.203  valid 1.6%  cal 86.8%
+[   5536s] VAE_IV_b0.01_z5_posterior                W1 67.093+-2.649  SWD 2.160  valid 2.3%  cal 76.0%
+[   5538s] VAE_IV_b0.01_z10_posterior               W1 66.538+-2.607  SWD 2.148  valid 0.6%  cal 83.4%
+[   5540s] VAE_IV_b0.01_z15_posterior               W1 68.308+-2.793  SWD 2.228  valid 2.6%  cal 85.5%
+[   5541s] VAE_IV_b0.1_z3_posterior                 W1 67.894+-2.792  SWD 2.206  valid 1.0%  cal 86.3%
+[   5543s] VAE_IV_b0.1_z5_posterior                 W1 66.871+-2.716  SWD 2.162  valid 2.8%  cal 87.5%
+[   5545s] VAE_IV_b0.1_z10_posterior                W1 68.684+-2.858  SWD 2.249  valid 3.0%  cal 88.1%
+[   5547s] VAE_IV_b0.1_z15_posterior                W1 67.399+-2.655  SWD 2.185  valid 2.6%  cal 85.7%
+[   5549s] VAE_IV_b1_z3_posterior                   W1 66.826+-2.717  SWD 2.174  valid 0.1%  cal 95.8%
+[   5551s] VAE_IV_b1_z5_posterior                   W1 65.505+-2.579  SWD 2.129  valid 4.8%  cal 89.1%
+[   5552s] VAE_IV_b1_z10_posterior                  W1 67.756+-2.817  SWD 2.232  valid 3.0%  cal 95.4%
+[   5554s] VAE_IV_b1_z15_posterior                  W1 69.116+-2.831  SWD 2.269  valid 2.5%  cal 76.4%
+[   5556s] VAE_IV_b10_z3_posterior                  W1 67.656+-3.019  SWD 2.230  valid 7.8%  cal 99.8%
+[   5558s] VAE_IV_b10_z5_posterior                  W1 66.171+-2.554  SWD 2.159  valid 3.4%  cal 96.8%
+[   5559s] VAE_IV_b10_z10_posterior                 W1 67.032+-2.297  SWD 2.192  valid 9.0%  cal 99.4%
+[   5561s] VAE_IV_b10_z15_posterior                 W1 66.540+-2.348  SWD 2.190  valid 4.3%  cal 99.4%
+[   5727s] PCA_NJZB_k3                              W1 87.219+-2.679  SWD 2.923  valid 100.0%  cal 100.0%
+[   5892s] PCA_NJZB_k5                              W1 89.678+-2.647  SWD 3.024  valid 100.0%  cal 100.0%
+[   6057s] PCA_NJZB_k10                             W1 90.291+-4.366  SWD 3.046  valid 100.0%  cal 100.0%
+[   6223s] PCA_NJZB_k15                             W1 87.568+-5.970  SWD 2.943  valid 99.6%  cal 99.6%
+[   6335s] Ours_MRSJ_CFM                            W1 68.061+-3.174  SWD 2.309  valid 100.0%  cal 100.0%
+[   6341s] Ours_SPYtrain_ExactLFM_ESSVIx3_z6_ts0    W1 59.938+-1.749  SWD 1.898  valid 100.0%  cal 100.0%
+[   6345s] OursVIX_SPYtrain_ExactLFM_ESSVIx3_z6_ts0 W1 37.906+-0.337  SWD 1.089  valid 100.0%  cal 100.0%
+[   6350s] Ours_SPYtrain_ExactLFM_ESSVIx3_z6_ts1    W1 60.691+-5.678  SWD 1.936  valid 100.0%  cal 100.0%
+[   6354s] OursVIX_SPYtrain_ExactLFM_ESSVIx3_z6_ts1 W1 37.702+-0.091  SWD 1.081  valid 100.0%  cal 100.0%
+[   6360s] Ours_SPYtrain_ExactLFM_ESSVIx3_z6_ts2    W1 66.888+-1.992  SWD 2.170  valid 100.0%  cal 100.0%
+[   6363s] OursVIX_SPYtrain_ExactLFM_ESSVIx3_z6_ts2 W1 37.387+-0.616  SWD 1.069  valid 100.0%  cal 100.0%
+[   6369s] Ours_SPYtrain_ExactLFM_ESSVIx2_z6_ts0    W1 62.870+-2.627  SWD 1.984  valid 100.0%  cal 100.0%
+[   6373s] OursVIX_SPYtrain_ExactLFM_ESSVIx2_z6_ts0 W1 39.880+-0.286  SWD 1.139  valid 100.0%  cal 100.0%
+[   6413s] boot Ours_SPYtrain_ExactLFM_ESSVIx3_z6_ts0 vs Empirical: -8.981 [-20.303, +5.485]
+[   6462s] boot Ours_SPYtrain_ExactLFM_ESSVIx3_z6_ts0 vs VAE_NJZB_b10_z3_posterior: -29.437 [-42.519, -16.275]
+[   6506s] boot Ours_SPYtrain_ExactLFM_ESSVIx3_z6_ts0 vs CVAE_NJZB_b10_z15_posterior: -7.674 [-15.873, +3.469]
+[   6552s] boot Ours_SPYtrain_ExactLFM_ESSVIx3_z6_ts0 vs VAE_DEJD_b10_z3_posterior: -3.025 [-15.043, +7.861]
+[   6597s] boot Ours_SPYtrain_ExactLFM_ESSVIx3_z6_ts0 vs VAE_GMJD_b10_z15_posterior: -4.581 [-18.758, +8.077]
+[   6642s] boot Ours_SPYtrain_ExactLFM_ESSVIx3_z6_ts0 vs VAE_CGMY_b10_z15_posterior: -3.844 [-15.313, +7.940]
+[   6683s] boot Ours_SPYtrain_ExactLFM_ESSVIx3_z6_ts0 vs VAE_IV_b1_z5_posterior: -6.490 [-21.086, +7.627]
+[   6730s] boot Ours_SPYtrain_ExactLFM_ESSVIx3_z6_ts0 vs PCA_NJZB_k3: -28.706 [-40.816, -17.915]
+[   6770s] boot OursVIX_SPYtrain_ExactLFM_ESSVIx3_z6_ts0 vs Empirical: -28.845 [-39.266, -18.732]
+[   6819s] boot OursVIX_SPYtrain_ExactLFM_ESSVIx3_z6_ts0 vs VAE_NJZB_b10_z3_posterior: -48.436 [-61.740, -38.882]
+[   6862s] boot OursVIX_SPYtrain_ExactLFM_ESSVIx3_z6_ts0 vs CVAE_NJZB_b10_z15_posterior: -27.028 [-29.807, -22.952]
+[   6909s] boot OursVIX_SPYtrain_ExactLFM_ESSVIx3_z6_ts0 vs VAE_DEJD_b10_z3_posterior: -22.976 [-33.101, -14.594]
+[   6954s] boot OursVIX_SPYtrain_ExactLFM_ESSVIx3_z6_ts0 vs VAE_GMJD_b10_z15_posterior: -23.724 [-36.306, -13.711]
+[   6999s] boot OursVIX_SPYtrain_ExactLFM_ESSVIx3_z6_ts0 vs VAE_CGMY_b10_z15_posterior: -22.895 [-33.364, -14.778]
+[   7040s] boot OursVIX_SPYtrain_ExactLFM_ESSVIx3_z6_ts0 vs VAE_IV_b1_z5_posterior: -25.620 [-36.911, -14.676]
+[   7088s] boot OursVIX_SPYtrain_ExactLFM_ESSVIx3_z6_ts0 vs PCA_NJZB_k3: -47.434 [-56.400, -37.470]
+[   7091s] done

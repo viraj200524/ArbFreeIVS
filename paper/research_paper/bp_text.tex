@@ -3,6 +3,21 @@
 \bpCalSpyNJZB{} volatility points, the L\'evy families to \bpCalSpyGMJD--\bpCalSpyCGMY{} and MRS-J to \bpCalSpyMRSJ, against
 \bpCalSpyESSVIXThree{} for the three-component mixture; and \bpCalViolSpyNJZB\% of the fitted SPY CTMC surfaces admit calendar
 arbitrage under the continuum test (\bpCalValidSpyNJZB\% pass even the grid battery).}
-\newcommand{\BPspyCondSentence}{}
-\newcommand{\BPspyUncSentence}{}
-\newcommand{\BPspyAbstractPaper}{}
+\newcommand{\BPspyCondSentence}{On SPY the margin is decisive. The CVAE, conditioned on CBOE VIX, reaches
+\bpSpyCvaeAvgMin--\bpSpyCvaeAvgMax{} averaged over $\beta$ and \bpSpyCvaeBest{} for its best setting (\bpSpyCvaeBestSetting),
+hardly better than the training set itself (\bpSpyEmpirical), whereas VIX-conditioned Exact LFM reaches
+$\bpSpyOursExactLFMxThreeVIX\pm\bpSpyOursExactLFMxThreeVIXSd$: a gap of \bpSpyCiCvaeMean{} (95\% interval
+$[\bpSpyCiCvaeLo,\bpSpyCiCvaeHi]$), with SWD \bpSpyOursVIXSwd{} against \bpSpyCvaeSwd{} and MMD \bpSpyOursVIXMmd{} against
+\bpSpyCvaeMmd. Both conditional models place the ATM level correctly (Fig.~\ref{fig:bp_level}); the difference is the smile, which
+the CTMC family cannot fit on SPY (Table~\ref{tab:bp_calib}). Conditioning only helps as much as the decoder allows.}
+\newcommand{\BPspyUncSentence}{On SPY the test period (2022--2023) is a persistent bear market without the 2020 crash tail of the
+training half, and the same pattern holds: training set \bpSpyEmpirical, $\beta$-averaged base-paper models
+\bpSpyUncAvgMin--\bpSpyUncAvgMax, Exact LFM $\bpSpyOursExactLFMxThree\pm\bpSpyOursExactLFMxThreeSd$. Exact LFM is nominally the
+closest unconditional model, below the best test-selected base setting (\bpSpyBestUnc{}, \bpSpyBestUncModel), but that difference
+is not significant (interval $[\bpSpyCiUncLo,\bpSpyCiUncHi]$); it is significantly closer only than the CTMC-VAE
+(\bpSpyVaeNJZBBest) and PCA+KDE (\bpSpyPcaBest), whose CTMC decoder misfits SPY smiles.}
+\newcommand{\BPspyAbstractPaper}{ On SPY the conditional margin is decisive (\bpSpyOursExactLFMxThreeVIX{} against
+\bpSpyCvaeBest, 95\% bootstrap interval of the difference $[\bpSpyCiCvaeLo,\bpSpyCiCvaeHi]$).}
+\newcommand{\BPspyValiditySentence}{On SPY, \bpSpyCvaeCalViol\% of the best CVAE's samples violate the calendar condition
+even on the grid, the IV-VAE is only \bpSpyIvvaeValid\% valid and the real test cube \bpSpyRealValid\%, while every Exact LFM sample
+passes.}

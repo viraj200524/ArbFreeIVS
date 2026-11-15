@@ -12,11 +12,20 @@ Real test surfaces: 17.8\% valid.}
 \hdr & \multicolumn{4}{c}{\textbf{latent dimension (avg.\ over $\beta$)}} & & & \\
 \hdr \textbf{Model} & 3 & 5 & 10 & 15 & \textbf{best} & valid & cal. \\
 \midrule
-IV-VAE & 86.23 & -- & -- & -- & 86.23 & 0.0 & 43.5 \\
-Empirical (training set) & 63.21 & 63.21 & 63.21 & 63.21 & 63.21 & 15.7 & 100.0 \\
+CTMC-CVAE (VIX) & 68.18 & 68.06 & 67.41 & 67.61 & 65.49 & 98.8 & 98.8 \\
+CTMC-VAE & 91.39 & 93.10 & 93.78 & 95.24 & 89.29 & 100.0 & 100.0 \\
+DE-JD-VAE & 66.26 & 67.02 & 68.55 & 66.68 & 63.63 & 100.0 & 100.0 \\
+GM-JD-VAE & 66.43 & 67.72 & 65.58 & 65.78 & 62.63 & 100.0 & 100.0 \\
+CGMY/KoBoL-VAE & 67.32 & 70.70 & 70.83 & 67.90 & 63.99 & 100.0 & 100.0 \\
+IV-VAE & 67.60 & 66.41 & 67.50 & 67.84 & 65.50 & 4.8 & 89.1 \\
+PCA+KDE (CTMC) & 87.22 & 89.68 & 90.29 & 87.57 & 87.22 & 100.0 & 100.0 \\
+Empirical (training set) & 64.84 & 64.84 & 64.84 & 64.84 & 64.84 & 15.0 & 100.0 \\
 \midrule
-\textbf{Exact LFM eSSVI$\times$3 (ours)} & -- & -- & -- & -- & 109.41 & 100.0 & 100.0 \\
-\textbf{Exact LFM eSSVI$\times$3 + VIX (ours)} & -- & -- & -- & -- & 70.68 & 100.0 & 100.0 \\
+MRS-J + CFM (ours) & -- & -- & -- & -- & 68.06 & 100.0 & 100.0 \\
+\textbf{Exact LFM eSSVI$\times$3 (ours)} & -- & -- & -- & -- & 62.51$\pm$3.11 & 100.0 & 100.0 \\
+Exact LFM eSSVI$\times$2 (ours) & -- & -- & -- & -- & 62.87 & 100.0 & 100.0 \\
+\textbf{Exact LFM eSSVI$\times$3 + VIX (ours)} & -- & -- & -- & -- & 37.67$\pm$0.21 & 100.0 & 100.0 \\
+Exact LFM eSSVI$\times$2 + VIX (ours) & -- & -- & -- & -- & 39.88 & 100.0 & 100.0 \\
 \bottomrule
 \end{tabularx}
 \end{table*}
