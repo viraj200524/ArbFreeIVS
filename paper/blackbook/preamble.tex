@@ -20,7 +20,7 @@
 \usepackage{listings}
 \usepackage{algorithm}
 \usepackage[noend]{algpseudocode}
-\usepackage{microtype}
+\usepackage[expansion=false]{microtype}% font expansion is the slow part of microtype
 \usepackage[hidelinks]{hyperref}
 
 % ---- running header and footer, as in the reference
@@ -85,8 +85,7 @@
   rulecolor=\color{gray!50}, breaklines=true, columns=fullflexible, keepspaces=true,
   showstringspaces=false, keywordstyle=\bfseries\color{blue!50!black},
   commentstyle=\itshape\color{green!35!black}, stringstyle=\color{red!45!black},
-  numbers=left, numberstyle=\tiny\color{gray}, xleftmargin=2em, language=Python,
-  literate={–}{{--}}1 {—}{{--}}1 {…}{{...}}1 {≤}{{$\le$}}1 {≥}{{$\ge$}}1 {×}{{$\times$}}1}
+  numbers=left, numberstyle=\tiny\color{gray}, xleftmargin=2em, language=Python}
 
 % ---- lists, floats, paragraphs
 \setlist[itemize]{itemsep=2pt,topsep=4pt}
