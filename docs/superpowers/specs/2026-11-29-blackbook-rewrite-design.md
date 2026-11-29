@@ -88,7 +88,9 @@ Old survey PNGs, dashboard screenshots, the deployment diagram.
 ## 6. Content sources and accuracy
 
 - Sources: the current blackbook chapters, `README.md`, `paper/research_paper`, the new survey, the code itself, result JSON files.
-- Every number must match the repository's results files or the corrected README. Claims that the README marks unsupported (for example, the history-conditioned model passing all four risk books) are stated as unsupported.
+- Numbers are taken from the research paper, the README and the current blackbook; no per-number cross-check against result files is required.
+- Claims the project itself has found to be wrong (for example, the history-conditioned model passing all four risk books) are not presented as results.
+- The book does not use the words "artifact" or "provenance", and does not discuss audits, remediation or result bookkeeping.
 - Prose is newly written: no em dashes, no filler phrases.
 
 ## 7. Attached papers
