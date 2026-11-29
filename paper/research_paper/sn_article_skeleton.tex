@@ -59,21 +59,20 @@
 \orgaddress{\street{H. R. Mahajani Road, Matunga}, \city{Mumbai}, \postcode{400019}, \state{Maharashtra}, \country{India}}}
 
 \abstract{Generative models of implied volatility surfaces supply synthetic option-market scenarios, but surfaces drawn
-directly on a grid can violate static no-arbitrage constraints. We study an exact alternative. Exact Latent Flow Matching couples
-a surface-trained variational autoencoder with a decoder that is a shared-weight convex mixture of globally constrained eSSVI
-call-price surfaces, so every decoded surface is free of static arbitrage at its represented maturities, and generates by flow
-matching in a six-dimensional latent space. On NIFTY and SPY options we re-implement every model of the structural approach of
-Ning et al.: its regime-switching and three L\'evy jump families, its $\beta$-VAE grid, its VIX-conditioned CVAE and its three
-benchmarks, 96 networks per market. We evaluate all of them, and ours, on that paper's own held-out protocol. Our decoder fits
-real surfaces more closely than every one of its families (\bpCalNiftyESSVIXThree{} against
-\bpCalNiftyGMJD--\bpCalNiftyNJZB{} volatility points on NIFTY, \bpCalSpyESSVIXThree{} against \bpCalSpyGMJD--\bpCalSpyNJZB{} on
-SPY). Conditioned on VIX with one configuration fixed in advance, Exact LFM reaches a test Wasserstein distance of
-\bpSpyOursExactLFMxThreeVIX{} against \bpSpyCvaeBest{} for the best of 16 CVAE settings on SPY (95\% bootstrap interval of the
-difference $[\bpSpyCiCvaeLo,\bpSpyCiCvaeHi]$) and ties it on NIFTY (\bpNiftyOursExactLFMxThreeVIX{} against \bpNiftyCvaeBest).
-Every one of our samples is arbitrage-free, whereas the regime-switching normalisation admits calendar arbitrage on
-\bpCalViolSpyNJZB\% of calibrated SPY days. Against four grid generators run from public code on SPY, Exact LFM has the lowest
-sliced Wasserstein distance ($0.159\pm0.024$). No unconditional model, theirs or ours, generalises to the regime-shifted test
-periods, and a four-book risk study is reported together with its negative results.}
+directly on a grid can violate static no-arbitrage constraints. Exact Latent Flow Matching couples a surface-trained variational
+autoencoder with a decoder that is a shared-weight convex mixture of globally constrained eSSVI call-price surfaces, so every
+decoded surface is free of static arbitrage at its represented maturities, and generates by flow matching in a six-dimensional
+latent space. On NIFTY and SPY options we re-implement every model of the structural approach of Ning et al. (regime-switching
+and three L\'evy jump families, $\beta$-VAE grid, VIX-conditioned CVAE and benchmarks; 96 networks per market) and evaluate them,
+and ours, on that paper's own held-out protocol. Our decoder fits real surfaces more closely than all of its families
+(\bpCalNiftyESSVIXThree{} against \bpCalNiftyGMJD--\bpCalNiftyNJZB{} volatility points on NIFTY, \bpCalSpyESSVIXThree{} against
+\bpCalSpyGMJD--\bpCalSpyNJZB{} on SPY). Conditioned on VIX with one configuration fixed in advance, Exact LFM reaches a test
+Wasserstein distance of \bpSpyOursExactLFMxThreeVIX{} against \bpSpyCvaeBest{} for the best of 16 CVAE settings on SPY (95\%
+bootstrap interval of the difference $[\bpSpyCiCvaeLo,\bpSpyCiCvaeHi]$) and ties it on NIFTY (\bpNiftyOursExactLFMxThreeVIX{}
+against \bpNiftyCvaeBest). All our samples are arbitrage-free, whereas the regime-switching normalisation admits calendar
+arbitrage on \bpCalViolSpyNJZB\% of calibrated SPY days. Against four grid generators run from public code on SPY, Exact LFM has
+the lowest sliced Wasserstein distance ($0.159\pm0.024$). No unconditional model, theirs or ours, generalises to the
+regime-shifted test periods; a four-book risk study is reported with its negative results.}
 
 \keywords{Implied volatility surface, Static arbitrage, Generative models, Flow matching, eSSVI, Variational autoencoder,
 NIFTY options, SPY options}
