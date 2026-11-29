@@ -1,3 +1,82 @@
-\chapter{Literature Gaps}\label{ch:gaps}
+\chapter{Literature Gaps}
+\label{ch:gaps}
 
-Placeholder text.
+The survey of Chapter~\ref{ch:lit} leaves six gaps. Each is stated below as an observation about the
+existing work and the need it creates. Table~\ref{tab:gaps} maps each gap to the response of this project.
+
+\begin{itemize}
+\item \textbf{Validity and fidelity are traded against each other.}
+
+\emph{Observation:} Grid and latent generators reach high fidelity but control arbitrage only through
+penalties or reweighting. The most recent latent flow-matching model passes its own checks on 90.8\% of
+samples, and its variant that reaches 99.9\% validity is about ten times further from the data. Structural
+generators are valid by theorem but limited to the shapes of one stochastic model.
+
+\emph{Need:} A decoder that is exactly free of static arbitrage and expressive enough to fit real equity
+index surfaces, paired with a density model as strong as those of the grid school.
+
+\item \textbf{The base paper's regime-switching normalisation admits calendar arbitrage.}
+
+\emph{Observation:} The CTMC model of Ning et al.\ normalises each maturity slice separately so that its
+mean equals the forward. This makes each slice a valid distribution, but the normalised prices across
+maturities need not be the marginals of one martingale. We did not find this point discussed in the
+literature.
+
+\emph{Need:} A demonstration of the gap, and a regime-switching model whose normalised price is a true
+martingale for every parameter value.
+
+\item \textbf{Calibration of structural families is slow.}
+
+\emph{Observation:} Projection-based generators calibrate a stochastic model to every historical day,
+usually one maturity at a time with quadrature pricing. The base paper's authors note that their Python
+implementation is markedly slower than the original.
+
+\emph{Need:} A batched, differentiable pricer that calibrates every day of a long history in one
+optimisation.
+
+\item \textbf{There is no common benchmark.}
+
+\emph{Observation:} Each study uses its own data, grid, metrics and arbitrage test. Some tests check
+Durrleman's condition by finite differences, others check monotonicity of implied volatility rather than of
+total variance, and market inputs are rarely checked for arbitrage. Reported pass rates cannot be compared.
+
+\emph{Need:} One price-space arbitrage battery applied to every model and to the market data, and
+comparisons made on a shared grid with shared metrics, including the base paper's own protocol.
+
+\item \textbf{Emerging markets are absent.}
+
+\emph{Observation:} Published generators are evaluated on S\&P~500, EURO STOXX~50, foreign exchange and
+crypto options. We found no generative surface study on Indian index options, although NIFTY options are
+among the most traded contracts in the world.
+
+\emph{Need:} A clean, reproducible NIFTY surface dataset built from official exchange files, with its
+input arbitrage measured.
+
+\item \textbf{Downstream usefulness is rarely tested.}
+
+\emph{Observation:} Most generators report only distributional distances and arbitrage rates. Hedging and
+Value-at-Risk tests appear in a few studies, and none of them varies only the constraint mechanism while
+keeping the rest of the model fixed.
+
+\emph{Need:} Backtests of Value-at-Risk and expected shortfall for option books under generated scenarios,
+reported with formal tests whatever their outcome.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\caption{How the project addresses each gap.}
+\label{tab:gaps}
+\begin{tabularx}{\textwidth}{@{}L{4.6cm}Y@{}}
+\toprule
+\textbf{Gap} & \textbf{Response in this project}\\
+\midrule
+Validity versus fidelity & Exact LFM: a shared-weight mixture of global eSSVI price surfaces inside a surface VAE, with flow matching in the latent space (Chapters~\ref{ch:proposed} and \ref{ch:method}).\\
+Calendar gap in CTMC normalisation & Proof and numerical counterexample; MRS-J, a compensated Markov-modulated jump model that is a true martingale (Section~\ref{sec:m_struct}).\\
+Slow calibration & Batched differentiable COS pricer and panel calibration of every day in one GPU optimisation (Section~\ref{sec:m_cos}).\\
+No common benchmark & Price-space battery at tolerance $10^{-7}$ applied to every model and to market data; SPY cube shared with published generators; the base paper's held-out protocol re-run on both markets.\\
+Emerging markets absent & NIFTY dataset from NSE bhavcopies, 2019--2026, with measured input arbitrage (Section~\ref{sec:d_data}).\\
+Downstream usefulness untested & Four-book Value-at-Risk and expected-shortfall backtest with Kupiec, Christoffersen and FZ0 tests (Section~\ref{sec:r_risk}).\\
+\bottomrule
+\end{tabularx}
+\end{table}

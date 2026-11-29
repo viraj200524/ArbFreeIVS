@@ -1,3 +1,279 @@
-\chapter{System Analysis and Design}\label{ch:design}
+\chapter{System Analysis and Design}
+\label{ch:design}
 
-Placeholder text.
+This chapter first analyses what the system must do and the data it works on, and then describes how it
+is organised. UML diagrams describe how users interact with the system and how its parts interact with
+each other.
+
+\section{Requirement Analysis}
+
+\subsection{Stakeholders}
+
+Three kinds of user interact with the system. A \emph{researcher} builds datasets, calibrates models,
+trains generators and runs benchmarks. A \emph{risk analyst} draws scenario surfaces, checks them and uses
+them to measure the risk of option books. A \emph{reviewer} re-runs the arbitrage battery on any surface
+and regenerates the tables and figures of the report from stored results.
+
+\subsection{Functional Requirements}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Functional requirements.}
+\label{tab:fr}
+\begin{tabularx}{\textwidth}{@{}L{1.0cm}Y@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement}\\
+\midrule
+FR1 & Download daily NSE derivative bhavcopies and NIFTY~50 and India VIX closes for a date range.\\
+FR2 & Clean option quotes, estimate forwards and discount factors, invert implied volatilities and grid each day's surface.\\
+FR3 & Test every market surface with the static-arbitrage battery and report violation rates.\\
+FR4 & Price every supported model (CTMC, DE-JD, GM-JD, CGMY, MRS-J, eSSVI and its mixtures) on any grid.\\
+FR5 & Calibrate a model family to every day of a history jointly, with a temporal smoothness penalty.\\
+FR6 & Train generators: Exact LFM (unconditional and VIX-conditioned), parameter-space VAEs, CVAEs and flows, and grid baselines.\\
+FR7 & Sample any number of surfaces from a trained generator, optionally given the VIX or a history window.\\
+FR8 & Score generated surfaces with W1, sliced Wasserstein, MMD, quantile and shape metrics and the base paper's multivariate Wasserstein distance.\\
+FR9 & Revalue four option books under scenario surfaces and backtest Value-at-Risk and expected shortfall.\\
+FR10 & Regenerate every table and figure of the paper and report from stored result files.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Non-Functional Requirements}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Non-functional requirements.}
+\label{tab:nfr}
+\begin{tabularx}{\textwidth}{@{}L{1.2cm}L{2.5cm}Y@{}}
+\toprule
+\textbf{ID} & \textbf{Quality} & \textbf{Requirement}\\
+\midrule
+NFR1 & Correctness & Every decoded surface passes the battery at tolerance $10^{-7}$ for ordinary latent inputs; pricers agree with independent references to $10^{-6}$ or better.\\
+NFR2 & Reproducibility & Fixed seeds, pinned package versions, versioned datasets and checkpoints with a manifest.\\
+NFR3 & Performance & One Exact LFM training in under an hour on a single T4 GPU; calibration of a full history in hours.\\
+NFR4 & Traceability & Every number in the report generated from a stored result file by a script.\\
+NFR5 & Portability & Same code on Windows and Linux, on CPU and CUDA devices.\\
+NFR6 & Usability & Command-line tools for every pipeline step and documented notebooks.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Datasets}
+\label{sec:d_data}
+
+\subsection{NIFTY 50 Index Options}
+
+\textbf{Source.} The National Stock Exchange publishes a daily derivatives bhavcopy with the open, high,
+low, close, settlement price, open interest and contracts traded of every listed contract. We downloaded
+every bhavcopy from January 2019 to September 2026, with the daily closes of the NIFTY~50 index and India
+VIX. NIFTY options are European and cash-settled, so the Black-76 formula is the correct inversion model.
+
+\begin{table}[H]
+\centering
+\small
+\caption{NIFTY dataset summary.}
+\label{tab:nifty_data}
+\begin{tabularx}{0.86\textwidth}{@{}Y r@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value}\\
+\midrule
+Date range & Jan 2019 -- Sep 2026\\
+Trading days / days with a complete $6\times9$ grid & 1,909 / 1,752\\
+Traded out-of-the-money quotes used & 689,329\\
+Expiry slices (day $\times$ expiry) & 14,823\\
+Median quotes per slice & 41\\
+SVI slice fit error, median / 90th percentile (vol.\ pts) & 0.44 / 1.08\\
+Grid tenors (days) & 7, 14, 30, 60, 91, 182\\
+Grid moneyness $x=\log(K/F)/\sqrt{T}$ & $-0.40$ to $+0.18$ (9 nodes)\\
+Training / test split & before / from 1 July 2024\\
+Correlation of 1-month ATM IV with India VIX & 0.986\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Pipeline.} Figure~\ref{fig:d_pipeline} shows how one day's bhavcopy becomes a gridded surface. Two
+choices are specific to the Indian market. Closing prices are not synchronous across strikes, so a
+regression of $C-P$ on $K$ gives a biased discount factor (it implies rates near 9\%); the forward is
+therefore the volume-weighted median of $K+(C-P)/D$ over near-the-money pairs, with $D$ from a money-market
+rate. Quotes below Rs~0.5 are dropped, because the 0.05 tick makes their implied volatility meaningless.
+Moneyness on the grid is scaled by $\sqrt T$, so that each tenor spans a comparable number of standard
+deviations.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{d02_data_pipeline.pdf}
+\caption{Construction of the daily NIFTY surface from exchange files, with the size of the data at each
+stage. Source: authors' design.}
+\label{fig:d_pipeline}
+\end{figure}
+
+\textbf{Arbitrage in the input.} Raw quotes are badly contaminated: 85.1\% of raw expiry slices violate at
+least one discrete static condition. SVI smoothing removes most of it, but 6.6\% of complete gridded
+surfaces still fail at least one test, rising to about 14\% in 2025 (Figure~\ref{fig:d_inputs}). These
+surfaces are the training data of every grid generator, which is one reason a grid generator cannot be
+expected to be fully arbitrage-free.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\textwidth]{fig_input_checks.png}
+\caption{Share of complete gridded NIFTY surfaces that violate the discrete butterfly, calendar and
+combined static tests, by year.}
+\label{fig:d_inputs}
+\end{figure}
+
+\subsection{SPY Options}
+
+For the comparison with published grid generators we use the end-of-day SPY option chains from January
+2020 to December 2023 (1,008 trading days), passed unchanged through the public surface constructor of
+Brooks et al.\ \cite{lfm26}. It fits SVI slices and interpolates total variance onto 16 tenors log-spaced
+from 7 to 365 days and 32 moneyness nodes $K/S\in[0.8,1.2]$. Only 16.6\% of these surfaces pass the strict
+discrete battery, mostly because of short-tenor butterfly and call-spread violations in the smoothed
+input. For the base paper's protocol the cube is split in two halves, as in \cite{arbfree23}: training
+2020--2021 and testing 2022--2023. The CBOE VIX close is the conditioning variable.
+
+\section{System Architecture}
+
+Figure~\ref{fig:d_arch} shows the layered architecture. The data layer turns exchange files into gridded
+surfaces. The preparation layer cleans quotes and inverts implied volatilities. The calibration layer
+holds the pricers and decoders and fits them to history. The generation layer trains density models, and
+the evaluation layer scores and backtests their output. Each layer depends only on the one below it, so a
+new model family or generator can be added without changing the rest.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{d01_architecture.pdf}
+\caption{Layered architecture of the system. Highlighted blocks are the exact decoder and the generators
+built on it. Source: authors' design.}
+\label{fig:d_arch}
+\end{figure}
+
+\subsection{Data Flow}
+
+Data move through the system as files, so every stage can be re-run on its own. The surface builder
+writes a panel of daily grids. The calibrator reads the panel and writes a history of parameter vectors
+with fit diagnostics. The trainers read surfaces or parameters and write checkpoints. The samplers read a
+checkpoint and write arrays of generated surfaces. The evaluators read generated and held-out surfaces and
+write result files, from which scripts build every table and figure.
+
+\section{Analysis of the System: UML Diagrams}
+
+\subsection{Use-Case Diagram}
+
+Figure~\ref{fig:d_usecase} shows the main use cases. The researcher uses every function of the system;
+the risk analyst generates surfaces, checks them and runs risk backtests. Table~\ref{tab:usecases}
+describes the main flow of each use case.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{d05_usecase.pdf}
+\caption{Use-case diagram. Source: authors' design.}
+\label{fig:d_usecase}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Main use cases.}
+\label{tab:usecases}
+\begin{tabularx}{\textwidth}{@{}L{3.5cm}L{2.2cm}Y@{}}
+\toprule
+\textbf{Use case} & \textbf{Actor} & \textbf{Main flow}\\
+\midrule
+Prepare surface data & Researcher & Download bhavcopies, clean, compute forwards and IV, fit SVI, grid, save panel\\
+Calibrate decoder families & Researcher & Choose family and market, multistart, joint panel optimisation, save parameters and diagnostics\\
+Train generators & Researcher & Load surfaces or parameters, train VAE, train flow, save checkpoint\\
+Generate surfaces & Researcher, analyst & Choose model and condition, sample latent codes, decode, export\\
+Check static arbitrage & Researcher, analyst & Run the price-space battery, report failing conditions\\
+Compare with the base paper & Researcher & Train the $\beta\times z$ grid of VAEs and CVAEs, IV-VAE and PCA+KDE, sample, score on held-out data\\
+Run risk backtests & Researcher, analyst & Revalue books under scenarios, compute VaR and ES, run Kupiec, Christoffersen and FZ0\\
+Export tables and figures & Researcher & Regenerate report tables and figures from result files\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Sequence Diagram}
+
+Figure~\ref{fig:d_sequence} shows the messages exchanged when a user asks for a batch of surfaces. The
+command-line tool loads the trained model, samples latent codes, has the exact decoder turn them into
+surfaces, checks every surface with the battery and stores samples and metrics.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{d06_sequence.pdf}
+\caption{Sequence diagram for generating and checking a batch of surfaces. Source: authors' design.}
+\label{fig:d_sequence}
+\end{figure}
+
+\subsection{Activity Diagram}
+
+Figure~\ref{fig:d_activity} shows the activity of the static-arbitrage battery, which every generated and
+every market surface passes through. Each surface is converted to normalised call prices and checked for
+bounds, call spreads, butterflies and calendars; failures are recorded by condition and node, and the run
+reports both whole-surface and pointwise rates.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{d07_activity.pdf}
+\caption{Activity diagram of the static-arbitrage battery. Source: authors' design, after the discrete
+conditions of \cite{cm05,dh07}.}
+\label{fig:d_activity}
+\end{figure}
+
+\section{System Design}
+
+\subsection{Component Diagram}
+
+The software is organised as one Python package, \texttt{niftyvol}, grouped into five subsystems
+(Figure~\ref{fig:d_components}). The pricing core has no internal dependencies. Data, calibration,
+generation and evaluation each depend on the pricing core, and the pipelines and user interfaces depend on
+the four subsystems. Dependencies follow the actual import statements of the code.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{d08_components.pdf}
+\caption{Component diagram of the \texttt{niftyvol} package. Dashed arrows point to the package that is
+used. Source: authors' design, derived from the module imports.}
+\label{fig:d_components}
+\end{figure}
+
+\subsection{Module Design}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Responsibilities of the main modules.}
+\label{tab:modules}
+\begin{tabularx}{\textwidth}{@{}L{3.0cm}Y@{}}
+\toprule
+\textbf{Module} & \textbf{Responsibility}\\
+\midrule
+\texttt{surface} & Raw quotes to cleaned OTM implied volatilities, SVI slices and the fixed grid\\
+\texttt{black} & Vectorised Black-76 prices and implied-volatility inversion\\
+\texttt{models} & Characteristic functions of CTMC, MRS-J and the L\'evy families; batched COS pricer\\
+\texttt{essvi} & Global eSSVI decoder: unconstrained vector to admissible surface\\
+\texttt{mixture} & Shared-weight mixture of exact decoders in price space\\
+\texttt{calibrate} & Panel calibration of every day in one GPU optimisation\\
+\texttt{exact\_lfm} & Exact VAE and its latent flow\\
+\texttt{generative} & Parameter-space VAEs, conditional flows, history encoder, grid baselines\\
+\texttt{basepaper} & $\beta$-VAE, posterior sampling, PCA+KDE and exact W1 of the base paper\\
+\texttt{arbitrage}, \texttt{protocol} & Static-arbitrage battery and distributional metrics\\
+\texttt{metrics} & W1, sliced Wasserstein, MMD, quantile and shape metrics\\
+\texttt{risk} & Option books, VaR, ES, Kupiec and FZ0 scoring\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Timeline}
+
+Figure~\ref{fig:d_timeline} shows the schedule followed over the academic year. Study and the survey
+occupied the first months; the data pipeline, models and generators were built in September and October;
+evaluation and the base-paper comparison followed; and the papers and this report were written last.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{d11_timeline.pdf}
+\caption{Project timeline, July to December 2026, in half-month steps. Source: authors' design.}
+\label{fig:d_timeline}
+\end{figure}
