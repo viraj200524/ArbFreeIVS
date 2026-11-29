@@ -6,6 +6,14 @@
 \input{preamble}
 \input{macros}
 
+% ---------------- fast compiles on the free Overleaf plan ----------------
+% 1) Compile only the parts you are editing: uncomment and list them (no .tex).
+%    Skipped chapters keep their numbers only if an earlier full compile left its .aux files.
+% \includeonly{chapters/ch07_methodology,chapters/ch11_results}
+% 2) Skip the two attached papers (32 pages) while editing; set to true for the final PDF.
+\newif\ifattachpapers
+\attachpaperstrue
+
 \begin{document}
 
 % ---------------- front matter ----------------
@@ -31,18 +39,18 @@
 \clearpage
 \pagenumbering{arabic}
 \pagestyle{main}
-\input{chapters/ch01_synopsis}
-\input{chapters/ch02_introduction}
-\input{chapters/ch03_literature}
-\input{chapters/ch04_gaps}
-\input{chapters/ch05_proposed}
-\input{chapters/ch06_design}
-\input{chapters/ch07_methodology}
-\input{chapters/ch08_implementation}
-\input{chapters/ch09_testing}
-\input{chapters/ch10_techstack}
-\input{chapters/ch11_results}
-\input{chapters/ch12_conclusion}
+\include{chapters/ch01_synopsis}
+\include{chapters/ch02_introduction}
+\include{chapters/ch03_literature}
+\include{chapters/ch04_gaps}
+\include{chapters/ch05_proposed}
+\include{chapters/ch06_design}
+\include{chapters/ch07_methodology}
+\include{chapters/ch08_implementation}
+\include{chapters/ch09_testing}
+\include{chapters/ch10_techstack}
+\include{chapters/ch11_results}
+\include{chapters/ch12_conclusion}
 
 % ---------------- back matter ----------------
 \clearpage
@@ -50,9 +58,9 @@
 \input{refs}
 
 \appendix
-\input{appendix/appA_data}
-\input{appendix/appB_config}
-\input{appendix/appC_code}
-\input{appendix/appD_publications}
+\include{appendix/appA_data}
+\include{appendix/appB_config}
+\include{appendix/appC_code}
+\include{appendix/appD_publications}
 
 \end{document}
