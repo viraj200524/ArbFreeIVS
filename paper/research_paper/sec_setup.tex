@@ -50,23 +50,7 @@ reference: 200 of batch 32), and we evaluate their reward on de-standardised sam
 issues of the public code on a 512-node grid were fixed without changing the algorithms (GPU memory
 retained by VolGAN's training diagnostics, and chunking of ASD's KL pass, an option of their code).
 
-\subsection{The base paper's own protocol}
-\label{sec:bp_protocol}
-To compare with every model of \cite{arbfree23} on its own terms we re-implement its full model set and protocol on both
-markets. \emph{Projection families}: the CTMC regime-switching model and the three L\'evy additive families (double-exponential
-and two-component Gaussian-mixture jump diffusions, CGMY/KoBoL; compensated, so every parameter vector is arbitrage-free; CGMY
-restricted to $Y<1$), all calibrated with the panel objective (\ref{eq:panel}) ($\gamma=10^{-3}$; on SPY separate training and
-test panels). \emph{Generators}: $\beta$-VAEs over each family's parameters with their architecture (hidden layers 64, 128, 256,
-512; AdamW $10^{-3}$; batches of 200 days; 2{,}000 epochs) on their grid $\beta\in\{0.01,0.1,1,10\}\times z\in\{3,5,10,15\}$
-with posterior latent sampling; the CTMC-CVAE conditioned on the VIX close (India VIX for NIFTY, CBOE VIX for SPY); and their
-benchmarks IV-VAE, PCA+KDE (bandwidth by 20-fold cross-validation) and the empirical training set. \emph{Split}: NIFTY as above;
-SPY chronologically 50/50 as in \cite{arbfree23} (2020--2021 train, 2022--2023 test), with Exact LFM retrained on the training
-half. \emph{Metric}: the 1-Wasserstein distance between the multivariate grid-IV distributions of generated and held-out test
-surfaces, computed exactly by optimal assignment between equal-size samples (five generated sets), with 95\% bootstrap
-intervals for differences. For a conditional-versus-conditional comparison we add \emph{Exact LFM + VIX}: the exact VAE is
-frozen and a latent flow conditioned on log VIX is trained (width 256, depth 4, 20{,}000 steps). Because both VIX indices are
-computed from the same index options (1M ATM IV and India VIX correlate at 0.986), VIX conditioning nearly reveals the surface
-level; both conditional models receive exactly this information.
+The protocol for the comparison with every model of the base paper is given in Section~\ref{sec:bp_protocol}.
 
 \subsection{Pricer validation}
 The COS engine used for MRS-J and NJZB is validated before use (Table~\ref{tab:pricer}). The eSSVI

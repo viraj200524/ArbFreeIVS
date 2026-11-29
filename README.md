@@ -819,6 +819,17 @@ On 2 November 2026 the full pytest suite passed **64 tests**, and every console 
 
 ### Paper compilation
 
+**Springer Nature manuscript (submission version).** `paper/springer_nature/` follows the Springer Nature journal article template (December 2024, `sn-jnl` class, `sn-mathphys-num` numbered references): one self-contained `sn-article.tex`, `sn-bibliography.bib`, `sn-jnl.cls`, the template's `bst/` folder, and every figure in `figures/`. Title: *Arbitrage-Free Generation of Implied Volatility Surfaces*. Section 7 compares the method with every model of the base paper on its own protocol. `sn-article.tex` is generated, so do not edit it directly: edit `paper/research_paper/sn_article_skeleton.tex` (front matter, abstract, declarations) or the shared section files, then rebuild:
+
+```powershell
+python scripts/build_springer_paper.py      # inlines sections, expands result macros, copies figures/
+Set-Location paper/springer_nature
+pdflatex sn-article.tex; bibtex sn-article; pdflatex sn-article.tex; pdflatex sn-article.tex
+Set-Location ../..
+```
+
+The two-column version below is built from the same section files and is the one embedded in the blackbook.
+
 ```powershell
 python scripts/check_tex.py
 Set-Location paper/research_paper
@@ -829,7 +840,7 @@ Set-Location ../..
 
 Local executable: `D:\VIRAJ\VJTI\FYP\viraj\TinyTeX\bin\windows\pdflatex.exe`. Use an absolute output directory if building through Python subprocess. The corrected manuscript and generated tables replace the old PDF; compilation and visual checks are recorded in the remediation log. The author block names the team (Viraj Vora, Kavya Rambhia, Swayam Shah, Mihir Katakdhond) and the supervisor, Dr. Sandeep Shingade; choose the target venue before journal submission.
 
-The project report (blackbook) lives in `paper/blackbook/` (VJTI format: Times 12 pt, 1.5 spacing, running title and footer). Build the paper first, because Appendix A of the report embeds `paper/research_paper/main.pdf`; then run `python scripts/build_blackbook_refs.py` and `pdflatex main.tex` three times in `paper/blackbook/`. The reference builds of both documents run on the Kaggle CPU notebook `kaggle/notebooks/basepaper/bp-latex` (TeX Live 2023). Roll numbers and the head of department's name are left blank in the report's front matter.
+The project report (blackbook) lives in `paper/blackbook/` (VJTI format: Times 12 pt, 1.5 spacing, running title and footer). Build the paper first, because Appendix A of the report embeds `paper/research_paper/main.pdf`; then run `python scripts/build_blackbook_refs.py` and `pdflatex main.tex` three times in `paper/blackbook/`. The reference builds of all three documents (Springer manuscript, two-column paper, blackbook) run on the Kaggle CPU notebook `kaggle/notebooks/basepaper/bp-latex` (TeX Live 2023).
 
 ## Kaggle GPU workflow
 

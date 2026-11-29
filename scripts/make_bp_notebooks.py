@@ -64,14 +64,20 @@ NOTEBOOKS = {
                 [[f"{BP} --market spy --stage eval --no_prior --chunk 64"]]],
         summary="bp"),
     "bp-latex": dict(
-        title="Build the research paper and the project report (blackbook) with TeX Live",
-        intro=("CPU notebook. Installs TeX Live from the Ubuntu archive, compiles paper/research_paper/main.tex "
-               "(two passes) and then paper/blackbook/main.tex (three passes; its Appendix A embeds the compiled "
-               "paper), and keeps both PDFs, their logs and low-resolution page previews as outputs."),
+        title="Build the research paper (Springer Nature and two-column) and the project report (blackbook) with TeX Live",
+        intro=("CPU notebook. Installs TeX Live from the Ubuntu archive, compiles the Springer Nature manuscript "
+               "paper/springer_nature/sn-article.tex (sn-jnl class, pdflatex + bibtex + two passes), the two-column "
+               "paper/research_paper/main.tex (two passes) and then paper/blackbook/main.tex (three passes; its Appendix A "
+               "embeds the two-column paper), and keeps the PDFs, their logs and low-resolution page previews as outputs."),
         gpu=False,
         stages=[[["apt-get -qq update > /dev/null && DEBIAN_FRONTEND=noninteractive apt-get -qq install -y "
                   "texlive-latex-extra texlive-fonts-recommended texlive-fonts-extra texlive-pictures texlive-science "
                   "texlive-plain-generic lmodern poppler-utils > /dev/null && pdflatex --version | head -1",
+                  "(cd paper/springer_nature && (pdflatex -interaction=nonstopmode sn-article.tex > /dev/null; "
+                  "bibtex sn-article; pdflatex -interaction=nonstopmode sn-article.tex > /dev/null; "
+                  "pdflatex -interaction=nonstopmode sn-article.tex > /dev/null; true) && mkdir -p ../../results/springer_nature && "
+                  "cp sn-article.pdf sn-article.log ../../results/springer_nature/ && "
+                  "pdftoppm -r 50 -png sn-article.pdf ../../results/springer_nature/page)",
                   "(cd paper/research_paper && (pdflatex -interaction=nonstopmode main.tex > /dev/null; "
                   "pdflatex -interaction=nonstopmode main.tex > /dev/null; true) && mkdir -p ../../results/paper && "
                   "cp main.pdf main.log ../../results/paper/ && pdftoppm -r 60 -png main.pdf ../../results/paper/page)",
@@ -150,12 +156,12 @@ for tag, v in res.items():
     for k, v in R["_bootstrap"].items():
         print(f"  {k}: {v['mean']:+.3f} [{v['lo']:+.3f}, {v['hi']:+.3f}]")''',
     "latex": '''import re
-for doc in ("paper", "blackbook"):
-    log = f"{work}/FYP/results/{doc}/main.log"
+for doc, stem in (("springer_nature", "sn-article"), ("paper", "main"), ("blackbook", "main")):
+    log = f"{work}/FYP/results/{doc}/{stem}.log"
     if not os.path.exists(log):
         print(doc, "NOT BUILT"); continue
     t = open(log, encoding="latin-1").read()
-    pages = re.findall(r"Output written on main.pdf \\((\\d+) pages", t)
+    pages = re.findall(r"Output written on \\S+\\.pdf \\((\\d+) pages", t)
     print(f"{doc}: {pages[-1] if pages else '?'} pages; errors {t.count(chr(10) + '!')}; overfull {t.count('Overfull')}; "
           f"undefined refs {len(set(re.findall(r'Reference `([^\\']+)\\' on page', t)))}; undefined cites {len(set(re.findall(r'Citation `([^\\']+)\\'', t)))}")
     for line in t.splitlines():

@@ -1,0 +1,122 @@
+%Version 3.1 December 2024 (Springer Nature journal article template, sn-jnl)
+%
+% Skeleton of the Springer Nature manuscript. scripts/build_springer_paper.py inlines every \input below,
+% expands the generated result macros (bp_macros.tex, bp_text.tex) into plain numbers, moves figures to
+% figures/ and writes the single-file manuscript paper/springer_nature/sn-article.tex.
+% Edit this file and the section files in paper/research_paper/, then rerun the script.
+
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}% Math and Physical Sciences Numbered Reference Style
+
+%%%% Standard Packages
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage{mathrsfs}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage{algorithm}%
+\usepackage{algorithmicx}%
+\usepackage{algpseudocode}%
+\usepackage{listings}%
+%%%% Additional packages used by the tables
+\usepackage{array}%
+\usepackage{tabularx}%
+
+%% table helpers used by the generated tables
+\newcommand{\hdr}{}%
+\newcommand{\thead}[1]{\textbf{#1}}%
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}%
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}%
+\setlength{\tabcolsep}{3.5pt}% the results tables have up to 11 columns
+
+\theoremstyle{thmstyleone}%
+\newtheorem{theorem}{Theorem}%
+\newtheorem{proposition}[theorem]{Proposition}%
+\theoremstyle{thmstylethree}%
+\newtheorem{definition}{Definition}%
+
+\raggedbottom
+
+\begin{document}
+
+\title[Arbitrage-Free Generation of Implied Volatility Surfaces]{Arbitrage-Free Generation of Implied Volatility Surfaces}
+
+\author*[1]{\fnm{Viraj} \sur{Vora}}\email{vrvora\_b23@ce.vjti.ac.in}
+
+\author[1]{\fnm{Kavya} \sur{Rambhia}}\email{knrambhia\_b23@ce.vjti.ac.in}
+
+\author[1]{\fnm{Swayam} \sur{Shah}}\email{skshah\_b23@ce.vjti.ac.in}
+
+\author[1]{\fnm{Mihir} \sur{Katakdhond}}\email{mnkatakdhond\_b23@ce.vjti.ac.in}
+
+\author[1]{\fnm{Sandeep} \sur{Shingade}}\email{stshingade@it.vjti.ac.in}
+
+\affil*[1]{\orgdiv{Department of Computer Engineering and Information Technology}, \orgname{Veermata Jijabai Technological Institute},
+\orgaddress{\street{H. R. Mahajani Road, Matunga}, \city{Mumbai}, \postcode{400019}, \state{Maharashtra}, \country{India}}}
+
+\abstract{Generative models of implied volatility surfaces supply synthetic option-market scenarios, but surfaces drawn
+directly on a grid can violate static no-arbitrage constraints. We study an exact alternative. Exact Latent Flow Matching couples
+a surface-trained variational autoencoder with a decoder that is a shared-weight convex mixture of globally constrained eSSVI
+call-price surfaces, so every decoded surface is free of static arbitrage at its represented maturities, and generates by flow
+matching in a six-dimensional latent space. On NIFTY and SPY options we re-implement every model of the structural approach of
+Ning et al.: its regime-switching and three L\'evy jump families, its $\beta$-VAE grid, its VIX-conditioned CVAE and its three
+benchmarks, 96 networks per market. We evaluate all of them, and ours, on that paper's own held-out protocol. Our decoder fits
+real surfaces more closely than every one of its families (\bpCalNiftyESSVIXThree{} against
+\bpCalNiftyGMJD--\bpCalNiftyNJZB{} volatility points on NIFTY, \bpCalSpyESSVIXThree{} against \bpCalSpyGMJD--\bpCalSpyNJZB{} on
+SPY). Conditioned on VIX with one configuration fixed in advance, Exact LFM reaches a test Wasserstein distance of
+\bpSpyOursExactLFMxThreeVIX{} against \bpSpyCvaeBest{} for the best of 16 CVAE settings on SPY (95\% bootstrap interval of the
+difference $[\bpSpyCiCvaeLo,\bpSpyCiCvaeHi]$) and ties it on NIFTY (\bpNiftyOursExactLFMxThreeVIX{} against \bpNiftyCvaeBest).
+Every one of our samples is arbitrage-free, whereas the regime-switching normalisation admits calendar arbitrage on
+\bpCalViolSpyNJZB\% of calibrated SPY days. Against four grid generators run from public code on SPY, Exact LFM has the lowest
+sliced Wasserstein distance ($0.159\pm0.024$). No unconditional model, theirs or ours, generalises to the regime-shifted test
+periods, and a four-book risk study is reported together with its negative results.}
+
+\keywords{Implied volatility surface, Static arbitrage, Generative models, Flow matching, eSSVI, Variational autoencoder,
+NIFTY options, SPY options}
+
+\maketitle
+
+\input{sec_intro}
+\input{sec_related}
+\input{sec_data}
+\input{sec_method}
+\input{sec_setup}
+\input{sec_results}
+\input{sec_basepaper}
+\input{sec_risk}
+\input{sec_discussion}
+
+\backmatter
+
+\bmhead{Acknowledgements}
+
+We thank Dr.\ V.\ B.\ Nikam, Head of the Department of Computer Engineering and Information Technology, Veermata Jijabai
+Technological Institute, for the facilities provided. We thank the authors of the base paper for releasing their CTMC pricing
+code and the authors of VolGAN, the conditional diffusion model, Adapted Sequential Diffusion and Latent Flow Matching for making
+their implementations public. The NIFTY dataset was built from the public F\&O bhavcopy archive of the National Stock Exchange of
+India \cite{nse_bhav}; the experiments were run on Kaggle GPU notebooks.
+
+\section*{Declarations}
+
+\begin{itemize}
+\item \textbf{Funding:} No external funding was received for this work.
+\item \textbf{Competing interests:} The authors have no competing interests to declare.
+\item \textbf{Ethics approval and consent to participate:} Not applicable.
+\item \textbf{Consent for publication:} Not applicable.
+\item \textbf{Data availability:} The NIFTY surfaces were constructed from the public NSE F\&O bhavcopy archive and are available
+from the corresponding author on reasonable request, subject to the source's terms. The SPY option chains are third-party
+end-of-day data that cannot be redistributed.
+\item \textbf{Materials availability:} Not applicable.
+\item \textbf{Code availability:} The code, executed notebooks, model weights and result files are available from the corresponding
+author on reasonable request.
+\item \textbf{Author contribution:} All authors contributed to the conception, implementation, experiments and writing of this
+study, and read and approved the final manuscript.
+\end{itemize}
+
+\bibliography{sn-bibliography}
+
+\end{document}

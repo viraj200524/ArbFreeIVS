@@ -1,18 +1,68 @@
-\subsection{Every model of the base paper, on its own protocol}
-\label{sec:bp_results}
-Tables~\ref{tab:bp_calib}, \ref{tab:bp_gen_nifty} and \ref{tab:bp_gen_spy} compare every model of \cite{arbfree23} with ours under the protocol of
-Section~\ref{sec:bp_protocol}; Fig.~\ref{fig:bp_w1} shows the latent-dimension sweep.
+\section{Comparison with every model of the base paper}
+\label{sec:bp}
+Our point of departure is the structural approach of Ning et al.\ \cite{arbfree23}: calibrate a stochastic model to every
+day, learn the distribution of its parameters with a variational autoencoder, and generate surfaces that are arbitrage-free
+because every generated parameter vector is. To show where our method improves on this approach, and where it does not, we
+re-implemented every model of \cite{arbfree23} and evaluated all of them, and ours, on that paper's own held-out protocol on
+both markets.
 
-\textbf{Projection families.} Fitted with one objective, the base paper's L\'evy families are more accurate on NIFTY than its
-CTMC model (GM-JD \bpCalNiftyGMJD, DE-JD \bpCalNiftyDEJD, CGMY \bpCalNiftyCGMY{} against \bpCalNiftyNJZB{} volatility points),
-reversing its FX ranking, but every structural family is less accurate than the eSSVI mixtures
-(\bpCalNiftyESSVIXThree{} on NIFTY, \bpCalSpyESSVIXThree{} on SPY). \BPspyCalibSentence{} The decoder is therefore the first source of
-the gain: an exact generator inherits the error of its family, and ours is the most accurate exact family tested.
+\subsection{Protocol}
+\label{sec:bp_protocol}
+\emph{Projection families.} The CTMC regime-switching model (our NJZB) and the three L\'evy additive families of
+\cite{arbfree23}: the double-exponential jump diffusion of Kou \cite{kou02} (DE-JD), the two-component Gaussian-mixture jump
+diffusion (GM-JD) and CGMY/KoBoL \cite{cgmy02}, with parameters piecewise constant between maturities. We compensate every
+L\'evy exponent so that $e^{X_t}$ is a martingale, which makes every parameter vector arbitrage-free, and restrict CGMY to $Y<1$;
+COS prices of all three families agree with a Lewis Fourier integral \cite{lewis01} to within $2\times10^{-5}$
+(Table~\ref{tab:pricer}). Every family, including ours, is calibrated with the same panel objective (\ref{eq:panel})
+($\gamma=10^{-3}$); \cite{arbfree23} uses a Wasserstein density penalty instead, a documented deviation. On SPY the training and
+test periods are calibrated as separate panels.
+
+\emph{Generators.} $\beta$-VAEs \cite{higgins17} over the calibrated parameters of each family with the architecture and training
+settings of \cite{arbfree23} (hidden layers of 64, 128, 256 and 512 units; AdamW with learning rate $10^{-3}$; batches of 200 days;
+2{,}000 epochs) on its full grid $\beta\in\{0.01,0.1,1,10\}\times z\in\{3,5,10,15\}$, sampled from the aggregate posterior as in
+\cite{arbfree23}; the CTMC-CVAE \cite{sohn15}, conditioned on the closing VIX (India VIX for NIFTY, CBOE VIX for SPY), on the same
+grid; and the benchmarks of \cite{arbfree23}: the IV-VAE (the same $\beta$-VAE on the implied-volatility grid, with no
+constraint), PCA with Gaussian kernel density estimation \cite{silverman86} ($k\in\{3,5,10,15\}$ components, bandwidth by 20-fold
+cross-validation) and the empirical training set. This is 96 neural networks per market.
+
+\emph{Our models.} Exact LFM with eSSVI$\times$3 (three independent trainings) and eSSVI$\times$2, and MRS-J with flow matching.
+For a conditional-versus-conditional comparison we add \emph{Exact LFM + VIX}: the exact VAE is frozen and a latent flow conditioned
+on log VIX is trained (width 256, depth 4, 20{,}000 steps). Every one of our configurations was fixed before these runs; none was
+tuned on the test set. Because both VIX indices are computed from the same index options (1M ATM IV and India VIX correlate at
+0.986), VIX conditioning nearly reveals the surface level; both conditional models receive exactly this information.
+
+\emph{Split and metric.} NIFTY: \bpNiftyNtrain{} complete training surfaces before 1 July 2024 and \bpNiftyNtest{} complete test
+surfaces after it. SPY: the chronological 50/50 split of \cite{arbfree23}, 2020--2021 for training (\bpSpyNtrain{} days) and
+2022--2023 for testing (\bpSpyNtest{} days), with Exact LFM retrained on the training half only. The metric is that of
+\cite{arbfree23}: the 1-Wasserstein distance between the multivariate distributions of grid implied volatilities of generated and
+held-out test surfaces \cite{villani09}, computed exactly by optimal assignment \cite{kuhn55} between equal-size samples, averaged
+over five generated sets and reported in volatility points (the $\times10^{-2}$ scale of \cite{arbfree23}). Because it measures
+distances between whole surfaces, its values are much larger than the per-node distances of Section~\ref{sec:exp}. We add SWD,
+MMD, validity under the battery of Section~\ref{sec:battery}, and 95\% bootstrap intervals (200 resamples of test and generated
+sets) for every difference with our models.
+
+\subsection{Projection families}
+Fitted with one objective, the base paper's L\'evy families are more accurate on NIFTY than its CTMC model (GM-JD
+\bpCalNiftyGMJD, DE-JD \bpCalNiftyDEJD, CGMY \bpCalNiftyCGMY{} against \bpCalNiftyNJZB{} volatility points), reversing its FX
+ranking, but every structural family is less accurate than the eSSVI mixtures (\bpCalNiftyESSVIXThree{} on NIFTY,
+\bpCalSpyESSVIXThree{} on SPY; Table~\ref{tab:bp_calib}). \BPspyCalibSentence{} Fig.~\ref{fig:bp_calib_tenor} shows that the
+gap is largest at the short tenors, where smiles are steepest. The decoder is therefore the first source of the gain: an exact
+generator inherits the error of its family, and ours is the most accurate exact family tested.
 
 \input{tab_bp_calib}
 
-\textbf{Conditional generation.} The base paper's best model, the VIX-conditioned CTMC-CVAE, is also the best of its models on
-NIFTY: \bpNiftyCvaeAvgMin--\bpNiftyCvaeAvgMax{} averaged over $\beta$ and \bpNiftyCvaeBest{} for the best of its 16 settings
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figs/fig_bp_calib_tenor.png}
+\caption{Calibration error by tenor of every projection family of the base paper and of ours, fitted with the same panel
+objective. The CTMC model degrades sharply at short SPY tenors; the eSSVI$\times$3 mixture is the most accurate family at every
+tenor of both markets.}
+\label{fig:bp_calib_tenor}
+\end{figure*}
+
+\subsection{Conditional generation}
+The base paper's best model, the VIX-conditioned CTMC-CVAE, is also the best of its models on our data. On NIFTY it reaches
+\bpNiftyCvaeAvgMin--\bpNiftyCvaeAvgMax{} averaged over $\beta$ and \bpNiftyCvaeBest{} for the best of its 16 settings
 (\bpNiftyCvaeBestSetting, chosen on the test set). Exact LFM conditioned on the same India VIX, with one configuration fixed in
 advance, reaches $\bpNiftyOursExactLFMxThreeVIX\pm\bpNiftyOursExactLFMxThreeVIXSd$ over three trainings. Against the CVAE's
 test-selected best the $\mathcal W_1$ gap is a tie (bootstrap \bpNiftyCiCvaeMean, 95\% interval
@@ -20,21 +70,19 @@ $[\bpNiftyCiCvaeLo,\bpNiftyCiCvaeHi]$), while every other distance favours ours:
 \bpNiftyCvaeSwd, MMD \bpNiftyOursVIXMmd{} against \bpNiftyCvaeMmd{} ($\times10^3$), pooled $\mathcal W_1$ \bpNiftyOursVIXPool{}
 against \bpNiftyCvaePool. \BPspyCondSentence
 
-\textbf{Unconditional generation.} The NIFTY test period (July 2024 onwards) is calmer than most of the training history, so no
-unconditional model transfers: the training surfaces themselves score \bpNiftyEmpirical, the $\beta$-averaged base-paper models
-\bpNiftyUncAvgMin--\bpNiftyUncAvgMax{} and Exact LFM $\bpNiftyOursExactLFMxThree\pm\bpNiftyOursExactLFMxThreeSd$, all statistically
-close to the empirical reference. The best single base-paper settings (\bpNiftyBestUnc{} for the \bpNiftyBestUncModel{} with
-\bpNiftyBestUncSetting) come from heavily regularised VAEs whose wider samples happen to overlap the shifted test period; that
-choice is made on the test set. Exact LFM reproduces the training distribution, which is what it was built to do (SWD 0.178 against
-the training surfaces, Table~\ref{tab:nifty}); conditioning, not unconditional fidelity, is what the held-out protocol rewards.
-\BPspyUncSentence
+\subsection{Unconditional generation}
+The NIFTY test period (July 2024 onwards) is calmer than most of the training history, so no unconditional model transfers: the
+training surfaces themselves score \bpNiftyEmpirical, the $\beta$-averaged base-paper models \bpNiftyUncAvgMin--\bpNiftyUncAvgMax{}
+and Exact LFM $\bpNiftyOursExactLFMxThree\pm\bpNiftyOursExactLFMxThreeSd$, all close to the empirical reference. The best single
+base-paper settings (\bpNiftyBestUnc{} for the \bpNiftyBestUncModel{} with \bpNiftyBestUncSetting) come from heavily regularised
+VAEs whose wider samples happen to overlap the shifted test period; that choice is made on the test set, and for the best DE-JD
+setting the interval of the difference excludes zero (Table~\ref{tab:bp_best}). Exact LFM reproduces the training distribution,
+which is what it was built to do (SWD 0.178 against the training surfaces, Table~\ref{tab:nifty}); conditioning, not unconditional
+fidelity, is what the held-out protocol rewards. \BPspyUncSentence{} Fig.~\ref{fig:bp_w1} shows the latent-dimension sweep of every
+model and Fig.~\ref{fig:bp_level} the distribution of the ATM level.
 
 \input{tab_bp_gen_nifty}
 \IfFileExists{tab_bp_gen_spy.tex}{\input{tab_bp_gen_spy}}{}
-
-\textbf{Validity.} On NIFTY every structural model of the base paper passes the grid battery, as do ours; the IV-VAE does not (it has no
-constraint), and \bpNiftyRealValid\% of the real NIFTY test surfaces pass. The grid battery does not see the calendar gap of the
-CTMC normalisation (Proposition 4), which a continuum test finds on calibrated days. \BPspyValiditySentence
 
 \begin{figure*}[t]
 \centering
@@ -52,3 +100,31 @@ calmer than its training history and the SPY test period lacks the 2020 crash ta
 distribution, the unconditional ones reproduce the training history.}
 \label{fig:bp_level}
 \end{figure*}
+
+\subsection{Validity and statistical significance}
+On NIFTY every structural model of the base paper passes the grid battery, as do ours; the IV-VAE does not always (it has no
+constraint), and \bpNiftyRealValid\% of the real NIFTY test surfaces pass. The grid battery does not see the calendar gap of the
+CTMC normalisation (Proposition 4), which a continuum test finds on calibrated days. \BPspyValiditySentence
+
+Table~\ref{tab:bp_best} collects the best setting of every base-paper model with the bootstrap interval of its difference to
+Exact LFM. Conditioned on VIX, Exact LFM is significantly closer to the held-out test surfaces than every base-paper model on SPY,
+including the CTMC-CVAE, and than every model except the CTMC-CVAE (a tie) on NIFTY. Unconditionally, it is significantly closer
+than the two CTMC-based generators on SPY and not significantly different from the others; on NIFTY the test-selected L\'evy VAEs
+are nominally closer.
+
+\input{tab_bp_best}
+
+\subsection{Novelty relative to the base paper}
+The comparison locates the contribution in four measurable differences (Table~\ref{tab:bp_novelty}). (i) \emph{A more expressive
+exact decoder}: the shared-weight eSSVI price mixture is still exact and fits real surfaces more closely than every family of
+\cite{arbfree23} on both markets (\bpCalNiftyESSVIXThree{} against \bpCalNiftyGMJD--\bpCalNiftyNJZB{} volatility points on NIFTY,
+\bpCalSpyESSVIXThree{} against \bpCalSpyGMJD--\bpCalSpyNJZB{} on SPY). (ii) \emph{No calendar arbitrage}: the per-maturity CTMC
+normalisation admits calendar arbitrage (Proposition 4; \bpCalViolSpyNJZB\% of calibrated SPY days and \bpSpyCvaeCalViol\% of
+the best CVAE's SPY samples), whereas every decoder of ours is a true martingale. (iii) \emph{A stronger density model}: flow matching
+in a six-dimensional latent space gives the best conditional generator in the comparison without any hyper-parameter search
+(\bpSpyOursExactLFMxThreeVIX{} against \bpSpyCvaeBest{} on SPY, \bpNiftyOursExactLFMxThreeVIX{} against \bpNiftyCvaeBest{} on
+NIFTY). (iv) \emph{Scope}: the base paper did not compare with grid generators or test equity indices; we do both. The same
+comparison exposes a limit shared by every model: none generalises unconditionally to a test period that is a different volatility
+regime from its training history.
+
+\input{tab_bp_novelty}

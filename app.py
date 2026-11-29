@@ -896,7 +896,7 @@ def page_system(market):
                     unsafe_allow_html=True)
     section("Documentation")
     cols = st.columns(4)
-    for col, (rel, label, mime) in zip(cols, (("paper/research_paper/main.pdf", "Research paper (PDF)", "application/pdf"),
+    for col, (rel, label, mime) in zip(cols, (("paper/springer_nature/sn-article.pdf", "Research paper (PDF)", "application/pdf"),
                                               ("REPORT.md", "Technical report", "text/markdown"),
                                               ("README.md", "README", "text/markdown"),
                                               ("protocols/causal_risk_v1.json", "Risk backtest protocol", "application/json"))):

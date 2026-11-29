@@ -48,3 +48,5 @@ kaggle/notebooks/basepaper/*/_download/
 *.blg
 results/paper/
 results/blackbook/
+results/springer_nature/
+*.out
