@@ -1,48 +1,57 @@
-% ==========================================================================================
-%  B.Tech project report (blackbook), Department of Computer Engineering & IT, VJTI Mumbai
-%  Build (Kaggle CPU kernel, TeX Live):  pdflatex main && pdflatex main && pdflatex main
-%  Tables of results are \input from ../research_paper/ (generated from result JSON files).
-% ==========================================================================================
-\documentclass[12pt,oneside]{report}
+% =================================================================================
+%  B.Tech. final year project report, Department of Computer Engineering and IT, VJTI
+%  Build: tectonic -X compile main.tex
+% =================================================================================
+\documentclass[12pt,a4paper,oneside]{report}
 \input{preamble}
-\input{bp_macros}
-\input{bp_numbers}
+\input{macros}
 
 \begin{document}
+
+% ---------------- front matter ----------------
 \pagenumbering{roman}
-\input{frontmatter/title}
+\pagestyle{front}
+\input{frontmatter/cover}
 \input{frontmatter/statement}
 \input{frontmatter/approval}
 \input{frontmatter/certificate}
 \input{frontmatter/acknowledgement}
-\input{frontmatter/synopsis}
-\input{frontmatter/orientation}
-\input{frontmatter/abstract}
-\input{frontmatter/arrangement}
-\tableofcontents
+\tableofcontents\thispagestyle{front}
 \clearpage
-\listoffigures
+\phantomsection\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures\thispagestyle{front}
 \clearpage
-\listoftables
+\phantomsection\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables\thispagestyle{front}
 \clearpage
 \input{frontmatter/abbreviations}
 
+% ---------------- chapters ----------------
 \clearpage
 \pagenumbering{arabic}
-\input{chapters/ch1_introduction}
-\input{chapters/ch2_literature}
-\input{chapters/ch3_design}
-\input{chapters/ch4_methodology}
-\input{chapters/ch5_implementation}
-\input{chapters/ch6_results}
-\input{chapters/ch7_conclusion}
+\pagestyle{fancy}
+\input{chapters/ch01_synopsis}
+\input{chapters/ch02_introduction}
+\input{chapters/ch03_literature}
+\input{chapters/ch04_gaps}
+\input{chapters/ch05_proposed}
+\input{chapters/ch06_design}
+\input{chapters/ch07_methodology}
+\input{chapters/ch08_implementation}
+\input{chapters/ch09_testing}
+\input{chapters/ch10_techstack}
+\input{chapters/ch11_results}
+\input{chapters/ch12_conclusion}
 
+% ---------------- back matter ----------------
 \clearpage
-\phantomsection
-\addcontentsline{toc}{chapter}{References}
+\phantomsection\addcontentsline{toc}{chapter}{References}
 \input{refs}
 
 \appendix
-\input{appendix/appendix_a}
-\input{appendix/appendix_b}
+\input{appendix/appA_data}
+\input{appendix/appB_config}
+\input{appendix/appC_code}
+\input{appendix/appD_publications}
+
 \end{document}
