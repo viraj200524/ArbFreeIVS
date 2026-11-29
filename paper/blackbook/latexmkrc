@@ -1,0 +1,2 @@
+# Overleaf: compile with XeLaTeX (same engine as the local Tectonic build)
+$pdf_mode = 5;

@@ -386,30 +386,23 @@ dominate. Figure~\ref{fig:r_risk} shows VaR forecasts for two books.
 
 \section{Statistical Significance}
 
-Differences between generators are judged against three yardsticks: the noise floor of each metric (the
-score of a perfect resampler of the real set), the spread of the main configuration over independent
-trainings, and bootstrap intervals of metric differences. On the grid-generator protocols neither the NIFTY
-SWD gap between Exact LFM and the penalised latent FM (95\% interval $[-0.29,0.23]$) nor the SPY gap between
-Exact LFM and the DDPM ($[-0.15,0.14]$) is significant: there Exact LFM matches the best unconstrained
-generators while being exact, rather than beating them. On the base paper's protocol the conditional
-comparison on SPY is significant and the NIFTY comparison is a tie (Table~\ref{tab:r_bp_ci}).
+Differences are judged against the noise floor of each metric, the spread over independent trainings and 
+bootstrap intervals of metric differences. Neither the NIFTY SWD gap between Exact LFM and the penalised 
+latent FM (95\% interval $[-0.29,0.23]$) nor the SPY gap between Exact LFM and the DDPM ($[-0.15,0.14]$) 
+is significant, so Exact LFM matches the best unconstrained generators rather than beating them. On the 
+base paper's protocol the conditional comparison on SPY is significant and the NIFTY comparison is a tie (Table~\ref{tab:r_bp_ci}).
 
 \section{Discussion}
 
-The results answer the four research questions.
 \begin{itemize}
 \item \textbf{RQ1.} A three-component eSSVI mixture fits NIFTY and SPY more closely than every family of the
 base paper (0.45 and 0.38 against 0.57--0.79 and 0.72--2.62) and every surface it produces is valid.
-\item \textbf{RQ2.} Exact LFM matches the best unconstrained grid generators on sliced Wasserstein distance on
-both markets, beats the published unconditional latent FM by a wide margin on SPY, and is valid for every
-sample while no SPY baseline sample passes the same battery.
-\item \textbf{RQ3.} On the base paper's protocol, the VIX-conditioned Exact LFM beats the base paper's best
-model on SPY with an interval that excludes zero and ties it on NIFTY, without a hyperparameter search.
-Unconditionally, no model transfers to the regime-shifted test periods.
+\item \textbf{RQ2.} Exact LFM matches the best unconstrained grid generators on sliced Wasserstein distance
+on both markets, and every sample is valid while no SPY baseline sample passes the battery.
+\item \textbf{RQ3.} On the base paper's protocol, the VIX-conditioned Exact LFM beats its best model on SPY
+(interval excluding zero) and ties it on NIFTY; unconditionally, no model transfers to the test periods.
 \item \textbf{RQ4.} Memoryless exact scenarios give usable VaR forecasts, but a simple filtered historical
 simulation does as well, and 21-day history conditioning did not produce calibrated forecasts.
 \end{itemize}
 The central finding is that the trade-off between validity and fidelity reported in the literature is not
-forced: an exact decoder that is expressive enough removes it on these markets. The finding on risk is
-more modest: exactness is necessary for a surface to be usable at all, but it does not by itself make risk
-forecasts better.
+forced: an expressive exact decoder removes it, although exactness alone does not improve risk forecasts.

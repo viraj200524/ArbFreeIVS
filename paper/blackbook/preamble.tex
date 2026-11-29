@@ -3,7 +3,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage[a4paper,top=25mm,bottom=28mm,left=28mm,right=25mm,headheight=15pt,footskip=12mm]{geometry}
-\linespread{1.05}
+\linespread{1.1}
 \usepackage{amsmath,amssymb,amsthm,bm}
 \usepackage{graphicx}
 \graphicspath{{figures/}}
@@ -37,6 +37,9 @@
 % ---- headings: "Chapter N" above the title, both large and bold
 \titleformat{\chapter}[display]{\bfseries\Huge}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
 \titlespacing*{\chapter}{0pt}{30pt}{28pt}
+% unnumbered chapters (contents, lists, references): no empty "Chapter N" line above the title
+\titleformat{name=\chapter,numberless}[block]{\bfseries\Huge}{}{0pt}{\Huge}
+\titlespacing*{name=\chapter,numberless}{0pt}{-20pt}{24pt}
 \titleformat{\section}{\bfseries\Large}{\thesection}{1em}{}
 \titleformat{\subsection}{\bfseries\large}{\thesubsection}{1em}{}
 \titleformat{\subsubsection}{\bfseries\normalsize}{\thesubsubsection}{1em}{}
@@ -52,9 +55,12 @@
 \setlength{\cftbeforechapskip}{8pt}
 \setlength{\cftfignumwidth}{3em}
 \setlength{\cfttabnumwidth}{3em}
+% tocloft adds 50pt above its own titles; remove it so the lists start at the same height as other pages
+\setlength{\cftbeforetoctitleskip}{0pt}\setlength{\cftbeforeloftitleskip}{0pt}\setlength{\cftbeforelottitleskip}{0pt}
+\setlength{\cftaftertoctitleskip}{24pt}\setlength{\cftafterloftitleskip}{24pt}\setlength{\cftafterlottitleskip}{24pt}
 
 % ---- centred front-matter heading
-\newcommand{\fronthead}[1]{\begin{center}{\bfseries\Large #1}\end{center}\vspace{14pt}}
+\newcommand{\fronthead}[1]{{\centering\bfseries\Large #1\par}\vspace{22pt}}
 
 % ---- tables
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
@@ -89,7 +95,7 @@
 \renewcommand{\bottomfraction}{0.8}
 \renewcommand{\textfraction}{0.08}
 \renewcommand{\floatpagefraction}{0.75}
-\setlength{\parskip}{3pt}
+\setlength{\parskip}{5pt}
 \setlength{\parindent}{0pt}
 \raggedbottom
 \setlength{\emergencystretch}{2em}
