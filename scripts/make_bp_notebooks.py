@@ -70,9 +70,12 @@ NOTEBOOKS = {
                "paper/research_paper/main.tex (two passes) and then paper/blackbook/main.tex (three passes; its Appendix A "
                "embeds the two-column paper), and keeps the PDFs, their logs and low-resolution page previews as outputs."),
         gpu=False,
-        stages=[[["apt-get -qq update > /dev/null && DEBIAN_FRONTEND=noninteractive apt-get -qq install -y "
+        # the Ubuntu mirrors occasionally return 5xx: retry downloads and the whole install a few times
+        stages=[[["for t in 1 2 3 4; do apt-get -qq -o Acquire::Retries=5 update > /dev/null; "
+                  "DEBIAN_FRONTEND=noninteractive apt-get -qq -o Acquire::Retries=5 install -y --fix-missing "
                   "texlive-latex-extra texlive-fonts-recommended texlive-fonts-extra texlive-pictures texlive-science "
-                  "texlive-plain-generic lmodern poppler-utils > /dev/null && pdflatex --version | head -1",
+                  "texlive-plain-generic lmodern poppler-utils > /dev/null && break; echo apt attempt $t failed; sleep 60; done; "
+                  "pdflatex --version | head -1",
                   "(cd paper/springer_nature && (pdflatex -interaction=nonstopmode sn-article.tex > /dev/null; "
                   "bibtex sn-article; pdflatex -interaction=nonstopmode sn-article.tex > /dev/null; "
                   "pdflatex -interaction=nonstopmode sn-article.tex > /dev/null; true) && mkdir -p ../../results/springer_nature && "
@@ -170,6 +173,7 @@ for doc, stem in (("springer_nature", "sn-article"), ("paper", "main"), ("blackb
 }
 
 COLLECT = '''out = f"{work}/results_out"
+os.makedirs(out, exist_ok=True)   # keep the chain logs even when a run produced no result files
 n = 0
 for p in glob.glob(f"{work}/FYP/results/**/*", recursive=True):
     if os.path.isfile(p) and (p not in before or os.path.getmtime(p) > before[p]):

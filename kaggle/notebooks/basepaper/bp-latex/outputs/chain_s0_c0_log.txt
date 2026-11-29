@@ -1,2 +1,7 @@
 W: Skipping acquire of configured file 'main/source/Sources' as repository 'https://r2u.stat.illinois.edu/ubuntu noble InRelease' does not seem to provide it (sources.list entry misspelt?)
 pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian)
+This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
+The top-level auxiliary file: sn-article.aux
+The style file: sn-mathphys-num.bst
+Database file #1: sn-bibliography.bib
+sn-mathphys-num.bst [2024/07/19 v1.1  bibliography style]

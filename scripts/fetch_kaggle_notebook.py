@@ -20,10 +20,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-KAGGLE = ROOT.parent / "viraj" / "Scripts" / ("kaggle.exe" if os.name == "nt" else "kaggle")
 # first-output signatures of the code cells of unmarked runs (setup, run, logs, results, collect)
 FALLBACK = [r"^dataset stage|^name,|^torch ", r"^\[(chain|stage) \d", r"^=+ chain ",
-            r"^(market +family|==== (nifty|spy)|SPYtrain|paper: |blackbook|nifty missing|spy missing)", r"^\d+ result files collected"]
+            r"^(market +family|==== (nifty|spy)|SPYtrain|springer_nature: |paper: |blackbook|nifty missing|spy missing)", r"^\d+ result files collected"]
 
 ap = argparse.ArgumentParser()
 ap.add_argument("name")
@@ -36,7 +35,8 @@ dl = dest / "_download"
 shutil.rmtree(dl, ignore_errors=True)
 dl.mkdir(parents=True)
 env = dict(os.environ, PYTHONIOENCODING="utf-8")
-subprocess.run([str(KAGGLE), "kernels", "output", f"{a.user}/{a.name}", "-p", str(dl)], check=True, env=env,
+# run the CLI through the interpreter: Windows application control may block the kaggle.exe launcher
+subprocess.run([sys.executable, "-m", "kaggle", "kernels", "output", f"{a.user}/{a.name}", "-p", str(dl)], check=True, env=env,
                stdout=subprocess.DEVNULL)
 log = json.loads((dl / f"{a.name}.log").read_text(encoding="utf-8"))
 shutil.copy2(dl / f"{a.name}.log", dest / f"{a.name}.log")
