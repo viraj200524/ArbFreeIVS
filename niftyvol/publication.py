@@ -25,6 +25,11 @@ def risk_artifacts(root):
             for label,status,path,method in sources if path.exists()]
 
 
+def fmt_p(p):
+    """Kupiec p-value for the risk table: three decimals, '<0.001' below that."""
+    return r'$<$0.001' if p<1e-3 else f'{p:.3f}'
+
+
 def generate_risk_assets(root):
     import matplotlib
     matplotlib.use('Agg')
@@ -33,15 +38,16 @@ def generate_risk_assets(root):
     artifacts=risk_artifacts(root)
     for label,status,path,method,result in artifacts:
         for ia,al in enumerate((.99,.975)):
-            cells=[]
+            cells=[]; ns=set()
             for book in BOOK_NAMES:
                 r=result['books'][book][str(al)]['methods'][method]
-                cells.append(f"{r['k']}/{r['n']} ({r['kupiec_LR_p'][1]:.3g})")
-            rows.append(f"{label} & {100*al:g} & "+' & '.join(cells)+r' \\')
+                cells.append(f"{r['k']} ({fmt_p(r['kupiec_LR_p'][1])})"); ns.add(r['n'])
+            n='/'.join(str(v) for v in sorted(ns))
+            rows.append(f"{label} & {100*al:g} & {n} & "+' & '.join(cells)+r' \\')
     text=[r'\begin{table*}[t]',r'\footnotesize',
-          r'\caption{Artifact-derived exceptions $k/n$ and Kupiec $p$-values (in parentheses). Historical rows use the archived audit protocol; causal rows use the new fit-only representation and validation-selected flow. All use the previously inspected 554-day period; these are retrospective comparisons, not independent holdout evidence. The historical saved-flow row evaluates its stored weights, while refit rows train a distinct risk flow.}',
-          r'\label{tab:risk}',r'\begin{tabularx}{\textwidth}{@{}X r rrrr@{}}',r'\toprule',
-          r'\hdr Method & VaR (\%) & Straddle & Risk reversal & Calendar & Tail puts \\',r'\midrule',
+          r'\caption{Artifact-derived VaR exceptions $k$ out of $n$ test days and Kupiec $p$-values (in parentheses); at 99\% a calibrated forecast expects about 5.5 exceptions in 554 days, and $p<0.05$ is a rejection. Historical rows use the archived audit protocol; causal rows use the new fit-only representation and validation-selected flow. All use the previously inspected 554-day period; these are retrospective comparisons, not independent holdout evidence. The historical saved-flow row evaluates its stored weights, while refit rows train a distinct risk flow.}',
+          r'\label{tab:risk}',r'\begin{tabularx}{\textwidth}{@{}X r r rrrr@{}}',r'\toprule',
+          r'\hdr Method & VaR (\%) & $n$ & Straddle & Risk reversal & Calendar & Tail puts \\',r'\midrule',
           *rows,r'\bottomrule',r'\end{tabularx}',r'\end{table*}']
     (paper/'tab_risk.tex').write_text('\n'.join(text)+'\n',encoding='utf-8')
     verdict=[]

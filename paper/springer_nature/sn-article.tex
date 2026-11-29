@@ -175,7 +175,7 @@ are not synchronous across strikes (85\% of expiry slices violate a discrete con
 removes most of it, but 6.6\% of complete gridded surfaces still fail at least one condition, rising to
 14\% in 2025 (Fig.~\ref{fig:audit}). These are the training data of every grid generator.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_input_audit.png}
 \caption{Share of complete gridded NIFTY surfaces violating the discrete butterfly, calendar and
@@ -183,7 +183,7 @@ combined static tests, by year. The raw quote slices are far worse: 85\% violate
 \label{fig:audit}
 \end{figure}
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \footnotesize
 \caption{NIFTY dataset summary and input static-arbitrage audit (2019--2026).}
 \label{tab:audit}
@@ -203,7 +203,7 @@ Gridded surfaces failing the IV-calendar test of \cite{lfm26} & 99.7\% \\
 \end{tabularx}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.98\textwidth]{figures/fig_data_overview.png}
 \caption{The NIFTY surface data. (a) One-month at-the-money implied volatility tracks India VIX
@@ -411,7 +411,7 @@ The protocol for the comparison with every model of the base paper is given in S
 The COS engine used for MRS-J and NJZB is validated before use (Table~\ref{tab:pricer}). The eSSVI
 decoders are closed form.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \footnotesize
 \caption{Validation of the batched COS engine (T4 GPU, complex128). Errors are maxima over all grid
 nodes and tenors.}
@@ -446,7 +446,7 @@ whose 32-node smiles carry wing and curvature dynamics that three parameters per
 Mixtures close most of that gap: two components reach 0.32 on NIFTY (median day 0.18) and 0.54 on SPY,
 three reach 0.38 on SPY (median day 0.34, 99th percentile 0.65). On the coarser NIFTY grid the third component adds little panel-fit benefit; this alone does not identify its learned mixture weight. Every fitted surface of every decoder passes the discrete battery.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \footnotesize
 \caption{Panel calibration of the exact decoders (implied-volatility RMSE, vol points). NIFTY: retrospective fit on the test period, 6 tenors $\times$ 9 nodes; SPY: all 1{,}008 days, 16 tenors $\times$ 32 nodes. Every fitted surface passes the discrete static battery (last column). $N$ is the number of tenors.}
 \label{tab:decoders}
@@ -469,7 +469,7 @@ calibration, and MRS-J fits the weekly and fortnightly tenors that dominate NIFT
 NJZB, with fewer parameters. Two calibrated NJZB surfaces (0.1\% of days) admit calendar arbitrage under
 a continuum test, realising Proposition 4 on market data; no MRS-J or eSSVI surface does.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.98\textwidth]{figures/fig_calibration.png}
 \caption{Panel calibration of the structural baseline on NIFTY. (a) Implied-volatility RMSE by tenor:
@@ -502,7 +502,7 @@ against 0.07 and curvature 0.21 against 0.09. The two other conditional methods,
 than ours on every metric. Fig.~\ref{fig:spyshapes} shows why the official latent FM loses: its term
 structure and curvature collapse onto narrow modes.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \footnotesize
 \caption{SPY 2020--2023, same cube (official constructor of \cite{lfm26}, 16 tenors $\times$ 32 K/S), same metric code, 5 sampling seeds $\times$ 5{,}000 surfaces; distances in vol points (MMD $\times10^3$). U: unconditional; C: conditioned on real history (every training day). Ours: mean $\pm$ s.d.\ over 3 independent trainings. `Valid': share of samples passing the discrete static battery. $^\dagger$share of the real cube itself.}
 \label{tab:spy}
@@ -525,7 +525,7 @@ Perfect resampler (noise floor) & -- & 0.080 & 0.094 & 0.26 & 1.47 & 0.13 & 0.13
 \end{tabularx}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.98\textwidth]{figures/fig_spy_shapes.png}
 \caption{SPY shape-factor distributions of the real cube and 2{,}000 samples of three generators. Exact LFM
@@ -543,7 +543,7 @@ exact generator. Against this decoder-family reference, Exact LFM has the smalle
 against 0.298 for persistence, 0.305 for the DDPM and 0.499 for ASD), and against the real cube it has
 the lowest $\mathcal W_1$ (0.154) and ties persistence on SWD.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \footnotesize
 \caption{Reference-aware evaluation on SPY (equal $n=2{,}000$ per method, 5 reference draws). `AF reference' is the eSSVI$\times$3 panel fit of the same history, a fitted member of the arbitrage-free decoder family (0.38 vol pts from it); only 16.6\% of the real cube is itself arbitrage-free.}
 \label{tab:spyref}
@@ -573,7 +573,7 @@ behind on $\mathcal W_1$ (0.134 against 0.105, floor 0.103) and MMD, and better 
 against 0.24) and skew (0.05 against 0.08), while every sample is valid and 2.6\% of latent-FM samples
 are not. Reconstruction remains a possible bottleneck: the VAE reconstructs through the exact decoder with an error of 0.55 volatility points, above the panel fit. This does not isolate all sources of generative error.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \footnotesize
 \caption{Unconditional generation against the complete NIFTY training surfaces (5 seeds $\times$ 5{,}000; ours: mean $\pm$ s.d.\ over 3 trainings). Distances in vol points (MMD $\times10^3$). `Valid': discrete static battery. $^\ast$NJZB passes the grid battery but its family admits calendar arbitrage (Proposition 4). $^\dagger$share of the training surfaces.}
 \label{tab:nifty}
@@ -603,7 +603,7 @@ SPY SWD, and every sample of every run is arbitrage-free. Training the exact VAE
 every node observed, like the grid baselines, mattered more than any architectural choice on NIFTY: with
 the 148 incomplete days included, $\mathcal W_1$ of the two-component model was 0.27 instead of 0.15.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \footnotesize
 \caption{Ablation of the mixture size $M$ and the latent size $z$ (one training each; $z=6$ fixed in advance as the main configuration). `recon': reconstruction RMSE through the exact decoder (vol pts).}
 \label{tab:ablation}
@@ -683,7 +683,7 @@ arbitrage under the continuum test (96.8\% pass even the grid battery). Fig.~\re
 gap is largest at the short tenors, where smiles are steepest. The decoder is therefore the first source of the gain: an exact
 generator inherits the error of its family, and ours is the most accurate exact family tested.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \footnotesize
 \caption{Calibration accuracy of every projection family of the base paper \cite{arbfree23} and of ours, fitted with the
 same panel objective. RMSE in volatility points over all calibrated days; p50: median daily RMSE; cal.: share of days whose
@@ -708,7 +708,7 @@ eSSVI$\times$3 mixture (ours) & 56 & 0.45 & 0.18 & 0.0$^\dagger$ & 146 & 0.38 & 
 \end{tabularx}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.98\textwidth]{figures/fig_bp_calib_tenor.png}
 \caption{Calibration error by tenor of every projection family of the base paper and of ours, fitted with the same panel
@@ -749,7 +749,7 @@ is not significant (interval $[-18.76,+8.08]$); it is significantly closer only 
 (89.29) and PCA+KDE (87.22), whose CTMC decoder misfits SPY smiles. Fig.~\ref{fig:bp_w1} shows the latent-dimension sweep of every
 model and Fig.~\ref{fig:bp_level} the distribution of the ATM level.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \footnotesize
 \caption{The base paper's protocol on NIFTY (train $<$ 1 July 2024, test after): 1-Wasserstein distance between generated and held-out test surfaces
 (multivariate, on the grid; volatility points $=$ the $\times10^{-2}$ scale of \cite{arbfree23}). Base-paper rows: average over
@@ -780,7 +780,7 @@ Exact LFM eSSVI$\times$2 + VIX (ours) & -- & -- & -- & -- & 7.84 & 100.0 & 100.0
 \botrule
 \end{tabularx}
 \end{table}
-\begin{table}[t]
+\begin{table}[!htbp]
 \footnotesize
 \caption{The base paper's protocol on SPY (train 2020--2021, test 2022--2023): 1-Wasserstein distance between generated and held-out test surfaces
 (multivariate, on the grid; volatility points $=$ the $\times10^{-2}$ scale of \cite{arbfree23}). Base-paper rows: average over
@@ -812,7 +812,7 @@ Exact LFM eSSVI$\times$2 + VIX (ours) & -- & -- & -- & -- & 39.88 & 100.0 & 100.
 \end{tabularx}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.98\textwidth]{figures/fig_bp_w1_latent.png}
 \caption{The base paper's latent-dimension sweep on its own protocol: $\mathcal W_1$ to the held-out test surfaces, averaged over
@@ -820,7 +820,7 @@ $\beta$, for every base-paper model, against the empirical training set and Exac
 \label{fig:bp_w1}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.85\textwidth]{figures/fig_bp_level.png}
 \caption{ATM volatility level (mean over tenors) of the held-out test surfaces and of four generators. The NIFTY test period is
@@ -842,7 +842,7 @@ including the CTMC-CVAE, and than every model except the CTMC-CVAE (a tie) on NI
 than the two CTMC-based generators on SPY and not significantly different from the others; on NIFTY the test-selected L\'evy VAEs
 are nominally closer.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \footnotesize
 \caption{Best setting of every base-paper model against Exact LFM (training seed 0) on the base paper's protocol. W1: multivariate
 1-Wasserstein to the held-out test set; SWD and MMD ($\times10^3$) against the same test set; Valid: static battery (\%). The last two
@@ -893,7 +893,7 @@ NIFTY). (iv) \emph{Scope}: the base paper did not compare with grid generators o
 comparison exposes a limit shared by every model: none generalises unconditionally to a test period that is a different volatility
 regime from its training history.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \footnotesize
 \caption{Capabilities of the base paper's models and of Exact LFM. $^a$our compensated implementation; $^b$per-maturity
 normalisation admits calendar arbitrage (Proposition on the CTMC model).}
@@ -944,7 +944,7 @@ the memoryless and 21-day history refits. Test origins begin in July 2024; all t
 previously inspected, so this remains a \emph{retrospective reused holdout}. A genuinely untouched
 future period is required for independent confirmation.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \footnotesize
 \caption{Pre-test validation CRPS used by the causal refits. Surface units are volatility points; returns are percent. $^\ast$minimises their sum. No test-book statistic enters selection.}
 \label{tab:noise}
@@ -961,38 +961,50 @@ History & 1.5$^\ast$ & 0.752 & 0.618 \\
 \botrule
 \end{tabularx}
 \end{table}
-\begin{table}[t]
+\begin{table}[!htbp]
 \footnotesize
-\caption{Artifact-derived exceptions $k/n$ and Kupiec $p$-values (in parentheses). Historical rows use the archived audit protocol; causal rows use the new fit-only representation and validation-selected flow. All use the previously inspected 554-day period; these are retrospective comparisons, not independent holdout evidence. The historical saved-flow row evaluates its stored weights, while refit rows train a distinct risk flow.}
+\caption{Artifact-derived VaR exceptions $k$ out of $n$ test days and Kupiec $p$-values (in parentheses); at 99\% a calibrated forecast expects about 5.5 exceptions in 554 days, and $p<0.05$ is a rejection. Historical rows use the archived audit protocol; causal rows use the new fit-only representation and validation-selected flow. All use the previously inspected 554-day period; these are retrospective comparisons, not independent holdout evidence. The historical saved-flow row evaluates its stored weights, while refit rows train a distinct risk flow.}
 \label{tab:risk}
-\begin{tabularx}{\textwidth}{@{}X r rrrr@{}}
+\begin{tabularx}{\textwidth}{@{}X r r rrrr@{}}
 \toprule
-\hdr Method & VaR (\%) & Straddle & Risk reversal & Calendar & Tail puts \\
+\hdr Method & VaR (\%) & $n$ & Straddle & Risk reversal & Calendar & Tail puts \\
 \midrule
-Historical memoryless & 99 & 4/554 (0.489) & 9/554 (0.175) & 0/554 (0.000847) & 9/554 (0.175) \\
-Historical memoryless & 97.5 & 9/554 (0.159) & 15/554 (0.757) & 1/554 (5.24e-06) & 16/554 (0.568) \\
-Historical history refit & 99 & 14/554 (0.00246) & 23/554 (2.42e-08) & 5/554 (0.815) & 23/554 (2.42e-08) \\
-Historical history refit & 97.5 & 25/554 (0.0063) & 34/554 (3.48e-06) & 13/554 (0.815) & 35/554 (1.29e-06) \\
-Historical saved 40k flow & 99 & 281/554 (0) & 265/554 (0) & 306/554 (0) & 249/554 (0) \\
-Historical saved 40k flow & 97.5 & 284/554 (1.2e-293) & 269/554 (8.69e-270) & 313/554 (0) & 252/554 (1.34e-243) \\
-Historical parameter CFM & 99 & 12/554 (0.0169) & 9/554 (0.175) & 8/554 (0.325) & 14/554 (0.00246) \\
-Historical parameter CFM & 97.5 & 19/554 (0.184) & 15/554 (0.757) & 22/554 (0.0408) & 23/554 (0.0227) \\
-Historical MRS-J CFM & 99 & 10/554 (0.087) & 8/554 (0.325) & 21/554 (4.46e-07) & 9/554 (0.175) \\
-Historical MRS-J CFM & 97.5 & 19/554 (0.184) & 13/554 (0.815) & 36/554 (4.66e-07) & 25/554 (0.0063) \\
-Historical grid keep & 99 & 10/554 (0.087) & 9/554 (0.175) & 3/554 (0.235) & 8/554 (0.325) \\
-Historical grid keep & 97.5 & 18/554 (0.28) & 15/554 (0.757) & 8/554 (0.0842) & 15/554 (0.757) \\
-Historical grid discard & 99 & 12/525 (0.0112) & 10/525 (0.064) & 6/525 (0.748) & 11/525 (0.0279) \\
-Historical grid discard & 97.5 & 20/525 (0.074) & 16/525 (0.437) & 11/525 (0.541) & 23/525 (0.0124) \\
-Historical FHS & 99 & 5/554 (0.815) & 6/554 (0.846) & 2/554 (0.0819) & 7/554 (0.549) \\
-Historical FHS & 97.5 & 15/554 (0.757) & 13/554 (0.815) & 5/554 (0.00566) & 20/554 (0.116) \\
-Causal memoryless & 99 & 7/554 (0.549) & 10/554 (0.087) & 4/554 (0.489) & 11/554 (0.0398) \\
-Causal memoryless & 97.5 & 13/554 (0.815) & 17/554 (0.408) & 8/554 (0.0842) & 15/554 (0.757) \\
-Causal history & 99 & 252/554 (0) & 187/554 (4.29e-224) & 271/554 (0) & 244/554 (0) \\
-Causal history & 97.5 & 263/554 (1.93e-260) & 197/554 (3.35e-165) & 279/554 (1.29e-285) & 253/554 (4.1e-245) \\
+Historical memoryless & 99 & 554 & 4 (0.489) & 9 (0.175) & 0 ($<$0.001) & 9 (0.175) \\
+Historical memoryless & 97.5 & 554 & 9 (0.159) & 15 (0.757) & 1 ($<$0.001) & 16 (0.568) \\
+Historical history refit & 99 & 554 & 14 (0.002) & 23 ($<$0.001) & 5 (0.815) & 23 ($<$0.001) \\
+Historical history refit & 97.5 & 554 & 25 (0.006) & 34 ($<$0.001) & 13 (0.815) & 35 ($<$0.001) \\
+Historical saved 40k flow & 99 & 554 & 281 ($<$0.001) & 265 ($<$0.001) & 306 ($<$0.001) & 249 ($<$0.001) \\
+Historical saved 40k flow & 97.5 & 554 & 284 ($<$0.001) & 269 ($<$0.001) & 313 ($<$0.001) & 252 ($<$0.001) \\
+Historical parameter CFM & 99 & 554 & 12 (0.017) & 9 (0.175) & 8 (0.325) & 14 (0.002) \\
+Historical parameter CFM & 97.5 & 554 & 19 (0.184) & 15 (0.757) & 22 (0.041) & 23 (0.023) \\
+Historical MRS-J CFM & 99 & 554 & 10 (0.087) & 8 (0.325) & 21 ($<$0.001) & 9 (0.175) \\
+Historical MRS-J CFM & 97.5 & 554 & 19 (0.184) & 13 (0.815) & 36 ($<$0.001) & 25 (0.006) \\
+Historical grid keep & 99 & 554 & 10 (0.087) & 9 (0.175) & 3 (0.235) & 8 (0.325) \\
+Historical grid keep & 97.5 & 554 & 18 (0.280) & 15 (0.757) & 8 (0.084) & 15 (0.757) \\
+Historical grid discard & 99 & 525 & 12 (0.011) & 10 (0.064) & 6 (0.748) & 11 (0.028) \\
+Historical grid discard & 97.5 & 525 & 20 (0.074) & 16 (0.437) & 11 (0.541) & 23 (0.012) \\
+Historical FHS & 99 & 554 & 5 (0.815) & 6 (0.846) & 2 (0.082) & 7 (0.549) \\
+Historical FHS & 97.5 & 554 & 15 (0.757) & 13 (0.815) & 5 (0.006) & 20 (0.116) \\
+Causal memoryless & 99 & 554 & 7 (0.549) & 10 (0.087) & 4 (0.489) & 11 (0.040) \\
+Causal memoryless & 97.5 & 554 & 13 (0.815) & 17 (0.408) & 8 (0.084) & 15 (0.757) \\
+Causal history & 99 & 554 & 252 ($<$0.001) & 187 ($<$0.001) & 271 ($<$0.001) & 244 ($<$0.001) \\
+Causal history & 97.5 & 554 & 263 ($<$0.001) & 197 ($<$0.001) & 279 ($<$0.001) & 253 ($<$0.001) \\
 \botrule
 \end{tabularx}
 \end{table}
 \noindent\textbf{Repaired retrospective results.} Causal memoryless: 3/4 POF non-rejections at 99\% (1 nonpositive-ES forecasts across books), 4/4 POF non-rejections at 97.5\% (2 nonpositive-ES forecasts across books). Numerical whole-surface validity: 99.9989\%. Causal history: 0/4 POF non-rejections at 99\% (1073 nonpositive-ES forecasts across books), 0/4 POF non-rejections at 97.5\% (1144 nonpositive-ES forecasts across books). Numerical whole-surface validity: 100.0000\%. These are unconditional-coverage checks on reused dates, not independent confirmation or full ES validation.
+
+\textbf{Reading Table~\ref{tab:risk}.} Each row is one forecasting method at one VaR level, and each of the four
+book columns is one option book. A cell gives the number of test days $k$, out of the $n$ eligible days in the third column,
+on which the realised loss exceeded the VaR forecast, and in parentheses the $p$-value of Kupiec's proportion-of-failures test \cite{kupiec95}. At the 99\%
+level a correctly calibrated forecast expects $0.01\,n\approx5.5$ exceptions over 554 days; the test does not reject at the 5\%
+level for 2 to 10 exceptions, and $p<0.05$ marks a rejection, either because there are too many exceptions (risk is
+under-estimated) or too few (risk is over-estimated, as the zero calendar exceptions of the historical memoryless forecasts
+show). Three rows carry the conclusions. The filtered historical simulation (FHS) benchmark passes all four books at 99\% with 5, 6,
+2 and 7 exceptions. The causal memoryless refit of the repaired protocol passes three of the four books at 99\% (7, 10 and 4
+exceptions; the tail-put book fails with 11) and all four at 97.5\%. The causal 21-day history refit fails every book, with 187
+to 279 exceptions at 99\%, which is the negative result discussed above; its historical counterpart passes only the calendar book
+(5 exceptions). The remaining historical rows document the archived exploratory runs and are not used for any claim.
 
 \textbf{Interpretation and score validity.} Table~\ref{tab:risk} is generated from saved forecast and
 realised P\&L arrays. Kupiec non-rejection \cite{kupiec95} tests only unconditional exception frequency and is not
@@ -1007,7 +1019,7 @@ have different available-day counts (554 versus 525), so an unconditional compar
 with missing dates. The scorer now reports a common-date mask. These results motivate a controlled
 paired experiment; they do not establish a universal downward VaR bias or causal tail mechanism.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.98\textwidth]{figures/fig_risk.png}
 \caption{Actual archived and repaired forecast series, labelled by evaluation protocol. Top: short

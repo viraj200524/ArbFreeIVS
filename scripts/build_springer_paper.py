@@ -88,6 +88,9 @@ def springerise(text: str) -> tuple[str, list[str]]:
     # single-column journal layout: no spanning floats, no column balancing
     text = re.sub(r"\\begin\{(figure|table)\*\}", r"\\begin{\1}", text)
     text = re.sub(r"\\end\{(figure|table)\*\}", r"\\end{\1}", text)
+    # [t]-only floats taller than the top-float fraction drift to the end of the document (the 20-row risk
+    # table did): allow here, top, bottom or a float page so every float stays near its first reference
+    text = re.sub(r"\\begin\{(figure|table)\}(\[[a-zA-Z!]*\])?", r"\\begin{\1}[!htbp]", text)
     text = text.replace("\\balance", "")
     text = text.replace("\\bottomrule", "\\botrule")
     text = re.sub(r"\n{3,}", "\n\n", text)

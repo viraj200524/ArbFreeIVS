@@ -33,6 +33,18 @@ future period is required for independent confirmation.
 \input{tab_risk}
 \input{risk_summary}
 
+\textbf{Reading Table~\ref{tab:risk}.} Each row is one forecasting method at one VaR level, and each of the four
+book columns is one option book. A cell gives the number of test days $k$, out of the $n$ eligible days in the third column,
+on which the realised loss exceeded the VaR forecast, and in parentheses the $p$-value of Kupiec's proportion-of-failures test \cite{kupiec95}. At the 99\%
+level a correctly calibrated forecast expects $0.01\,n\approx5.5$ exceptions over 554 days; the test does not reject at the 5\%
+level for 2 to 10 exceptions, and $p<0.05$ marks a rejection, either because there are too many exceptions (risk is
+under-estimated) or too few (risk is over-estimated, as the zero calendar exceptions of the historical memoryless forecasts
+show). Three rows carry the conclusions. The filtered historical simulation (FHS) benchmark passes all four books at 99\% with 5, 6,
+2 and 7 exceptions. The causal memoryless refit of the repaired protocol passes three of the four books at 99\% (7, 10 and 4
+exceptions; the tail-put book fails with 11) and all four at 97.5\%. The causal 21-day history refit fails every book, with 187
+to 279 exceptions at 99\%, which is the negative result discussed above; its historical counterpart passes only the calendar book
+(5 exceptions). The remaining historical rows document the archived exploratory runs and are not used for any claim.
+
 \textbf{Interpretation and score validity.} Table~\ref{tab:risk} is generated from saved forecast and
 realised P\&L arrays. Kupiec non-rejection \cite{kupiec95} tests only unconditional exception frequency and is not
 proof of accurate dynamics or ES. With 554 observations the expected number of 99\% exceptions is
