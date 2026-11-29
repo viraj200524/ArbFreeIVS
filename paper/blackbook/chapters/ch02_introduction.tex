@@ -1,3 +1,148 @@
-\chapter{Introduction and Background}\label{ch:intro}
+\chapter{Introduction and Background}
+\label{ch:intro}
 
-Placeholder text.
+\section{Introduction}
+
+An option gives its holder the right, but not the obligation, to buy (a call) or sell (a put) an
+underlying asset at a fixed strike price $K$ on a maturity date $T$. Options are the main instruments with
+which institutions hedge and take views on future uncertainty. On the National Stock Exchange of India the
+NIFTY~50 index option is among the most traded derivative contracts in the world by number of contracts,
+and in the United States options on the S\&P~500 index and on the SPY exchange-traded fund play the same
+role. Each of these markets quotes thousands of contracts every day, one for every pair of strike and
+maturity.
+
+Market participants rarely compare options by price. They convert each price into a single number, the
+implied volatility, and the collection of implied volatilities over strikes and maturities is the implied
+volatility surface. This chapter introduces the surface, the conditions that make it consistent with a
+probability model, and the reasons for generating surfaces synthetically.
+
+\section{Options and Implied Volatility}
+
+Black and Scholes \cite{bs73} and Merton \cite{merton73} showed that when the underlying follows a
+geometric Brownian motion with constant volatility $\sigma$ and markets are frictionless, a European option
+can be replicated by trading, so its price is fixed by the absence of arbitrage. For index options the
+forward form of the formula (Black-76) is used. With forward $F_T$ and discount factor $D_T$, the price of a
+call is
+\begin{equation}\label{eq:black76}
+C(K,T)=D_T\big[F_T\,\Phi(d_1)-K\,\Phi(d_2)\big],\qquad
+d_{1,2}=\frac{-\log(K/F_T)}{\sigma\sqrt T}\pm\frac{\sigma\sqrt T}{2},
+\end{equation}
+where $\Phi$ is the standard normal distribution function. The price increases strictly with $\sigma$, so
+the equation $C^{\mathrm{BS}}(\sigma)=C^{\mathrm{mkt}}$ has exactly one solution, the \emph{implied
+volatility} $\sigma_{\mathrm{imp}}(K,T)$.
+
+Throughout the report we use forward-normalised quantities: the call price $c=C/(D_TF_T)$, forward
+moneyness $\kappa=K/F_T$, log-moneyness $k=\log\kappa$ and total implied variance
+$w(k,T)=T\,\sigma_{\mathrm{imp}}^2(k,T)$. Discounting and the level of the underlying then drop out, and
+surfaces from different days and markets become comparable.
+
+\section{The Implied Volatility Surface}
+
+If the Black--Scholes model were correct, implied volatility would be the same for every strike and
+maturity and the surface would be flat. Real surfaces are not flat (Figure~\ref{fig:intro_surface}).
+Empirical studies of equity index surfaces \cite{cont02} document a stable set of features:
+\begin{itemize}
+\item \textbf{Skew.} Implied volatility falls as the strike rises, because investors pay a premium for
+protection against crashes. The skew is steepest at short maturities.
+\item \textbf{Smile curvature.} Both wings lie above the at-the-money level, more so for short maturities.
+\item \textbf{Term structure.} At-the-money volatility usually rises with maturity in calm markets and
+inverts in crises, when short-dated volatility spikes.
+\item \textbf{Factor structure.} Daily changes are driven by a few factors: a level factor that explains
+most of the variance, a skew factor and a curvature factor (Figure~\ref{fig:intro_smiles}). The level moves
+against the index, which is the leverage effect.
+\end{itemize}
+The NIFTY data built in this project show all of these features. The one-month at-the-money implied
+volatility, for example, has a correlation of 0.986 with India VIX.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{survey_fig1.pdf}
+\caption{An implied volatility surface and its two static diagnostics. (a) The surface over log-moneyness
+and maturity. (b) Calendar check: total variance must not decrease with maturity at fixed log-moneyness.
+(c) Butterfly check: the implied density, proportional to $\partial_{KK}C$, must be non-negative. Based on
+the conditions of Gatheral and Jacquier \cite{svi14} and Breeden and Litzenberger \cite{bl78}.}
+\label{fig:intro_surface}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{survey_fig2.pdf}
+\caption{Smile shapes and the three dominant deformations of a smile: level, skew and curvature, the
+factors identified by Cont and da Fonseca \cite{cont02}. Large wing deformations of this kind can break
+the no-arbitrage conditions of Gatheral and Jacquier \cite{svi14}.}
+\label{fig:intro_smiles}
+\end{figure}
+
+\section{Static Arbitrage}
+
+An \emph{arbitrage} is a strategy that costs nothing, never loses and sometimes gains. If such a strategy
+can be built from options and the underlying held without rebalancing (or rebalanced only at option
+expiries), the set of option prices contains \emph{static arbitrage}. Three kinds matter in practice:
+
+\begin{itemize}
+\item \textbf{Call-spread arbitrage.} A call with a lower strike must cost at least as much as one with a
+higher strike, and no more than the difference in discounted strikes.
+\item \textbf{Butterfly arbitrage.} The call price must be convex in strike. A butterfly spread, long one
+call at $K-h$ and one at $K+h$ and short two at $K$, has a non-negative payoff and must therefore have a
+non-negative price. Breeden and Litzenberger \cite{bl78} showed that the second strike derivative of the
+undiscounted call price is the risk-neutral density of the underlying,
+\begin{equation}\label{eq:bl}
+q_T(K)=\frac{1}{D_T}\frac{\partial^2 C(K,T)}{\partial K^2},
+\end{equation}
+so a butterfly violation means a negative probability.
+\item \textbf{Calendar arbitrage.} At fixed forward moneyness, a longer-dated option must cost at least as
+much as the same option with a shorter maturity. Equivalently, total variance $w(k,T)$ must not decrease in
+$T$ at fixed $k$ \cite{svi14}.
+\end{itemize}
+
+By the fundamental theorem of asset pricing \cite{hk79,ds94}, absence of arbitrage is equivalent to the
+existence of a probability measure under which discounted prices are martingales. For option surfaces this
+becomes concrete: a family of call prices that is decreasing and convex in strike, bounded by its payoff
+and increasing in maturity is the family of marginal prices of some martingale \cite{kellerer72,cm05,dh07}.
+A surface with static arbitrage is therefore not merely inaccurate. It corresponds to no model of the
+future at all, it cannot be used to price exotic derivatives consistently, and risk numbers computed from
+it can be meaningless. Validity is binary: a surface either admits arbitrage or it does not.
+
+\section{Why Generate Surfaces}
+
+Desks, risk managers and regulators all need surfaces that did not occur but could. Stress tests ask how an
+option book behaves under plausible but unobserved market moves; Value-at-Risk and expected shortfall need
+the distribution of next-day surfaces; and machine-learning models for hedging need far more training paths
+than history supplies. One liquid underlying produces about 250 surfaces a year, consecutive surfaces are
+strongly dependent, and crisis regimes such as March 2020 appear only once or twice in a decade.
+
+A \emph{generative model} of the surface learns the distribution of historical surfaces and samples new
+ones on demand. To be useful the samples must be realistic, in the sense that their distribution matches
+that of real surfaces, and valid, in the sense that each one is free of static arbitrage. The tension
+between these two requirements is the subject of this project.
+
+\section{The Markets Studied}
+
+\textbf{NIFTY 50 index options.} NIFTY options are European, cash-settled and listed with weekly and
+monthly expiries. The National Stock Exchange publishes a daily file (the \emph{bhavcopy}) with the closing
+price, open interest and traded volume of every contract. Closing prices of different contracts are not
+synchronous, so raw quotes contain inconsistencies that must be cleaned before a surface is formed. We are
+not aware of any earlier study of generative surface models on Indian index options.
+
+\textbf{SPY options.} SPY options are written on the SPDR S\&P~500 ETF. They are American options on a
+dividend-paying fund, which we treat with a European pricing approximation, a common choice for
+out-of-the-money quotes. We use the public SPY option cube of Brooks et al.\ \cite{lfm26}, which allows a
+direct comparison with recently published generators on the same data.
+
+\section{Motivation}
+
+The project began from the base paper of Ning, Jaimungal, Zhang and Bergeron \cite{arbfree23}, which
+generates surfaces by sampling the parameters of a stochastic model and is arbitrage-free by construction.
+Reading it alongside the newer grid generators raised three questions. First, can the structural guarantee
+be kept without being limited to the shapes of one stochastic model? Second, can a modern density model
+such as flow matching replace the variational autoencoder used for the parameters? Third, does an exact
+generator compare well with the base paper on its own terms, and is it useful for measuring risk? The
+answers to these questions are the contributions of this report.
+
+\section{Scope of the Project}
+
+The project covers European-style options on one underlying at a time and the static no-arbitrage
+conditions across strikes and maturities. It generates whole surfaces, either unconditionally or
+conditioned on market state, on fixed grids of 6 tenors by 9 moneyness nodes (NIFTY) and 16 tenors by 32
+strikes (SPY). Dynamic arbitrage across calendar time, American exercise, exotic options and multi-asset
+surfaces are outside its scope and are discussed as future work in Chapter~\ref{ch:conclusion}.

@@ -1,3 +1,142 @@
-\chapter{Synopsis}\label{ch:synopsis}
+\chapter{Synopsis}
+\label{ch:synopsis}
 
-Placeholder text.
+\section{Abstract}
+
+An option's \emph{implied volatility} is the volatility that makes the Black--Scholes formula reproduce its
+market price. Collected over all strikes and maturities, these values form the \emph{implied volatility
+surface} (IVS), the object that traders quote, risk systems shock and regulators stress. Every one of
+these uses needs scenarios: surfaces that did not occur but plausibly could. A liquid market supplies only
+about 250 surfaces a year, so generative models that learn the distribution of historical surfaces and
+sample new ones are an attractive source of such scenarios. A generated surface is useful only if it is
+free of static arbitrage, that is, if no portfolio of options held to maturity costs nothing and pays a
+non-negative amount with a positive chance of profit. A surface with butterfly arbitrage implies a negative
+probability density, and a pricing engine that receives it will either reject it or return meaningless
+numbers.
+
+Two schools of generators address this requirement in different ways. \emph{Grid generators} (variational
+autoencoders, GANs, diffusion models and latent flow matching applied to the surface as an image) are
+expressive but only discourage arbitrage through penalties, so a share of their samples is invalid.
+\emph{Structural generators}, including our base paper by Ning, Jaimungal, Zhang and Bergeron
+\cite{arbfree23}, generate the parameters of a stochastic model and price the surface from them. Their
+samples are valid by construction, but the generator can only reach surfaces that the chosen model can
+represent.
+
+This project builds a generator that keeps the structural guarantee while matching the fidelity of the
+grid school. Its decoder is a convex mixture of globally constrained eSSVI surfaces in \emph{price} space:
+each component is free of static arbitrage for every parameter value \cite{hm17,mingone22}, and a mixture
+with weights shared across strikes and maturities preserves the property. The decoder sits inside a
+variational autoencoder trained on surfaces, and the distribution of its six-dimensional latent codes is
+learned with flow matching \cite{fm23}. We call the model \emph{Exact Latent Flow Matching} (Exact LFM).
+
+The model was evaluated on two markets: NIFTY~50 index options from the National Stock Exchange of India
+(1,909 trading days, 2019--2026), for which we built the surface dataset from official exchange files, and
+the public SPY option cube of the latent flow matching study \cite{lfm26} (1,008 days, 2020--2023). The
+three-component decoder fits real surfaces with an error of 0.45 volatility points on NIFTY and 0.38 on
+SPY, against 0.57--0.79 and 0.72--2.62 for the four model families of the base paper. Exact LFM generates
+surfaces with a sliced Wasserstein distance of 0.178 (NIFTY) and 0.159 (SPY) volatility points to the
+historical distribution, competitive with the best unconstrained grid generators, and 100\% of its samples
+pass a strict price-space arbitrage battery, whereas no saved sample of four published grid generators
+passes the same battery on SPY. On the base paper's own held-out protocol, a VIX-conditioned Exact LFM
+reaches a Wasserstein distance of 37.67 against 65.49 for the base paper's best model on SPY (95\% interval
+of the difference $[-29.8, -23.0]$) and ties it on NIFTY (7.75 against 8.00). A four-book Value-at-Risk
+backtest shows that exact scenarios give usable risk forecasts but do not dominate a filtered historical
+simulation, and that conditioning on a 21-day history did not produce calibrated forecasts.
+
+\section{Problem Statement}
+
+Consider a market in which European options are quoted on a set of strikes and maturities every trading
+day. From the history of these quotes we wish to build a generator that, on request, returns new implied
+volatility surfaces whose distribution matches that of real surfaces and every one of which is free of
+static arbitrage. Four difficulties make this hard:
+
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Validity is a hard constraint.} Static arbitrage is defined by linear inequalities on call
+prices across strikes and maturities. A generator trained only to imitate data has no reason to respect
+them, and a penalty in the loss lowers the average violation without removing it from individual samples.
+\item \textbf{Exactness costs expressiveness.} A structural generator inherits the shape limits of its
+stochastic model. Equity index surfaces have steep skews and dense strikes, and a single model fits them
+several times more coarsely than the five-delta foreign exchange quotes of the base paper.
+\item \textbf{Market data are themselves imperfect.} Exchange closing prices are not synchronous, and
+85.1\% of raw NIFTY expiry slices violate at least one discrete no-arbitrage condition before smoothing. A
+generator must be trained on cleaned surfaces, and its validity must be judged against a consistent test.
+\item \textbf{Comparisons are inconsistent.} Published generators use different data, grids, metrics and
+arbitrage tests, so their numbers cannot be compared directly. A claim of improvement must be made on a
+common protocol, including the base paper's own.
+\end{enumerate}
+
+The problem addressed by this project is therefore to design, implement and evaluate a generator of
+implied volatility surfaces whose every output is free of static arbitrage by construction, whose fidelity
+matches unconstrained deep generators, and which compares favourably with every model of the base paper on
+that paper's evaluation protocol, for Indian (NIFTY) and US (SPY) option data.
+
+\section{Objectives and Research Questions}
+
+The objectives of the project are:
+\begin{enumerate}
+\item To build a reproducible NIFTY implied volatility surface dataset from public exchange data, and to
+measure how much arbitrage the raw input contains.
+\item To design a decoder that is exactly free of static arbitrage and more expressive than any single
+stochastic model.
+\item To combine this decoder with a modern density model and generate surfaces of competitive fidelity.
+\item To re-implement every model of the base paper and compare against it on its own protocol.
+\item To test whether exact scenarios are useful for option-book risk measurement.
+\item To package the work as tested, documented software.
+\end{enumerate}
+
+The work is organised around four research questions:
+\begin{itemize}
+\item \textbf{RQ1 (Expressiveness).} Can a mixture of globally constrained eSSVI surfaces fit real NIFTY and
+SPY surfaces more closely than the stochastic families of the base paper while remaining exactly
+arbitrage-free?
+\item \textbf{RQ2 (Fidelity).} Does flow matching in the latent space of an exact VAE reach the
+distributional fidelity of unconstrained grid generators?
+\item \textbf{RQ3 (Base paper).} On the base paper's held-out Wasserstein protocol, how does Exact LFM
+compare with each of its models, unconditionally and conditioned on the VIX?
+\item \textbf{RQ4 (Use).} Do scenarios from an exact generator give calibrated Value-at-Risk forecasts for
+option books, and does conditioning on recent history improve them?
+\end{itemize}
+
+\section{Contributions}
+
+\begin{enumerate}
+\item \textbf{Exact Latent Flow Matching.} A generator that combines global eSSVI, shared-weight price
+mixtures, a surface-trained VAE and latent flow matching. Every output is free of static arbitrage at the
+represented maturities, and its fidelity is competitive with the best unconstrained grid generators.
+\item \textbf{A complete comparison with the base paper.} Re-implementations of all four stochastic families
+and all generators of Ning et al.\ \cite{arbfree23} on two markets, scored with their own held-out
+Wasserstein metric, together with a VIX-conditioned Exact LFM for a like-for-like comparison with their
+conditional model.
+\item \textbf{A calendar-arbitrage counterexample and a martingale alternative.} A demonstration that the
+per-maturity normalisation of the base paper's regime-switching model does not exclude calendar arbitrage,
+and MRS-J, a Markov-modulated jump model whose normalised price is a true martingale.
+\item \textbf{A GPU panel calibrator.} A batched, differentiable COS pricer that calibrates every historical
+day in one optimisation, validated to $5.5\times10^{-11}$ against the base paper's own pricer.
+\item \textbf{A new market and a common benchmark.} The first study of generative surfaces on Indian index
+options, a measurement of arbitrage in raw market inputs, and a common SPY benchmark of four published
+grid generators under one arbitrage battery.
+\end{enumerate}
+
+\section{Publications Arising from this Project}
+
+The project produced two manuscripts, reproduced in Appendix~\ref{app:pubs}:
+\begin{enumerate}
+\item \textbf{Survey.} ``Arbitrage-Free Generation of Implied Volatility Surfaces: A Critical Review and a
+Certified Local-Variance Framework,'' prepared for \emph{Computational Economics} (Springer Nature). It
+reviews the field by constraint mechanism and proposes scores for comparing generators.
+\item \textbf{Research article.} ``Exactly Arbitrage-Free Implied Volatility Surface Generation:
+Mixture-of-Martingale Decoders and Latent Flow Matching, Benchmarked on SPY and NIFTY.'' It reports the
+method and results of this project.
+\end{enumerate}
+
+\section{Organisation of the Report}
+
+Chapter~\ref{ch:intro} introduces options, implied volatility and static arbitrage.
+Chapter~\ref{ch:lit} surveys the literature, with the base paper in detail, and Chapter~\ref{ch:gaps}
+states the gaps this project addresses. Chapter~\ref{ch:proposed} presents the proposed solution and its
+design decisions, and Chapter~\ref{ch:design} the system analysis and design. Chapter~\ref{ch:method}
+develops the mathematics. Chapter~\ref{ch:impl} describes the implementation and the repository,
+Chapter~\ref{ch:testing} the testing, and Chapter~\ref{ch:tech} the technology used.
+Chapter~\ref{ch:results} reports and analyses the results, and Chapter~\ref{ch:conclusion} concludes. The
+appendices give the dataset specification, the configuration and reproduction commands, the source code of
+the core modules and the two publications.
