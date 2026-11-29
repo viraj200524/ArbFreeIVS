@@ -1,3 +1,372 @@
-\chapter{Literature Survey}\label{ch:lit}
+\chapter{Literature Survey}
+\label{ch:lit}
 
-Placeholder text.
+\section{Overview and Taxonomy}
+
+Learning-based generation of implied volatility surfaces draws on four bodies of work: the theory of
+static no-arbitrage, parametric and stochastic models of the surface, deep generative models, and the
+generators that combine them. This chapter reviews each in turn. The base paper is examined in detail in
+Section~\ref{sec:lit_base}, because every comparison in Chapter~\ref{ch:results} is made against it.
+Methods close to this project are reviewed under the headings Introduction, Proposed solution, Results and
+Gap; the remaining work is summarised in Table~\ref{tab:lit_summary}.
+
+Figure~\ref{fig:lit_timeline} places the main lines of work on a timeline. The streams overlap because they
+solve different computational tasks: fitting one day's surface, generating many surfaces, and simulating
+how surfaces move. Our survey paper (Appendix~\ref{app:pubs}) organises the field by the mechanism that
+handles the no-arbitrage constraint, which is the organising idea of this chapter as well.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{survey_fig3.pdf}
+\caption{Development of learning-based implied volatility surface modelling: constrained smoothing
+\cite{fengler09}, penalised neural fitting \cite{ackerer20}, grid VAE completion \cite{bergeron22},
+structural-parameter VAE \cite{arbfree23}, constrained market dynamics \cite{cohen23}, GAN dynamics
+\cite{volgan}, diffusion models \cite{diffusion25} and latent flow matching \cite{lfm26}.}
+\label{fig:lit_timeline}
+\end{figure}
+
+\section{Classical No-Arbitrage Theory}
+
+Merton \cite{merton73} derived the model-free bounds that any option price must satisfy. Breeden and
+Litzenberger \cite{bl78} identified the second strike derivative of the call price with the risk-neutral
+density (Equation~\ref{eq:bl}). Harrison and Kreps \cite{hk79} and Delbaen and Schachermayer \cite{ds94}
+established that absence of arbitrage is equivalent to the existence of an equivalent martingale measure.
+For a finite set of quoted options, Carr and Madan \cite{cm05} and Davis and Hobson \cite{dh07} gave the
+discrete conditions under which some martingale model reproduces all the prices; Kellerer \cite{kellerer72}
+showed that a family of marginals increasing in convex order is the family of marginals of a martingale.
+Roper \cite{roper10} stated conditions on a whole implied volatility surface, and Lee \cite{lee04} related
+the slope of the wings to the moments of the underlying.
+
+In forward-normalised coordinates the static conditions are
+\begin{align}
+&(1-\kappa)^+\le c(\kappa,T)\le 1 &&\text{(bounds)}\label{eq:lit_bounds}\\
+&-1\le \partial_\kappa c(\kappa,T)\le 0 &&\text{(call spreads)}\\
+&\partial_{\kappa\kappa}c(\kappa,T)\ge 0 &&\text{(butterflies)}\\
+&c(\kappa,T_2)\ge c(\kappa,T_1)\ \text{ for } T_2>T_1 &&\text{(calendars).}\label{eq:lit_cal}
+\end{align}
+For a smooth total-variance slice $w(k)$ the butterfly condition becomes Durrleman's inequality
+\begin{equation}\label{eq:durrleman}
+g(k)=\Big(1-\frac{k\,w'}{2w}\Big)^2-\frac{(w')^2}{4}\Big(\frac1w+\frac14\Big)+\frac{w''}{2}\ \ge 0 .
+\end{equation}
+These statements are not interchangeable in practice. A finite-difference test of (\ref{eq:durrleman}) on a
+coarse grid tests a continuum condition at sample points and can disagree with the discrete conditions in
+both directions, and some published ``calendar'' tests require implied volatility rather than total
+variance to rise with maturity, a shape condition that real surfaces often fail. For this reason the
+project tests every surface in price space, where the conditions are linear and exact on a grid.
+
+\section{Parametric Surface Models}
+
+Gatheral's stochastic volatility inspired (SVI) parameterisation models one maturity slice of total
+variance with five parameters,
+\begin{equation}
+w(k)=a+b\big\{\rho(k-m)+\sqrt{(k-m)^2+s^2}\big\}.
+\end{equation}
+It fits equity smiles well and is the industry standard for smoothing quotes, but a free SVI slice can
+contain butterfly arbitrage and two slices can cross. Gatheral and Jacquier \cite{svi14} introduced Surface
+SVI (SSVI),
+\begin{equation}
+w(k,\theta_t)=\frac{\theta_t}{2}\Big\{1+\rho\varphi(\theta_t)k+\sqrt{(\varphi(\theta_t)k+\rho)^2+1-\rho^2}\Big\},
+\end{equation}
+which describes the whole surface through the at-the-money total-variance curve $\theta_t$, a correlation
+$\rho$ and a curvature function $\varphi$, and gave conditions under which SSVI is free of static
+arbitrage. Hendriks and Martini \cite{hm17} let the correlation depend on maturity (eSSVI), Corbetta et al.\
+\cite{corbetta19} gave a robust calibration, and Mingone \cite{mingone22} gave a \emph{global}
+parameterisation in which every parameter vector is admissible. This last result underpins the decoder of
+this project. Other approaches smooth prices under shape constraints \cite{fengler09}, build
+arbitrage-free interpolants \cite{kahale04}, or fit neural networks with penalties \cite{ackerer20}; these
+fit one day's surface and do not by themselves generate new ones.
+
+\section{Stochastic Models and Fourier Pricing}
+
+Stochastic volatility models such as Heston \cite{heston93} and SABR \cite{sabr02}, local volatility
+\cite{dupire94} and jump models produce arbitrage-free surfaces because their prices are expectations under
+a martingale measure. Merton \cite{merton76} added log-normal jumps, Kou \cite{kou02} double-exponential
+jumps, and Carr, Geman, Madan and Yor \cite{cgmy02} the tempered stable CGMY process. Regime-switching models
+let the parameters of a diffusion depend on a hidden Markov chain \cite{be02}. A L\'evy process ties the
+shape of the smile across maturities too tightly to fit a whole surface; \emph{additive} processes relax
+this by letting the L\'evy triplet change between quoted maturities, and stay martingales if each segment
+is compensated.
+
+For these models the characteristic function $\phi_T(u)=\E[e^{iuX_T}]$ is known in closed form while the
+density is not. Carr and Madan \cite{cm99} priced options with the fast Fourier transform. Fang and
+Oosterlee \cite{cos08} introduced the COS method, which expands the density in a Fourier-cosine series on a
+truncated interval and converges exponentially for smooth densities. Every step of the COS method is a
+tensor operation, so it can be batched over thousands of parameter vectors and differentiated
+automatically; this project uses that property for GPU calibration.
+
+\section{Deep Generative Models}
+
+A \textbf{variational autoencoder} (VAE) \cite{vae14} pairs an encoder $q_\phi(z\mid x)$, which maps an
+observation to a Gaussian distribution over a low-dimensional code, with a decoder that maps codes back. It
+maximises the evidence lower bound
+\begin{equation}
+\mathcal L(\phi,\psi)=\E_{q_\phi(z\mid x)}[\log p_\psi(x\mid z)]-\beta\,\mathrm{KL}\big(q_\phi(z\mid x)\,\|\,\mathcal N(0,I)\big),
+\end{equation}
+where $\beta\neq1$ gives the $\beta$-VAE \cite{higgins17}; the conditional VAE \cite{sohn15} adds a
+conditioning vector. A \textbf{generative adversarial network} \cite{gan14} trains a generator against a
+discriminator; it gives sharp samples but is hard to train. \textbf{Diffusion models} \cite{ddpm20,song21}
+learn to reverse a gradual noising process and are very accurate but need many network evaluations per
+sample. \textbf{Flow matching} \cite{fm23,rectified23} learns a velocity field $v_\xi(x,s)$ whose ordinary
+differential equation carries noise into data; with the straight path $x_s=(1-s)x_0+sx_1$ its loss is the
+regression
+\begin{equation}
+\mathcal L_{\mathrm{FM}}(\xi)=\E_{s,x_0,x_1}\big\|v_\xi(x_s,s)-(x_1-x_0)\big\|^2 .
+\end{equation}
+It is simulation-free to train and samples with a few dozen solver steps. Latent flow matching runs the
+flow in the latent space of an autoencoder. Figure~\ref{fig:lit_families} shows how each family usually
+handles the no-arbitrage constraint.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{survey_fig4.pdf}
+\caption{Generator families, their usual representation, learned map and constraint path, synthesised
+from \cite{ackerer20,zhang23}, \cite{bergeron22,arbfree23}, \cite{volgan}, \cite{wiese21,lfm26} and
+\cite{diffusion25}.}
+\label{fig:lit_families}
+\end{figure}
+
+\section{Constraint Mechanisms}
+
+Every surface generator handles the constraint with one or more of four mechanisms
+(Figure~\ref{fig:lit_mechanisms}). A \emph{penalty} (M1) adds a differentiable measure of violation to the
+loss; it lowers the average violation but gives no guarantee for an individual sample. \emph{Repair or
+reweighting} (M2) projects samples onto the valid set or down-weights violating ones; it guarantees the
+output but changes the distribution. An \emph{architectural} constraint (M3) builds the decoder so that every
+output is valid, within the image of the constrained map. \emph{Structural} generation (M4) outputs the
+parameters of a stochastic model and prices the surface, which is valid by theorem but limited to the
+model's shapes. Exact LFM belongs to M3: its decoder is a pricing map, but a far more expressive one than a
+single stochastic model.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{survey_fig5.pdf}
+\caption{The four constraint mechanisms, what each acts on, where its guarantee ends and its residual
+risk, after \cite{ackerer20} (penalty), \cite{volgan,cohen20} (repair and reweighting), \cite{wiese21,cohen23}
+(architecture) and \cite{arbfree23} (structure).}
+\label{fig:lit_mechanisms}
+\end{figure}
+
+\section{The Base Paper: Ning, Jaimungal, Zhang and Bergeron (2023)}
+\label{sec:lit_base}
+
+\textbf{Citation.} B.~X.~Ning, S.~Jaimungal, X.~Zhang and M.~Bergeron, ``Arbitrage-free implied volatility
+surface generation with variational autoencoders,'' \emph{SIAM Journal on Financial Mathematics},
+14(4):1004--1027, 2023 \cite{arbfree23}.
+
+\textbf{Introduction.} The authors observe that a generator trained directly on implied volatility grids has
+no reason to produce arbitrage-free surfaces. They propose instead to generate the parameters of a
+stochastic model whose prices are arbitrage-free by construction.
+
+\textbf{Proposed solution.} The method has three steps (Figure~\ref{fig:lit_base}). In the
+\emph{projection} step a stochastic model is calibrated to each historical day, producing a time series of
+parameter vectors. In the \emph{learning} step a $\beta$-VAE, or a conditional VAE given the VIX close, is
+trained on these vectors. In the \emph{generation} step latent codes are sampled from the posterior of
+randomly chosen training days, decoded to parameters and priced. Four model families are studied:
+\begin{itemize}
+\item a continuous-time Markov chain (CTMC) regime-switching model with three regimes, in which each regime
+and maturity segment has its own drift and volatility, and each maturity slice is normalised so that its
+expected price equals the forward;
+\item three L\'evy additive families with piecewise-constant triplets: a double-exponential jump diffusion
+(Kou), a Gaussian-mixture jump diffusion with two normal components, and an additive CGMY (KoBoL) process.
+\end{itemize}
+The VAE has hidden layers of 64, 128, 256 and 512 units and is trained with AdamW at learning rate
+$10^{-3}$ on batches of 200 days for 2,000 epochs, over the grid $\beta\in\{0.01,0.1,1,10\}$ and latent size
+$\{3,5,10,15\}$. Three benchmarks complete the study: a VAE trained directly on implied volatilities
+(IV-VAE), principal component analysis of the CTMC parameters with a kernel density estimate (PCA+KDE),
+and the empirical training distribution.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{survey_fig6.pdf}
+\caption{Structural generation as proposed by Ning et al.\ \cite{arbfree23}: calibrate an admissible model
+to each day, learn the distribution of the calibrated parameters with a VAE, then price sampled parameters
+and invert to implied volatility. The dashed box marks the independent numerical check this project
+applies to every generated surface.}
+\label{fig:lit_base}
+\end{figure}
+
+\textbf{Results.} On foreign exchange options for AUD--USD, EUR--USD and CAD--USD from September 2012 to
+December 2019 (about 1,900 days, five strikes at eight maturities), split into training and test halves,
+generated surfaces are compared with the test surfaces by the 1-Wasserstein distance between the
+distributions of grid implied volatilities. The CTMC model fits best, with median calibration errors of
+order $10^{-5}$; the CTMC-VAE is generally better than the L\'evy-family VAEs and the benchmarks; and the
+VIX-conditioned CTMC-CVAE is best overall. The authors note that the unconditional generators are only
+about as close to the test period as the training set itself.
+
+\textbf{Gap.} Five limitations motivated this project:
+\begin{enumerate}
+\item \emph{Calendar arbitrage in the CTMC normalisation.} Normalising each maturity separately makes each
+slice a valid distribution, but when regime drifts differ the normalised prices need not be the marginals
+of one martingale, so calendar arbitrage is possible (Chapter~\ref{ch:method}).
+\item \emph{Limited expressiveness.} One stochastic model has a fixed number of shape parameters per
+maturity. On equity index surfaces with steep skews and dense strikes the fit is several times coarser than
+on five-strike foreign exchange quotes.
+\item \emph{A weak density model.} A $\beta$-VAE with posterior sampling is a modest density estimator next
+to modern flows.
+\item \emph{Calibration cost.} Sequential, maturity-by-maturity calibration with quadrature pricing is slow.
+\item \emph{Narrow evaluation.} The test period is scored with one distance, the market data are not
+checked for arbitrage, and there is no comparison with grid generators published after 2021.
+\end{enumerate}
+
+\section{Grid and Latent Generators}
+
+\subsection{Deep Smoothing of the Implied Volatility Surface}
+
+\textbf{Introduction.} Ackerer, Tagasovska and Vatter \cite{ackerer20} fit a neural network to one day's
+surface and ask how to keep the fit free of arbitrage.
+
+\textbf{Proposed solution.} Total variance is modelled as a neural network multiplied by a prior surface
+(Black--Scholes or SSVI), and soft penalties for calendar, butterfly and wing conditions are evaluated on a
+synthetic grid of check points.
+
+\textbf{Results.} On S\&P~500 quotes from 2008 and 2018, a penalty weight of one drives the median share of
+butterfly violations on the check grid to zero, against more than 70\% without the penalty.
+
+\textbf{Gap.} The guarantee holds only at the check points, and the method fits surfaces rather than
+generating them; it became the template for penalised generators.
+
+\subsection{VAE Completion of Surfaces}
+
+\textbf{Introduction.} Bergeron, Fung, Hull, Poulos and Veneris \cite{bergeron22} ask whether a VAE can learn
+the manifold of foreign exchange surfaces and complete sparse ones.
+
+\textbf{Proposed solution.} Grid and pointwise VAEs are trained on OTC foreign exchange surfaces from 2012 to
+2020 with a 40-point grid.
+
+\textbf{Results.} The VAE completes surfaces from few quotes more accurately than a Heston fit. Penalties for
+arbitrage were tried and dropped, because most training surfaces were already valid.
+
+\textbf{Gap.} Nothing in the model prevents an invalid output.
+
+\subsection{Two-Step Prediction}
+
+\textbf{Introduction.} Zhang, Li and Zhang \cite{zhang23} forecast the next-day surface.
+
+\textbf{Proposed solution.} Low-dimensional features (principal components, VAE codes or sampled grid points)
+are forecast with an LSTM, and a deep network reconstructs the surface with soft no-arbitrage penalties.
+
+\textbf{Results.} On S\&P~500 options from 2009 to 2020 the best variant reaches a test RMSE of 0.0245 against
+0.0366 for a classical benchmark; the authors describe the result as ``almost'' free of static arbitrage.
+
+\textbf{Gap.} Validity remains a penalty outcome, and errors rise sharply around the COVID regime change.
+
+\subsection{VolGAN}
+
+\textbf{Introduction.} Vuleti\'c and Cont \cite{volgan} simulate the joint dynamics of the S\&P~500 index and
+its surface for scenario generation and hedging.
+
+\textbf{Proposed solution.} A conditional GAN generates the next-day change in log implied volatility and the
+index return from recent returns, realised volatility and the current surface. Samples are reweighted by
+$\exp(-\beta\Phi)$, where $\Phi$ is an arbitrage penalty.
+
+\textbf{Results.} On SPX data from 2000 to 2023 the mean penalty falls from 0.0199 for raw samples to 0.0127
+after reweighting, against 0.0096 for market data, and VolGAN hedges a straddle better than Black--Scholes
+delta hedging.
+
+\textbf{Gap.} Reweighting changes the distribution and does not remove arbitrage, and the raw samples hedged
+better than the reweighted ones.
+
+\subsection{Conditional Diffusion}
+
+\textbf{Introduction.} Jin and Agarwal \cite{diffusion25} forecast the next-day SPX surface with a
+denoising diffusion model.
+
+\textbf{Proposed solution.} A conditional DDPM with a U-Net generates the standardised log-IV grid from
+smoothed histories of surfaces, returns and the VIX, with an arbitrage penalty weighted by the
+signal-to-noise ratio of each diffusion step.
+
+\textbf{Results.} The model reaches a mean absolute percentage error of 3.00\% against 3.32\% for a VAR(1)
+model and 3.84\% for VolGAN, with violations at under 0.1\% of interior grid points.
+
+\textbf{Gap.} The convexity proxy used for butterflies is stronger than necessary, sampling is slow, and
+validity is again a penalty outcome.
+
+\subsection{Latent Flow Matching}
+
+\textbf{Introduction.} Brooks, Bajalica, Liu and Ben Tahar \cite{lfm26} generate SPX surfaces
+unconditionally.
+
+\textbf{Proposed solution.} A VAE with calendar and butterfly penalties compresses a $32\times16$ grid, and a
+flow-matching model is fitted in its latent space. Their evaluation protocol, with Wasserstein, sliced
+Wasserstein, MMD, quantile and shape metrics on a fixed SPY cube, is the most complete in the literature;
+this project adopts it for the SPY comparison.
+
+\textbf{Results.} 90.8\% $\pm$ 1.5\% of generated surfaces pass their discrete calendar, call-spread and
+butterfly checks. A variant that reaches 99.9\% validity has a Wasserstein distance about ten times larger.
+
+\textbf{Gap.} About one surface in eleven fails, and tightening the penalty costs fidelity. This is the
+closest comparator to Exact LFM, which replaces the penalised decoder by an exact one.
+
+\subsection{Sequential Diffusion with Fine-Tuning}
+
+Han et al.\ \cite{han26} generate surface sequences with a transformer-based diffusion model and fine-tune it
+with low-rank adapters to reduce arbitrage. Fine-tuning drives violations close to zero, slightly improves
+the 1\% hedging Value-at-Risk (21.33 to 21.11) but increases the spread of hedging errors (10.55 to 12.01).
+
+\section{Hard-Constrained and Structural Approaches}
+
+\subsection{Discrete Local Volatility Generators}
+
+\textbf{Introduction.} Wiese, Bai, Wood and Buehler \cite{wiese19,wiese21} simulate equity option markets for
+deep hedging.
+
+\textbf{Proposed solution.} Prices are mapped to discrete local volatilities on a lattice
+\cite{buehler16}, a coordinate in which absence of static arbitrage reduces to positivity. GANs, and later an
+autoencoder with a normalising flow, are trained in these coordinates.
+
+\textbf{Results.} Every decoded surface is free of static arbitrage on the lattice, on EURO STOXX~50 data.
+
+\textbf{Gap.} The guarantee is tied to a fixed lattice; the approach is the closest architectural relative of
+our decoder, which uses a smooth parametric family instead of a lattice.
+
+\subsection{Arbitrage-Free Neural SDE Market Models}
+
+\textbf{Introduction.} Cohen, Reisinger and Wang \cite{cohen23,cohen22} model the joint dynamics of option
+prices.
+
+\textbf{Proposed solution.} Prices are mapped to factors that live in a convex polytope of arbitrage-free
+prices, and the drift and diffusion of a neural SDE are corrected so that the state never leaves it.
+
+\textbf{Results.} On EURO STOXX~50 option books the model gives 99\% Value-at-Risk forecasts with a mean
+coverage of 0.9887, against 0.9742 for filtered historical simulation.
+
+\textbf{Gap.} The method models price dynamics rather than the distribution of whole surfaces. It shows that
+downstream risk tests are the right way to judge generated scenarios, which this project adopts.
+
+\subsection{Other Work}
+
+FuNVol \cite{funvol24} combines functional principal components with neural SDEs for several assets.
+Amortised calibration with neural networks \cite{hernandez17,horvath21} reduces the cost of the projection
+step of structural generators. Mixture dynamics \cite{mixture08} build arbitrage-free models from mixtures of
+simpler ones, the idea behind our mixture decoder.
+
+\section{Comparative Summary}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Summary of the generators reviewed. Validity results are as reported and are not comparable across
+rows, because the data, grids and tests differ.}
+\label{tab:lit_summary}
+\begin{tabularx}{\textwidth}{@{}L{3.7cm}L{1.9cm}L{2.3cm}Y@{}}
+\toprule
+\textbf{Method} & \textbf{Space} & \textbf{Arbitrage control} & \textbf{Main limitation}\\
+\midrule
+Ning et al.\ \cite{arbfree23} & parameters & exact (model) & limited shapes; CTMC normalisation admits calendar arbitrage\\
+Ackerer et al.\ \cite{ackerer20} & surface fit & penalty & check points only; not generative\\
+Bergeron et al.\ \cite{bergeron22} & grid & none & no validity guarantee\\
+Zhang et al.\ \cite{zhang23} & features & penalty & ``almost'' arbitrage-free\\
+VolGAN \cite{volgan} & grid & reweighting & residual arbitrage; GAN training\\
+Jin and Agarwal \cite{diffusion25} & grid & SNR penalty & slow sampling; residual arbitrage\\
+Brooks et al.\ \cite{lfm26} & latent & penalty & 90.8\% pass their checks\\
+Han et al.\ \cite{han26} & grid sequence & fine-tuning & costly; fidelity trade-off\\
+Wiese et al.\ \cite{wiese21} & lattice & exact (positivity) & fixed lattice\\
+Cohen et al.\ \cite{cohen23} & prices & exact (polytope) & dynamics, not surface distribution\\
+\textbf{Exact LFM (ours)} & latent & exact (decoder) & static, at represented maturities\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The review shows two schools with complementary strengths. Grid and latent generators are expressive but
+cannot guarantee validity; structural generators guarantee validity but are confined to one model's
+shapes. The next chapter states the gaps this leaves and how the project responds to each.
