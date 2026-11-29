@@ -7,7 +7,7 @@
 
 ## 1. Goal
 
-Produce the final B.Tech project report (blackbook) for submission. It must match the reference blackbook's structure and formatting, document the whole project (problem, literature, design, methodology, repository and code, testing, results), and attach the two papers. Target length: 60-65 pages of chapter content, about 115-120 pages in total.
+Produce the final B.Tech project report (blackbook) for submission. It must match the reference blackbook's structure and formatting, document the whole project (problem, literature, design, methodology, repository and code, testing, results), and attach the two papers. Target length: 60-65 pages of chapter content (chapter estimates below sum to 65), about 115-120 pages in total: front matter about 14, references about 4, Appendices A-C about 10, Appendix D about 31.
 
 ## 2. Fixed decisions
 
@@ -44,16 +44,16 @@ Front matter: Cover; Statement of Candidate; Approval Sheet; Certificate; Acknow
 | Ch. | Title | Content | Pages |
 |---|---|---|---|
 | 1 | Synopsis | Abstract; problem statement; objectives and research questions; contributions; publications arising; organisation | 4 |
-| 2 | Introduction and Background | Options and implied volatility; the surface and its stylised facts; static arbitrage and why validity is binary; data scarcity and the case for generation; NIFTY and SPY markets; motivation; scope | 6 |
-| 3 | Literature Survey | Overview and taxonomy (survey figures); classical no-arbitrage theory; parametric surfaces (SVI, SSVI, eSSVI); structural models and Fourier pricing; deep generative models; the base paper (Ning et al. 2023) in depth; each later method in Introduction / Proposed solution / Results / Gap form; comparison table | 11 |
+| 2 | Introduction and Background | Options and implied volatility; the surface and its stylised facts; static arbitrage and why validity is binary; data scarcity and the case for generation; NIFTY and SPY markets; motivation; scope | 5 |
+| 3 | Literature Survey | Overview and taxonomy (survey figures); classical no-arbitrage theory; parametric surfaces (SVI, SSVI, eSSVI); structural models and Fourier pricing; deep generative models; the base paper (Ning et al. 2023) in depth; each later method in Introduction / Proposed solution / Results / Gap form; comparison table | 10 |
 | 4 | Literature Gaps | Each gap as Observation / Need; table mapping each gap to the project's response | 3 |
-| 5 | Proposed Solution | Objective; overview of Exact LFM; design-decision table with alternatives; experimental framework; hypotheses | 4 |
-| 6 | System Analysis and Design | Stakeholders; functional and non-functional requirements; datasets; system architecture; data flow; use-case, sequence, activity and component diagrams; module design; timeline (Gantt) | 8 |
-| 7 | Methodology | Notation; static-arbitrage battery; global eSSVI; price-mixture proposition; Exact VAE; latent flow matching; VIX conditioning; structural models (CTMC, MRS-J, Levy additive); COS pricing and panel calibration; base-paper generators; metrics; downstream risk tests; hyperparameter table | 9 |
-| 8 | System Implementation | Overview; repository organisation table; package `niftyvol` module by module; scripts and pipelines; command-line interface; key algorithms (pseudocode and short listings); reproducibility measures | 8 |
+| 5 | Proposed Solution | Objective; overview of Exact LFM; design-decision table with alternatives; experimental framework; hypotheses | 3 |
+| 6 | System Analysis and Design | Stakeholders; functional and non-functional requirements; datasets; system architecture; data flow; use-case, sequence, activity and component diagrams; module design; timeline (Gantt) | 7 |
+| 7 | Methodology | Notation; static-arbitrage battery; global eSSVI; price-mixture proposition; Exact VAE; latent flow matching; VIX conditioning; structural models (CTMC, MRS-J, Levy additive); COS pricing and panel calibration; base-paper generators; metrics; downstream risk tests; hyperparameter table | 8 |
+| 8 | System Implementation | Overview; repository organisation table; package `niftyvol` module by module; scripts and pipelines; command-line interface; key algorithms (pseudocode and short listings); reproducibility measures | 7 |
 | 9 | Testing and Validation | Strategy; unit and integration suites (table); oracle tests against independent pricers; adversarial tests; data audit; result-provenance checks | 4 |
 | 10 | Technology Stack | Software; libraries; hardware (local RTX 3050 and two NVIDIA T4 GPUs, with no reference to cloud services); tools | 2 |
-| 11 | Result Analysis | Data overview; calibration accuracy; base-paper protocol (NIFTY, SPY); generation benchmarks; ablations; arbitrage testing; downstream risk (with the corrected claims); statistical significance; discussion | 10 |
+| 11 | Result Analysis | Data overview; calibration accuracy; base-paper protocol (NIFTY, SPY); generation benchmarks; ablations; arbitrage testing; downstream risk (with the corrected claims); statistical significance; discussion | 9 |
 | 12 | Conclusion and Future Scope | Conclusion; limitations; future scope | 3 |
 
 Back matter: References; Appendix A Dataset and grid specification; Appendix B Configuration and reproduction commands; Appendix C Source code of core modules (`essvi.py`, `mixture.py`, `arbitrage.py`, core of `exact_lfm.py`); Appendix D Publications (a details page for each paper, then the full PDFs).
