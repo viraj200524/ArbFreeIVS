@@ -1,0 +1,36 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{figstyle}
+\begin{document}
+\begin{tikzpicture}[
+  head/.style={draw=line, line width=0.6pt, fill=soft, rounded corners=1.5pt, minimum width=25mm,
+               minimum height=9mm, font=\small\bfseries, align=center},
+  life/.style={draw=rule, line width=0.6pt, densely dashed},
+  act/.style={draw=line, line width=0.6pt, fill=white},
+  msg/.style={-{Stealth[length=2.1mm,width=1.6mm]}, line width=0.6pt, draw=ink},
+  ret/.style={-{Stealth[length=2.1mm,width=1.6mm]}, line width=0.55pt, draw=line, densely dashed},
+  mlab/.style={font=\footnotesize, text=ink, fill=white, inner sep=1.5pt, above=1pt}]
+  \def\bottom{-8.9}
+  % lifelines 3.3 cm apart; every label fits between two neighbouring lifelines
+  \foreach \n/\x/\t in {U/0/User, C/3.3/{CLI}, G/6.6/{Exact LFM}, D/9.9/{Exact decoder}, B/13.2/{Battery}, S/16.5/{Results store}}{
+    \node[head] (\n) at (\x,0) {\t};
+    \draw[life] (\n.south) -- (\x,\bottom);
+  }
+  % activation bars (drawn before the messages so arrows end on their edges)
+  \draw[act] (3.18,-1.2) rectangle (3.42,-8.3);
+  \draw[act] (6.48,-1.9) rectangle (6.72,-4.6);
+  \draw[act] (9.78,-3.3) rectangle (10.02,-4.1);
+  \draw[act] (13.08,-5.4) rectangle (13.32,-6.3);
+  \draw[act] (16.38,-7.1) rectangle (16.62,-7.8);
+
+  \draw[msg] (0,-1.2)      -- node[mlab]{1: generate $n$ surfaces} (3.18,-1.2);
+  \draw[msg] (3.42,-1.9)   -- node[mlab]{2: load model} (6.48,-1.9);
+  \draw[msg] (3.42,-2.6)   -- node[mlab]{3: sample $z$} (6.48,-2.6);
+  \draw[msg] (6.72,-3.3)   -- node[mlab]{4: decode $z$} (9.78,-3.3);
+  \draw[ret] (9.78,-4.1)   -- node[mlab]{5: IV surfaces} (6.72,-4.1);
+  \draw[ret] (6.48,-4.6)   -- node[mlab]{6: surfaces} (3.42,-4.6);
+  \draw[msg] (3.42,-5.4)   -- node[mlab, pos=0.18]{7: check constraints} (13.08,-5.4);
+  \draw[ret] (13.08,-6.3)  -- node[mlab, pos=0.82]{8: pass or fail} (3.42,-6.3);
+  \draw[msg] (3.42,-7.1)   -- node[mlab, pos=0.15]{9: save samples} (16.38,-7.1);
+  \draw[ret] (3.18,-8.3)   -- node[mlab]{10: summary} (0,-8.3);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,37 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{figstyle}
+\begin{document}
+\begin{tikzpicture}[
+  uc/.style={draw=line, line width=0.6pt, ellipse, fill=white, align=center, minimum width=50mm,
+             minimum height=9mm, inner sep=1pt, font=\small},
+  link/.style={draw=line, line width=0.55pt}]
+  % stick-figure actor
+  \newcommand{\actor}[3]{%
+    \begin{scope}[shift={#1}, line width=0.7pt, draw=ink]
+      \draw (0,0.55) circle (0.22);
+      \draw (0,0.33) -- (0,-0.35);
+      \draw (-0.38,0.12) -- (0.38,0.12);
+      \draw (0,-0.35) -- (-0.3,-0.85);
+      \draw (0,-0.35) -- (0.3,-0.85);
+      \node[font=\small\bfseries, align=center] at (0,-1.25) {#2};
+      \coordinate (#3) at (0,0.1);
+    \end{scope}}
+
+  % system boundary
+  \draw[draw=rule, line width=0.8pt, rounded corners=4pt, fill=soft] (3.0,0.9) rectangle (10.6,-10.15);
+  \node[grplabel, anchor=north west] at (3.15,0.85) {Surface generation system};
+
+  % use cases in one column so that no connector crosses an ellipse
+  \foreach \i/\t in {1/{Prepare surface data},2/{Calibrate decoder families},3/{Train generators},
+                     4/{Generate surfaces},5/{Check static arbitrage},6/{Compare with the base paper},
+                     7/{Run risk backtests},8/{Export tables and figures}}{
+    \node[uc] (u\i) at (6.8,{-0.15-1.15*\i}) {\t};
+  }
+
+  \actor{(0.6,-5.1)}{Researcher}{R}
+  \actor{(13.0,-6.1)}{Risk analyst}{A}
+
+  \foreach \i in {1,...,8}{\draw[link] (R) -- (u\i.west);}
+  \foreach \i in {4,5,7}{\draw[link] (A) -- (u\i.east);}
+\end{tikzpicture}
+\end{document}

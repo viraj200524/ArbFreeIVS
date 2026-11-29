@@ -1,0 +1,34 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{figstyle}
+\begin{document}
+\begin{tikzpicture}[blk/.append style={minimum height=14mm}]
+  % first row runs left to right, second row right to left (one turn on the right)
+  \node[blk=30mm] (a) at (0,0)     {Daily NSE bhavcopy, index close and India VIX};
+  \node[blk=30mm] (b) at (4.1,0)   {Keep traded contracts and out-of-the-money quotes};
+  \node[blk=30mm] (c) at (8.2,0)   {Forward and discount from put--call parity};
+  \node[blk=30mm] (d) at (12.3,0)  {Black-76 implied volatility by bisection};
+
+  \node[blk=30mm] (e) at (12.3,-3.0) {Raw SVI fit per expiry with Durrleman penalty};
+  \node[blk=30mm] (f) at (8.2,-3.0)  {Interpolate total variance to 6 tenors $\times$ 9 nodes};
+  \node[blk=30mm] (g) at (4.1,-3.0)  {Static-arbitrage checks on every slice and grid};
+  \node[key=30mm] (h) at (0,-3.0)    {Daily surface panel for calibration};
+
+  \draw[to] (a) -- (b);
+  \draw[to] (b) -- (c);
+  \draw[to] (c) -- (d);
+  \draw[to] (d) -- (e);
+  \draw[to] (e) -- (f);
+  \draw[to] (f) -- (g);
+  \draw[to] (g) -- (h);
+
+  % counts sit above the first row and below the second row, never between them
+  \node[note, above=1.5mm of a] {2019--2026};
+  \node[note, above=1.5mm of b] {689,329 OTM quotes};
+  \node[note, above=1.5mm of c] {near-ATM strike pairs};
+  \node[note, above=1.5mm of d] {forward-normalised prices};
+  \node[note, below=1.5mm of e] {14,823 expiry slices};
+  \node[note, below=1.5mm of f] {$x=\log(K/F)/\sqrt{T}$};
+  \node[note, below=1.5mm of g] {85.1\% of raw slices fail};
+  \node[note, below=1.5mm of h] {1,909 dates, 1,752 complete};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,35 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{figstyle}
+\begin{document}
+\begin{tikzpicture}[
+  pkg/.style={draw=line, line width=0.6pt, fill=white, align=left, text width=#1, inner sep=6pt,
+              font=\footnotesize\ttfamily, anchor=north},
+  pkg/.default=30mm,
+  tab/.style={draw=line, line width=0.6pt, fill=soft, font=\small\bfseries\sffamily,
+              inner sep=3pt, minimum height=6mm}]
+  % top: pipelines and user-facing entry points
+  \node[pkg=150mm, minimum height=11mm, align=center] (ifc) at (8.4,0)
+       {risk\_pipeline \quad publication \quad dashboard \quad arbfreeivs.cli \quad scripts/ \quad notebooks/};
+  \node[tab, anchor=south] at (ifc.north) {Pipelines and interfaces};
+
+  % middle: four subsystems, each body as tall as the longest list
+  \foreach \n/\x/\t/\m in {dat/1.8/Data/{surface\\eda},
+                           cal/6.2/Calibration/{calibrate\\causal},
+                           gen/10.6/Generation/{exact\_lfm\\generative\\training\\basepaper\\checkpoints},
+                           eva/15.0/Evaluation/{arbitrage\\protocol\\metrics\\risk}}{
+    \node[pkg=30mm, minimum height=27mm, align=center] (\n) at (\x,-2.9) {\m};
+    \node[tab, anchor=south] (\n t) at (\n.north) {\t};
+  }
+
+  % bottom: pricing core; its tab sits between the arrows
+  \node[pkg=150mm, minimum height=11mm, align=center] (prc) at (8.4,-7.6)
+       {black \quad models (COS, CTMC, MRS-J, DE-JD, GM-JD, CGMY) \quad essvi \quad mixture};
+  \node[tab, anchor=south] at (prc.north) {Pricing core};
+
+  % dependencies: dashed arrows point at the package that is used
+  \foreach \p in {dat,cal,gen,eva}{
+    \draw[dep] (ifc.south -| \p t.north) -- (\p t.north);
+    \draw[dep] (\p.south) -- (prc.north -| \p.south);
+  }
+\end{tikzpicture}
+\end{document}

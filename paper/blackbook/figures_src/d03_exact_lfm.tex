@@ -1,0 +1,49 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{figstyle}
+\begin{document}
+\begin{tikzpicture}[blk/.append style={minimum height=12mm}]
+  % ---- encoder column
+  \node[blk=34mm] (x)   at (0,0)     {Observed IV grid $\sigma_t$ (6 tenors $\times$ 9 nodes)};
+  \node[blk=34mm] (st)  at (0,-1.8)  {Standardise; mask missing nodes};
+  \node[blk=34mm] (enc) at (0,-3.6)  {Encoder MLP 256--128--64};
+  \node[blk=34mm] (q)   at (0,-5.4)  {Gaussian posterior \\ $\mathcal{N}(\mu,\operatorname{diag}\,s^2)$};
+
+  % ---- latent column
+  \node[key=26mm] (z)   at (5.4,-5.4) {Latent code \\ $z\in\mathbb{R}^{6}$};
+  \node[blk=26mm] (ode) at (5.4,-7.6) {Heun ODE solver, 128 steps};
+  \node[blk=26mm] (v)   at (5.4,-9.8) {Velocity network $v_\xi(x,s)$};
+  \node[blk=26mm] (x0)  at (5.4,-12.0){Gaussian noise $x_0\sim\mathcal{N}(0,I)$};
+
+  % ---- exact decoder column
+  \node[blk=40mm] (dec) at (11.2,0)     {Decoder MLP $D_\vartheta(z)$};
+  \node[blk=40mm] (u)   at (11.2,-1.8)  {Unconstrained vectors $u_1,u_2,u_3$ and weight logits};
+  \node[key=40mm] (es)  at (11.2,-3.6)  {Global eSSVI surfaces, one per component};
+  \node[blk=40mm] (bp)  at (11.2,-5.4)  {Black-76 call prices $c_m(\kappa,T)$};
+  \node[key=40mm] (mix) at (11.2,-7.2)  {Mixture $c=\sum_m \omega_m c_m$ with shared weights};
+  \node[blk=40mm] (iv)  at (11.2,-9.0)  {Implied-volatility inversion};
+  \node[blk=40mm] (out) at (11.2,-10.8) {Generated surface, free of static arbitrage};
+
+  % ---- group frames
+  \begin{scope}[on background layer]
+    \node[grp, fill=soft, fit=(x)(q), inner sep=9pt, label={[grplabel]above:Encoder}] {};
+    \node[grp, fill=soft, fit=(z)(x0), inner sep=9pt, label={[grplabel]above:Latent space}] {};
+    \node[grp, fill=soft, fit=(dec)(out), inner sep=9pt, label={[grplabel]above:Exact decoder}] {};
+  \end{scope}
+
+  % ---- arrows
+  \draw[to] (x) -- (st);
+  \draw[to] (st) -- (enc);
+  \draw[to] (enc) -- (q);
+  \draw[to] (q) -- node[lab, above]{sample} (z);
+  \draw[to] (x0) -- (v);
+  \draw[to] (v) -- (ode);
+  \draw[to] (ode) -- (z);
+  \draw[to] (z.east) -- (7.95,-5.4) |- (dec.west);
+  \draw[to] (dec) -- (u);
+  \draw[to] (u) -- (es);
+  \draw[to] (es) -- (bp);
+  \draw[to] (bp) -- (mix);
+  \draw[to] (mix) -- (iv);
+  \draw[to] (iv) -- (out);
+\end{tikzpicture}
+\end{document}

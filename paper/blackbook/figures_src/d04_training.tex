@@ -1,0 +1,39 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{figstyle}
+\begin{document}
+\begin{tikzpicture}[blk/.append style={minimum height=14mm}]
+  % training row (left to right)
+  \node[blk=28mm] (s)  at (0,0)    {Calibrated training surfaces};
+  \node[blk=28mm] (t1) at (3.7,0)  {Train Exact VAE: 1,200 epochs, KL warm-up, $\beta=0.01$};
+  \node[blk=28mm] (e)  at (7.4,0)  {Encode posterior means $z_i$};
+  \node[blk=28mm] (t2) at (11.1,0) {Train latent flow: 40,000 steps, EMA};
+
+  % sampling row (right to left)
+  \node[blk=28mm] (n)  at (14.8,-3.6) {Gaussian noise $x_0$};
+  \node[blk=28mm] (o)  at (11.1,-3.6) {Integrate flow ODE (Heun, 128 steps)};
+  \node[blk=28mm] (zs) at (7.4,-3.6)  {Latent sample $z$};
+  \node[key=28mm] (d)  at (3.7,-3.6)  {Exact decoder (eSSVI mixture)};
+  \node[blk=28mm] (c)  at (0,-3.6)    {Static-arbitrage battery};
+  \node[key=28mm] (g)  at (0,-6.4)    {Generated surfaces};
+
+  \begin{scope}[on background layer]
+    \node[grp, fill=soft, fit=(s)(t1), inner sep=8pt, label={[grplabel]above:Stage 1: surface VAE}] {};
+    \node[grp, fill=soft, fit=(e)(t2), inner sep=8pt, label={[grplabel]above:Stage 2: latent flow}] {};
+    \node[grp, fit=(c)(n), inner sep=8pt] (sf) {};
+  \end{scope}
+  \node[grplabel, anchor=north east] at (sf.south east) {Sampling};
+
+  \draw[to] (s) -- (t1);
+  \draw[to] (t1) -- (e);
+  \draw[to] (e) -- (t2);
+  \draw[to] (n) -- (o);
+  \draw[to] (o) -- (zs);
+  \draw[to] (zs) -- (d);
+  \draw[to] (d) -- (c);
+  \draw[to] (c) -- (g);
+  % links from training to sampling, labelled beside the line
+  \draw[to] (t2.south) -- node[lab, right, xshift=1pt]{trained velocity field} (o.north);
+  \draw[to] (t1.south) -- node[lab, right, xshift=1pt]{frozen decoder} (d.north);
+  
+\end{tikzpicture}
+\end{document}

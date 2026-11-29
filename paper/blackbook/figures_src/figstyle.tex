@@ -1,0 +1,33 @@
+% Shared style for every diagram of the report: greys with one navy accent, sans-serif text,
+% orthogonal connectors, no hyphenation inside boxes.
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric,shapes.multipart}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{amsmath,amssymb}
+\renewcommand{\familydefault}{\sfdefault}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{line}{HTML}{52606D}
+\definecolor{soft}{HTML}{F5F7FA}
+\definecolor{rule}{HTML}{BCC4CC}
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{accentsoft}{HTML}{E8EFF6}
+
+\tikzset{
+  every node/.style={font=\small, text=ink},
+  blk/.style={draw=line, line width=0.6pt, fill=white, rounded corners=1.5pt, align=center,
+              minimum height=11mm, inner sep=4pt, text width=#1},
+  blk/.default=28mm,
+  key/.style={blk=#1, draw=accent, fill=accentsoft, line width=0.85pt},
+  key/.default=28mm,
+  dim/.style={blk=#1, fill=soft},
+  dim/.default=28mm,
+  grp/.style={draw=rule, line width=0.6pt, rounded corners=3pt, inner sep=7pt},
+  grplabel/.style={font=\small\bfseries, text=ink, inner sep=2pt},
+  to/.style={-{Stealth[length=2.3mm,width=1.7mm]}, line width=0.6pt, draw=line},
+  dep/.style={to, densely dashed},
+  note/.style={font=\footnotesize, text=line, align=center, inner sep=2pt},
+  lab/.style={font=\footnotesize, text=line, fill=white, inner sep=1.5pt},
+}

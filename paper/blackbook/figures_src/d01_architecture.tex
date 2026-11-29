@@ -1,0 +1,33 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{figstyle}
+\begin{document}
+\begin{tikzpicture}[blk/.append style={minimum height=13mm}]
+  % layer rows: label column on the left, four components to the right
+  \def\cx{{4.55,7.85,11.15,14.45}}
+  \foreach \row/\y/\name/\a/\b/\c/\d in {
+     1/0.0/{Data sources}/{NSE NIFTY option bhavcopies}/{NIFTY closes and India VIX}/{SPY option chains}/{CBOE VIX},
+     2/-2.3/{Surface preparation}/{Filters on traded quotes}/{Put--call parity forwards}/{Black-76 implied volatility}/{SVI per expiry and fixed grid},
+     3/-4.6/{Calibration}/{Batched COS pricer}/{CTMC, MRS-J and L\'evy families}/{Global eSSVI and eSSVI mixtures}/{Panel calibration on GPU},
+     4/-6.9/{Generation}/{Exact VAE}/{Latent flow matching}/{VIX-conditioned latent flow}/{Base-paper VAEs and baselines},
+     5/-9.2/{Evaluation}/{Static-arbitrage battery}/{W1, SWD, MMD and shape metrics}/{Base-paper held-out protocol}/{Risk backtests}}{
+    \node[grplabel, anchor=west, text width=2.4cm, align=left] (L\row) at (0.15,\y) {\name};
+    \node[blk=27mm] (A\row) at (4.55,\y) {\a};
+    \node[blk=27mm] (B\row) at (7.85,\y) {\b};
+    \node[blk=27mm] (C\row) at (11.15,\y) {\c};
+    \node[blk=27mm] (D\row) at (14.45,\y) {\d};
+    \begin{scope}[on background layer]
+      \node[grp, fill=soft, fit=(L\row)(A\row)(D\row)] (G\row) {};
+    \end{scope}
+  }
+  % the generator and its exact decoder are the project's contribution
+  \foreach \n in {C3,A4,B4,C4}{\node[key=27mm] at (\n) {};}
+  \node[key=27mm] at (C3) {Global eSSVI and eSSVI mixtures};
+  \node[key=27mm] at (A4) {Exact VAE};
+  \node[key=27mm] at (B4) {Latent flow matching};
+  \node[key=27mm] at (C4) {VIX-conditioned latent flow};
+  % one flow arrow between consecutive layers, through the gap
+  \foreach \i/\j in {1/2,2/3,3/4,4/5}{
+    \draw[to] (G\i.south) -- (G\j.north);
+  }
+\end{tikzpicture}
+\end{document}

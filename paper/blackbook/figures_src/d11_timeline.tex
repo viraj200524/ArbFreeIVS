@@ -1,0 +1,44 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{figstyle}
+\usepackage{pgfgantt}
+\begin{document}
+% one time slot = half a month, July to December 2026
+\begin{ganttchart}[
+    hgrid={*1{draw=rule!60, dotted}},
+    vgrid={*1{draw=rule!60, dotted}},
+    x unit=0.95cm, y unit chart=0.62cm, y unit title=0.62cm,
+    title height=1,
+    title label font=\footnotesize\bfseries,
+    title/.style={draw=line, fill=soft},
+    bar/.style={draw=line, fill=accentsoft, line width=0.6pt},
+    bar height=0.55,
+    bar label font=\small,
+    bar label node/.append style={align=right, left=6pt},
+    group label node/.append style={left=6pt},
+    milestone label node/.append style={left=6pt},
+    group/.style={draw=line, fill=line},
+    group label font=\small\bfseries,
+    group right shift=0, group top shift=0.35, group height=0.3, group peaks height=0.15,
+    milestone/.append style={draw=accent, fill=accent},
+    milestone label font=\small\itshape,
+    inline=false
+  ]{1}{12}
+  \gantttitle{Jul}{2}\gantttitle{Aug}{2}\gantttitle{Sep}{2}\gantttitle{Oct}{2}\gantttitle{Nov}{2}\gantttitle{Dec}{2}\\
+  \ganttgroup{Study}{1}{6}\\
+  \ganttbar{Problem definition and literature study}{1}{4}\\
+  \ganttbar{Survey paper}{4}{6}\\
+  \ganttgroup{Development}{5}{8}\\
+  \ganttbar{NIFTY data pipeline and SVI grids}{5}{6}\\
+  \ganttbar{Structural models, COS pricer, calibration}{6}{7}\\
+  \ganttbar{Exact decoder and Exact LFM}{7}{7}\\
+  \ganttbar{SPY baselines and ablations}{7}{8}\\
+  \ganttgroup{Evaluation}{7}{10}\\
+  \ganttbar{Risk backtesting study}{7}{8}\\
+  \ganttbar{Base-paper protocol comparison}{9}{10}\\
+  \ganttgroup{Documentation}{7}{12}\\
+  \ganttbar{Research paper}{7}{10}\\
+  \ganttbar{Survey revision (Springer format)}{10}{11}\\
+  \ganttbar{Project report}{10}{12}\\
+  \ganttmilestone{Final submission}{11}
+\end{ganttchart}
+\end{document}
