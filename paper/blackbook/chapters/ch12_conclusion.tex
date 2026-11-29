@@ -1,3 +1,65 @@
-\chapter{Conclusion and Future Scope}\label{ch:conclusion}
+\chapter{Conclusion and Future Scope}
+\label{ch:conclusion}
 
-Placeholder text.
+\section{Conclusion}
+
+This project set out to generate implied volatility surfaces that are free of static arbitrage by
+construction and as realistic as those of the best unconstrained deep generators. The proposed model,
+Exact Latent Flow Matching, achieves this by moving the guarantee into the decoder: a convex mixture of
+globally constrained eSSVI surfaces in price space, with weights shared across strikes and maturities, is
+arbitrage-free for every latent code, and flow matching in a six-dimensional latent space supplies the
+density model.
+
+On NIFTY and SPY options the three-component decoder fits real surfaces more closely than every model
+family of the base paper. Exact LFM matches the best unconstrained grid generators on distributional
+distance while every one of its samples passes a strict price-space battery, a battery that no saved sample
+of four published generators passes on the SPY cube. On the base paper's own held-out protocol the
+VIX-conditioned Exact LFM beats the base paper's best model on SPY and ties it on NIFTY. Along the way the
+project showed that the base paper's regime-switching normalisation admits calendar arbitrage, introduced a
+true-martingale alternative, built a GPU calibrator validated to $5.5\times10^{-11}$ against the authors' own
+pricer, and produced the first NIFTY surface dataset for this task. The risk study gave a measured answer:
+exact scenarios produce usable Value-at-Risk forecasts, but exactness alone does not make them better than
+a filtered historical simulation, and conditioning on a 21-day history did not help.
+
+\section{Limitations}
+
+\begin{itemize}
+\item \textbf{Static, not dynamic.} The guarantee concerns each surface at its represented maturities. It
+does not make a sequence of generated surfaces consistent with one martingale through calendar time.
+\item \textbf{Represented maturities.} The mixture proposition holds on the grid of maturities; an arbitrary
+interpolation between them must be checked separately.
+\item \textbf{Floating point.} At extreme latent codes, implied-volatility inversion can saturate; 2 of 200
+surfaces failed at 10 sigma.
+\item \textbf{SPY approximations.} SPY options are American options on a dividend-paying fund, priced here
+with a European approximation.
+\item \textbf{Retrospective risk evaluation.} The risk test period was examined during the project, so the
+risk results are retrospective rather than a fresh out-of-sample test.
+\item \textbf{Two markets.} Results are for one Indian and one US underlying; other markets may differ.
+\end{itemize}
+
+\section{Future Scope}
+
+Figure~\ref{fig:c_roadmap}, taken from our survey, arranges the open problems into a research agenda. The
+directions most directly suggested by this project are:
+\begin{itemize}
+\item \textbf{Dynamically consistent generation.} Generating transition laws between maturities and days,
+rather than marginal surfaces, so that paths of surfaces are consistent with one martingale.
+\item \textbf{Better conditioning.} Conditional flows on richer state (returns, realised volatility, order
+flow) that are validated on a fresh holdout period.
+\item \textbf{Multi-asset surfaces.} Joint generation of NIFTY and Bank NIFTY, or of an index and its
+constituents, with cross-asset no-arbitrage constraints.
+\item \textbf{Off-grid smoothness.} Exact decoders that are smooth between maturities, so that Greeks and
+local volatility are well defined everywhere.
+\item \textbf{Downstream use.} Training deep hedging agents on exact scenarios, and testing whether
+exactness improves hedging error once everything else is held fixed.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{survey_fig8.pdf}
+\caption{Research agenda for constrained surface generation, from our survey: near-term benchmarks and
+ablations, medium-term calibration, tail control and multi-market conditioning
+\cite{funvol24,horvath21}, and long-term dynamically consistent processes and governed deployment
+\cite{cohen23}.}
+\label{fig:c_roadmap}
+\end{figure}

@@ -1,3 +1,104 @@
-\chapter{Testing and Validation}\label{ch:testing}
+\chapter{Testing and Validation}
+\label{ch:testing}
 
-Placeholder text.
+\section{Testing Strategy}
+
+A generator of option surfaces can fail silently. A sign error in a characteristic function, a mis-scaled
+moneyness grid or an inversion that saturates produces surfaces that look plausible and are wrong. Testing
+therefore works at four levels. \emph{Unit tests} check single functions against known values.
+\emph{Oracle tests} compare each pricer with an independent reference implementation. \emph{Adversarial
+tests} search for inputs that break a guarantee. \emph{End-to-end tests} run complete pipelines on small
+inputs and check their outputs. The automated suite has 84 tests, run with \texttt{pytest} before every
+commit.
+
+\section{Automated Test Suites}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Automated test suites.}
+\label{tab:tests}
+\begin{tabularx}{\textwidth}{@{}L{5.4cm}r Y@{}}
+\toprule
+\textbf{Suite} & \textbf{Tests} & \textbf{What it checks}\\
+\midrule
+\texttt{test\_e2e\_suite.py} & 20 & decoders, battery, exact generation and command-line tools end to end\\
+\texttt{test\_levy\_additive.py} & 15 & martingale identity, COS against Lewis prices, calendar monotonicity of DE-JD, GM-JD and CGMY\\
+\texttt{test\_dashboard.py} & 11 & data access of the interactive console\\
+\texttt{test\_causal\_encoder\_stress.py} & 10 & causality of the history encoder under perturbation of future inputs\\
+\texttt{test\_empirical\_challenger.py} & 6 & empirical resampler baseline\\
+\texttt{test\_risk\_protocol.py} & 6 & Kupiec, Christoffersen and FZ0 statistics; risk bundle integrity\\
+\texttt{test\_report.py} & 4 & agreement of the report's battery with the Python battery\\
+other suites & 12 & temporal conditioning, adversarial oracle, deep checks\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Oracle Tests of the Pricers}
+
+Every pricer is compared with a reference that shares no code with it (Table~\ref{tab:oracle}). The
+reference for the base paper's CTMC model is the authors' own quadrature pricer; the Merton reference is the
+Poisson series of conditional Black prices; MRS-J is checked against 400,000-path exact simulation; and the
+three L\'evy families against a Lewis Fourier integral evaluated with a 40,000-point trapezoid rule.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Accuracy of the batched COS engine (double precision). Errors are maxima over all nodes and tenors.}
+\label{tab:oracle}
+\begin{tabularx}{0.9\textwidth}{@{}Y r@{}}
+\toprule
+\textbf{Check} & \textbf{Result}\\
+\midrule
+Black--Scholes (one state, no jumps), price & $2.3\times10^{-16}$\\
+Merton jump diffusion against Poisson series, price & $1.6\times10^{-6}$\\
+MRS-J against 400,000-path exact simulation & largest $|z|=1.70$\\
+Martingale identity $\max|\E e^{X_T}-1|$ & $1.6\times10^{-14}$\\
+CTMC (base paper) against the authors' quadrature pricer & $5.5\times10^{-11}$\\
+DE-JD, GM-JD, CGMY against Lewis Fourier integral, price & $<2\times10^{-5}$\\
+Adaptive number of terms, realistic / extreme parameters, IV & $6\times10^{-6}$ / 0.03 vol.\ pts\\
+Automatic differentiation against central differences & $<10^{-8}$ relative\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Adversarial Tests}
+
+Adversarial tests look for inputs that break a guarantee rather than confirm that ordinary inputs work.
+
+\begin{itemize}
+\item \textbf{Calendar arbitrage in the CTMC normalisation.} A search over the drift-ordered parameter family
+of the base paper's code finds calendar arbitrage from 66\% of 64 random starts. Each case was confirmed
+with the authors' pricer, and two calibrated NIFTY days exhibit it. The same search finds none for MRS-J,
+the L\'evy families or eSSVI, as their constructions predict.
+\item \textbf{Latent stress of Exact LFM.} Latent codes are drawn at 1, 3, 5 and 10 times their training
+spread and decoded. At 1, 3 and 5 sigma every surface passes the battery. At 10 sigma, 2 of 200 surfaces
+fail the discrete calendar check, because implied-volatility inversion saturates near 1,830\% volatility;
+the decoded prices themselves are admissible. The mathematical guarantee and its floating-point
+implementation are therefore reported separately.
+\item \textbf{Causality of the history encoder.} Perturbing inputs dated after the forecast origin leaves the
+encoder's output unchanged to machine precision, so the encoder cannot see the future.
+\end{itemize}
+
+\section{Validation of the Arbitrage Battery}
+
+The battery is the yardstick for every validity number, so it was itself validated. On random global eSSVI
+surfaces, which are provably free of static arbitrage, it reports no failure, while a finite-difference
+Durrleman test flags 30\% of the same surfaces. On surfaces constructed with a known violation (a dip in the
+call price, a crossing of total variance) it flags exactly the planted condition and node. The battery in
+the interactive report agrees with the Python battery on every test surface.
+
+\section{Validation of the Data}
+
+The NIFTY surface pipeline was checked at each stage. Forwards from put--call parity were compared with
+index futures where available; implied volatilities were recomputed from prices and agreed to the bisection
+tolerance; and the static battery was applied to raw slices and to gridded surfaces. It found that 85.1\% of
+raw expiry slices and 6.6\% of complete gridded surfaces violate at least one discrete condition, which is
+why validity of generated surfaces is always reported next to the validity of the data.
+
+\section{Summary}
+
+The pricers agree with independent references to between $10^{-16}$ and $2\times10^{-5}$; the exact
+decoders pass every test on ordinary inputs and fail only through floating-point saturation at extreme
+latent codes; and the test that found calendar arbitrage in the base paper's normalisation finds none in
+the models built here. These results support the validity claims made in Chapter~\ref{ch:results}.

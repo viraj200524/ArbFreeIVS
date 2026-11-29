@@ -1,3 +1,82 @@
-\chapter{Technology Stack}\label{ch:tech}
+\chapter{Technology Stack}
+\label{ch:tech}
 
-Placeholder text.
+\section{Overview}
+
+The technology was chosen for numerical accuracy, GPU acceleration and reproducibility. Pricing and
+calibration need double-precision complex arithmetic and automatic differentiation; generative models
+need fast tensor operations on GPUs; and the evaluation needs exact optimal-assignment solvers and
+statistical tests.
+
+\section{Software}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Software used in the project.}
+\label{tab:sw}
+\begin{tabularx}{\textwidth}{@{}L{3.7cm}Y@{}}
+\toprule
+\textbf{Component} & \textbf{Purpose}\\
+\midrule
+Python 3.12--3.13 & Language of the package, scripts and notebooks\\
+PyTorch 2 with CUDA & Tensors, double-precision complex arithmetic, automatic differentiation, batched matrix exponentials, neural networks\\
+NumPy, SciPy & Array computing; optimal assignment (Hungarian algorithm), least squares for SVI fits, special functions\\
+pandas, PyArrow & Tabular storage of quotes, surfaces and features in Parquet files\\
+Matplotlib & Figures of the data analysis and results\\
+scikit-learn & Kernel density estimation and cross-validation for PCA+KDE\\
+pytest & Automated tests\\
+Jupyter & Documented notebooks\\
+Streamlit, Plotly & Interactive console with 3-D surface views\\
+\LaTeX\ (pdfLaTeX, TikZ) & Research paper, survey and this report; diagrams\\
+Git, GitHub & Version control and collaboration\\
+Visual Studio Code & Development environment\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Libraries Used in the Models}
+
+\begin{itemize}
+\item \textbf{\texttt{torch.linalg.matrix\_exp}} for the regime-switching characteristic functions, batched over
+samples, segments and frequencies.
+\item \textbf{\texttt{torch.special}} and complex \texttt{lgamma} for the CGMY exponent.
+\item \textbf{\texttt{scipy.optimize.linear\_sum\_assignment}} for the exact Wasserstein distance of the base
+paper's protocol.
+\item \textbf{\texttt{scipy.optimize.least\_squares}} for SVI slice fits with a soft Durrleman penalty.
+\item \textbf{The public code of VolGAN, the conditional DDPM, ASD and latent flow matching}, used unchanged
+for the SPY baselines.
+\end{itemize}
+
+\section{Hardware}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Hardware used.}
+\label{tab:hw}
+\begin{tabularx}{\textwidth}{@{}L{4.6cm}Y@{}}
+\toprule
+\textbf{Machine} & \textbf{Use}\\
+\midrule
+Laptop with NVIDIA RTX 3050 (6 GB) & Development, tests, sampling from trained models, metrics, figures\\
+Two NVIDIA T4 GPUs (16 GB each) & Panel calibrations, Exact LFM and baseline training, the base paper's grid of more than 400 models\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The T4 has only one thirty-second of its single-precision throughput in double precision. The structural
+calibrations need double precision, because the COS series and the regime matrix exponentials lose
+accuracy in single precision, so one 200-step calibration of the CTMC family on the 1,900-day NIFTY
+history takes about 2.6 hours on a T4. The L\'evy families avoid the matrix exponential and calibrate in
+minutes. The two GPUs were used in parallel, for example training the NIFTY generator grid on one while
+Exact LFM was retrained on the SPY training half on the other. One Exact LFM training takes under an hour.
+
+\section{Data Sources}
+
+\begin{itemize}
+\item \textbf{National Stock Exchange of India archives:} daily derivatives bhavcopies, NIFTY~50 closes and
+India VIX, January 2019 to September 2026.
+\item \textbf{SPY option chains, 2020--2023}, processed by the public surface constructor of \cite{lfm26}.
+\item \textbf{CBOE VIX} daily closes for SPY conditioning.
+\end{itemize}

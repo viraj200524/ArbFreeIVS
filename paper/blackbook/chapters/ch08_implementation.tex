@@ -1,3 +1,251 @@
-\chapter{System Implementation}\label{ch:impl}
+\chapter{System Implementation}
+\label{ch:impl}
 
-Placeholder text.
+\section{Overview}
+
+This chapter describes how the methodology of Chapter~\ref{ch:method} is realised in code. The system is
+a Python package, \texttt{niftyvol}, of about 4,200 lines in 21 modules, with a thin alias package
+\texttt{arbfreeivs} that provides installed command-line tools. Around it sit about 40 pipeline scripts,
+wrappers that run the public code of four published generators, an automated test suite, seven
+documented notebooks and the LaTeX sources of the papers and this report. Every pipeline stage reads files
+written by the previous stage and writes its own, so any stage can be re-run on its own.
+
+\section{Repository Organisation}
+
+Listing~\ref{lst:tree} shows the top level of the repository and Table~\ref{tab:repo} the responsibility
+of each folder.
+
+\begin{lstlisting}[language={}, numbers=none, caption={Top-level layout of the repository.}, label={lst:tree}]
+FYP/
+  niftyvol/        core package: data, pricers, decoders, calibration, generators, metrics, risk
+  arbfreeivs/      alias package and installed command-line entry points
+  scripts/         one script per pipeline stage, plus table and figure generators
+  baselines/       wrappers around the public code of VolGAN, DDPM, ASD and latent FM
+  tests/           automated tests and standalone validation scripts
+  notebooks/       seven documented notebooks, from data to Exact LFM
+  data/            raw bhavcopies, processed panels, SPY cube, VIX history
+  results/         calibration, generation, base-paper and risk results (JSON, NPZ)
+  models/          exported checkpoints with a manifest
+  figures/         figures of the data analysis and results
+  paper/           research paper, survey and this report (LaTeX)
+  app.py           interactive console over trained models and results
+  pyproject.toml   package metadata, dependencies and entry points
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Repository layout and the responsibility of each part.}
+\label{tab:repo}
+\begin{tabularx}{\textwidth}{@{}L{3.6cm}Y@{}}
+\toprule
+\textbf{Path} & \textbf{Responsibility}\\
+\midrule
+\texttt{niftyvol/surface.py} & Raw quotes to OTM implied volatilities, SVI slices and the fixed grid\\
+\texttt{niftyvol/black.py} & Vectorised Black-76 pricing and implied-volatility inversion\\
+\texttt{niftyvol/models.py} & Characteristic functions of CTMC, MRS-J, DE-JD, GM-JD and CGMY; batched COS pricer (461 lines)\\
+\texttt{niftyvol/essvi.py} & Global eSSVI decoder\\
+\texttt{niftyvol/mixture.py} & Shared-weight price mixture of exact decoders\\
+\texttt{niftyvol/calibrate.py} & Multistart initialisation and panel calibration\\
+\texttt{niftyvol/causal.py} & Time boundaries and independent daily calibration for forecasting\\
+\texttt{niftyvol/exact\_lfm.py} & \texttt{ExactVAE} and the conditional \texttt{ExactLFM}\\
+\texttt{niftyvol/generative.py} & Standardiser, VAEs, flow matching (\texttt{CFM}), history encoder, grid baselines\\
+\texttt{niftyvol/training.py} & Shared training loops and model (de)serialisation\\
+\texttt{niftyvol/basepaper.py} & $\beta$-VAE, posterior and prior sampling, PCA+KDE, exact W1\\
+\texttt{niftyvol/checkpoints.py} & Loading of matching decoder and flow weights\\
+\texttt{niftyvol/arbitrage.py} & Discrete price-space battery and Durrleman test\\
+\texttt{niftyvol/protocol.py} & Metrics of the latent flow-matching protocol, battery, bootstrap noise floors\\
+\texttt{niftyvol/metrics.py} & W1, sliced Wasserstein, MMD, quantile, shape and coverage metrics\\
+\texttt{niftyvol/risk.py}, \texttt{risk\_pipeline.py} & Option books, VaR and ES, Kupiec and FZ0; causal risk training and evaluation\\
+\texttt{niftyvol/eda.py}, \texttt{publication.py} & Data-analysis figures; risk tables and figures from forecasts\\
+\texttt{scripts/} & Download, surface building, calibration, training, evaluation, tables\\
+\texttt{baselines/} & Published generators run unchanged on our SPY cube\\
+\texttt{tests/} & Unit, integration, oracle and adversarial tests (Chapter~\ref{ch:testing})\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{The Package Module by Module}
+
+\subsection{Data Layer}
+
+\texttt{surface.py} processes one trading day at a time. It keeps traded contracts with 3 to 400 days to
+expiry and a close of at least Rs~0.5, estimates the forward and discount factor of each expiry from
+put--call parity on near-the-money pairs, converts OTM prices to Black-76 implied volatilities by
+bisection, fits a raw-SVI slice per expiry with a soft Durrleman penalty and interpolates total variance to
+the fixed grid. The grid constants are defined once:
+\begin{lstlisting}[caption={Fixed NIFTY grid (\texttt{niftyvol/surface.py}).}]
+TENOR_DAYS = np.array([7, 14, 30, 60, 91, 182])
+TENOR_NAMES = ["1W", "2W", "1M", "2M", "3M", "6M"]
+X_GRID = np.array([-0.40, -0.30, -0.22, -0.15, -0.08, 0.0, 0.06, 0.12, 0.18])
+\end{lstlisting}
+\texttt{black.py} works in forward-normalised units, so volatility enters only through the total standard
+deviation $\sigma\sqrt T$; its inversion never diverges because it brackets the root.
+
+\subsection{Pricing Core}
+
+\texttt{models.py} defines each structural family as a class with an \texttt{exponent} method that returns
+$\psi_s(u)$ for a batch of parameter vectors, segments, regimes and frequencies, and a shared
+\texttt{char\_fn} that composes them into $\phi_T(u)$. For one-state L\'evy families this is a cumulative
+sum; for regime models it is a product of batched matrix exponentials. \texttt{cos\_otm} prices every node
+of every surface in the batch at once, and \texttt{implied\_vol\_t} inverts with a gradient-carrying final
+Newton step. \texttt{essvi.py} implements the global eSSVI map of Section~\ref{sec:m_mixture}, and
+\texttt{mixture.py} mixes any exact decoders in price space (Listing~\ref{lst:mixture}).
+
+\begin{lstlisting}[caption={Price-space mixture of exact decoders (\texttt{niftyvol/mixture.py}).}, label={lst:mixture}]
+def surface_iv(self, u, k):
+    us, w = self.components(u)                  # component parameters, softmax weights
+    tau = self.tenors.to(u)
+    sq = torch.sqrt(tau)[None, :, None]
+    kk = k.to(u)[None].expand(u.shape[0], -1, -1)
+    price = 0.0
+    for m, um in enumerate(us):
+        ivm = self.base.surface_iv(um, k)        # each component is exact
+        price = price + w[:, m, None, None] * black_otm_t(kk, ivm * sq)
+    price = torch.clamp(price, min=1e-14)
+    return implied_vol_t(price, kk, tau[None].expand(u.shape[0], -1))
+\end{lstlisting}
+
+\subsection{Calibration Layer}
+
+\texttt{calibrate.py} fits every day of a history in one optimisation (Algorithm~\ref{alg:panel}). The
+parameter vectors of all days form one tensor on the GPU; the loss is the mean squared implied-volatility
+error over observed nodes plus the gap-weighted smoothness penalty of Equation~\ref{eq:panel}.
+
+\begin{algorithm}[H]
+\caption{Panel calibration (\texttt{niftyvol/calibrate.py})}
+\label{alg:panel}
+\begin{algorithmic}[1]
+\Require surfaces $\sigma^{\mathrm{mkt}}_{1:T}$ with masks, decoder $\Sigma$, smoothness $\gamma$, steps $n$
+\State $u^{(0)}\gets$ best of 128 random starts on the average training surface
+\State $U\gets[u^{(0)},\dots,u^{(0)}]$ \Comment{one vector per day, all on the GPU}
+\For{$i=1,\dots,n$}
+  \State $L\gets\sum_t \mathrm{mean}_{\mathrm{obs}}\big(\Sigma(U_t)-\sigma^{\mathrm{mkt}}_t\big)^2+\gamma\sum_t\|U_t-U_{t-1}\|^2/\mathrm{gap}_t$
+  \State Adam step on $U$ with gradient clipping and cosine learning rate
+\EndFor
+\State \Return $U$, per-day RMSE and fit diagnostics
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Generation Layer}
+
+\texttt{exact\_lfm.py} defines \texttt{ExactVAE}, which owns the encoder, the decoder network and the exact
+decoder. Its loss (Listing~\ref{lst:vae}) computes the reconstruction error \emph{through} the exact decoder,
+masked to observed nodes. \texttt{generative.py} supplies the flow-matching model \texttt{CFM}, the
+standardiser and the causal history encoder; the same \texttt{CFM} class is used for unconditional,
+VIX-conditioned and history-conditioned flows.
+
+\begin{lstlisting}[caption={Loss of the exact VAE (\texttt{niftyvol/exact\_lfm.py}).}, label={lst:vae}]
+def loss(self, y_norm, iv_true, mask, ymu, ysd, u_anchor=None, anchor_w=0.0, beta=None):
+    mu, logv = self.encode(y_norm)
+    z = mu + torch.randn_like(mu) * torch.exp(0.5 * logv)
+    iv = self.decode_iv(z)                                   # exact decoder
+    err = torch.where(mask, (iv - iv_true) / ysd, torch.zeros_like(iv))
+    rec = (err ** 2).sum((1, 2)).mean()
+    kl = (-0.5 * (1 + logv - mu ** 2 - logv.exp()).sum(-1)).mean()
+    loss = rec + (self.beta if beta is None else beta) * kl
+    if anchor_w > 0 and u_anchor is not None:
+        ua = (self.to_params(mu).float() - u_anchor) / self.u_std
+        loss = loss + anchor_w * (ua ** 2).sum(-1).mean()
+    return loss, rec.detach(), kl.detach()
+\end{lstlisting}
+
+Algorithm~\ref{alg:lfm} summarises training and sampling of Exact LFM.
+
+\begin{algorithm}[H]
+\caption{Exact Latent Flow Matching (\texttt{scripts/run\_exact\_lfm.py})}
+\label{alg:lfm}
+\begin{algorithmic}[1]
+\Require training surfaces $\{y_t\}$, calibrated mixture parameters $\{u^{\mathrm{cal}}_t\}$
+\State $\bar u,s\gets$ mean and standard deviation of $u^{\mathrm{cal}}$
+\For{epoch $=1,\dots,1200$}
+  \For{each minibatch $B$}
+    \State $(\mu,\log\nu)\gets E_\phi(\mathrm{std}(y_B))$;\quad $z\gets\mu+\sqrt{\nu}\odot\varepsilon$
+    \State $\hat\sigma\gets\Sigma(\bar u+s\odot D_\vartheta(z))$ \Comment{exact}
+    \State minimise masked reconstruction $+\ \beta\,$KL $+$ anchor
+  \EndFor
+\EndFor
+\State $Z\gets\mathrm{std}\big(\{\mu_\phi(y_t)\}\big)$
+\For{step $=1,\dots,40000$}
+  \State draw $x_1\in Z$, $x_0\sim\mathcal N(0,I)$, $s\sim U(0,1)$;\quad $x_s\gets(1-s)x_0+sx_1$
+  \State minimise $\|v_\xi(x_s,s)-(x_1-x_0)\|^2$; update EMA weights
+\EndFor
+\State \textbf{Sampling:} integrate $\dot x=v_\xi(x,s)$ from $x_0\sim\mathcal N(0,I)$ with 128 Heun steps;
+return $\Sigma\big(\bar u+s\odot D_\vartheta(\mathrm{std}^{-1}(x_1))\big)$
+\end{algorithmic}
+\end{algorithm}
+
+\texttt{basepaper.py} re-implements the generators of Ning et al.: \texttt{BetaVAE} with hidden layers of
+64, 128, 256 and 512 units, \texttt{posterior\_sample} and \texttt{prior\_sample}, \texttt{PCAKDE} with a
+cross-validated bandwidth, and \texttt{w1\_exact}, which computes the multivariate Wasserstein distance by
+an exact optimal assignment (\texttt{scipy.optimize.linear\_sum\_assignment}).
+
+\subsection{Evaluation Layer}
+
+\texttt{arbitrage.py} implements the price-space battery of Section~\ref{sec:m_battery} on whole batches of
+surfaces and returns, for each surface, a pass flag and the failing conditions. \texttt{protocol.py} and
+\texttt{metrics.py} implement the distributional metrics and their bootstrap noise floors. \texttt{risk.py}
+builds the four option books, revalues them under scenarios and computes VaR, expected shortfall, the
+Kupiec statistic and the FZ0 score; \texttt{risk\_pipeline.py} trains and evaluates the conditional risk
+flows with strict time boundaries.
+
+\section{Pipeline Scripts}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Main pipeline scripts, in the order they are run.}
+\label{tab:scripts}
+\begin{tabularx}{\textwidth}{@{}L{4.9cm}Y@{}}
+\toprule
+\textbf{Script} & \textbf{Purpose}\\
+\midrule
+\texttt{download\_nse.py} & Download NSE bhavcopies and index closes; keep index-option rows\\
+\texttt{build\_surfaces.py} & Cleaned quotes, SVI slices and gridded surfaces, one process per year\\
+\texttt{data\_audit.py} & Dataset statistics, input arbitrage tests, conditioning features\\
+\texttt{run\_calibration.py} & Panel calibration of the structural families on NIFTY or SPY\\
+\texttt{calibrate\_essvi.py} & Panel calibration of global eSSVI and its mixtures\\
+\texttt{run\_exact\_lfm.py} & Training and evaluation of Exact LFM (unconditional and VIX)\\
+\texttt{run\_generative.py} & Structural and grid generators on the NIFTY protocol\\
+\texttt{run\_basepaper\_protocol.py} & Every model of the base paper and ours on its held-out protocol\\
+\texttt{baselines/run\_*.py} & VolGAN, DDPM, ASD and latent FM, using the authors' code\\
+\texttt{noise\_floors.py} & Bootstrap noise floor of every metric\\
+\texttt{spy\_reference\_eval.py} & Reference-aware evaluation of the SPY generators\\
+\texttt{run\_risk\_v2.py} & Causal four-book risk training and evaluation\\
+\texttt{make\_results\_v2.py}, \texttt{make\_results\_basepaper.py} & Tables, figures and numeric macros from result files\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The four baseline wrappers use the published authors' networks, losses and training loops unchanged and
+replace only data loading, so the SPY comparison measures the published methods rather than our
+re-implementations of them.
+
+\section{Command-Line Interface}
+
+Installing the package with \texttt{pip install -e .} registers two commands, defined in
+\texttt{pyproject.toml}:
+\begin{lstlisting}[language={}, numbers=none, caption={Installed commands.}]
+arbfreeivs-risk train    --out <new folder> --device cuda [--cond-history]
+arbfreeivs-risk evaluate --checkpoint <folder>/checkpoint.pt --out <new folder>
+arbfreeivs-eval          --forecast <folder>/forecasts.npz --out <scores.json>
+\end{lstlisting}
+Every pipeline script also has a documented command line; for example
+\texttt{python scripts/run\_exact\_lfm.py --calib <calibration file> --mix 3} trains Exact LFM with three
+components. Appendix~\ref{app:config} lists the commands that reproduce each result.
+
+\section{Notebooks}
+
+Seven notebooks document the pipeline step by step: data pipeline (01), exploratory analysis (02), pricer
+and calibration (03), generative models (04), risk backtest (05), paper tables and figures (06), and Exact
+LFM from calibrated surfaces to generated samples (07). They call the same package functions as the
+scripts, so their outputs match the results reported in Chapter~\ref{ch:results}.
+
+\section{Reproducibility}
+
+Four measures make results repeatable. Random seeds are fixed for every training and sampling run, and the
+main configuration of Exact LFM is trained with three seeds. Package versions are pinned in
+\texttt{pyproject.toml} and recorded with every run. Trained checkpoints are saved with a manifest that
+records their data, configuration and file hashes, and the loader refuses a checkpoint whose decoder and
+flow do not match. Finally, every table and figure of the report is produced by a script from stored
+result files, so no number is typed by hand.

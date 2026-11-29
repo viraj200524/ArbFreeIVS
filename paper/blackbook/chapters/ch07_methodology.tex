@@ -26,10 +26,11 @@ surface passes when, with tolerance $\epsilon=10^{-7}$,
 \begin{align}
 &\text{bounds:} && (1-\kappa_j)^+-\epsilon\le c_{ij}\le 1+\epsilon,\\
 &\text{call spreads:} && -1-\epsilon\le s_{ij}=\frac{c_{i,j+1}-c_{ij}}{\kappa_{j+1}-\kappa_j}\le \epsilon,\\
-&\text{butterflies:} && s_{i,j}-s_{i,j-1}\ge-\epsilon,\ \text{including the slope } s_{i,0}=(c_{i1}-1)/\kappa_1 \text{ to the zero-strike call},\\
+&\text{butterflies:} && s_{i,j}-s_{i,j-1}\ge-\epsilon,\\
 &\text{calendars:} && w_{i+1}(k)\ge w_i(k)-\epsilon \text{ at the nodes of tenor } i,
 \end{align}
-where $w_{i+1}$ is interpolated linearly in $k$ for the calendar test. A surface fails if any single
+where the butterfly test includes the slope $s_{i,0}=(c_{i1}-1)/\kappa_1$ to the zero-strike call and
+$w_{i+1}$ is interpolated linearly in $k$ for the calendar test. A surface fails if any single
 inequality fails anywhere on the grid; \emph{validity} is the share of surfaces that pass every test. The
 conditions are linear in prices, a fact used by the mixture argument below.
 
@@ -163,8 +164,8 @@ independent increments with exponent $\psi_{s,j}(u)$ while $\alpha=j$ in segment
 Feynman--Kac formula
 \begin{equation}\label{eq:ctmc_cf}
 \phi_{T_i}(u)=\E\big[e^{iuX_{T_i}}\big]=\pi^\top\prod_{s\le i}\exp\big(\Delta_s(Q_s+\mathrm{diag}\,\psi_s(u))\big)\mathbf 1,
-\qquad \Delta_s=T_s-T_{s-1}.
 \end{equation}
+with $\Delta_s=T_s-T_{s-1}$.
 
 \subsection{The Base Paper's CTMC Model and its Calendar Gap}
 
