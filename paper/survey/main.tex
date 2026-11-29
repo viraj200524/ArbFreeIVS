@@ -1,54 +1,543 @@
-\documentclass[10pt,twocolumn]{article}
-\input{preamble}
+%% Computational Economics (Springer Nature) -- sn-jnl template, December 2024 package
+\documentclass[pdflatex,sn-apa]{sn-jnl}
+
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage{mathrsfs}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage{algorithm}%
+\usepackage{algorithmicx}%
+\usepackage{algpseudocode}%
+\usepackage{listings}%
+\usepackage{tabularx}%
+\usepackage{array}%
+
+\theoremstyle{thmstyleone}%
+\newtheorem{theorem}{Theorem}%
+\newtheorem{proposition}[theorem]{Proposition}%
+\newtheorem{lemma}[theorem]{Lemma}%
+\newtheorem{corollary}[theorem]{Corollary}%
+\theoremstyle{thmstyletwo}%
+\newtheorem{example}{Example}%
+\newtheorem{remark}{Remark}%
+\theoremstyle{thmstylethree}%
+\newtheorem{definition}{Definition}%
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Pc}{\mathcal{P}}
+\newcommand{\dd}{\delta^2}
+\newcommand{\diag}{\operatorname{diag}}
+
+\raggedbottom
 
 \begin{document}
 
-\twocolumn[
-\begin{@twocolumnfalse}
-\vspace{-6pt}
-{\Large\bfseries Arbitrage-Free Generative Modelling of Implied Volatility Surfaces:\\ A Survey of Methods, Architectures and Open Problems\par}
-\vspace{7pt}
-{\normalsize Author One\textsuperscript{1}, Author Two\textsuperscript{2}, Author Three\textsuperscript{3}, Author Four\textsuperscript{4}\par}
-\vspace{3pt}
-{\small \textsuperscript{1,2,3,4}Dept. of Computer Engineering, Veermata Jijabai Technological Institute, Mumbai, India\par}
-\vspace{2pt}
-{\small Corresponding Author: Supervisor Name (email@ce.vjti.ac.in)\par}
-\vspace{10pt}
+\title[Arbitrage-free generation of implied volatility surfaces]{Arbitrage-Free Generation of Implied Volatility Surfaces: A Critical Review and a Certified Local-Variance Framework}
 
-\noindent{\large\bfseries Abstract}
+\author[1]{\fnm{Kavya} \sur{Rambhia}}\email{knrambhia\_b23@ce.vjti.ac.in}
+\author[1]{\fnm{Mihir} \sur{Katakdhond}}\email{mnkatakdhond\_b23@ce.vjti.ac.in}
+\author[1]{\fnm{Swayam} \sur{Shah}}\email{skshah\_b23@ce.vjti.ac.in}
+\author[1]{\fnm{Viraj} \sur{Vora}}\email{vrvorra\_b23@ce.vjti.ac.in}
+\author*[1]{\fnm{Sandip} \sur{Shingade}}\email{stshingade@it.vjti.ac.in}
 
-\vspace{3pt}
-\small
-\noindent The implied volatility surface is the object a derivatives desk uses to describe the market's view of future risk. It is also
-scarce: a liquid market produces about one usable surface per day, which is far less data than is needed to stress-test an option
-book, compute scenario-based capital, or train a deep-hedging agent. Generative models are the obvious fix, but this domain has a
-constraint that image and text generation do not. A surface that admits static arbitrage implies a negative probability density,
-so it is not a slightly worse sample -- it is unusable, and any pricing engine that receives it will either reject it or fail
-silently. Validity here is binary. This paper surveys the work on arbitrage-free generative modelling of implied volatility
-surfaces, from the classical no-arbitrage theory of the 1970s to the deep generative and neural-operator methods published up to
-August 2026. We organise the field with a five-axis taxonomy whose primary axis is how the no-arbitrage constraint is enforced:
-soft penalty, post-hoc repair, architectural hard constraint, or structural generation through a pricing map. We compare more
-than forty methods on a common template of method, data, metrics, contribution and limitation, and we consolidate the reported
-numbers -- including the fact that the strongest published soft-penalty generator reaches 90.8\% static no-arbitrage compliance
-while structural methods reach 100\% by construction but give up expressive range to do it. We also review the engineering layer
-that most surveys skip: Fourier pricing, differentiable characteristic functions, amortised calibration, latency budgets and
-model governance. We list eleven open problems. The two we think matter most are the trade-off between expressiveness and
-validity, and the fact that no published work has tested whether exact arbitrage-freeness produces any measurable downstream
-benefit at all. We close with a phased roadmap whose first step is to move flow matching into stochastic-model parameter space,
-where it has not yet been tried.
+\affil[1]{\orgdiv{Department of Computer Engineering and Information Technology}, \orgname{Veermata Jijabai Technological Institute (VJTI)}, \orgaddress{\city{Mumbai}, \state{Maharashtra}, \country{India}}}
 
+\abstract{Deep generative models are now used to complete, forecast and simulate implied volatility surfaces, yet a generated surface is useful for pricing and risk only if it admits no static arbitrage. This article reviews the field from that angle. We classify published methods by how they handle the constraint (training penalty, post-hoc repair, constrained architecture or structural pricing map) and by the domain on which validity is actually established, and we show that reported arbitrage rates are not comparable across studies. Building on discrete local volatility, we then propose a certified framework. Generators work in log local-variance coordinates on a forward-moneyness lattice, a smooth bijection onto the interior of the discrete no-arbitrage polytope, so every decoded surface is valid. We add three results: a closed-form, linear-cost Jacobian determinant giving exact likelihoods in price coordinates; an order-preservation property that turns coordinate boxes into arbitrage-free price envelopes; and an arbitrage-capacity score which, by linear programming duality, equals the largest riskless profit available under position limits and bounds how much repair can move the value of any option book. A Pythagorean inequality shows that Euclidean repair never moves a sample distribution further from an arbitrage-free target. In an illustrative study on public SPY options from 2020 to 2022, penalised generators left violations in nearly every sample, repair removed them without changing distributional distance, and the chart-based generator was valid by construction with markedly higher exact held-out likelihood.}
 
-\vspace{6pt}
-\noindent\textbf{Keywords:} Implied volatility surface, Static arbitrage, Generative models, Variational autoencoder, Flow matching,
-Diffusion models, Stochastic differential equations, Fourier pricing, COS method, Amortised calibration, Deep hedging, Scenario generation
-\vspace{12pt}
-\end{@twocolumnfalse}
-]
+\keywords{Discrete local volatility, Generative models, Implied volatility surface, Linear programming duality, Scenario generation, Static arbitrage}
 
-\input{body1}
-\input{body2}
+\pacs[JEL Classification]{C45, C63, G13}
 
-\balance
-\input{refs}
+\maketitle
+
+%% ===================================================================
+\section{Introduction}\label{sec:intro}
+
+An implied volatility surface (IVS) records option prices across strikes and maturities in a single coordinate system. Desks quote it, risk systems shock it and regulators ask how it behaves under stress. The Fundamental Review of the Trading Book, for instance, treats volatility surfaces as risk factors to be modelled across strike and tenor and sets capital from a stressed twelve-month window \citep{bcbs2019minimum}. Each of these tasks needs more surfaces than history provides. A liquid market yields about one usable surface per day, consecutive surfaces are strongly dependent, and turbulent periods such as March 2020 occur only a few times in a decade.
+
+Generative models are an obvious way to supply additional scenarios. Since 2019 the literature has moved from penalised neural smoothers \citep{ackerer2020deep} through variational autoencoders (VAEs) \citep{bergeron2022variational,ning2023arbitrage} and generative adversarial networks (GANs) \citep{wiese2019deep,vuletic2024volgan} to diffusion and flow-matching models \citep{jin2025forecasting,brooks2026latent,buchegger2026arbitrage}. What separates this from image or text generation is a hard validity requirement. By \citet{breeden1978prices}, the second strike derivative of the discounted call price is the risk-neutral density, so a surface that violates butterfly convexity, even slightly, implies a negative probability. A violation is therefore a free lunch for any counterparty prepared to trade against it, not an imperfection of degree.
+
+Two features of the current literature motivate this review. First, the word ``arbitrage-free'' is used for claims of very different strength. Some authors mean that a penalty reduced the share of violating grid points, others that a projection was applied, and others that the generator decodes through a pricing model whose outputs are valid by theorem. The checks are run on different grids, in different coordinates and with different tolerances. A headline figure such as the 90.8\% pass rate reported for latent flow matching \citep{brooks2026latent} cannot be set beside the 88.5\% of \citet{buchegger2026arbitrage} or the per-point rates of \citet{jin2025forecasting} without knowing all of these details. Second, the literature lacks a common, economically meaningful scale for a violation. A violation of $10^{-6}$ in a deep wing and one of $10^{-2}$ at the money count the same in a pass rate.
+
+This article makes four contributions.
+\begin{enumerate}
+\item A critical review of learning-based IVS generation, organised by constraint mechanism and by the domain on which validity is established. The review separates guarantees from empirical tendencies and shows why published arbitrage rates cannot be pooled (Sections~\ref{sec:background}--\ref{sec:mechanisms}).
+\item A certified framework that runs any generator in the log local-variance coordinates of the discrete local volatility (DLV) construction \citep{andreasen2011volatility,buehler2016discrete}. The chart property itself is known and was used for generation by \citet{wiese2019deep,wiese2021multi}; we state it as a smooth bijection with its exact domain and prove three properties we did not find in the literature: a closed-form $O(NM)$ log-Jacobian, which gives exact likelihoods in price coordinates; monotonicity of the decoder, which turns coordinate boxes into arbitrage-free price envelopes; and the behaviour of the chart under quote noise (Section~\ref{sec:framework}).
+\item Two evaluation scores for generators that are not valid by construction. The arbitrage capacity is the weighted $\ell_1$ distance to the no-arbitrage polytope; we show by linear programming duality that it equals the largest riskless profit an arbitrageur can lock in under position limits, and that it bounds the change repair can make to the value of any option book. The spread-scaled gap tells whether a surface is arbitrage-free net of bid--ask spreads. A Pythagorean inequality then relates repair to distributional fidelity.
+\item An evaluation protocol and an illustrative study on public SPY option quotes (2020--2022) that compares penalised, repaired and chart-based generators on validity, fidelity, likelihood and option-book value under a single set of definitions (Section~\ref{sec:evaluation}).
+\end{enumerate}
+
+The remainder of the paper is organised as follows. Section~\ref{sec:method} describes how the literature was collected. Section~\ref{sec:background} states the no-arbitrage conditions in continuous and discrete form. Section~\ref{sec:taxonomy} surveys model families and Section~\ref{sec:mechanisms} the four constraint mechanisms. Section~\ref{sec:framework} develops the proposed framework, Section~\ref{sec:evaluation} the protocol and the empirical illustration, and Section~\ref{sec:selection} gives guidance for practitioners. Section~\ref{sec:open} lists open problems and Section~\ref{sec:conclusion} concludes. Proofs are collected in Appendix~\ref{app:proofs}.
+
+%% ===================================================================
+\section{Review Method and Scope}\label{sec:method}
+
+\subsection{Search protocol}
+We started from four anchor papers that represent the main constraint strategies: the penalised smoother of \citet{ackerer2020deep}, the structural VAE of \citet{ning2023arbitrage}, the neural-SDE market model of \citet{cohen2023arbitrage} and VolGAN \citep{vuletic2024volgan}. From each anchor we followed references backwards and citing papers forwards for two levels. We then searched arXiv categories q-fin.CP, q-fin.MF, q-fin.PR and cs.LG, together with SSRN, for the terms \emph{implied volatility surface}, \emph{volatility smile}, \emph{option surface}, \emph{arbitrage} and the names of generative model classes, covering January 2018 to October 2026. Classical pricing results were included where modern models inherit their constraints from them. Searches were last updated on 1 November 2026.
+
+\subsection{Inclusion criteria and coding}
+A study was included if it learns or samples whole surfaces, or slices of them, and states how option-price constraints are handled. Point-wise pricing networks were included only where they introduced a constraint device later used for surfaces \citep{yang2017gated,zheng2021incorporating}. For each study we recorded the task (completion, forecasting, unconditional or conditional simulation, calibration), market and period, representation, constraint mechanism, the conditions checked and on what grid and tolerance, headline metrics as reported, downstream tests and code availability. Every bibliographic record was checked against a publisher record, Crossref or arXiv. Preprints are identified as such, and statements taken from a preprint are reported as the authors' claims.
+
+\subsection{Why reported results are not pooled}
+We do not average or rank published error or violation figures. The studies use different markets (FX, SPX, single stocks, CSI~300, crypto), different grids (from $5\times 8$ to $32\times 16$ nodes), different coordinates (implied volatility, total variance, prices, model parameters) and different tests (Durrleman's function, finite-difference convexity of calls, convexity of implied volatility as a proxy). Section~\ref{sec:mechanisms} documents several cases in which these choices alone would change a reported rate.
+
+%% ===================================================================
+\section{Static No-Arbitrage: Continuum and Lattice}\label{sec:background}
+
+\subsection{Coordinates}
+Let $S_t$ be the underlying, $F_T$ its forward to maturity $T$ and $D_T$ the discount factor. We work with forward moneyness $x=K/F_T$, log-moneyness $k=\log x$, implied volatility $\sigma(k,T)$ and total implied variance $w(k,T)=\sigma^2(k,T)\,T$. The undiscounted, forward-normalised call price is
+\begin{equation}\label{eq:normcall}
+c(x,T)=\frac{C(xF_T,T)}{D_T F_T}=\E^{\mathbb{Q}}\bigl[(X_T-x)^+\bigr],\qquad X_T=S_T/F_T .
+\end{equation}
+Under deterministic rates and proportional dividends, $X_T$ is a non-negative $\mathbb{Q}$-martingale with unit mean, which is the setting in which the calendar condition below holds at fixed forward moneyness \citep{gatheral2014arbitrage}. Figure~\ref{fig:surface} shows a typical surface and the two diagnostics used throughout this paper.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig1.pdf}
+\caption{An illustrative implied volatility surface and its two static diagnostics. (a) Surface $\sigma(k,\tau)$ over log-moneyness and maturity. (b) Calendar diagnostic: total variance $w(k,\tau)$ must be non-decreasing in $\tau$ at fixed $k$ \citep{gatheral2014arbitrage}. (c) Butterfly diagnostic: the risk-neutral density, proportional to $\partial_{KK}C$, must be non-negative \citep{breeden1978prices}. Source: authors' illustration, constructed from the conditions in the cited works}\label{fig:surface}
+\end{figure}
+
+\subsection{Continuum conditions}
+A surface is free of static arbitrage if no portfolio of the underlying, cash and the quoted options, held without rebalancing (or rebalanced only at option expiries), costs nothing and has a non-negative payoff that is positive with positive probability. For a full surface of calls this reduces to three families of conditions \citep{merton1973theory,carr2005note,davis2007range}:
+\begin{enumerate}
+\item \emph{Butterfly}: $x\mapsto c(x,T)$ is convex, which by \citet{breeden1978prices} means the density $\partial_{xx}c$ is non-negative;
+\item \emph{Call spread and bounds}: $-1\le\partial_x c\le 0$ and $(1-x)^+\le c(x,T)\le 1$;
+\item \emph{Calendar}: $T\mapsto c(x,T)$ is non-decreasing at fixed forward moneyness.
+\end{enumerate}
+In volatility coordinates the butterfly condition becomes Durrleman's inequality
+\begin{equation}\label{eq:durrleman}
+g(k)=\Bigl(1-\frac{k\,w'}{2w}\Bigr)^2-\frac{(w')^2}{4}\Bigl(\frac{1}{w}+\frac14\Bigr)+\frac{w''}{2}\ \ge 0,
+\end{equation}
+and the calendar condition becomes $\partial_T w\ge 0$ \citep{gatheral2014arbitrage}. \citet{roper2010arbitrage} gives a set of conditions on $w$ under which some martingale reproduces the whole surface: regularity, positivity, \eqref{eq:durrleman}, a large-strike condition requiring $d_+(k)\to-\infty$ as $k\to\infty$, calendar monotonicity and a value of zero at $T=0$. Lee's moment formula \citep{lee2004moment} links the wing slope of $w$ to the moments of $X_T$: slopes above two are impossible, and a slope below two is a sufficient, but not a necessary, condition for the large-strike requirement. These statements are not interchangeable. Gatheral and Jacquier's SVI parameterisation, for example, allows a non-zero smile at $T=0$, so ``$w(k,0)=0$'' read as a limit rules out some of their admissible surfaces. Generated surfaces are therefore best tested on prices, where the conditions are linear.
+
+\subsection{Discrete conditions}
+Generators output finitely many numbers, so the relevant object is a finite set of option prices. Take strikes $0<x_0<\dots<x_N$ and maturities $0=T_0<T_1<\dots<T_M$ with $c_{j,i}=c(x_i,T_j)$. A finite set of prices is consistent with some martingale if and only if, for every maturity, the piecewise-linear interpolant through $(0,1)$ and the quoted points is convex, decreasing and bounded below by intrinsic value, and prices are non-decreasing in maturity at common forward moneyness \citep{carr2005note,davis2007range,cohen2020detecting}. Each condition is a linear inequality in the prices. Collected together they form a polyhedron
+\begin{equation}\label{eq:polytope}
+\Pc=\{c\in\R^{M(N+1)}: Ac\ge a\},
+\end{equation}
+where every row of $A$ is the price vector of an elementary static portfolio (a butterfly, a call spread, a calendar spread or a bound) and $a$ is a lower bound on its terminal value. Two points matter for evaluation. First, a finite-difference check of \eqref{eq:durrleman} on a grid is neither necessary nor sufficient for membership of $\Pc$: it tests a continuum condition at sample points and may disagree with the discrete theory in both directions. Second, convexity of the implied volatility smile, used as a proxy by some authors, is stronger than necessary; \citet{jin2025forecasting} report that it fails at 16.9\% of grid points where Durrleman's condition holds. Figure~\ref{fig:smiles} shows why the problem is real for generators. Level, skew and curvature deformations of a smile, which are the directions in which a latent variable typically moves, can each drive a wing into a region where the induced density turns negative.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/Fig2.pdf}
+\caption{Smile deformations that a generative model may produce. (a) Smiles at three maturities. (b)--(d) Level, skew and curvature perturbations of the one-year smile, the three dominant modes of implied volatility dynamics identified by \citet{cont2002dynamics}. Large or wing-concentrated perturbations of this kind can violate the conditions of \citet{gatheral2014arbitrage}. Source: authors' illustration, based on the factor structure documented in \citet{cont2002dynamics}}\label{fig:smiles}
+\end{figure}
+
+\subsection{Static versus dynamic arbitrage}
+Static conditions concern one surface. A simulator of surface \emph{dynamics} must also keep the joint law of underlying and surface consistent with a martingale measure over time, a much harder requirement studied in market-model frameworks \citep{schweizer2008term,carmona2009local,kallsen2015heath}. \citet{rogers2010can} show, for instance, that an implied volatility surface cannot move by parallel shifts. With the exception of neural-SDE market models \citep{cohen2023arbitrage}, generative IVS work addresses only the static problem, and so does our framework. We return to this gap in Section~\ref{sec:open}.
+
+%% ===================================================================
+\section{A Taxonomy of Learning-Based Surface Models}\label{sec:taxonomy}
+
+\subsection{Evolution}
+Figure~\ref{fig:timeline} places the main lines of work on a timeline. The streams overlap: arbitrage-free smoothing \citep{fengler2009arbitrage,gatheral2014arbitrage}, neural fitting with penalties \citep{ackerer2020deep,zhang2023two}, latent-variable generation \citep{bergeron2022variational,ning2023arbitrage}, constrained market dynamics \citep{cohen2023arbitrage,choudhary2024funvol}, adversarial simulation \citep{vuletic2024volgan} and, most recently, diffusion, operator and flow-matching models \citep{jin2025forecasting,wiedemann2025operator,brooks2026latent}. They solve different computational tasks and none has replaced another.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig3.pdf}
+\caption{Development of learning-based implied volatility surface modelling. Milestones: constrained smoothing \citep{fengler2009arbitrage}; penalty-based neural fitting \citep{ackerer2020deep}; grid VAE completion \citep{bergeron2022variational}; structural-parameter VAE \citep{ning2023arbitrage}; constrained market dynamics \citep{cohen2023arbitrage}; GAN dynamics and reweighting \citep{vuletic2024volgan}; diffusion and operators \citep{jin2025forecasting,wiedemann2025operator}; latent flow matching \citep{brooks2026latent}. Source: authors' illustration based on the cited works}\label{fig:timeline}
+\end{figure}
+
+\subsection{Tasks}
+Four tasks recur, and they call for different evaluation. \emph{Completion} fills missing quotes on a given day \citep{bergeron2022variational,singh2026beyond}. \emph{Forecasting} predicts tomorrow's surface or a path of surfaces \citep{zhang2023two,jin2025forecasting,hao2026decoupled,buchegger2026arbitrage}. \emph{Unconditional or conditional simulation} draws plausible surfaces for stress testing and risk \citep{ning2023arbitrage,vuletic2024volgan,brooks2026latent}. \emph{Calibration surrogates} learn the map from model parameters to prices or its inverse \citep{hernandez2016model,horvath2020deep,liu2019neural,bayer2025on}; they are not generators but supply the fast pricing maps on which structural generators rely.
+
+\subsection{Representations}
+The representation determines which constraints are linear and which are not. Implied volatility grids match market quoting but turn every condition into a non-linear one. Total variance makes the calendar condition linear but leaves \eqref{eq:durrleman} non-linear. Prices make all static conditions linear but have a dynamic range of several orders of magnitude between at-the-money and deep wing quotes. Parameters of a stochastic model (Heston, regime switching, L\'evy additive, rough volatility) give validity by construction but restrict the surface to the model's image \citep{ning2023arbitrage}. Functional factors \citep{choudhary2024funvol} and neural operators \citep{wiedemann2025operator,zhang2025risk} move the problem to function space. Discrete local volatilities \citep{buehler2016discrete,wiese2019deep} are the only representation we know of in which the full discrete no-arbitrage set becomes an unconstrained space; Section~\ref{sec:framework} develops this.
+
+\subsection{Generator families}
+Figure~\ref{fig:architectures} summarises how each family moves from a representation to an audited output. VAEs \citep{kingma2014auto} are cheap and stable but smooth the tails \citep{bergeron2022variational}. GANs \citep{goodfellow2014generative} give sharp marginals but are hard to train and have no likelihood for model comparison \citep{wiese2019deep,vuletic2024volgan}. Normalising flows \citep{rezende2015variational,papamakarios2021normalizing} give exact likelihoods but need invertible architectures, and the change of variables term is usually the bottleneck. Diffusion models \citep{ho2020denoising} produce strong fidelity at higher sampling cost \citep{jin2025forecasting,han2026diffusion}. Flow matching \citep{lipman2023flow} regresses a velocity field and samples with few integration steps \citep{brooks2026latent}. In all of these the constraint is handled by one of four mechanisms, which we examine next.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig4.pdf}
+\caption{Generator families, their usual representation, learned map and constraint path. Rows summarise direct neural smoothers and forecasters \citep{ackerer2020deep,zhang2023two}, VAEs \citep{bergeron2022variational,ning2023arbitrage}, GANs \citep{vuletic2024volgan}, normalising flows and flow matching \citep{wiese2021multi,brooks2026latent} and diffusion or operator models \citep{jin2025forecasting,wiedemann2025operator}. Source: authors' synthesis of the cited works}\label{fig:architectures}
+\end{figure}
+
+\begin{table}[p]
+\caption{Representative learning-based IVS studies. Validity results are quoted as reported and are not comparable across rows (Section~\ref{sec:mechanisms}). M1 penalty, M2 repair or reweighting, M3 architectural constraint, M4 structural pricing map}\label{tab:studies}
+\scriptsize\renewcommand{\arraystretch}{0.92}%
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.85cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{0.55cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Ref. & Paper & Task; data & Mech. & Reported validity \\
+\midrule
+\citet{ackerer2020deep} & Deep smoothing & Fitting, prediction; S\&P 500, 2008, 2018 & M1 & Total variance $=$ network $\times$ prior; with penalty weight 1 the median butterfly violation rate on a synthetic check grid falls to 0 \\
+\citet{wiese2019deep} & DLV-GAN & Simulation; EURO STOXX 50 & M3 & Discrete local volatilities; absence of arbitrage reduces to positivity of the generated variables \\
+\citet{wiese2021multi} & DLV autoencoder with flow & Multi-asset simulation; EURO STOXX 50, 2011--2021 & M3 & Log-DLV autoencoder with a normalising flow on the latent state; reconstruction valid by construction \\
+\citet{bergeron2022variational} & Grid VAE & Completion; OTC FX, 2012--2020 & -- & IV grid; penalties tried and dropped, as most training surfaces were already valid \\
+\citet{ning2023arbitrage} & ArbFreeIV-VAE & Simulation; FX, 2012--2019 & M4 & Parameters of regime-switching and L\'evy additive models; valid by construction of the model family \\
+\citet{zhang2023two} & Two-step forecasting & Forecasting; S\&P 500, 2009--2020 & M1 & Features then constrained network; ``almost'' free of static arbitrage in the authors' words \\
+\citet{cohen2023arbitrage} & Neural-SDE market model & Market model, risk; Synthetic; EURO STOXX 50 & M3 & Price factors kept in a convex polytope by drift correction; VaR backtests in \citet{cohen2022estimating} \\
+\citet{choudhary2024funvol} & FuNVol & Multi-asset simulation; Four US stocks, 2010--2021 & M1 & Functional PCA with neural SDE; ``essentially free'' of static arbitrage \\
+\citet{vuletic2024volgan} & VolGAN & Simulation, hedging; SPX, 2000--2023 & M2 & Log-IV increments; reweighting by $\exp(-\beta\Phi)$; mean penalty 0.0127 after reweighting against 0.0096 for market data \\
+\citet{jin2025forecasting} & Conditional diffusion & One-day forecasting; SPX, 1996--2023 & M1 & Log-IV grid with SNR-weighted penalty; violations at under 0.1\% of interior grid points \\
+\citet{wang2025controllable} & Controllable VAE & Controllable generation; Synthetic Heston only & M2 & IV grid; about 9\% of extended samples violate and latent repair fixes 45.5\% of them \\
+\citet{brooks2026latent} & Latent flow matching & Unconditional generation; SPX, 2020--2023 & M1 & VAE latent with flow matching; 90.8\% $\pm$ 1.5\% of surfaces pass three checks on a $32\times16$ grid \\
+\citet{hao2026decoupled} & Diffusion with SAAM refiner & Probabilistic forecasting; CSI 300, daily and minute & M1, M3 & Diffusion then attention refiner; residual violations near zero on the grid inspected \\
+\citet{buchegger2026arbitrage} & Latent diffusion trajectories & Path forecasting; SPX, 2000--2025 & M1 & 88.5\% of sampled surfaces free; mean repair 15\% of the median half spread \\
+\citet{han2026diffusion} & Diffusion with fine-tuning & Dynamics, hedging; SPX, 2000--2023 & M1 & Penalty fine-tuning after training; violations near zero after fine-tuning \\
+\citet{luo2026arbitrage} & AddMart & Reconstruction; Ten real option books & M3 & Additive martingale construction; no violations beyond numerical precision on an $801\times30$ grid \\
+\citet{buehler2026sanos} & SANOS & Smoothing; Index options & M3 & Smooth, strictly arbitrage-free non-parametric surfaces built on discrete local volatility \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%% ===================================================================
+\section{Constraint Mechanisms and Their Guarantee Domains}\label{sec:mechanisms}
+
+Every method in Table~\ref{tab:studies} uses one or more of four mechanisms (Figure~\ref{fig:mechanisms}). They differ in what they act on and in where their guarantee stops.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/Fig5.pdf}
+\caption{The four constraint mechanisms, what each acts on, the boundary of its guarantee and its residual risk. Mechanism definitions synthesise \citet{ackerer2020deep} (penalty), \citet{vuletic2024volgan} and \citet{cohen2020detecting} (repair and reweighting), \citet{wiese2021multi} and \citet{cohen2023arbitrage} (architecture), and \citet{ning2023arbitrage} (structure). Source: authors' synthesis of the cited works}\label{fig:mechanisms}
+\end{figure}
+
+\paragraph{M1: penalties.} A differentiable measure of violation is added to the training loss \citep{ackerer2020deep,zhang2023two,jin2025forecasting,brooks2026latent}. Stochastic gradient descent reduces an expectation, so a penalty lowers the average violation but gives no guarantee for any individual sample, and none at all away from the points at which the penalty is evaluated. The empirical record is consistent with this: pass rates near 90\% are typical, and tightening the penalty trades validity for fidelity. In \citet{brooks2026latent}, the variant reaching 99.9\% validity has a Wasserstein distance about ten times larger than the full model. Penalties also inherit the representation problem: penalising convexity of implied volatility is stronger than necessary, while penalising finite differences of \eqref{eq:durrleman} is neither stronger nor weaker than the discrete conditions.
+
+\paragraph{M2: repair and reweighting.} Samples are projected onto the feasible set after generation \citep{cohen2020detecting,wang2025controllable,singh2026beyond}, or reweighted by a decreasing function of their violation \citep{vuletic2024volgan}. Projection guarantees validity of the output but changes the sample, and reweighting changes the measure. Neither is free. \citet{vuletic2024volgan} report that their raw scenarios hedge better than the reweighted ones, and \citet{wang2025controllable} could not repair more than half of the violating surfaces they generated. How much repair distorts a distribution has not been quantified in the literature; Section~\ref{sec:framework} gives an exact statement for Euclidean projection.
+
+\paragraph{M3: architectural constraints.} The decoder is built so that every output satisfies the conditions, for example through positive local variances \citep{wiese2019deep,wiese2021multi}, a polytope-preserving drift \citep{cohen2023arbitrage}, a gated pricing network \citep{yang2017gated} or an additive martingale construction \citep{luo2026arbitrage}. The guarantee holds on the image of the constrained map, which may be a strict subset of the valid set, and it holds on the domain on which the construction was proved, usually a grid.
+
+\paragraph{M4: structural generation.} The generator outputs parameters of a stochastic model and a pricer maps them to a surface \citep{ning2023arbitrage}. Any surface priced as an expectation of a convex payoff under a martingale measure is free of static arbitrage, so validity holds on the whole strike--maturity domain, not just on a grid (Figure~\ref{fig:structural}). The price is expressiveness: the generator cannot produce a surface outside the model's image, and calibration error enters before learning starts. In \citet{ning2023arbitrage} the median calibration error is of order $10^{-5}$ to $10^{-4}$, which is small for FX surfaces with five strikes but would need to be re-established for equity index surfaces with steep short-dated skews.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig6.pdf}
+\caption{Structural generation as in \citet{ning2023arbitrage}: historical quotes are calibrated to an admissible model, a VAE learns the distribution of calibrated parameters, and generated parameters are priced and inverted to implied volatility. The certificate box marks the independent numerical check recommended in Section~\ref{sec:evaluation}. Source: authors' illustration of the pipeline described by \citet{ning2023arbitrage}}\label{fig:structural}
+\end{figure}
+
+\paragraph{What a guarantee means.} Table~\ref{tab:guarantee} states the claim each mechanism actually supports. The distinction between a guarantee on a grid and on the continuum matters for downstream use: a pricer that interpolates a grid-valid surface with cubic splines in implied volatility may reintroduce arbitrage between nodes. Piecewise-linear interpolation of prices does not \citep{buehler2016discrete}, and it gives the most expensive arbitrage-free price off the grid.
+
+\begin{table}[t]
+\caption{What each mechanism establishes, and where}\label{tab:guarantee}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Mechanism & Per-sample guarantee & Domain & Main cost \\
+\midrule
+M1 penalty & None; empirical rate only & Penalty evaluation points & Fidelity--validity trade-off; tolerance-dependent rates \\
+M2 repair & Yes, after projection & Repair grid and coordinates & Distribution distortion; repair may fail \\
+M3 architecture & Yes, by construction & Image of the decoder; usually a grid & Expressiveness of the constrained map \\
+M4 structure & Yes, by theorem & Whole domain, model-consistent & Model misspecification; calibration cost \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Open evidence question.} The field rests on an assumption that exact validity is worth its cost. The evidence is thin and mixed. \citet{chataigner2020deep} found that hard shape constraints on a local volatility network reduced pricing accuracy compared with soft ones, though with different network sizes. \citet{vuletic2024volgan} found raw samples hedged better than reweighted ones. \citet{han2026diffusion} report that penalty fine-tuning slightly improved the 1\% hedging VaR but increased the standard deviation of hedging error. \citet{luo2026arbitrage} report better implied downside risk estimates for a construction that is valid by design, against different comparators. We found no study that changes only the constraint mechanism within one model and tests the downstream effect with formal inference. The protocol in Section~\ref{sec:evaluation} is designed to make that comparison possible.
+
+%% ===================================================================
+\section{A Certified Local-Variance Framework}\label{sec:framework}
+
+This section develops a framework in which any generator produces surfaces that are valid by construction, and in which generators that are not valid by construction can be scored on an economic scale. The construction of the chart is due to \citet{andreasen2011volatility} and \citet{buehler2016discrete}; its use as a generative coordinate is due to \citet{wiese2019deep,wiese2021multi}, \citet{WieseMurray2022} and, for smooth surfaces, \citet{buehler2026sanos}. Theorem~\ref{thm:chart} restates the chart property in the form needed later. Propositions~\ref{prop:logdet}--\ref{prop:pythagoras} are the new results.
+
+\subsection{Lattice, recursion and polytope}
+Fix strikes $0<x_0<x_1<\dots<x_N$ that include the forward, $x_\iota=1$, and maturities $T_1<\dots<T_M$. Write $h_i=x_i-x_{i-1}$ and let $\dd$ be the three-point second difference on interior nodes,
+\begin{equation}
+(\dd c)_i=\alpha_i c_{i-1}-(\alpha_i+\gamma_i)c_i+\gamma_i c_{i+1},\qquad
+\alpha_i=\frac{2}{h_i(h_i+h_{i+1})},\quad \gamma_i=\frac{2}{h_{i+1}(h_i+h_{i+1})},
+\end{equation}
+for $i=1,\dots,N-1$. Row $j$ of a surface is the vector $c_j\in\R^{N+1}$ of forward-normalised call prices \eqref{eq:normcall}, and $c_0$ is the payoff $(1-x_i)^+$. We restrict attention to surfaces whose boundary values are those of a distribution supported on $[x_0,x_N]$, namely $c_{j,0}=1-x_0$ and $c_{j,N}=0$, and call this face of $\Pc$ the \emph{lattice polytope} $\Pc_L$. Its relative interior,
+\begin{equation}
+\Pc_L^\circ=\bigl\{c:\ (\dd c_j)_i>0,\ c_{j,i}-c_{j-1,i}>0\ \text{ for all } j=1,\dots,M,\ i=1,\dots,N-1\bigr\},
+\end{equation}
+contains every surface with strictly positive lattice density and strictly increasing time value.
+
+For $\theta\in\R^{M\times(N-1)}$ set $b=e^\theta$ (elementwise), $B_j=\diag(b_{j,1},\dots,b_{j,N-1})$, and define $\Phi(\theta)=(c_1,\dots,c_M)$ by the implicit recursion
+\begin{equation}\label{eq:recursion}
+(I-B_j\dd)\,c_j=c_{j-1}\quad\text{on interior nodes, with }c_{j,0}=1-x_0,\ c_{j,N}=0 .
+\end{equation}
+Each step is one tridiagonal solve. Comparing with the discrete local volatility of \citet{buehler2016discrete}, $b_{j,i}=\tfrac12\sigma_{j,i}^2x_i^2(T_j-T_{j-1})$, so $\theta$ is log-DLV up to a known shift: the one-step variance budget at node $i$.
+
+\begin{theorem}[Log local-variance chart]\label{thm:chart}
+\begin{enumerate}
+\item[(a)] For every $\theta$, $\Phi(\theta)\in\Pc_L^\circ$.
+\item[(b)] $\Phi:\R^{M(N-1)}\to\Pc_L^\circ$ is a $C^\infty$ diffeomorphism with inverse
+\begin{equation}\label{eq:inverse}
+\theta_{j,i}=\log\bigl(c_{j,i}-c_{j-1,i}\bigr)-\log\bigl(\dd c_j\bigr)_i .
+\end{equation}
+\item[(c)] $P_j=(I-L_j)^{-1}$, with $L_j$ the generator that applies $B_j\dd$ on interior nodes and is absorbing at $x_0,x_N$, is a martingale transition matrix on the lattice. The lattice measures $\mu_j$ of $c_j$ satisfy $\mu_j=\mu_{j-1}P_j$ and increase in convex order.
+\item[(d)] The interpolant that is piecewise linear in $x$, linear in $T$ between maturities, equal to $1-x$ below $x_0$ and to $0$ above $x_N$ is free of static arbitrage on $(0,\infty)\times[0,T_M]$.
+\end{enumerate}
+\end{theorem}
+
+Parts (a) and (c) are the construction of \citet{andreasen2011volatility} and \citet{buehler2016discrete}, and bijectivity is stated by \citet{wiese2019deep,wiese2021multi}. The proof in Appendix~\ref{app:proofs} is self-contained. Two remarks fix the domain. First, injectivity fails on the closed orthant $b\ge0$: when a step has zero variance at the forward, the remaining components of $b_j$ can change without changing $c_j$, which is why \citet{buehler2026sanos} adopt the convention $0/0=0$. Second, the statement that the chart loses no expressiveness holds only on $\Pc_L^\circ$: a surface with mass beyond the lattice, or with zero density at a node, is not representable, so the lattice must be chosen wide enough and quotes must be moved into the interior before encoding (Section~\ref{sec:pipeline}). Consequence: \emph{any} generator, whether a VAE, GAN, flow, diffusion or flow-matching model, run on $\theta$ yields surfaces with no static arbitrage on the lattice and, by (d), on the continuum, with no projection and no penalty.
+
+\subsection{Exact likelihood in price coordinates}
+Generators are usually compared by sample distances, because likelihoods in different coordinates are not comparable. The chart removes this obstacle if its Jacobian determinant is cheap. It is.
+
+\begin{proposition}[Closed-form log-determinant]\label{prop:logdet}
+Let $J(\theta)=\partial\,\mathrm{vec}(c)/\partial\,\mathrm{vec}(\theta)$, with $c$ restricted to interior nodes. Then
+\begin{equation}\label{eq:logdet}
+\log\bigl|\det J(\theta)\bigr|=\sum_{j=1}^M\Bigl[\sum_{i=1}^{N-1}\theta_{j,i}+\sum_{i=1}^{N-1}\log(\dd c_j)_i-\log\det\bigl(I-B_j\dd_0\bigr)\Bigr],
+\end{equation}
+where $\dd_0$ is the interior second-difference matrix with zero boundary values. Each determinant follows from the three-term recurrence $\pi_1=d_1$, $\pi_i=d_i-b_i\alpha_i\,b_{i-1}\gamma_{i-1}/\pi_{i-1}$ with $d_i=1+b_i(\alpha_i+\gamma_i)$, so the total cost is $O(NM)$, the same as decoding.
+\end{proposition}
+
+For any density $p_\Theta$ on $\R^{M(N-1)}$, the induced density of surfaces on $\Pc_L^\circ$ is
+\begin{equation}\label{eq:changeofvars}
+\log p_C(c)=\log p_\Theta\bigl(\Phi^{-1}(c)\bigr)-\log\bigl|\det J(\Phi^{-1}(c))\bigr| .
+\end{equation}
+Equation~\eqref{eq:changeofvars} makes three things possible. A normalising flow in $\theta$ becomes a flow with exact likelihood on the set of arbitrage-free surfaces. Held-out log-likelihoods of chart-based models can be compared with those of models fitted directly to prices, in the same units. And a model fitted in price space can be scored by how much of its probability mass lies outside the polytope. \citet{WieseMurray2022} write the corresponding density for a compressed decoder in abstract form, and the stick-breaking flow of \citet{Noguer2026} has an exact volume factor on a convex sub-polytope; we did not find \eqref{eq:logdet} in the literature.
+
+\subsection{Order preservation and certified envelopes}
+
+\begin{proposition}[Monotone decoder]\label{prop:monotone}
+All entries of $J(\theta)$ are non-negative: $\partial c_{k,l}/\partial\theta_{j,i}\ge 0$ for all $k\ge j$, and the derivative is zero for $k<j$. Consequently $\theta\le\theta'$ componentwise implies $\Phi(\theta)\le\Phi(\theta')$.
+\end{proposition}
+
+\begin{corollary}[Certified envelopes]\label{cor:envelope}
+For a box $R=[\theta^{\mathrm{lo}},\theta^{\mathrm{hi}}]$, every surface decoded from $R$ lies between $\Phi(\theta^{\mathrm{lo}})$ and $\Phi(\theta^{\mathrm{hi}})$, and both bounds are themselves arbitrage-free surfaces. Because the Black price is increasing in volatility, the same ordering holds in implied volatility.
+\end{corollary}
+
+The corollary gives a cheap and exact way to communicate uncertainty. Coordinate-wise quantiles of $\theta$ from a posterior, an ensemble or a rolling window decode, with two tridiagonal sweeps per maturity, to lower and upper surfaces that contain every surface in the box and are valid surfaces in their own right. Pointwise quantile bands of prices or volatilities have neither property: their upper and lower envelopes are typically not arbitrage-free, and nothing guarantees that a surface inside the band is. The envelope is conservative, since the box contains every combination of coordinates. We quantify the coverage and width of both constructions in Section~\ref{sec:evaluation}.
+
+\subsection{Scoring generators that are not valid by construction}
+For penalised and repaired generators, a pass rate discards the size of the violation. We propose to measure violation by what it is worth to a counterparty.
+
+\begin{definition}[Arbitrage capacity and spread gap]\label{def:capacity}
+Let $w>0$ be position limits (or weights) for the quoted options. The \emph{arbitrage capacity} of a price vector $c$ is
+\begin{equation}
+\kappa_w(c)=\min_{u:\,Au\ge a}\ \sum_i w_i\,|u_i-c_i| .
+\end{equation}
+Given half bid--ask spreads $s>0$, the \emph{spread gap} is $\rho_s(c)=\min\{\rho\ge0:\ \exists\,u\in\Pc,\ |u_i-c_i|\le\rho s_i\ \forall i\}$.
+\end{definition}
+
+\begin{proposition}[Capacity as capped arbitrage profit]\label{prop:duality}
+\begin{equation}\label{eq:duality}
+\kappa_w(c)=\max_{\lambda\ge0}\Bigl\{\lambda^\top(a-Ac):\ |A^\top\lambda|\le w\Bigr\}.
+\end{equation}
+The dual variable $\lambda$ combines elementary static portfolios with holdings $q=A^\top\lambda$ that respect the limits $|q_i|\le w_i$. Bought at prices $c$, this portfolio costs $q^\top c$ and pays at least $\lambda^\top a$, so $\kappa_w(c)$ is the largest profit that can be locked in by a static strategy within the limits. In particular $\kappa_w(c)=0$ if and only if $c\in\Pc$. If $u^\star$ attains the minimum, then for every option book with holdings $q$,
+\begin{equation}\label{eq:repairbound}
+\bigl|q^\top(u^\star-c)\bigr|\le\max_i\frac{|q_i|}{w_i}\;\kappa_w(c).
+\end{equation}
+Finally, $\rho_s(c)\le1$ if and only if some arbitrage-free price vector lies inside every bid--ask interval $[c_i-s_i,c_i+s_i]$.
+\end{proposition}
+
+Each ingredient has antecedents. The $\ell_1$ repair programme is used by \citet{buehler2016discrete} and \citet{cohen2020detecting}, and the latter relate repair outside the spread to executable arbitrage. Maximising arbitrage profit under position caps is studied by \citet{NeufeldSester2024}. For prediction markets, \citet{Kroer2016} note that the guaranteed profit of a trader equals a divergence to the no-arbitrage polytope. The contribution here is to join these, to read \eqref{eq:duality} as a scale for generator outputs, and to use \eqref{eq:repairbound} as a guarantee on how much repair can change any downstream valuation. In practice $w_i$ may be set to inverse spreads, so that capacity is measured in units of spread, or to vega so that it is measured in volatility points.
+
+\begin{proposition}[Pythagorean repair]\label{prop:pythagoras}
+Let $\Pi$ be the Euclidean projection onto a closed convex set $K$ (for example $\Pc$ in a fixed weighted norm), let $P$ be the distribution of generated surfaces and $Q$ any distribution supported on $K$, both with finite second moments. Then
+\begin{equation}\label{eq:pythagoras}
+W_2^2(\Pi_\#P,\,Q)+\E_{X\sim P}\|X-\Pi X\|^2\le W_2^2(P,Q).
+\end{equation}
+\end{proposition}
+
+Two consequences follow. Euclidean repair never moves a generator further, in $W_2$, from any arbitrage-free target, including the data distribution if the data are themselves projected. And the mean squared distance of samples to the polytope is a lower bound on the squared $W_2$ distance between the generator and \emph{every} arbitrage-free distribution. A generator that places mass outside the polytope therefore has a fidelity floor that no amount of training on other criteria can remove. The inequality does not hold for $\ell_1$ repair, so the choice of projection matters.
+
+\subsection{Pipeline}\label{sec:pipeline}
+Algorithm~\ref{alg:pipeline} assembles the framework. Steps 1--3 are standard; step 3 uses a tightened polytope with small margins $\varepsilon$ on lattice density and time value so that encoded coordinates stay finite. Steps 4--7 are what the chart adds.
+
+\begin{algorithm}[t]
+\caption{Certified local-variance generation}\label{alg:pipeline}
+\begin{algorithmic}[1]
+\Require Option quotes by date and expiry; lattice $x$; maturities $T_{1:M}$; margins $\varepsilon$
+\State For each date and expiry, estimate discount factor and forward by put--call parity; convert out-of-the-money mid quotes to forward-normalised time values.
+\State Smooth each expiry (for example raw SVI) and interpolate total variance linearly in $T$ at fixed $x$ onto the lattice.
+\State Project onto $\{c\in\Pc_L:\ \dd c_j\ge\varepsilon,\ c_j-c_{j-1}\ge\varepsilon\}$ by an $\ell_1$ linear programme; record the distance moved.
+\State Encode $\theta$ by \eqref{eq:inverse}, in closed form.
+\State Train any generator on $\theta$; optionally evaluate likelihoods with \eqref{eq:changeofvars}.
+\State Decode samples by \eqref{eq:recursion}; validity holds by Theorem~\ref{thm:chart}.
+\State Report envelopes by Corollary~\ref{cor:envelope}; score any non-chart comparator by $\kappa_w$, $\rho_s$ and \eqref{eq:repairbound}.
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Cost.} Decoding is $M$ tridiagonal solves, $O(NM)$ per surface; on a $61\times6$ lattice our vectorised implementation decodes a batch of 1000 surfaces in about 30 ms on a laptop CPU (Section~\ref{sec:evaluation}). Encoding is closed form. The only optimisation is the projection in step 3, a sparse linear programme solved once per historical date. By contrast, structural generation (M4) requires a non-convex calibration per date and a Fourier or Monte Carlo pricer per sample \citep{fang2008novel,ning2023arbitrage}.
+
+\paragraph{Scope.} The chart is non-parametric: on the lattice it can reach every surface with positive density and positive time value, which the structural approach cannot. It gives up interpretability of parameters and continuity off the lattice beyond linear interpolation. Smooth off-grid surfaces require the constructions of \citet{buehler2026sanos} or \citet{DYSANOS2026}; the log-determinant and monotonicity arguments carry over to any implicit scheme whose system matrix is an M-matrix, but we do not develop that here.
+
+%% ===================================================================
+\section{Evaluation Protocol and Illustrative Study}\label{sec:evaluation}
+
+\subsection{Protocol}
+Figure~\ref{fig:protocol} sets out the protocol we recommend. Its premises are that validity, fidelity and usefulness are different properties and must be reported separately, and that the certificate in step~4 should be computed by code independent of the training loss.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig7.pdf}
+\caption{Evaluation protocol. A chronological split, an independent structural certificate computed with the discrete conditions of \citet{carr2005note} and \citet{davis2007range}, distribution and tail tests, temporal and conditioning tests, stress on grid, regime and tolerance, and downstream pricing, hedging and risk decisions with formal backtests \citep{kupiec1995techniques,christoffersen1998evaluating,acerbi2014backtesting}. Source: authors' illustration}\label{fig:protocol}
+\end{figure}
+
+\begin{enumerate}
+\item \emph{Validity}: the share of surfaces violating any row of $\Pc$ at stated tolerance; the arbitrage capacity $\kappa_w$ with stated weights; and the spread gap $\rho_s$, reported as the share of surfaces with $\rho_s>1$.
+\item \emph{Fidelity}: distances between generated and held-out surfaces in a stated coordinate, such as energy distance \citep{szekely2013energy} or maximum mean discrepancy \citep{gretton2012kernel}; marginal checks of at-the-money level, skew and term structure; and, where available, held-out likelihood in price coordinates via \eqref{eq:changeofvars}. Sample-based metrics have known blind spots, so likelihood and sample metrics should be read together \citep{theis2015note}.
+\item \emph{Usefulness}: the valuation of a fixed option book under generated scenarios; repair-induced valuation changes against the bound \eqref{eq:repairbound}; VaR and expected-shortfall backtests where the generator is conditional \citep{kupiec1995techniques,christoffersen1998evaluating,acerbi2014backtesting,cohen2022estimating}; and comparisons of forecasts with Diebold--Mariano or model-confidence-set tests \citep{diebold1995comparing,giacomini2006tests,hansen2011model}.
+\end{enumerate}
+
+\subsection{Data}
+We use the public end-of-day SPY option chains of \citet{graupe2023spy}, released under a CC0 licence, covering January 2020 to December 2022. Expiries with 7 to 500 days to maturity were kept. For each date and expiry, the discount factor and forward were estimated by a put--call parity regression on strikes within 8\% of spot; out-of-the-money mid quotes with positive bid and relative spread below 80\% were converted to time values and implied total variances; and a raw SVI slice was fitted by least squares with a soft-$ell_1$ loss. Total variance was interpolated linearly in maturity at fixed forward moneyness onto six tenors (30, 60, 91, 182, 273 and 365 days) and a 61-node sinh-spaced lattice on $x\in[0.3,2.6]$ concentrated at the forward \citep{tavella2000pricing}. Each surface was then projected onto the tightened lattice polytope with margins $\varepsilon=10^{-7}$. SPY options are American; the treatment of out-of-the-money quotes as European is an approximation whose effect is small for short-dated out-of-the-money options and is common in the literature. Dates up to 31 December 2021 form the training set and 2022 is held out.
+
+\subsection{Design of the illustration}
+The study is an illustration of the scores in Section~\ref{sec:framework}, not a benchmark of generator architectures. All arms share one VAE design (two hidden layers of width 128, a six-dimensional latent space, 3000 full-batch Adam steps, KL weight 0.02) and differ only in representation and constraint handling. Arms G0, G10 and G1000 learn log total variance at the interior lattice nodes and add a hinge penalty on lattice butterfly and calendar violations with weight 0, 10 and 1000 (mechanism M1). Arm G0+R projects the samples of G0 onto $\Pc$ by the weighted $\ell_1$ programme of Definition~\ref{def:capacity} (M2). Arm C learns $\theta$ and decodes through \eqref{eq:recursion} (M3). Each arm was trained with three seeds on the 502 training dates, and 400 surfaces were drawn per seed. Capacity uses unit weights, so $\kappa_w$ is the total $\ell_1$ price change over the $6\times61$ lattice, in basis points of the forward. The spread gap uses the median 2022 half spread at each node. Fidelity is the energy distance between implied volatilities of generated and 2022 surfaces on $|\log x|\le0.4$. The option book is long at-the-money straddles at all six tenors, short two 0.8-strike puts at three months and long a 1.1/1.2 call spread at one year.
+
+\subsection{Illustrative results}
+\paragraph{Data.} All 758 trading days produced a surface. The median relative error of the SVI slices was 2.0\%. Before projection, every interpolated surface violated at least one lattice condition; the median $\ell_1$ distance moved by the projection was 95 basis points summed over the lattice, with a long right tail (95th percentile 7382 basis points) caused by SVI extrapolation into the far wings. This confirms that quoted or smoothed market data are not themselves in $\Pc$, a point also made by \citet{vuletic2024volgan}, and that the input audit in Figure~\ref{fig:protocol} is necessary.
+
+\begin{table}[t]
+\caption{Validity, fidelity and option-book values of generated SPY surfaces. Entries are means over three seeds with standard deviations in parentheses; 400 surfaces per seed. Capacity is in basis points (bp) of the forward, summed over lattice nodes. Energy distance is measured against the 2022 test surfaces. Book quantiles are in forward units (0.544 and 0.808 for the 2022 test surfaces). Repair is the largest change in book value caused by projecting a sample, and Bound is the corresponding value of \eqref{eq:repairbound}}\label{tab:results}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccc@{}}
+\toprule
+ & Share with & Capacity & Share & Energy & \multicolumn{2}{c}{Book quantile} & Repair & Bound \\
+\cmidrule(lr){6-7}
+Arm & arbitrage & (bp) & $\rho_s>1$ & distance & 1\% & 99\% & (bp) & (bp) \\
+\midrule
+G0    & 1.000 & 37.1 (5.0) & 0.68 (0.03) & 0.171 (0.015) & 0.507 & 0.764 & 30 & 468 \\
+G10   & 0.994 & 31.8 (5.1) & 0.64 (0.07) & 0.376 (0.005) & 0.620 & 0.626 & 26 & 427 \\
+G1000 & 0.967 & 36.2 (5.9) & 0.69 (0.08) & 0.376 (0.005) & 0.620 & 0.626 & 31 & 417 \\
+G0+R  & 0     & 0          & 0           & 0.171 (0.015) & 0.507 & 0.765 & --  & --  \\
+C     & 0     & 0          & 0           & 0.294 (0.065) & 0.499 & 0.748 & --  & --  \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Validity and fidelity.} Table~\ref{tab:results} reports the main comparison. The unpenalised grid VAE produced at least one lattice violation in every sample, and in about two thirds of samples the violation could not be explained by the bid--ask spread ($\rho_s>1$). Penalising violations during training barely changed this: under our setting the penalty acts on reconstructions, while samples are drawn from the prior, and the share of violating samples fell only from 1.000 to 0.967 at the largest weight. The penalty did, however, collapse sample diversity: the 1\%--99\% range of book values shrank from 0.507--0.764 to 0.620--0.626, and the energy distance more than doubled. This is one configuration and not a general verdict on penalties, but it shows that a pass rate alone would have concealed both effects, whereas capacity and the book range expose them. Projection (G0+R) removed every violation and left the energy distance and book quantiles unchanged to three decimals. Proposition~\ref{prop:pythagoras} predicts this for Euclidean repair measured in $W_2$; the projection here is in $\ell_1$ and the distance is the energy distance, so the agreement is empirical rather than implied by the proposition. Across all repaired samples the change in book value never exceeded its bound \eqref{eq:repairbound}, and was about fifteen times smaller than it. The chart-based arm C was valid by construction, with no projection; its energy distance lay between the unpenalised and penalised grid models, and the width of its book range (0.249) was similar to that of G0 (0.257) and of the test year (0.264), although all models trained on 2020--2021 understate the level of 2022 option values. Decoding cost 33 microseconds per surface.
+
+\begin{table}[t]
+\caption{Exact held-out log-likelihood per coordinate (nats) of probabilistic PCA \citep{tipping1999probabilistic} with $k$ components, fitted in chart coordinates and mapped to prices by \eqref{eq:changeofvars}, against the same model fitted directly to prices. The last column gives the share of 2000 draws from the price-space model that lie in $\Pc_L^\circ$}\label{tab:likelihood}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}cccc@{}}
+\toprule
+$k$ & Chart model & Price model & Price-model mass in $\Pc_L^\circ$ \\
+\midrule
+2  & 8.77 & 3.85 & 0.000 \\
+4  & 8.73 & 4.17 & 0.000 \\
+8  & 8.90 & 4.81 & 0.000 \\
+16 & 9.12 & 4.42 & 0.000 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[t]
+\caption{Coverage of the next 20 trading days' lattice prices by envelopes built from a trailing 250-day window, averaged over 12 windows in 2022. Width is the mean distance between upper and lower envelopes, in basis points of the forward}\label{tab:envelope}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Chart box (Corollary~\ref{cor:envelope})} & \multicolumn{2}{c}{Pointwise price quantiles} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Band & Coverage & Width (bp) & Coverage & Width (bp) \\
+\midrule
+5--95\%  & 0.950 & 113 & 0.768 & 70 \\
+10--90\% & 0.883 & 86  & 0.647 & 58 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Likelihood and envelopes.} Table~\ref{tab:likelihood} uses Proposition~\ref{prop:logdet} to compare densities on the same space. A Gaussian model in chart coordinates, mapped to prices with the closed-form Jacobian, assigns the 2022 surfaces between 4.1 and 4.9 nats per coordinate more log-likelihood than the same model fitted to prices, and none of 2000 draws from the price-space model at any $k$ lay inside the polytope. Part of the gap reflects the fact that the price-space Gaussian spends probability on invalid surfaces, which is exactly what a likelihood comparison should penalise. For uncertainty bands (Table~\ref{tab:envelope}), coordinate-wise quantiles of $\theta$ decoded by Corollary~\ref{cor:envelope} covered 95.0\% of future lattice prices at a coordinate-wise nominal level of 90\%, against 76.8\% for pointwise price quantiles from the same window. The chart envelope was wider (113 against 70 basis points on average), as expected from a box that contains every coordinate combination, but its bounds are arbitrage-free surfaces and its coverage was close to or above the nominal level in the volatile year 2022.
+
+\paragraph{Limitations of the illustration.} The data cover three years of one American-style underlying, the generators are deliberately simple, the penalty design is one of many, and the arms were compared unconditionally. None of the comparisons includes formal tests or downstream hedging. These are the elements a full benchmark following Section~\ref{sec:evaluation} would add.
+
+%% ===================================================================
+\section{Choosing a Method}\label{sec:selection}
+
+Table~\ref{tab:selection} links the use case to the mechanism. Three principles summarise it. If outputs feed a pricer or risk engine without human review, the constraint should hold by construction (M3 or M4), because a pass rate below one implies a stream of invalid inputs at production volumes. If interpretability of the generating factors is required, for example to explain a stress scenario to a model validator, structural generation (M4) has no substitute, at the cost of calibration and model risk. If the target is distributional fidelity for research or for training downstream learners, penalised models are acceptable provided their arbitrage capacity and spread gap are reported and their samples are repaired by Euclidean projection, which by Proposition~\ref{prop:pythagoras} cannot worsen fidelity to valid targets.
+
+\begin{table}[t]
+\caption{Matching mechanism to use}\label{tab:selection}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Use case & Recommended mechanism & Required reporting \\
+\midrule
+Automated pricing, margining, capital & M3 chart or M4 structural & Lattice or model domain; interpolation rule; certificate code \\
+Stress scenarios for validation & M4 structural, or M3 with envelopes & Factor interpretation; envelope coverage; tail checks \\
+Completion of sparse quotes & M3 chart with conditioning, or M2 & Spread gap of output against quotes; out-of-sample error \\
+Forecasting & M1 or M3, conditional & Forecast tests; $\kappa_w$ and $\rho_s$ per day \\
+Training data for deep hedging & M3 chart & Book valuation tests; hedging P\&L backtests \\
+Research on fidelity & M1 with Euclidean repair & $\kappa_w$, share $\rho_s>1$, $W_2$ before and after repair \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%% ===================================================================
+\section{Open Problems and Research Agenda}\label{sec:open}
+
+Figure~\ref{fig:roadmap} arranges the open problems into a research agenda.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/Fig8.pdf}
+\caption{Research agenda for constrained surface generation. Near-term items build a shared benchmark and ablations; medium-term items address amortised calibration, tail control and multi-market conditioning \citep{choudhary2024funvol,bayer2025on}; long-term items concern dynamically consistent learned processes, proof-carrying scenario batches and decision-aware governance \citep{cohen2023arbitrage,DYSANOS2026}. Source: authors' illustration}\label{fig:roadmap}
+\end{figure}
+
+\paragraph{A common benchmark.} The field needs public data, fixed lattices and a single certificate implementation, so that validity and fidelity can be compared across studies. The SPY panel and code accompanying this article are a step in that direction; index options with richer histories and Indian index options, for which we found no generative IVS study, are natural extensions.
+
+\paragraph{The value of exact validity.} The controlled experiment that the literature lacks is straightforward to specify: the same generator with mechanisms M1, M2 (Euclidean), M3 and M4, evaluated by hedging P\&L and expected-shortfall backtests with formal comparison tests. The capacity bound \eqref{eq:repairbound} predicts when the answer cannot matter: if $\kappa_w$ is small relative to the tolerance of the decision, repair cannot change the decision.
+
+\paragraph{Dynamic consistency.} Chart-based generators control static arbitrage on each surface. A simulator of paths must in addition make surface dynamics consistent with the underlying under one martingale measure. Generating the transition kernels $P_j$ of Theorem~\ref{thm:chart} conditionally on the current state is one route, close in spirit to \citet{DYSANOS2026}.
+
+\paragraph{Off-lattice smoothness and tails.} The chart guarantees validity on a lattice and under linear interpolation. Smooth Greeks need smooth interpolants, and the far wings need tail extrapolation consistent with Lee's moment formula. How to keep the exact likelihood and monotonicity under such extensions is open.
+
+\paragraph{Uncertainty quantification.} Corollary~\ref{cor:envelope} gives exact but conservative envelopes. Combining them with conformal calibration of the coordinate box would give envelopes with finite-sample coverage guarantees that are also arbitrage-free.
+
+%% ===================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+Generative modelling of implied volatility surfaces has moved quickly, but the statement that a model is ``arbitrage-free'' still means different things in different papers. We organised the literature by the mechanism that handles the constraint and by the domain on which the claim holds, and argued that reported rates must be accompanied by their grid, coordinates and tolerance. We then proposed a framework in which validity is not a training target but a property of the coordinates. Generators run in log local-variance coordinates are valid by construction; the closed-form log-determinant makes their likelihoods exact and comparable; monotonicity of the decoder gives certified envelopes; and, for generators outside the framework, arbitrage capacity measures violation in money with a bound on its downstream effect, while the Pythagorean inequality shows that Euclidean repair can only help fidelity to valid targets. The illustrative study shows these quantities are cheap to compute on public data. The most important open question remains empirical: how much exact validity improves hedging and risk decisions once everything else is held fixed.
+
+%% ===================================================================
+\backmatter
+
+\bmhead{Acknowledgements}
+The authors thank the Department of Computer Engineering and Information Technology, VJTI, for computing support.
+
+\section*{Statements and Declarations}
+
+\begin{itemize}
+\item \textbf{Funding}: The authors did not receive support from any organisation for the submitted work.
+\item \textbf{Competing interests}: The authors have no relevant financial or non-financial interests to disclose.
+\item \textbf{Data availability}: The option data analysed in this study are publicly available from Kaggle under a CC0 licence \citep{graupe2023spy}. Derived surface panels are available from the corresponding author on reasonable request.
+\item \textbf{Code availability}: Python code reproducing the lattice construction, the scores of Section~\ref{sec:framework} and the study of Section~\ref{sec:evaluation} is available from the corresponding author and will be deposited in a public repository on acceptance.
+\item \textbf{Author contributions}: Kavya Rambhia: Conceptualization, Methodology, Formal analysis, Software, Writing -- original draft. Mihir Katakdhond: Investigation, Data curation, Writing -- review and editing. Swayam Shah: Investigation, Validation, Visualization. Viraj Vora: Data curation, Software, Writing -- review and editing. Sandip Shingade: Project administration, Supervision, Writing -- review and editing.
+\item \textbf{ORCID}: Kavya Rambhia 0009-0007-9049-9827; Mihir Katakdhond 0009-0009-0818-0353; Swayam Shah 0009-0005-8092-547X; Viraj Vora 0009-0005-3855-0686; Sandip Shingade 0000-0001-9625-6948.
+\end{itemize}
+
+\begin{appendices}
+
+\section{Proofs}\label{app:proofs}
+
+Throughout, a \emph{Z-matrix} has non-positive off-diagonal entries, and a non-singular M-matrix is a Z-matrix with an entrywise non-negative inverse \citep{berman1994nonnegative}. A Z-matrix with positive diagonal that is strictly diagonally dominant by rows is a non-singular M-matrix, and an irreducible one has a strictly positive inverse.
+
+\begin{proof}[Proof of Theorem~\ref{thm:chart}]
+\emph{(a)} Write $\dd c=\dd_0\tilde c+r(c_{\cdot,0},c_{\cdot,N})$ for the interior part $\tilde c$ and boundary contribution $r$. The matrix $I-B_j\dd_0$ has diagonal $1+b_i(\alpha_i+\gamma_i)$ and off-diagonal entries $-b_i\alpha_i$ and $-b_i\gamma_i$, so it is a strictly diagonally dominant, irreducible Z-matrix and \eqref{eq:recursion} has a unique solution. Let $v_j=\dd c_j\in\R^{N-1}$. Since $c_j-c_{j-1}=B_jv_j$ on interior nodes and vanishes at the two boundary nodes, applying $\dd$ to \eqref{eq:recursion} gives $(I-\dd_0B_j)v_j=v_{j-1}$. Now $I-\dd_0B_j=(B_j^{-1}-\dd_0)B_j$, where $B_j^{-1}-\dd_0$ is a strictly diagonally dominant irreducible Z-matrix, so $(I-\dd_0B_j)^{-1}=B_j^{-1}(B_j^{-1}-\dd_0)^{-1}$ is entrywise positive. The payoff has $v_0\ge0$ with a positive entry at the forward, so $v_1>0$, and by induction $v_j>0$ for all $j$. Then $c_j-c_{j-1}=B_jv_j>0$.
+
+\emph{(b)} By (a) and \eqref{eq:recursion}, $b_{j,i}=(c_{j,i}-c_{j-1,i})/(\dd c_j)_i$, which is \eqref{eq:inverse}, so $\Phi$ is injective. Conversely, for $c\in\Pc_L^\circ$ define $\theta$ by \eqref{eq:inverse}; then $c$ satisfies \eqref{eq:recursion} with these $b$, and by uniqueness of its solution $\Phi(\theta)=c$, so $\Phi$ is onto $\Pc_L^\circ$. Both $\Phi$ (a composition of exponentials and inverses of non-singular matrices) and \eqref{eq:inverse} (logarithms of positive affine functions) are $C^\infty$.
+
+\emph{(c)} $I-L_j$ is a non-singular M-matrix by the same diagonal dominance argument on interior rows, with identity rows at the two absorbing boundary nodes, so $P_j\ge0$. Since $L_j\mathbf{1}=0$ and $L_jx=0$ (the second difference of an affine function vanishes), $P_j\mathbf{1}=\mathbf{1}$ and $P_jx=x$: $P_j$ is a martingale transition matrix. The lattice measure of a price row assigns mass $1+\Delta_1$ to $x_0$, $\Delta_{i+1}-\Delta_i$ to interior $x_i$ and $-\Delta_N$ to $x_N$, where $\Delta_i$ are the slopes; this map is linear in $c$ and intertwines \eqref{eq:recursion} with $\mu_j=\mu_{j-1}P_j$. A martingale transition yields an increase in convex order.
+
+\emph{(d)} For fixed $T_j$ the interpolant is the call function of $\mu_j$, which is a probability measure on $[x_0,x_N]$ with mean one, hence convex, decreasing with slopes in $[-1,0]$ and above intrinsic value. Between maturities the interpolant is a convex combination of two call functions, so these properties persist, and it is non-decreasing in $T$ because $c_j\ge c_{j-1}$ pointwise. The call functions of measures increasing in convex order are consistent with a martingale \citep{strassen1965existence,kellerer1972markov}, and the discrete conditions of \citet{carr2005note} and \citet{davis2007range} hold at every pair of grid points.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:logdet}]
+Since $c_j$ depends only on $\theta_1,\dots,\theta_j$, $J$ is block lower triangular with diagonal blocks $\partial c_j/\partial\theta_j$. Differentiating \eqref{eq:recursion} in $\theta_{j,i}$ with $c_{j-1}$ fixed gives $(I-B_j\dd_0)\,\partial c_j/\partial\theta_{j,i}=e_i\,b_{j,i}(\dd c_j)_i$, so $\partial c_j/\partial\theta_j=(I-B_j\dd_0)^{-1}\diag(b_j\odot\dd c_j)$. Taking logarithms of the determinant of each block and summing gives \eqref{eq:logdet}; both factors are positive by Theorem~\ref{thm:chart}(a). The determinant of a tridiagonal matrix obeys the stated continuant recurrence.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:monotone}]
+From the previous proof, $\partial c_j/\partial\theta_{j,i}=(I-B_j\dd_0)^{-1}e_i\,b_{j,i}(\dd c_j)_i\ge0$, since $(I-B_j\dd_0)^{-1}\ge0$ and $(\dd c_j)_i>0$. For $k>j$, $\partial c_k/\partial c_{k-1}=(I-B_k\dd_0)^{-1}\ge0$, and the chain rule propagates non-negativity. For $k<j$ the derivative vanishes. A map with non-negative Jacobian on a convex domain is monotone, by integrating along the segment from $\theta$ to $\theta'$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:envelope}]
+Every $\theta\in R$ satisfies $\theta^{\mathrm{lo}}\le\theta\le\theta^{\mathrm{hi}}$; apply Proposition~\ref{prop:monotone} and Theorem~\ref{thm:chart}(a). The Black call price is strictly increasing in total variance, so the ordering transfers to implied volatility.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:duality}]
+Introduce $u=c+\delta^+-\delta^-$ with $\delta^\pm\ge0$; the primal is the linear programme $\min\{w^\top(\delta^++\delta^-):\ A(\delta^+-\delta^-)\ge a-Ac,\ \delta^\pm\ge0\}$. It is feasible (because $\Pc$ is non-empty) and bounded below, so strong duality holds \citep{BoydVandenberghe}; its dual is $\max\{\lambda^\top(a-Ac):\ \lambda\ge0,\ A^\top\lambda\le w,\ -A^\top\lambda\le w\}$, which is \eqref{eq:duality}. Row $r$ of $A$ is the holding vector of a static portfolio whose terminal value is at least $a_r$; the combination with weights $\lambda$ has holdings $q=A^\top\lambda$, costs $q^\top c$ and pays at least $\lambda^\top a$, which gives the interpretation. If $c\in\Pc$ then $u=c$ is feasible and $\kappa_w(c)=0$; conversely $\kappa_w(c)=0$ forces $u^\star=c$. For \eqref{eq:repairbound}, $|q^\top(u^\star-c)|\le\sum_i(|q_i|/w_i)\,w_i|u^\star_i-c_i|\le\max_i(|q_i|/w_i)\,\kappa_w(c)$. The statement on $\rho_s$ is immediate from its definition.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:pythagoras}]
+For $x\in\R^d$ and $y\in K$, the variational inequality of the projection gives $(x-\Pi x)^\top(y-\Pi x)\le0$ \citep{bauschke2017convex}, hence
+$\|x-y\|^2=\|x-\Pi x\|^2+\|\Pi x-y\|^2-2(x-\Pi x)^\top(y-\Pi x)\ge\|x-\Pi x\|^2+\|\Pi x-y\|^2$. Let $\pi$ be an optimal coupling of $P$ and $Q$ for $W_2$ \citep{villani2009optimal}. Its image under $(x,y)\mapsto(\Pi x,y)$ couples $\Pi_\#P$ and $Q$, so integrating the inequality against $\pi$ gives $W_2^2(\Pi_\#P,Q)\le\int\|\Pi x-y\|^2\,d\pi\le W_2^2(P,Q)-\E_P\|X-\Pi X\|^2$.
+\end{proof}
+
+\end{appendices}
+
+\bibliography{references}
 
 \end{document}

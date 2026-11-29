@@ -1,0 +1,39 @@
+\documentclass[tikz,border=6pt]{standalone}
+\input{figpre}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \fill[SurveyLight] (0,4.25) rectangle (16,5.05);
+  \draw[draw=SurveyInk,line width=.75pt] (0,5.05)--(16,5.05);
+  \draw[rule] (0,4.25)--(16,4.25);
+  \draw[draw=SurveyInk,line width=.75pt] (0,.35)--(16,.35);
+  \foreach \y in {3.3,2.35,1.4}{\draw[rule] (0,\y)--(16,\y);}
+  \foreach \x in {3.3,6.4,11.0}{\draw[rule] (\x,.35)--(\x,5.05);}
+
+  \node[heading,anchor=west] at (.15,4.65) {Mechanism};
+  \node[heading,anchor=west] at (3.5,4.65) {Acts on};
+  \node[heading,anchor=west] at (6.6,4.65) {Guarantee boundary};
+  \node[heading,anchor=west] at (11.2,4.65) {Residual risk};
+
+  \node[anchor=west,font=\bfseries] at (.15,3.78) {M1  Penalty};
+  \node[anchor=west,text width=2.6cm,align=left] at (3.5,3.78) {training objective};
+  \node[anchor=west,text width=4.15cm,align=left] at (6.6,3.78) {empirical compliance on sampled points};
+  \node[anchor=west,text width=4.7cm,align=left] at (11.2,3.78) {unseen-domain violations};
+
+  \node[anchor=west,font=\bfseries] at (.15,2.83) {M2  Repair};
+  \node[anchor=west,text width=2.6cm,align=left] at (3.5,2.83) {generated output};
+  \node[anchor=west,text width=4.15cm,align=left] at (6.6,2.83) {repaired representation and domain};
+  \node[anchor=west,text width=4.7cm,align=left] at (11.2,2.83) {distributional distortion};
+
+  \node[anchor=west,font=\bfseries] at (.15,1.88) {M3  Architecture};
+  \node[anchor=west,text width=2.6cm,align=left] at (3.5,1.88) {decoder or basis};
+  \node[anchor=west,text width=4.15cm,align=left] at (6.6,1.88) {image of the constrained map};
+  \node[anchor=west,text width=4.7cm,align=left] at (11.2,1.88) {expressiveness and interpolation};
+
+  \node[anchor=west,font=\bfseries] at (.15,.93) {M4  Structure};
+  \node[anchor=west,text width=2.6cm,align=left] at (3.5,.93) {parameters and pricer};
+  \node[anchor=west,text width=4.15cm,align=left] at (6.6,.93) {admissible structural-model domain};
+  \node[anchor=west,text width=4.7cm,align=left] at (11.2,.93) {model bias and numerics};
+
+  \node[audit,text width=14.8cm,anchor=north] (cert) at (8,0.05) {Independent certificate: coordinates $\rightarrow$ domain $\rightarrow$ interpolation $\rightarrow$ tolerance $\rightarrow$ numerical implementation};
+\end{tikzpicture}
+\end{document}

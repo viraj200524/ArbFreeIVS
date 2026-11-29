@@ -1,0 +1,134 @@
+{
+ "T1a max static-arbitrage violation over random theta": {
+  "worst": 5.329070518200751e-15,
+  "limit": 1e-12,
+  "pass": true
+ },
+ "T1a share outside the open polytope": {
+  "worst": 0.0,
+  "limit": 0.0,
+  "pass": true
+ },
+ "T1b round trip theta -> u -> theta": {
+  "worst": 3.5877562254427176e-08,
+  "limit": 1e-06,
+  "pass": true
+ },
+ "T1c decode(encode(u)) = u on independent surfaces": {
+  "worst": 2.3592239273284576e-16,
+  "limit": 1e-11,
+  "pass": true
+ },
+ "T1c share of mixtures not testable": {
+  "worst": 0.0,
+  "limit": 0.1,
+  "pass": true
+ },
+ "T1c tested surfaces": 300,
+ "L1 kernel non-negativity": {
+  "worst": 3.17730332969289e-15,
+  "limit": 1e-11,
+  "pass": true
+ },
+ "L1 kernel rows sum to one": {
+  "worst": 1.354472090042691e-14,
+  "limit": 1e-10,
+  "pass": true
+ },
+ "L1 kernel preserves x (martingale)": {
+  "worst": 1.2601031329495527e-14,
+  "limit": 1e-10,
+  "pass": true
+ },
+ "L1 mu_j = mu_{j-1} P_j": {
+  "worst": 3.83026943495679e-15,
+  "limit": 1e-09,
+  "pass": true
+ },
+ "L1 total mass and mean equal one": {
+  "worst": 2.220446049250313e-16,
+  "limit": 1e-09,
+  "pass": true
+ },
+ "T1d continuum convexity": {
+  "worst": 3.4161562467716067e-13,
+  "limit": 1e-10,
+  "pass": true
+ },
+ "T1d continuum calendar": {
+  "worst": 0.0,
+  "limit": 1e-11,
+  "pass": true
+ },
+ "T1d slope bounds": {
+  "worst": 0.0,
+  "limit": 1e-09,
+  "pass": true
+ },
+ "P2 closed-form log det vs numerical": {
+  "worst": 1.30216903926339e-09,
+  "limit": 1e-05,
+  "pass": true
+ },
+ "P3 every Jacobian entry is non-negative": {
+  "worst": 0.0,
+  "limit": 1e-07,
+  "pass": true
+ },
+ "P3 theta1 <= theta2 implies c1 <= c2": {
+  "worst": 0.0,
+  "limit": 1e-13,
+  "pass": true
+ },
+ "P3 envelope contains every surface decoded from the box": {
+  "worst": 0.0,
+  "limit": 1e-13,
+  "pass": true
+ },
+ "T3 duality gap in units of (1e-9 + 1e-6 x primal)": {
+  "worst": 131.7189714483657,
+  "limit": 1.0,
+  "pass": false
+ },
+ "T3 dual holdings respect limits": {
+  "worst": 1.3322676295501878e-15,
+  "limit": 1e-08,
+  "pass": true
+ },
+ "C4 repair bound exceeded by": {
+  "worst": 0.0,
+  "limit": 1e-09,
+  "pass": true
+ },
+ "C4 largest observed ratio": 0.7599737174472415,
+ "C5 surface within box of a valid one has rho <= 1": {
+  "worst": 0.0,
+  "limit": 1e-08,
+  "pass": true
+ },
+ "T4 W2^2(proj,Q) + E d^2 <= W2^2(P,Q)": {
+  "worst": 0.0,
+  "limit": 1e-07,
+  "pass": true
+ },
+ "T4 E d^2 lower-bounds W2^2(P,Q)": {
+  "worst": 0.0,
+  "limit": 1e-07,
+  "pass": true
+ },
+ "T4 projection never increases W2": {
+  "worst": 0.0,
+  "limit": 1e-07,
+  "pass": true
+ },
+ "timing": {
+  "61x6": {
+   "decode_ms_per_surface": 0.032107300008647144,
+   "logdet_ms_per_surface": 0.061063800007104874
+  },
+  "121x12": {
+   "decode_ms_per_surface": 0.1453273000079207,
+   "logdet_ms_per_surface": 0.2955805999808945
+  }
+ }
+}

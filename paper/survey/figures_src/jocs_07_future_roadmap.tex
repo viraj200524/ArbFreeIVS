@@ -1,0 +1,34 @@
+\documentclass[tikz,border=6pt]{standalone}
+\input{figpre}
+\begin{document}
+\begin{tikzpicture}
+  \def\xa{0} \def\xb{5.2} \def\xc{10.4} \def\bw{3.9cm}
+  \def\ya{-1.2} \def\yb{-2.7} \def\yc{-4.2}
+
+  \node[colhead,text=SurveyBlue] at (\xa,0) {Near term};
+  \node[colhead,text=SurveyGold] at (\xb,0) {Medium term};
+  \node[colhead,text=SurveyTeal] at (\xc,0) {Long term};
+
+  \node[data,text width=\bw] (benchmark) at (\xa,\ya) {Shared benchmark and coordinate standard};
+  \node[data,text width=\bw] (cost) at (\xa,\yb) {Complete cost and constraint ablations};
+
+  \node[learned,text width=\bw] (amort) at (\xb,\ya) {Amortised calibration with uncertainty};
+  \node[learned,text width=\bw] (tails) at (\xb,\yb) {Controllable tails and hybrid certification};
+  \node[learned,text width=\bw] (multi) at (\xb,\yc) {Multi-market and multi-asset conditioning};
+
+  \node[structural,text width=\bw] (dynamic) at (\xc,\ya) {Dynamically consistent learned processes};
+  \node[structural,text width=\bw] (proof) at (\xc,\yb) {Proof-carrying scenario batches};
+  \node[structural,text width=\bw] (decision) at (\xc,\yc) {Decision-aware and regime-aware governance};
+
+  \draw[flow] (benchmark)--(amort);
+  \draw[flow] (cost)--(tails);
+  \draw[flow] (amort)--(dynamic);
+  \draw[flow] (tails)--(proof);
+  \draw[flow] (multi)--(decision);
+
+  \def\ym{-5.45}
+  \node[label,font=\sffamily\fontsize{8.25}{9.8}\selectfont,text width=\bw] at (\xa,\ym) {Milestone: repeatable evidence};
+  \node[label,font=\sffamily\fontsize{8.25}{9.8}\selectfont,text width=\bw] at (\xb,\ym) {Milestone: controllable and scalable systems};
+  \node[label,font=\sffamily\fontsize{8.25}{9.8}\selectfont,text width=\bw] at (\xc,\ym) {Milestone: verifiable deployment};
+\end{tikzpicture}
+\end{document}
