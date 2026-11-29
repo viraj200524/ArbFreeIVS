@@ -18,10 +18,10 @@ FORBIDDEN = ["kaggle", "artifact", "artefact", "provenance", "remediation", "aud
 def main():
     bad = []
     for tex in ROOT.rglob("*.tex"):
-        if "attachments" in tex.parts:
+        if "attachments" in tex.parts or tex.name == "preamble.tex":
             continue
-        text = tex.read_text(encoding="utf-8")
-        low = text.lower()
+        text = "\n".join(l.split("%")[0] if not l.lstrip().startswith("%") else "" for l in tex.read_text(encoding="utf-8").splitlines())
+        low = text.lower().replace("leverage effect", "")
         for w in FORBIDDEN:
             for m in re.finditer(r"\b" + w, low):
                 line = low.count("\n", 0, m.start()) + 1

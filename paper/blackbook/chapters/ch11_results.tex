@@ -14,23 +14,16 @@ Volatilities are in volatility points.
 Figure~\ref{fig:r_data} summarises the NIFTY surfaces. The one-month at-the-money volatility follows India
 VIX closely (correlation 0.986); smiles on a calm day show the expected skew and term structure; and the
 COVID crash of March 2020 produced an inverted, steeply skewed surface. Daily surface changes are dominated
-by a level factor, followed by slope and curvature factors (Figure~\ref{fig:r_pca}), as documented for
+by a level factor, followed by slope and curvature factors, as documented for
 other equity index markets \cite{cont02}.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{fig_data_overview.png}
-\caption{NIFTY surface data. (a) One-month ATM implied volatility against India VIX; the dashed line marks
+\includegraphics[width=0.95\textwidth]{fig_data_overview.png}
+\caption[NIFTY surface data]{NIFTY surface data. (a) One-month ATM implied volatility against India VIX; the dashed line marks
 the training and test split. (b) Smiles by tenor on a calm day. (c) The surface in the COVID crash of
 March 2020.}
 \label{fig:r_data}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.88\textwidth]{eda_05_pca.png}
-\caption{Principal components of daily changes of complete NIFTY surfaces: level, slope and curvature.}
-\label{fig:r_pca}
 \end{figure}
 
 \section{Calibration Accuracy of the Decoder Families}
@@ -40,10 +33,10 @@ A structural or exact generator can never be more accurate than its decoder fami
 accuracy is the first comparison (Table~\ref{tab:r_calib}). Every family is calibrated with the same panel
 objective on both markets.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Calibration of every decoder family (RMSE and median daily RMSE, vol.\ pts, over all calibrated
+\caption[Calibration accuracy of every decoder family]{Calibration of every decoder family (RMSE and median daily RMSE, vol.\ pts, over all calibrated
 days).}
 \label{tab:r_calib}
 \begin{tabularx}{\textwidth}{@{}Y r r r r r r l@{}}
@@ -74,24 +67,16 @@ point at every tenor. Every surface produced by every exact decoder passes the b
 surfaces admit calendar arbitrage under a continuum test, the gap of Proposition~\ref{prop:njzb} realised
 on market data.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{fig_bp_calib_tenor.png}
-\caption{Calibration RMSE by tenor for the base paper's families, MRS-J and the eSSVI$\times$3 mixture.}
+\includegraphics[width=0.84\textwidth]{fig_bp_calib_tenor.png}
+\caption[Calibration RMSE by tenor for the base paper's families, MRS-J and the eSSVI$\times$3 mixture]{Calibration RMSE by tenor for the base paper's families, MRS-J and the eSSVI$\times$3 mixture.}
 \label{fig:r_calib_tenor}
 \end{figure}
 
-The structural models remain economically interpretable (Figure~\ref{fig:r_mrsj}): the calibrated MRS-J
+The structural models remain economically interpretable: the calibrated MRS-J
 stress-state probability has a correlation of 0.87 with India VIX, which is never an input to calibration,
 and MRS-J fits the weekly and fortnightly NIFTY tenors better than the CTMC model with fewer parameters.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{fig_calibration.png}
-\caption{Structural models on NIFTY. (a) Calibration RMSE by tenor. (b) The MRS-J stress-state probability
-against India VIX (rescaled); VIX is not used in calibration.}
-\label{fig:r_mrsj}
-\end{figure}
 
 \section{Comparison with Every Model of the Base Paper}
 \label{sec:r_base}
@@ -103,10 +88,10 @@ multivariate W1 to the test surfaces for every latent size and the best of the 1
 The best setting of each base model is chosen on the test set, which favours the base paper; each of our
 models uses one configuration fixed in advance.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{NIFTY, base paper's held-out protocol: W1 to the test surfaces (vol.\ pts). Base models are
+\caption[NIFTY, base paper's held-out protocol: W1 to the test surfaces (vol.\ pts)]{NIFTY, base paper's held-out protocol: W1 to the test surfaces (vol.\ pts). Base models are
 averaged over $\beta$ for each latent size; ``Best'' is the best single setting.}
 \label{tab:r_bp_nifty}
 \begin{tabularx}{\textwidth}{@{}Y r r r r r r r@{}}
@@ -130,10 +115,10 @@ Exact LFM eSSVI$\times$2 + VIX (ours) & & & & & 7.84 & 0.58 & 100.0\\
 \end{tabularx}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{SPY, base paper's held-out protocol: W1 to the test surfaces (vol.\ pts).}
+\caption[SPY, base paper's held-out protocol: W1 to the test surfaces (vol.\ pts)]{SPY, base paper's held-out protocol: W1 to the test surfaces (vol.\ pts).}
 \label{tab:r_bp_spy}
 \begin{tabularx}{\textwidth}{@{}Y r r r r r r r@{}}
 \toprule
@@ -159,10 +144,10 @@ Exact LFM eSSVI$\times$2 + VIX (ours) & & & & & 39.88 & 1.14 & 100.0\\
 Table~\ref{tab:r_bp_ci} gives bootstrap 95\% intervals for the difference between our models and the best
 setting of each base model; a negative value favours our model.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{W1 of Exact LFM eSSVI$\times$3 minus W1 of the best setting of each base model, with bootstrap 95\%
+\caption[Bootstrap intervals of W1 differences against the base paper's models]{W1 of Exact LFM eSSVI$\times$3 minus W1 of the best setting of each base model, with bootstrap 95\%
 intervals (vol.\ pts).}
 \label{tab:r_bp_ci}
 \begin{tabularx}{\textwidth}{@{}Y l l@{}}
@@ -195,23 +180,15 @@ closer, but the intervals overlap zero for the CTMC-VAE and GM-JD-VAE comparison
 
 \textbf{Validity.} Exact LFM and every structural model produce only valid surfaces, but the IV-VAE
 produces valid SPY surfaces only 4.8\% of the time, and the CTMC-CVAE 98.8\%, the latter because of its
-calendar gap. Figure~\ref{fig:r_w1latent} shows that the base models are insensitive to the latent size, so
+calendar gap. The base models are insensitive to the latent size (Table~\ref{tab:r_bp_nifty}), so
 the comparison is not driven by an unlucky setting.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{fig_bp_level.png}
-\caption{Distribution of the ATM level of held-out test surfaces and of four generators on the base paper's
+\includegraphics[width=0.84\textwidth]{fig_bp_level.png}
+\caption[ATM level of held-out and generated surfaces on the base paper's protocol]{Distribution of the ATM level of held-out test surfaces and of four generators on the base paper's
 protocol. The VIX-conditioned Exact LFM follows the test regime.}
 \label{fig:r_level}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{fig_bp_w1_latent.png}
-\caption{W1 to the held-out test set against latent size for every base-paper generator (averaged over
-$\beta$), with the empirical training set and our models as horizontal lines.}
-\label{fig:r_w1latent}
 \end{figure}
 
 \section{SPY: Comparison with Published Grid Generators}
@@ -221,10 +198,10 @@ The base paper predates the current generation of grid generators. To position E
 public code of four published methods was run on one SPY cube and scored with one metric code
 (Table~\ref{tab:r_spy}).
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{SPY generation benchmark against the whole cube (vol.\ pts; MMD $\times10^3$). Validity is the share
+\caption[SPY generation benchmark against the whole cube (vol.\ pts; MMD $\times10^3$)]{SPY generation benchmark against the whole cube (vol.\ pts; MMD $\times10^3$). Validity is the share
 of whole surfaces passing the battery.}
 \label{tab:r_spy}
 \begin{tabularx}{\textwidth}{@{}Y l r r r r r r r@{}}
@@ -257,10 +234,10 @@ conditional DDPM, given the previous day's real surface, has the lowest W1 (0.08
 0.080) and ties Exact LFM on SWD, but is clearly behind on term structure, skew and curvature
 (Figure~\ref{fig:r_spyshapes}).
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{fig_spy_shapes.png}
-\caption{SPY shape-factor distributions of the real cube and of three generators. Exact LFM follows all
+\includegraphics[width=0.84\textwidth]{fig_spy_shapes.png}
+\caption[SPY shape-factor distributions of the real cube and of three generators]{SPY shape-factor distributions of the real cube and of three generators. Exact LFM follows all
 four; the latent FM baseline collapses term structure and curvature onto narrow modes.}
 \label{fig:r_spyshapes}
 \end{figure}
@@ -278,10 +255,10 @@ arbitrage-free, so it is not the right target for an exact generator. Against an
 Table~\ref{tab:r_nifty} compares Exact LFM with the structural generators and with local grid generators on
 NIFTY, scored against the training surfaces with the latent flow-matching protocol.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{NIFTY generation benchmark (vol.\ pts; MMD $\times10^3$).}
+\caption[NIFTY generation benchmark (vol.\ pts; MMD $\times10^3$)]{NIFTY generation benchmark (vol.\ pts; MMD $\times10^3$).}
 \label{tab:r_nifty}
 \begin{tabularx}{\textwidth}{@{}Y r r r r r r r r@{}}
 \toprule
@@ -307,20 +284,20 @@ generator it is within noise on SWD (0.178 against 0.173), term structure and cu
 MMD, and better on the 1\% quantile and skew, while every sample is valid and 2.6\% of the grid generator's
 samples are not. Figure~\ref{fig:r_niftyshapes} compares the shape distributions.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{fig_shapes.png}
-\caption{NIFTY shape-factor distributions of the real training surfaces and of generated samples.}
+\includegraphics[width=0.84\textwidth]{fig_shapes.png}
+\caption[NIFTY shape-factor distributions of the real training surfaces and of generated samples]{NIFTY shape-factor distributions of the real training surfaces and of generated samples.}
 \label{fig:r_niftyshapes}
 \end{figure}
 
 \section{Ablations}
 \label{sec:r_ablation}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Ablation over mixture size $M$ and latent size $z$ (single trainings; vol.\ pts).}
+\caption[Ablation over mixture size $M$ and latent size $z$ (single trainings; vol.\ pts)]{Ablation over mixture size $M$ and latent size $z$ (single trainings; vol.\ pts).}
 \label{tab:r_ablation}
 \begin{tabularx}{0.82\textwidth}{@{}Y r r r r@{}}
 \toprule
@@ -364,10 +341,10 @@ is calibrated independently, the VAE and scalers are fitted strictly before the 
 condition noise of the flow is chosen on validation data. Table~\ref{tab:r_risk} reports the 99\% VaR
 exceptions and Kupiec p-values.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{99\% VaR backtest on 554 NIFTY test origins: exceptions $k$ and Kupiec p-value. The 5\%
+\caption[99\% VaR backtest on 554 NIFTY test origins: exceptions $k$ and Kupiec p-value]{99\% VaR backtest on 554 NIFTY test origins: exceptions $k$ and Kupiec p-value. The 5\%
 acceptance region is 2 to 10 exceptions.}
 \label{tab:r_risk}
 \begin{tabularx}{\textwidth}{@{}Y l l l l@{}}
@@ -399,10 +376,10 @@ underestimates risk on every book. Hypothesis H4 is therefore supported only for
 grid generator that keeps invalid samples also passes; exact scenarios are competitive but do not
 dominate. Figure~\ref{fig:r_risk} shows VaR forecasts for two books.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{fig_risk.png}
-\caption{99\% VaR forecast series against realised P\&L for the short one-month straddle (top) and the
+\includegraphics[width=0.84\textwidth]{fig_risk.png}
+\caption[99\% VaR forecast series for two NIFTY books]{99\% VaR forecast series against realised P\&L for the short one-month straddle (top) and the
 3M/1M calendar spread (bottom), under the two protocols.}
 \label{fig:r_risk}
 \end{figure}

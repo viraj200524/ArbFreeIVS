@@ -10,10 +10,10 @@ statistical tests.
 
 \section{Software}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Software used in the project.}
+\caption[Software used in the project]{Software used in the project.}
 \label{tab:sw}
 \begin{tabularx}{\textwidth}{@{}L{3.7cm}Y@{}}
 \toprule
@@ -28,7 +28,7 @@ scikit-learn & Kernel density estimation and cross-validation for PCA+KDE\\
 pytest & Automated tests\\
 Jupyter & Documented notebooks\\
 Streamlit, Plotly & Interactive console with 3-D surface views\\
-\LaTeX\ (pdfLaTeX, TikZ) & Research paper, survey and this report; diagrams\\
+LaTeX (pdfLaTeX, TikZ) & Research paper, survey and this report; diagrams\\
 Git, GitHub & Version control and collaboration\\
 Visual Studio Code & Development environment\\
 \bottomrule
@@ -50,16 +50,16 @@ for the SPY baselines.
 
 \section{Hardware}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Hardware used.}
+\caption[Hardware used]{Hardware used.}
 \label{tab:hw}
 \begin{tabularx}{\textwidth}{@{}L{4.6cm}Y@{}}
 \toprule
 \textbf{Machine} & \textbf{Use}\\
 \midrule
-Laptop with NVIDIA RTX 3050 (6 GB) & Development, tests, sampling from trained models, metrics, figures\\
+NVIDIA RTX 3050 & Development, tests, sampling from trained models, metrics, figures\\
 Two NVIDIA T4 GPUs (16 GB each) & Panel calibrations, Exact LFM and baseline training, the base paper's grid of more than 400 models\\
 \bottomrule
 \end{tabularx}

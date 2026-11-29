@@ -1,3 +1,44 @@
-\chapter{Publications}\label{app:pubs}
+\chapter{Publications}
+\label{app:pubs}
 
-Placeholder text.
+\section{Paper I: Survey}
+
+\begin{tabular}{@{}L{2.6cm}L{11.8cm}@{}}
+\textbf{Title} & Arbitrage-Free Generation of Implied Volatility Surfaces: A Critical Review and a Certified Local-Variance Framework\\[3pt]
+\textbf{Authors} & Kavya Rambhia, Mihir Katakdhond, Swayam Shah, Viraj Vora, Sandip Shingade\\[3pt]
+\textbf{Journal} & \emph{Computational Economics} (Springer Nature)\\[3pt]
+\textbf{Status} & Submitted\\[3pt]
+\textbf{Type} & Review article with a proposed framework\\
+\end{tabular}
+
+\vspace{8pt}
+\textbf{Summary.} The survey reviews learning-based generation of implied volatility surfaces by the
+mechanism that handles the static no-arbitrage constraint (penalty, repair, constrained architecture or
+structural pricing map) and by the domain on which validity is established, and shows why published
+arbitrage rates cannot be compared across studies. It proposes a framework in which generators work in
+log local-variance coordinates on a forward-moneyness lattice, so every decoded surface is valid; derives
+a closed-form log-determinant for exact likelihoods, an order-preservation property that yields
+arbitrage-free price envelopes, and an arbitrage-capacity score equal to the largest riskless profit
+under position limits; and illustrates these on public SPY options. The copy reproduced here is typeset in
+two columns.
+
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}}]{attachments/survey_2col.pdf}
+
+\section{Paper II: Research Article}
+
+\begin{tabular}{@{}L{2.6cm}L{11.8cm}@{}}
+\textbf{Title} & Exactly Arbitrage-Free Implied Volatility Surface Generation: Mixture-of-Martingale Decoders and Latent Flow Matching, Benchmarked on SPY and NIFTY\\[3pt]
+\textbf{Authors} & Viraj Vora, Kavya Rambhia, Swayam Shah, Mihir Katakdhond; supervisor Dr.\ Sandip Shingade\\[3pt]
+\textbf{Status} & Research manuscript\\[3pt]
+\textbf{Type} & Research article\\
+\end{tabular}
+
+\vspace{8pt}
+\textbf{Summary.} The article presents Exact Latent Flow Matching, which combines a surface-trained
+variational autoencoder, shared-weight convex mixtures of globally constrained eSSVI price surfaces and
+flow matching in a six-dimensional latent space, so that every generated surface is free of static
+arbitrage at its represented maturities. It reports calibration, generation and risk experiments on
+NIFTY and SPY, a comparison with every model of Ning et al.\ (2023) on their held-out protocol, and a
+benchmark of four published grid generators under a common price-space arbitrage battery.
+
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}}]{attachments/research_paper.pdf}

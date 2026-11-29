@@ -32,12 +32,12 @@ FYP/
   pyproject.toml   package metadata, dependencies and entry points
 \end{lstlisting}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Repository layout and the responsibility of each part.}
+\caption[Repository layout and the responsibility of each part]{Repository layout and the responsibility of each part.}
 \label{tab:repo}
-\begin{tabularx}{\textwidth}{@{}L{3.6cm}Y@{}}
+\begin{tabularx}{\textwidth}{@{}L{5.0cm}Y@{}}
 \toprule
 \textbf{Path} & \textbf{Responsibility}\\
 \midrule
@@ -56,8 +56,8 @@ FYP/
 \texttt{niftyvol/arbitrage.py} & Discrete price-space battery and Durrleman test\\
 \texttt{niftyvol/protocol.py} & Metrics of the latent flow-matching protocol, battery, bootstrap noise floors\\
 \texttt{niftyvol/metrics.py} & W1, sliced Wasserstein, MMD, quantile, shape and coverage metrics\\
-\texttt{niftyvol/risk.py}, \texttt{risk\_pipeline.py} & Option books, VaR and ES, Kupiec and FZ0; causal risk training and evaluation\\
-\texttt{niftyvol/eda.py}, \texttt{publication.py} & Data-analysis figures; risk tables and figures from forecasts\\
+\texttt{niftyvol/risk.py},\newline \texttt{niftyvol/risk\_pipeline.py} & Option books, VaR and ES, Kupiec and FZ0; causal risk training and evaluation\\
+\texttt{niftyvol/eda.py},\newline \texttt{niftyvol/publication.py} & Data-analysis figures; risk tables and figures from forecasts\\
 \texttt{scripts/} & Download, surface building, calibration, training, evaluation, tables\\
 \texttt{baselines/} & Published generators run unchanged on our SPY cube\\
 \texttt{tests/} & Unit, integration, oracle and adversarial tests (Chapter~\ref{ch:testing})\\
@@ -113,7 +113,7 @@ parameter vectors of all days form one tensor on the GPU; the loss is the mean s
 error over observed nodes plus the gap-weighted smoothness penalty of Equation~\ref{eq:panel}.
 
 \begin{algorithm}[H]
-\caption{Panel calibration (\texttt{niftyvol/calibrate.py})}
+\caption[Panel calibration (\texttt{niftyvol/calibrate.py})]{Panel calibration (\texttt{niftyvol/calibrate.py})}
 \label{alg:panel}
 \begin{algorithmic}[1]
 \Require surfaces $\sigma^{\mathrm{mkt}}_{1:T}$ with masks, decoder $\Sigma$, smoothness $\gamma$, steps $n$
@@ -153,7 +153,7 @@ def loss(self, y_norm, iv_true, mask, ymu, ysd, u_anchor=None, anchor_w=0.0, bet
 Algorithm~\ref{alg:lfm} summarises training and sampling of Exact LFM.
 
 \begin{algorithm}[H]
-\caption{Exact Latent Flow Matching (\texttt{scripts/run\_exact\_lfm.py})}
+\caption[Exact Latent Flow Matching (\texttt{scripts/run\_exact\_lfm.py})]{Exact Latent Flow Matching (\texttt{scripts/run\_exact\_lfm.py})}
 \label{alg:lfm}
 \begin{algorithmic}[1]
 \Require training surfaces $\{y_t\}$, calibrated mixture parameters $\{u^{\mathrm{cal}}_t\}$
@@ -191,12 +191,12 @@ flows with strict time boundaries.
 
 \section{Pipeline Scripts}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Main pipeline scripts, in the order they are run.}
+\caption[Main pipeline scripts, in the order they are run]{Main pipeline scripts, in the order they are run.}
 \label{tab:scripts}
-\begin{tabularx}{\textwidth}{@{}L{4.9cm}Y@{}}
+\begin{tabularx}{\textwidth}{@{}L{5.4cm}Y@{}}
 \toprule
 \textbf{Script} & \textbf{Purpose}\\
 \midrule
@@ -212,7 +212,7 @@ flows with strict time boundaries.
 \texttt{noise\_floors.py} & Bootstrap noise floor of every metric\\
 \texttt{spy\_reference\_eval.py} & Reference-aware evaluation of the SPY generators\\
 \texttt{run\_risk\_v2.py} & Causal four-book risk training and evaluation\\
-\texttt{make\_results\_v2.py}, \texttt{make\_results\_basepaper.py} & Tables, figures and numeric macros from result files\\
+\texttt{make\_results\_v2.py},\newline \texttt{make\_results\_basepaper.py} & Tables, figures and numeric macros from result files\\
 \bottomrule
 \end{tabularx}
 \end{table}

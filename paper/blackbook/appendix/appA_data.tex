@@ -1,3 +1,95 @@
-\chapter{Dataset and Grid Specification}\label{app:data}
+\chapter{Dataset and Grid Specification}
+\label{app:data}
 
-Placeholder text.
+\section{NIFTY Surface Grid}
+
+Each NIFTY surface is a $6\times9$ array of implied volatilities. Tenors are fixed in calendar days and
+moneyness is scaled by the square root of maturity, $x=\log(K/F)/\sqrt T$, so that every tenor spans a
+comparable number of standard deviations (Table~\ref{tab:a_grid}).
+
+\begin{table}[H]
+\centering
+\small
+\caption[NIFTY grid: tenors and scaled moneyness nodes]{NIFTY grid: tenors and scaled moneyness nodes.}
+\label{tab:a_grid}
+\begin{tabular}{@{}l l@{}}
+\toprule
+\textbf{Axis} & \textbf{Nodes}\\
+\midrule
+Tenor (days) & 7, 14, 30, 60, 91, 182 (labels 1W, 2W, 1M, 2M, 3M, 6M)\\
+Scaled moneyness $x$ & $-0.40$, $-0.30$, $-0.22$, $-0.15$, $-0.08$, $0.00$, $0.06$, $0.12$, $0.18$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Quote Filters}
+
+\begin{table}[H]
+\centering
+\small
+\caption[Filters and settings of the surface construction (\texttt{SurfaceConfig})]{Filters and settings of the surface construction (\texttt{SurfaceConfig}).}
+\label{tab:a_filters}
+\begin{tabularx}{\textwidth}{@{}L{4.2cm}L{2.2cm}Y@{}}
+\toprule
+\textbf{Setting} & \textbf{Value} & \textbf{Reason}\\
+\midrule
+Days to expiry & 3 to 400 & 0--2 day slices are too noisy\\
+Minimum close & Rs 0.5 & the 0.05 tick makes cheaper quotes meaningless\\
+Minimum contracts traded & 1 & untraded closes are theoretical\\
+Minimum quotes per SVI slice & 5 & a slice needs enough strikes to fit\\
+Parity band $|K/S-1|$ & 0.04 & near-the-money pairs for the forward\\
+Largest $|x|$ & 0.9 & drop far wings\\
+Forward estimator & weighted median & closes are not synchronous; regression is biased\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Sample Surfaces}
+
+Table~\ref{tab:a_calm} shows a complete surface from a calm day. Table~\ref{tab:a_crash} shows the first
+trading week of the COVID crash, when only three tenors could be identified; such days are excluded from
+training on complete surfaces.
+
+\begin{table}[H]
+\centering
+\small
+\caption[NIFTY implied volatility (\%) on 1 July 2024]{NIFTY implied volatility (\%) on 1 July 2024.}
+\label{tab:a_calm}
+\begin{tabular}{@{}l r r r r r r r r r@{}}
+\toprule
+\textbf{Tenor} & $-0.40$ & $-0.30$ & $-0.22$ & $-0.15$ & $-0.08$ & $0.00$ & $0.06$ & $0.12$ & $0.18$\\
+\midrule
+1W & 20.41 & 17.96 & 16.16 & 14.79 & 13.69 & 12.85 & 12.59 & 12.65 & 13.02\\
+2W & 20.55 & 17.97 & 16.11 & 14.72 & 13.60 & 12.76 & 12.47 & 12.45 & 12.70\\
+1M & 20.94 & 18.61 & 16.88 & 15.52 & 14.36 & 13.37 & 12.91 & 12.70 & 12.74\\
+2M & 20.50 & 17.75 & 16.07 & 14.86 & 13.83 & 12.83 & 12.18 & 11.61 & 11.11\\
+3M & 20.75 & 18.07 & 16.11 & 14.59 & 13.35 & 12.36 & 11.98 & 11.92 & 12.17\\
+6M & 21.76 & 18.91 & 16.79 & 15.10 & 13.63 & 12.32 & 11.65 & 11.27 & 11.18\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption[NIFTY implied volatility (\%) on 23 March 2020; dashes mark tenors that could not be identified]{NIFTY implied volatility (\%) on 23 March 2020; dashes mark tenors that could not be identified.}
+\label{tab:a_crash}
+\begin{tabular}{@{}l r r r r r r r r r@{}}
+\toprule
+\textbf{Tenor} & $-0.40$ & $-0.30$ & $-0.22$ & $-0.15$ & $-0.08$ & $0.00$ & $0.06$ & $0.12$ & $0.18$\\
+\midrule
+1W & 113.34 & 111.69 & 110.37 & 109.20 & 108.02 & 106.66 & 105.64 & 104.60 & 103.56\\
+2W & 100.51 & 98.92 & 97.65 & 96.54 & 95.42 & 94.14 & 93.18 & 92.22 & 91.25\\
+1M & 93.31 & 91.62 & 90.29 & 89.14 & 88.01 & 86.73 & 85.79 & 84.85 & 83.93\\
+2M, 3M, 6M & -- & -- & -- & -- & -- & -- & -- & -- & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{SPY Cube and Stored Files}
+
+The SPY cube has 1,008 daily surfaces on 16 tenors log-spaced from 7 to 365 days and 32 moneyness nodes
+$K/S\in[0.8,1.2]$. The processed NIFTY data are stored as Parquet tables of quotes, forwards, SVI slices and
+conditioning features, and one array file \texttt{surfaces\_NIFTY.npz} holding the $1909\times6\times9$ panel
+of implied volatilities, a matching mask of extrapolated nodes, the dates, the tenors and the moneyness
+grid.

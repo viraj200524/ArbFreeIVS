@@ -15,10 +15,10 @@ solve different computational tasks: fitting one day's surface, generating many 
 how surfaces move. Our survey paper (Appendix~\ref{app:pubs}) organises the field by the mechanism that
 handles the no-arbitrage constraint, which is the organising idea of this chapter as well.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{survey_fig3.pdf}
-\caption{Development of learning-based implied volatility surface modelling: constrained smoothing
+\includegraphics[width=0.9\textwidth]{survey_fig3.pdf}
+\caption[Development of learning-based implied volatility surface modelling]{Development of learning-based implied volatility surface modelling: constrained smoothing
 \cite{fengler09}, penalised neural fitting \cite{ackerer20}, grid VAE completion \cite{bergeron22},
 structural-parameter VAE \cite{arbfree23}, constrained market dynamics \cite{cohen23}, GAN dynamics
 \cite{volgan}, diffusion models \cite{diffusion25} and latent flow matching \cite{lfm26}.}
@@ -116,10 +116,10 @@ It is simulation-free to train and samples with a few dozen solver steps. Latent
 flow in the latent space of an autoencoder. Figure~\ref{fig:lit_families} shows how each family usually
 handles the no-arbitrage constraint.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{survey_fig4.pdf}
-\caption{Generator families, their usual representation, learned map and constraint path, synthesised
+\includegraphics[width=0.9\textwidth]{survey_fig4.pdf}
+\caption[Generator families and how they handle the no-arbitrage constraint]{Generator families, their usual representation, learned map and constraint path, synthesised
 from \cite{ackerer20,zhang23}, \cite{bergeron22,arbfree23}, \cite{volgan}, \cite{wiese21,lfm26} and
 \cite{diffusion25}.}
 \label{fig:lit_families}
@@ -137,10 +137,10 @@ parameters of a stochastic model and prices the surface, which is valid by theor
 model's shapes. Exact LFM belongs to M3: its decoder is a pricing map, but a far more expressive one than a
 single stochastic model.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.94\textwidth]{survey_fig5.pdf}
-\caption{The four constraint mechanisms, what each acts on, where its guarantee ends and its residual
+\includegraphics[width=0.85\textwidth]{survey_fig5.pdf}
+\caption[The four constraint mechanisms and their guarantees]{The four constraint mechanisms, what each acts on, where its guarantee ends and its residual
 risk, after \cite{ackerer20} (penalty), \cite{volgan,cohen20} (repair and reweighting), \cite{wiese21,cohen23}
 (architecture) and \cite{arbfree23} (structure).}
 \label{fig:lit_mechanisms}
@@ -175,10 +175,10 @@ $\{3,5,10,15\}$. Three benchmarks complete the study: a VAE trained directly on 
 (IV-VAE), principal component analysis of the CTMC parameters with a kernel density estimate (PCA+KDE),
 and the empirical training distribution.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{survey_fig6.pdf}
-\caption{Structural generation as proposed by Ning et al.\ \cite{arbfree23}: calibrate an admissible model
+\includegraphics[width=0.9\textwidth]{survey_fig6.pdf}
+\caption[Structural generation as proposed by Ning et al.]{Structural generation as proposed by Ning et al.\ \cite{arbfree23}: calibrate an admissible model
 to each day, learn the distribution of the calibrated parameters with a VAE, then price sampled parameters
 and invert to implied volatility. The dashed box marks the independent numerical check this project
 applies to every generated surface.}
@@ -307,7 +307,7 @@ the 1\% hedging Value-at-Risk (21.33 to 21.11) but increases the spread of hedgi
 
 \subsection{Discrete Local Volatility Generators}
 
-\textbf{Introduction.} Wiese, Bai, Wood and Buehler \cite{wiese19,wiese21} simulate equity option markets for
+\textbf{Introduction.} Wiese et al.\ \cite{wiese19,wiese21} simulate equity option markets for
 deep hedging.
 
 \textbf{Proposed solution.} Prices are mapped to discrete local volatilities on a lattice
@@ -342,10 +342,10 @@ simpler ones, the idea behind our mixture decoder.
 
 \section{Comparative Summary}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Summary of the generators reviewed. Validity results are as reported and are not comparable across
+\caption[Summary of the generators reviewed]{Summary of the generators reviewed. Validity results are as reported and are not comparable across
 rows, because the data, grids and tests differ.}
 \label{tab:lit_summary}
 \begin{tabularx}{\textwidth}{@{}L{3.7cm}L{1.9cm}L{2.3cm}Y@{}}

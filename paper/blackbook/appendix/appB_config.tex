@@ -1,3 +1,79 @@
-\chapter{Configuration and Reproduction}\label{app:config}
+\chapter{Configuration and Reproduction}
+\label{app:config}
 
-Placeholder text.
+\section{Environment}
+
+The package installs with its dependencies from the repository root:
+\begin{lstlisting}[language={}, numbers=none]
+python -m venv .venv
+.venv\Scripts\activate          (Linux: source .venv/bin/activate)
+pip install -e .[dashboard]
+pytest -q                       (runs the automated tests)
+\end{lstlisting}
+
+\section{Data Preparation}
+
+\begin{lstlisting}[language={}, numbers=none]
+python scripts/download_nse.py --start 2019-01-01 --end 2026-09-25 --workers 6
+python scripts/build_surfaces.py --symbol NIFTY --procs 4
+python scripts/data_audit.py
+\end{lstlisting}
+The SPY cube is built from end-of-day SPY chains with the public surface constructor of \cite{lfm26}
+(\texttt{--nm 32 --nt 16 --t-min 7 --t-max 365}).
+
+\section{Calibration}
+
+\begin{lstlisting}[language={}, numbers=none]
+python scripts/calibrate_essvi.py --market nifty --mix 1 --gamma 3e-5 --steps 3000
+python scripts/calibrate_essvi.py --market nifty --mix 3 --gamma 3e-5 --steps 3000 \
+       --init_from results/calibration/calib_NIFTY_ESSVI_g3e-05.npz
+python scripts/calibrate_essvi.py --market spy --mix 3 --gamma 3e-5 --steps 3000 \
+       --init_from results/spy/calib_SPY_ESSVI_g3e-05.npz
+python scripts/run_calibration.py --models MRSJ,NJZB,DEJD,GMJD,CGMY --gammas 1e-3
+\end{lstlisting}
+
+\section{Exact LFM}
+
+\begin{lstlisting}[language={}, numbers=none]
+python scripts/run_exact_lfm.py --market nifty \
+       --calib results/calibration/calib_NIFTY_ESSVIx3_g3e-05.npz --mix 3 --latent 6 \
+       --complete_only --epochs 1200 --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4
+python scripts/run_exact_lfm.py --market spy \
+       --calib results/spy/calib_SPY_ESSVIx3_g3e-05.npz --mix 3 --latent 6 --anchor 0 \
+       --epochs 1200 --fm_hidden 512 --fm_depth 6 --fm_steps 40000 --fm_lr 3e-4
+\end{lstlisting}
+
+\section{Base-Paper Protocol, Baselines and Risk}
+
+\begin{lstlisting}[language={}, numbers=none]
+python scripts/run_basepaper_protocol.py --market nifty
+python scripts/run_basepaper_protocol.py --market spy
+python baselines/run_bajalica_lfm.py --epochs 1200 --n_gen 5000 --seeds 5
+python baselines/run_diffusion.py --epochs 400 --seeds 5 --per_day 5
+python baselines/run_volgan.py --epochs 10000 --hidden 32 --n_grad 25 --seeds 5 --per_day 5
+python baselines/run_asd.py --epochs 6000 --ft_steps 0 --tag asd
+arbfreeivs-risk train --out results/risk_memoryless --device cuda
+arbfreeivs-eval --forecast results/risk_memoryless/forecasts.npz --out scores.json
+python scripts/make_results_v2.py
+python scripts/make_results_basepaper.py
+\end{lstlisting}
+
+\section{Main Configurations}
+
+\begin{table}[H]
+\centering
+\small
+\caption[Configuration of the main runs]{Configuration of the main runs.}
+\label{tab:b_runs}
+\begin{tabularx}{\textwidth}{@{}L{3.6cm}Y@{}}
+\toprule
+\textbf{Run} & \textbf{Configuration}\\
+\midrule
+Exact LFM, NIFTY & eSSVI$\times$3, $z=6$, complete surfaces before 1 July 2024, anchor 0.01, 3 training seeds, 5 sampling seeds of 5,000\\
+Exact LFM, SPY & eSSVI$\times$3, $z=6$, whole cube, anchor 0, 3 training seeds\\
+Exact LFM + VIX & VAE frozen; conditional flow width 256, depth 4, 20,000 steps, condition $\log$ VIX\\
+Base-paper grid & 4 families $\times$ $\beta\in\{0.01,0.1,1,10\}$ $\times$ $z\in\{3,5,10,15\}$, 2,000 epochs, plus CVAE, IV-VAE, PCA+KDE\\
+Risk, memoryless & 1,000 scenarios per day, 32 Heun steps, noise chosen on validation from $\{0.5,1.0,1.5\}$\\
+\bottomrule
+\end{tabularx}
+\end{table}

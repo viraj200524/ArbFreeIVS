@@ -1,3 +1,14 @@
-\chapter{Source Code of Core Modules}\label{app:code}
+\chapter{Source Code of Core Modules}
+\label{app:code}
 
-Placeholder text.
+This appendix reproduces the two modules that carry the central guarantee of the project: the global
+eSSVI decoder and the price-space mixture; the loss of the exact VAE is shown in Listing~\ref{lst:vae}. The remaining
+modules are listed in Table~\ref{tab:repo} and are available in the project repository.
+
+\section{Global eSSVI Decoder}
+\lstinputlisting[caption={\texttt{niftyvol/essvi.py}}]{../../niftyvol/essvi.py}
+
+\section{Price-Space Mixture}
+\lstinputlisting[caption={\texttt{niftyvol/mixture.py}}]{../../niftyvol/mixture.py}
+
+

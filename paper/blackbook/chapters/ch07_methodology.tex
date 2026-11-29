@@ -112,9 +112,11 @@ deviation of a panel calibration of the mixture. The last layer of $D_\vartheta$
 begins at the average calibrated surface. An encoder with widths 256, 128 and 64 maps the standardised grid
 to a Gaussian posterior. The VAE is trained in surface space,
 \begin{equation}\label{eq:vae_loss}
-\mathcal L_{\mathrm{VAE}}=\E_{q_\phi(z\mid y)}\sum_{(i,j)\in\Omega}\Big(\frac{\Sigma_{ij}(z)-\sigma^{\mathrm{mkt}}_{ij}}{s_{ij}}\Big)^2
-+\beta\,\mathrm{KL}\big(q_\phi(z\mid y)\,\|\,\mathcal N(0,I)\big)
-+\lambda_a\Big\|D_\vartheta(\mu_\phi(y))-\frac{u^{\mathrm{cal}}-\bar u}{s}\Big\|^2,
+\begin{split}
+\mathcal L_{\mathrm{VAE}}={}&\E_{q_\phi(z\mid y)}\sum_{(i,j)\in\Omega}\Big(\frac{\Sigma_{ij}(z)-\sigma^{\mathrm{mkt}}_{ij}}{s_{ij}}\Big)^2
++\beta\,\mathrm{KL}\big(q_\phi(z\mid y)\,\|\,\mathcal N(0,I)\big)\\
+&+\lambda_a\Big\|D_\vartheta(\mu_\phi(y))-\frac{u^{\mathrm{cal}}-\bar u}{s}\Big\|^2,
+\end{split}
 \end{equation}
 where $\Omega$ is the set of observed nodes, $s_{ij}$ the node standard deviation and $\beta=0.01$ after a
 200-epoch warm-up. The optional anchor ($\lambda_a=0.01$ on NIFTY, 0 on SPY) keeps decoded parameters close
@@ -133,10 +135,10 @@ using a residual network of width 512 and depth 6 with a sinusoidal time embeddi
 rate $3\times10^{-4}$ and an exponential moving average of the weights. Samples are drawn by integrating the
 ODE with 128 Heun steps and decoding through $\Sigma$ (Figure~\ref{fig:m_training}).
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{d04_training.pdf}
-\caption{Training in two stages and sampling. The decoder used for sampling is the frozen decoder of stage
+\includegraphics[width=0.92\textwidth]{d04_training.pdf}
+\caption[Training in two stages and sampling]{Training in two stages and sampling. The decoder used for sampling is the frozen decoder of stage
 1, so every sample is exact. Source: authors' design.}
 \label{fig:m_training}
 \end{figure}
@@ -260,10 +262,10 @@ decoded with that day's VIX.
 \end{itemize}
 Figure~\ref{fig:m_bp} shows the protocol on which all of them are compared with Exact LFM.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{d09_bp_protocol.pdf}
-\caption{The base paper's held-out protocol as run in this project on both markets. Source: authors'
+\includegraphics[width=0.9\textwidth]{d09_bp_protocol.pdf}
+\caption[The base paper's held-out protocol as run in this project on both markets]{The base paper's held-out protocol as run in this project on both markets. Source: authors'
 design, following \cite{arbfree23}.}
 \label{fig:m_bp}
 \end{figure}
@@ -303,20 +305,20 @@ asymptotically $\chi^2_1$. At $n=554$ the expected count for a 99\% VaR is 5.54 
 is 2 to 10 exceptions. Christoffersen's test \cite{christoffersen98} checks the independence of exceptions,
 and the Fissler--Ziegel FZ0 score \cite{fz16} evaluates VaR and expected shortfall jointly.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{d10_risk.pdf}
-\caption{Risk backtest pipeline for one forecast origin. Source: authors' design, with the tests of
+\includegraphics[width=0.9\textwidth]{d10_risk.pdf}
+\caption[Risk backtest pipeline for one forecast origin]{Risk backtest pipeline for one forecast origin. Source: authors' design, with the tests of
 \cite{kupiec95,christoffersen98,fz16}.}
 \label{fig:m_risk}
 \end{figure}
 
 \section{Hyperparameters}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Hyperparameters of the main runs.}
+\caption[Hyperparameters of the main runs]{Hyperparameters of the main runs.}
 \label{tab:hyper}
 \begin{tabularx}{\textwidth}{@{}L{4.6cm}L{3.4cm}Y@{}}
 \toprule

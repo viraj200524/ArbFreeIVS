@@ -16,10 +16,10 @@ and regenerates the tables and figures of the report from stored results.
 
 \subsection{Functional Requirements}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Functional requirements.}
+\caption[Functional requirements]{Functional requirements.}
 \label{tab:fr}
 \begin{tabularx}{\textwidth}{@{}L{1.0cm}Y@{}}
 \toprule
@@ -41,10 +41,10 @@ FR10 & Regenerate every table and figure of the paper and report from stored res
 
 \subsection{Non-Functional Requirements}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Non-functional requirements.}
+\caption[Non-functional requirements]{Non-functional requirements.}
 \label{tab:nfr}
 \begin{tabularx}{\textwidth}{@{}L{1.2cm}L{2.5cm}Y@{}}
 \toprule
@@ -70,10 +70,10 @@ low, close, settlement price, open interest and contracts traded of every listed
 every bhavcopy from January 2019 to September 2026, with the daily closes of the NIFTY~50 index and India
 VIX. NIFTY options are European and cash-settled, so the Black-76 formula is the correct inversion model.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{NIFTY dataset summary.}
+\caption[NIFTY dataset summary]{NIFTY dataset summary.}
 \label{tab:nifty_data}
 \begin{tabularx}{0.86\textwidth}{@{}Y r@{}}
 \toprule
@@ -101,10 +101,10 @@ rate. Quotes below Rs~0.5 are dropped, because the 0.05 tick makes their implied
 Moneyness on the grid is scaled by $\sqrt T$, so that each tenor spans a comparable number of standard
 deviations.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{d02_data_pipeline.pdf}
-\caption{Construction of the daily NIFTY surface from exchange files, with the size of the data at each
+\includegraphics[width=0.92\textwidth]{d02_data_pipeline.pdf}
+\caption[Construction of the daily NIFTY surface from exchange files, with the size of the data at each stage]{Construction of the daily NIFTY surface from exchange files, with the size of the data at each
 stage. Source: authors' design.}
 \label{fig:d_pipeline}
 \end{figure}
@@ -115,10 +115,10 @@ surfaces still fail at least one test, rising to about 14\% in 2025 (Figure~\ref
 surfaces are the training data of every grid generator, which is one reason a grid generator cannot be
 expected to be fully arbitrage-free.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.74\textwidth]{fig_input_checks.png}
-\caption{Share of complete gridded NIFTY surfaces that violate the discrete butterfly, calendar and
+\includegraphics[width=0.62\textwidth]{fig_input_checks.png}
+\caption[Share of complete gridded NIFTY surfaces that violate the discrete butterfly, calendar and combined static tests, by year]{Share of complete gridded NIFTY surfaces that violate the discrete butterfly, calendar and
 combined static tests, by year.}
 \label{fig:d_inputs}
 \end{figure}
@@ -141,10 +141,10 @@ holds the pricers and decoders and fits them to history. The generation layer tr
 the evaluation layer scores and backtests their output. Each layer depends only on the one below it, so a
 new model family or generator can be added without changing the rest.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{d01_architecture.pdf}
-\caption{Layered architecture of the system. Highlighted blocks are the exact decoder and the generators
+\includegraphics[width=0.86\textwidth]{d01_architecture.pdf}
+\caption[Layered architecture of the system]{Layered architecture of the system. Highlighted blocks are the exact decoder and the generators
 built on it. Source: authors' design.}
 \label{fig:d_arch}
 \end{figure}
@@ -165,17 +165,17 @@ Figure~\ref{fig:d_usecase} shows the main use cases. The researcher uses every f
 the risk analyst generates surfaces, checks them and runs risk backtests. Table~\ref{tab:usecases}
 describes the main flow of each use case.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.82\textwidth]{d05_usecase.pdf}
-\caption{Use-case diagram. Source: authors' design.}
+\includegraphics[width=0.64\textwidth]{d05_usecase.pdf}
+\caption[Use-case diagram]{Use-case diagram. Source: authors' design.}
 \label{fig:d_usecase}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Main use cases.}
+\caption[Main use cases]{Main use cases.}
 \label{tab:usecases}
 \begin{tabularx}{\textwidth}{@{}L{3.5cm}L{2.2cm}Y@{}}
 \toprule
@@ -199,10 +199,10 @@ Figure~\ref{fig:d_sequence} shows the messages exchanged when a user asks for a 
 command-line tool loads the trained model, samples latent codes, has the exact decoder turn them into
 surfaces, checks every surface with the battery and stores samples and metrics.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{d06_sequence.pdf}
-\caption{Sequence diagram for generating and checking a batch of surfaces. Source: authors' design.}
+\includegraphics[width=0.92\textwidth]{d06_sequence.pdf}
+\caption[Sequence diagram for generating and checking a batch of surfaces]{Sequence diagram for generating and checking a batch of surfaces. Source: authors' design.}
 \label{fig:d_sequence}
 \end{figure}
 
@@ -213,10 +213,10 @@ every market surface passes through. Each surface is converted to normalised cal
 bounds, call spreads, butterflies and calendars; failures are recorded by condition and node, and the run
 reports both whole-surface and pointwise rates.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.62\textwidth]{d07_activity.pdf}
-\caption{Activity diagram of the static-arbitrage battery. Source: authors' design, after the discrete
+\includegraphics[width=0.5\textwidth]{d07_activity.pdf}
+\caption[Activity diagram of the static-arbitrage battery]{Activity diagram of the static-arbitrage battery. Source: authors' design, after the discrete
 conditions of \cite{cm05,dh07}.}
 \label{fig:d_activity}
 \end{figure}
@@ -230,20 +230,20 @@ The software is organised as one Python package, \texttt{niftyvol}, grouped into
 generation and evaluation each depend on the pricing core, and the pipelines and user interfaces depend on
 the four subsystems. Dependencies follow the actual import statements of the code.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{d08_components.pdf}
-\caption{Component diagram of the \texttt{niftyvol} package. Dashed arrows point to the package that is
+\includegraphics[width=0.9\textwidth]{d08_components.pdf}
+\caption[Component diagram of the \texttt{niftyvol} package]{Component diagram of the \texttt{niftyvol} package. Dashed arrows point to the package that is
 used. Source: authors' design, derived from the module imports.}
 \label{fig:d_components}
 \end{figure}
 
 \subsection{Module Design}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Responsibilities of the main modules.}
+\caption[Responsibilities of the main modules]{Responsibilities of the main modules.}
 \label{tab:modules}
 \begin{tabularx}{\textwidth}{@{}L{3.0cm}Y@{}}
 \toprule
@@ -271,9 +271,9 @@ Figure~\ref{fig:d_timeline} shows the schedule followed over the academic year. 
 occupied the first months; the data pipeline, models and generators were built in September and October;
 evaluation and the base-paper comparison followed; and the papers and this report were written last.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{d11_timeline.pdf}
-\caption{Project timeline, July to December 2026, in half-month steps. Source: authors' design.}
+\includegraphics[width=0.86\textwidth]{d11_timeline.pdf}
+\caption[Project timeline, July to December 2026, in half-month steps]{Project timeline, July to December 2026, in half-month steps. Source: authors' design.}
 \label{fig:d_timeline}
 \end{figure}

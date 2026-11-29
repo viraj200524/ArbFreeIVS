@@ -27,10 +27,10 @@ code and decoding it.
 A variant conditions the latent flow on the VIX close for comparison with the base paper's conditional
 model; the VAE is kept frozen and only the flow sees the condition.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.96\textwidth]{d03_exact_lfm.pdf}
-\caption{Architecture of Exact LFM. The encoder compresses a surface to a six-dimensional code; the exact
+\includegraphics[width=0.74\textwidth]{d03_exact_lfm.pdf}
+\caption[Architecture of Exact LFM]{Architecture of Exact LFM. The encoder compresses a surface to a six-dimensional code; the exact
 decoder maps any code to a mixture of global eSSVI price surfaces with shared weights; latent flow
 matching learns the distribution of codes. Highlighted blocks are where exactness and expressiveness come
 from. Source: authors' design, building on \cite{mingone22,fm23}.}
@@ -42,10 +42,10 @@ from. Source: authors' design, building on \cite{mingone22,fm23}.}
 Table~\ref{tab:decisions} lists the main design decisions, the alternatives considered and the reason for
 each choice.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Design decisions and the alternatives considered.}
+\caption[Design decisions and the alternatives considered]{Design decisions and the alternatives considered.}
 \label{tab:decisions}
 \begin{tabularx}{\textwidth}{@{}L{2.9cm}L{3.3cm}Y@{}}
 \toprule
@@ -98,10 +98,10 @@ fidelity (W1, sliced Wasserstein, MMD, quantile and shape distances, and the bas
 Wasserstein distance), and usefulness (Value-at-Risk and expected-shortfall backtests). The protocol
 follows Figure~\ref{fig:prop_protocol}, taken from our survey.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{survey_fig7.pdf}
-\caption{Evaluation protocol: chronological split, generation, an independent structural certificate,
+\includegraphics[width=0.9\textwidth]{survey_fig7.pdf}
+\caption[Evaluation protocol]{Evaluation protocol: chronological split, generation, an independent structural certificate,
 distribution and tail tests, temporal and conditioning tests, stress tests and decision tests, after the
 discrete conditions of \cite{cm05,dh07} and the backtests of \cite{kupiec95,christoffersen98}.}
 \label{fig:prop_protocol}

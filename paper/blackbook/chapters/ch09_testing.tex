@@ -13,12 +13,12 @@ commit.
 
 \section{Automated Test Suites}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Automated test suites.}
+\caption[Automated test suites]{Automated test suites.}
 \label{tab:tests}
-\begin{tabularx}{\textwidth}{@{}L{5.4cm}r Y@{}}
+\begin{tabularx}{\textwidth}{@{}L{6.0cm}r Y@{}}
 \toprule
 \textbf{Suite} & \textbf{Tests} & \textbf{What it checks}\\
 \midrule
@@ -41,10 +41,10 @@ reference for the base paper's CTMC model is the authors' own quadrature pricer;
 Poisson series of conditional Black prices; MRS-J is checked against 400,000-path exact simulation; and the
 three L\'evy families against a Lewis Fourier integral evaluated with a 40,000-point trapezoid rule.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Accuracy of the batched COS engine (double precision). Errors are maxima over all nodes and tenors.}
+\caption[Accuracy of the batched COS engine (double precision)]{Accuracy of the batched COS engine (double precision). Errors are maxima over all nodes and tenors.}
 \label{tab:oracle}
 \begin{tabularx}{0.9\textwidth}{@{}Y r@{}}
 \toprule
@@ -90,15 +90,10 @@ the interactive report agrees with the Python battery on every test surface.
 
 \section{Validation of the Data}
 
-The NIFTY surface pipeline was checked at each stage. Forwards from put--call parity were compared with
-index futures where available; implied volatilities were recomputed from prices and agreed to the bisection
-tolerance; and the static battery was applied to raw slices and to gridded surfaces. It found that 85.1\% of
-raw expiry slices and 6.6\% of complete gridded surfaces violate at least one discrete condition, which is
-why validity of generated surfaces is always reported next to the validity of the data.
-
-\section{Summary}
-
-The pricers agree with independent references to between $10^{-16}$ and $2\times10^{-5}$; the exact
-decoders pass every test on ordinary inputs and fail only through floating-point saturation at extreme
-latent codes; and the test that found calendar arbitrage in the base paper's normalisation finds none in
-the models built here. These results support the validity claims made in Chapter~\ref{ch:results}.
+The NIFTY surface pipeline was checked at each stage. A regression estimate of the discount factor from
+put--call parity was rejected because, with non-synchronous closes, it implied interest rates near 9\%; the
+weighted-median forward with a money-market discount factor was used instead. The implied-volatility
+inversion brackets the root, so it cannot diverge. Finally, the static battery was applied to raw slices
+and to gridded surfaces: 85.1\% of raw expiry slices and 6.6\% of complete gridded surfaces violate at least
+one discrete condition, which is why the validity of generated surfaces is always reported next to the
+validity of the data.
