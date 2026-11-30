@@ -1,0 +1,41 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{figstyle}
+% The exact mixture decoder, in the block style and column grid of the architecture figure.
+\begin{document}
+\begin{tikzpicture}[
+    unit/.style={draw=line, line width=0.6pt, rounded corners=2pt, align=center, minimum width=22mm,
+                 text width=20mm, minimum height=10mm, inner sep=2pt, font=\small},
+    data/.style={unit, fill=white},
+    op/.style={unit, fill=white},
+    exact/.style={unit, draw=accent, fill=accentsoft, line width=0.9pt},
+    bus/.style={draw=line, line width=0.6pt},
+  ]
+  \def\xa{0}\def\xb{2.75}\def\xc{5.5}\def\xd{8.25}\def\xe{11}\def\xf{13.75}
+  \def\ra{1.45}\def\rb{0}\def\rc{-1.45}
+
+  \node[data, minimum height=12mm] (u) at (\xa,0) {Vector\\ $u$};
+  \foreach \m/\y/\t in {1/\ra/1, 2/\rb/2, 3/\rc/M}{
+    \node[op] (e\m) at (\xb,\y) {eSSVI surface $\t$};
+    \node[op] (p\m) at (\xc,\y) {Prices $c_{\t}$};
+    \draw[to] (e\m) -- (p\m);
+  }
+  \node[op] (w) at (\xc,-2.95) {Weights $\omega$ (softmax)};
+  \node[exact, minimum height=12mm] (mix) at (\xd,0) {Mixture\\ $\sum_m\omega_m c_m$};
+  \node[op, minimum height=12mm] (iv) at (\xe,0) {IV inversion};
+  \node[data, minimum height=12mm] (s) at (\xf,0) {Surface\\ $\sigma(k,T)$};
+
+  % fan-out on a bus between the first two columns, fan-in on a bus before the mixture
+  \def\busl{1.375}\def\busr{6.875}
+  \draw[bus] (u.east) -- (\busl,0);
+  \draw[to] (\busl,0) |- (e1.west);
+  \draw[to] (\busl,0) -- (e2.west);
+  \draw[to] (\busl,0) |- (e3.west);
+  \draw[bus] (p1.east) -| (\busr,0);
+  \draw[bus] (p3.east) -| (\busr,0);
+  \draw[to] (p2.east) -- (mix.west);
+  \draw[to] (u.south) |- (w.west);
+  \draw[to] (w.east) -| (mix.south);
+  \draw[to] (mix) -- (iv);
+  \draw[to] (iv) -- (s);
+\end{tikzpicture}
+\end{document}

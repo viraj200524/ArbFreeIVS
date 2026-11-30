@@ -1,0 +1,48 @@
+"""Write a two-column copy of the research article (sn-article.tex -> sn-article_2col.tex) for the report appendix.
+
+The single-column submission source is left unchanged. Page-wide floats are already starred in the source, and
+narrow floats use \\columnwidth, so only the class options, the geometry and the front page are changed here.
+Usage (from paper/springer_nature): python tools/make_2col.py
+"""
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]
+
+# front page: full-width abstract and tighter vertical spacing around the title block (as in the survey copy)
+FRONT_PAGE = r"""\usepackage{etoolbox}
+\makeatletter
+\def\abstractfont{\reset@font\fontsize{9bp}{11bp}\selectfont\leftskip=0pt\rightskip=0pt\parfillskip=0pt plus 1fil}
+\def\keywordfont{\reset@font\fontsize{8bp}{9.5bp}\selectfont\leftskip=0pt\rightskip=0pt plus0.5fill}
+\patchcmd{\@maketitle}{\vskip21pt}{\vskip0pt}{}{}
+\patchcmd{\@maketitle}{\removelastskip\vskip20pt\nointerlineskip}{\removelastskip\vskip2pt\nointerlineskip}{}{}
+\patchcmd{\@maketitle}{\vskip20pt}{\vskip12pt}{}{}
+\patchcmd{\@maketitle}{\removelastskip\vskip24pt}{\removelastskip\vskip12pt}{}{}
+\patchcmd{\@maketitle}{\removelastskip\vskip24pt}{\removelastskip\vskip10pt}{}{}
+\patchcmd{\@maketitle}{\removelastskip\vskip36pt}{\removelastskip\vskip18pt}{}{}
+\makeatother
+% let page-wide floats sit close to their first mention
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\dblfloatpagefraction}{0.55}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.6}
+"""
+
+
+def main():
+    src = (HERE / "sn-article.tex").read_text(encoding="utf-8")
+    old = "\\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}"
+    assert old in src
+    src = src.replace(old, "\\documentclass[pdflatex,sn-mathphys-num,twocolumn]{sn-jnl}\n"
+                           "\\geometry{a4paper,left=16mm,right=16mm,top=18mm,bottom=20mm,columnsep=7mm}\n"
+                           + FRONT_PAGE, 1)
+    src = src.replace("%% Single-column submission copy. A two-column copy is written by tools/make_2col.py.",
+                      "%% GENERATED two-column copy for the report appendix; edit sn-article.tex and rerun tools/make_2col.py.")
+    (HERE / "sn-article_2col.tex").write_text(src, encoding="utf-8")
+    print("wrote sn-article_2col.tex")
+
+
+if __name__ == "__main__":
+    main()

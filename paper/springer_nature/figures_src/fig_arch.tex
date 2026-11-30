@@ -1,0 +1,56 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{figstyle}
+% Architecture of Exact Latent Flow Matching: training (a) and generation (b) as two rows on one column grid,
+% so the shared decoder sits in one column. Three block types: data, learned network, exact analytic decoder.
+\begin{document}
+\begin{tikzpicture}[
+    unit/.style={draw=line, line width=0.6pt, rounded corners=2pt, align=center, minimum width=22mm,
+                 text width=20mm, minimum height=12mm, inner sep=2pt, font=\small},
+    data/.style={unit, fill=white},
+    net/.style={unit, fill=soft},
+    exact/.style={unit, draw=accent, fill=accentsoft, line width=0.9pt},
+    swatch/.style={draw=line, line width=0.6pt, rounded corners=1pt, minimum width=5mm, minimum height=3mm, inner sep=0pt},
+    rowlab/.style={font=\small\bfseries, text=ink, anchor=south west, inner sep=0pt},
+    link/.style={draw=line, line width=0.6pt, densely dashed},
+  ]
+  \def\ya{0}\def\yb{-2.9}
+  \def\xa{0}\def\xb{2.75}\def\xc{5.5}\def\xd{8.25}\def\xe{11}\def\xf{13.75}
+
+  % (a) training
+  \node[rowlab] at (-1.1,\ya+0.85) {(a) Training};
+  \node[data]  (a1) at (\xa,\ya) {Surface\\ $\sigma_t$};
+  \node[net]   (a2) at (\xb,\ya) {Encoder\\ $E_\phi$};
+  \node[data]  (a3) at (\xc,\ya) {Code\\ $z\in\mathbb{R}^6$};
+  \node[net]   (a4) at (\xd,\ya) {Decoder\\ $D_\vartheta$};
+  \node[exact] (a5) at (\xe,\ya) {Exact decoder\\ $\Sigma(u)$};
+  \node[data]  (a6) at (\xf,\ya) {Output\\ $\hat\sigma_t$};
+
+  % (b) generation
+  \node[rowlab] at (-1.1,\yb+0.85) {(b) Generation};
+  \node[data]  (b1) at (\xa,\yb) {Noise\\ $x_0\sim\mathcal N(0,I)$};
+  \node[net]   (b2) at (\xb,\yb) {Flow\\ $v_\xi(x,t\mid c)$};
+  \node[data]  (b3) at (\xc,\yb) {Code\\ $z\in\mathbb{R}^6$};
+  \node[net]   (b4) at (\xd,\yb) {Decoder\\ $D_\vartheta$};
+  \node[exact] (b5) at (\xe,\yb) {Exact decoder\\ $\Sigma(u)$};
+  \node[data]  (b6) at (\xf,\yb) {New surface,\\ arbitrage-free};
+
+  % flows along each row
+  \foreach \r in {a,b}{
+    \foreach \i/\j in {1/2,2/3,3/4,5/6}{\draw[to] (\r\i) -- (\r\j);}
+    \draw[to] (\r4) -- node[lab, above=1pt] {$u$} (\r5);
+  }
+
+  % links between the rows
+  \draw[to] (a3.south) -- ++(0,-0.62) -| node[lab, pos=0.25, above=1pt] {posterior means} (b2.north);
+  \draw[link] (a4.south) -- node[lab, right=2pt] {shared weights} (b4.north);
+  \draw[link] (a5.south) -- node[lab, right=2pt] {same decoder} (b5.north);
+
+  % legend
+  \node[swatch, fill=white]      at (-0.85,\yb-1.3) {};
+  \node[anchor=west, font=\footnotesize, text=line] at (-0.5,\yb-1.3) {data};
+  \node[swatch, fill=soft]       at (1.05,\yb-1.3) {};
+  \node[anchor=west, font=\footnotesize, text=line] at (1.4,\yb-1.3) {learned network};
+  \node[swatch, fill=accentsoft, draw=accent, line width=0.9pt] at (4.0,\yb-1.3) {};
+  \node[anchor=west, font=\footnotesize, text=line] at (4.35,\yb-1.3) {exact analytic decoder (no parameters learned)};
+\end{tikzpicture}
+\end{document}

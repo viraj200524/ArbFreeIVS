@@ -27,18 +27,20 @@ two columns.
 \section{Paper II: Research Article}
 
 \begin{tabular}{@{}L{2.6cm}L{11.8cm}@{}}
-\textbf{Title} & Exactly Arbitrage-Free Implied Volatility Surface Generation: Mixture-of-Martingale Decoders and Latent Flow Matching, Benchmarked on SPY and NIFTY\\[3pt]
-\textbf{Authors} & Viraj Vora, Kavya Rambhia, Swayam Shah, Mihir Katakdhond; supervisor Dr.\ Sandip Shingade\\[3pt]
+\textbf{Title} & Arbitrage-Free Implied Volatility Surface Generation with Latent Flow Matching\\[3pt]
+\textbf{Authors} & Viraj Vora, Kavya Rambhia, Swayam Shah, Mihir Katakdhond, Sandip Shingade (corresponding author)\\[3pt]
+\textbf{Format} & Springer Nature journal template, numbered references\\[3pt]
 \textbf{Status} & Research manuscript\\[3pt]
 \textbf{Type} & Research article\\
 \end{tabular}
 
 \vspace{8pt}
-\textbf{Summary.} The article presents Exact Latent Flow Matching, which combines a surface-trained
-variational autoencoder, shared-weight convex mixtures of globally constrained eSSVI price surfaces and
-flow matching in a six-dimensional latent space, so that every generated surface is free of static
-arbitrage at its represented maturities. It reports calibration, generation and risk experiments on
-NIFTY and SPY, a comparison with every model of Ning et al.\ (2023) on their held-out protocol, and a
-benchmark of four published grid generators under a common price-space arbitrage battery.
+\textbf{Summary.} The article presents Exact Latent Flow Matching, which pairs a variational autoencoder trained on
+surfaces with a decoder that is a convex mixture of globally constrained eSSVI call-price surfaces with weights shared
+across strikes and maturities, so that every generated surface is free of static arbitrage at its represented
+maturities, and generates new surfaces by flow matching in a six-dimensional latent space. It compares the model with
+every model of Ning et al.\ (2023) on their held-out protocol and with four published grid generators under a common
+price-space arbitrage battery on NIFTY and SPY, and reports a Value-at-Risk study on four NIFTY option books. The copy
+reproduced here is typeset in two columns.
 
 \includepdf[pages=-,pagecommand={\thispagestyle{empty}}]{attachments/research_paper.pdf}
