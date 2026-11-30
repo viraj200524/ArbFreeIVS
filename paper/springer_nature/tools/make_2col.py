@@ -40,6 +40,8 @@ def main():
                            + FRONT_PAGE, 1)
     src = src.replace("%% Single-column submission copy. A two-column copy is written by tools/make_2col.py.",
                       "%% GENERATED two-column copy for the report appendix; edit sn-article.tex and rerun tools/make_2col.py.")
+    # balanced columns: flushbottom avoids part-empty columns next to single-column floats
+    src = src.replace(r"\raggedbottom", r"\flushbottom", 1)
     (HERE / "sn-article_2col.tex").write_text(src, encoding="utf-8")
     print("wrote sn-article_2col.tex")
 
