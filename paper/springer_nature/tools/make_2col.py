@@ -20,14 +20,14 @@ FRONT_PAGE = r"""\usepackage{etoolbox}
 \patchcmd{\@maketitle}{\removelastskip\vskip24pt}{\removelastskip\vskip10pt}{}{}
 \patchcmd{\@maketitle}{\removelastskip\vskip36pt}{\removelastskip\vskip18pt}{}{}
 \makeatother
-% let page-wide floats sit close to their first mention
+% float limits (they apply because the floats of this copy carry no "!" specifier, see main)
 \setcounter{dbltopnumber}{3}
-\renewcommand{\dbltopfraction}{0.92}
-\renewcommand{\dblfloatpagefraction}{0.55}
+\renewcommand{\dbltopfraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.5}
 \setcounter{topnumber}{3}
-\renewcommand{\topfraction}{0.9}
-\renewcommand{\textfraction}{0.07}
-\renewcommand{\floatpagefraction}{0.6}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.5}
 """
 
 
@@ -40,8 +40,11 @@ def main():
                            + FRONT_PAGE, 1)
     src = src.replace("%% Single-column submission copy. A two-column copy is written by tools/make_2col.py.",
                       "%% GENERATED two-column copy for the report appendix; edit sn-article.tex and rerun tools/make_2col.py.")
-    # balanced columns: flushbottom avoids part-empty columns next to single-column floats
+    # balanced columns
     src = src.replace(r"\raggedbottom", r"\flushbottom", 1)
+    # "[!t]" lets LaTeX ignore the float limits; in two columns it then fills whole text pages with floats
+    # and skips a column after them. Plain "[tp]" keeps the limits and allows proper float pages.
+    src = src.replace("[!t]", "[tp]")
     (HERE / "sn-article_2col.tex").write_text(src, encoding="utf-8")
     print("wrote sn-article_2col.tex")
 

@@ -1079,42 +1079,25 @@ independent confirmation.
 \section{Conclusion and future work}\label{sec:conclusion}
 %% ===================================================================
 
-This paper set out to generate implied volatility surfaces that are free of static arbitrage by construction without giving up
-the fidelity of unconstrained generators. Exact Latent Flow Matching does this by placing a decoder built from shared-weight
-mixtures of globally constrained eSSVI call prices inside a surface-trained variational autoencoder, and by learning the
-distribution of its latent codes with flow matching. Validity is a property of the decoder, so it holds for every sample regardless
-of how well the networks are trained.
+We proposed Exact Latent Flow Matching, a generator of implied volatility surfaces whose decoder, a shared-weight mixture of
+globally constrained eSSVI call-price surfaces, makes every sample free of static arbitrage at the represented maturities. On NIFTY
+and SPY the decoder fits real surfaces more closely than the stochastic families of Ning et al.\ (0.45 and 0.38 against 0.57--0.79
+and 0.72--2.62 volatility points). On their held-out protocol the VIX-conditioned model ties their best model on NIFTY and improves
+on it significantly on SPY, while no unconditional model of either approach transfers to the shifted test periods. Against grid
+generators the model is competitive in distributional distance and is the only one whose samples all pass a strict price-space
+test. For option-book risk, memoryless exact scenarios give usable Value-at-Risk forecasts but do not improve on filtered historical
+simulation.
 
-The evidence on NIFTY and SPY supports four conclusions. First, the mixture decoder is the most accurate exact family tested: it
-fits real surfaces to 0.45 and 0.38 volatility points, against 0.57--0.79 and 0.72--2.62 for the stochastic families of Ning et
-al. Second, on their held-out protocol the VIX-conditioned generator ties their best model on NIFTY and is significantly closer to
-the test surfaces on SPY, without a hyperparameter search; unconditionally, no model of either approach transfers to the
-regime-shifted test periods. Third, against grid generators run from public code, Exact LFM is competitive on distributional
-distances and is the only method whose samples all pass a strict price-space battery, although the strongest grid models remain
-ahead on some metrics on NIFTY. Fourth, for option-book risk, memoryless exact scenarios give usable Value-at-Risk forecasts but do
-not improve on filtered historical simulation, and conditioning on a 21-day history did not produce calibrated forecasts. Exactness
-is therefore achievable at little cost in fidelity, but it does not by itself improve risk forecasts.
-
-Several directions follow from these results:
-\begin{itemize}
-\item \textbf{Stronger baselines.} Grid generators followed by a projection onto an arbitrage-free set, flows trained directly on
-calibrated mixture parameters, and VIX-conditioned versions of the L\'evy and grid models would separate the contribution of the
-decoder, the autoencoder and the density model.
-\item \textbf{Out-of-sample evaluation.} A held-out SPY period, further US and Indian markets, more independent trainings and an
-untouched future period for the risk study.
-\item \textbf{Richer exact decoders.} An arbitrage-free interpolation between the represented maturities, and components whose
-weights may vary with maturity while keeping calendar order, would extend the guarantee to the whole surface and reduce the
-fidelity floor of the family.
-\item \textbf{Dynamics.} A conditional model of day-to-day changes that remains calibrated under regime shifts, evaluated with
-expected-shortfall scores on matched information sets.
-\end{itemize}
+Future work will add projection-based and parameter-space baselines and VIX-conditioned versions of the competing models, evaluate
+on further held-out periods and markets, extend the guarantee between maturities with an arbitrage-free interpolation, and develop a
+conditional model of daily dynamics that remains calibrated across volatility regimes.
 
 \backmatter
 
 \bmhead{Acknowledgements}
-We thank Dr.\ V.\ B.\ Nikam, Head of the Department of Computer Engineering and Information Technology, VJTI, for the facilities
-provided. We thank the authors of the base paper for releasing their CTMC pricing code, and the authors of VolGAN, the conditional
-diffusion model, Adapted Sequential Diffusion and latent flow matching for making their implementations public.
+We thank the Department of Computer Engineering and Information Technology, VJTI, for the facilities provided, the authors of the
+base paper for releasing their CTMC pricing code, and the authors of VolGAN, the conditional diffusion model, Adapted Sequential
+Diffusion and latent flow matching for making their implementations public.
 
 \section*{Declarations}
 

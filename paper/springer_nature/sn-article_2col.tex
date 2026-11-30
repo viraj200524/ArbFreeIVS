@@ -13,14 +13,14 @@
 \patchcmd{\@maketitle}{\removelastskip\vskip24pt}{\removelastskip\vskip10pt}{}{}
 \patchcmd{\@maketitle}{\removelastskip\vskip36pt}{\removelastskip\vskip18pt}{}{}
 \makeatother
-% let page-wide floats sit close to their first mention
+% float limits (they apply because the floats of this copy carry no "!" specifier, see main)
 \setcounter{dbltopnumber}{3}
-\renewcommand{\dbltopfraction}{0.92}
-\renewcommand{\dblfloatpagefraction}{0.55}
+\renewcommand{\dbltopfraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.5}
 \setcounter{topnumber}{3}
-\renewcommand{\topfraction}{0.9}
-\renewcommand{\textfraction}{0.07}
-\renewcommand{\floatpagefraction}{0.6}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.5}
 
 
 \usepackage{graphicx}%
@@ -210,7 +210,7 @@ admissible family. A flow-matching model then learns the distribution of the cod
 on the VIX, into new codes that the same decoder maps to new surfaces. Validity is a property of $\Sigma$, so it holds for every
 code, whether or not the networks are well trained.
 
-\begin{figure*}[!t]
+\begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_arch.pdf}
 \caption{Architecture of Exact Latent Flow Matching. (a) Training: the encoder maps a market surface to a code, the decoder network maps the code to the parameter vector $u=\bar u+s\odot D_\vartheta(z)$, and the exact decoder $\Sigma$ returns a surface free of static arbitrage. (b) Generation: a flow trained on the posterior means of the training codes transports Gaussian noise to new codes, optionally conditioned on $c=\log\mathrm{VIX}$, and the same decoder network and exact decoder map them to new surfaces.}
@@ -276,7 +276,7 @@ test with latent codes at ten times their training spread, 2 of 200 surfaces fai
 implied-volatility inversion saturates; the decoded prices are admissible, so this is a floating-point limit rather than a failure
 of the construction.
 
-\begin{figure*}[!t]
+\begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_decoder.pdf}
 \caption{The exact mixture decoder $\Sigma$. Each component is a global eSSVI surface, admissible for every $u$
@@ -406,7 +406,7 @@ synchronous across strikes, 85.1\% of raw expiry slices violate at least one dis
 but 6.6\% of complete gridded surfaces still fail, rising to 14\% in 2025. These surfaces are the training data of every grid
 generator. Figure~\ref{fig:data} shows the level of the surface against India VIX and its shape on a calm and a crisis day.
 
-\begin{table}[!t]
+\begin{table}[tp]
 \caption{NIFTY dataset (2019--2026) and arbitrage in the input.}
 \label{tab:nifty_data}
 \footnotesize
@@ -427,14 +427,14 @@ Failing the IV-calendar test of \cite{lfm26} & 99.7\% \\
 \end{tabular*}
 \end{table}
 
-\begin{figure}[!t]
+\begin{figure}[tp]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_input_checks.png}
 \caption{Share of complete gridded NIFTY surfaces that violate the discrete butterfly, calendar and combined static tests, by year.}
 \label{fig:input}
 \end{figure}
 
-\begin{figure*}[!t]
+\begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_data_overview.png}
 \caption{NIFTY surface data. (a) One-month at-the-money implied volatility follows India VIX (correlation 0.986); the dashed line
@@ -519,7 +519,7 @@ measures distances between whole surfaces, so its values grow with the number of
 surface 54, and values cannot be compared across markets. We add SWD, MMD, validity, and 95\% bootstrap intervals (200 resamples of
 the test and generated sets) for every difference with our models.
 
-\begin{figure*}[!t]
+\begin{figure*}[tp]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/fig_protocol.pdf}
 \caption{Protocol for the comparison with the base paper \cite{arbfree23}: chronological split, calibration of every family, the
@@ -535,7 +535,7 @@ generation experiments ran on two T4 GPUs and the risk experiments on an NVIDIA 
 base-paper families is validated against independent references before use (Table~\ref{tab:pricer}); the eSSVI decoders are
 closed form.
 
-\begin{table}[!t]
+\begin{table}[tp]
 \caption{Validation of the batched COS engine (double precision). Errors are maxima over all grid nodes and tenors.}
 \label{tab:pricer}
 \footnotesize
@@ -567,7 +567,7 @@ whose 32-node smiles carry wing and curvature dynamics that three parameters per
 gap: two components reach 0.32 on NIFTY and 0.54 on SPY, and three reach 0.38 on SPY (median day 0.34, 99th percentile 0.65). On the
 coarser NIFTY grid a third component adds little. Every fitted surface of every decoder passes the battery.
 
-\begin{table*}[!t]
+\begin{table*}[tp]
 \caption{Panel calibration of the exact decoders: implied-volatility RMSE in volatility points. NIFTY: test period, 6 tenors
 $\times$ 9 nodes. SPY: all 1,008 days, 16 tenors $\times$ 32 nodes. $N$ is the number of tenors; p50 and p99 are percentiles of the
 daily RMSE.}
@@ -592,7 +592,7 @@ has a correlation of 0.87 with India VIX, which is not used in calibration, and 
 dominate NIFTY trading better than NJZB, with fewer parameters. Two calibrated NJZB surfaces (0.1\% of days) admit calendar arbitrage
 under a continuous test, which realises Proposition~\ref{prop:njzb} on market data; no MRS-J or eSSVI surface does.
 
-\begin{figure*}[!t]
+\begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_calibration.png}
 \caption{Structural baseline on NIFTY. (a) Calibration RMSE by tenor: the jump-driven MRS-J is more accurate at the weekly and
@@ -625,7 +625,7 @@ L\'evy families to 0.72--1.12 and MRS-J to 1.53, and 3.1\% of the fitted SPY CTM
 continuous test. Figure~\ref{fig:bp_tenor} shows that the gap is largest at short tenors, where smiles are steepest. An exact
 generator inherits the error of its family, and the eSSVI mixture is the most accurate exact family tested.
 
-\begin{table*}[!t]
+\begin{table*}[tp]
 \caption{Calibration of every projection family of \cite{arbfree23} and of ours with the same panel objective: dimension, RMSE in
 volatility points over all calibrated days, median daily RMSE (p50) and share of days whose fitted parameters admit calendar
 arbitrage under a continuous test (Cal., \%). $^\dagger$Calendar-free by construction.}
@@ -650,7 +650,7 @@ eSSVI$\times$3 mixture (ours) & 56 & 0.45 & 0.18 & 0.0$^\dagger$ & 146 & 0.38 & 
 \end{tabular*}
 \end{table*}
 
-\begin{figure*}[!t]
+\begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_bp_calib_tenor.png}
 \caption{Calibration error by tenor of every projection family, fitted with the same objective. The CTMC model degrades at short SPY
@@ -676,7 +676,7 @@ whose wider samples happen to overlap the shifted test period, and they are sele
 65.58--95.24 and Exact LFM \pmx{62.51}{3.11}, nominally the closest unconditional model but not significantly closer than the best
 L\'evy VAE (interval $[-18.76,+8.08]$). Figure~\ref{fig:bp_w1} shows the latent-dimension sweep.
 
-\begin{table*}[!t]
+\begin{table*}[tp]
 \caption{Protocol of \cite{arbfree23} on NIFTY (training before 1 July 2024, test after): multivariate $\Wone$ between generated and
 held-out test surfaces (volatility points). Base-paper models: average over $\beta\in\{0.01,0.1,1,10\}$ per latent dimension and the
 best of 16 settings. Ours: configuration fixed in advance, mean $\pm$ s.d.\ over three trainings where available; $M$ is the number of mixture components. Five generated sets
@@ -708,7 +708,7 @@ Exact LFM (ours) & & & & & \pmx{29.35}{0.46} & 100.0 & 100.0 \\
 \end{tabular*}
 \end{table*}
 
-\begin{table*}[!t]
+\begin{table*}[tp]
 \caption{Protocol of \cite{arbfree23} on SPY (training 2020--2021, test 2022--2023), laid out as Table~\ref{tab:bp_nifty}. Five
 generated sets of 506 surfaces. Real test surfaces: 17.8\% valid.}
 \label{tab:bp_spy}
@@ -738,14 +738,14 @@ Exact LFM (ours) & & & & & \pmx{62.51}{3.11} & 100.0 & 100.0 \\
 \end{tabular*}
 \end{table*}
 
-\begin{figure*}[!t]
+\begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_bp_w1_latent.png}
 \caption{Latent-dimension sweep on the protocol of \cite{arbfree23}: multivariate $\Wone$ between generated and held-out test surfaces (lower is better), averaged over $\beta$ for every base-paper model. Exact LFM uses one configuration fixed in advance ($z=6$) and the training set has no latent dimension, so their lines are flat. Values are not comparable across markets.}
 \label{fig:bp_w1}
 \end{figure*}
 
-\begin{figure*}[!t]
+\begin{figure*}[tp]
 \centering
 \includegraphics[width=0.85\textwidth]{figures/fig_bp_level.png}
 \caption{At-the-money volatility level (mean over tenors) of the held-out test surfaces and of four generators. The conditional
@@ -762,7 +762,7 @@ Conditioned on VIX, Exact LFM is significantly closer to the test surfaces than 
 except the CTMC-CVAE (a tie) on NIFTY. Unconditionally, it is significantly closer than the two CTMC-based generators on SPY and not
 significantly different from the others; on NIFTY the test-selected L\'evy VAEs are nominally closer.
 
-\begin{table*}[!t]
+\begin{table*}[tp]
 \caption{Best setting of each base-paper model against Exact LFM (training seed 0). $\Wone$: multivariate distance to the held-out
 test set; SWD and MMD ($\times10^{3}$) against the same set; Valid: battery (\%). Last two columns: 95\% bootstrap intervals of
 $\Wone(\text{ours})-\Wone(\text{model})$; an interval below zero means that ours is significantly closer to the test distribution.}
@@ -806,7 +806,7 @@ without a grid search, and the absence of the calendar arbitrage allowed by its 
 (Table~\ref{tab:capabilities}). It also exposes a limit shared by every model: none generalises unconditionally to a test period
 that is a different volatility regime from its training history.
 
-\begin{table*}[!t]
+\begin{table*}[tp]
 \caption{Capabilities of the models of \cite{arbfree23} and of Exact LFM. $^a$With our compensated exponents. $^b$The per-maturity
 normalisation admits calendar arbitrage (Proposition~\ref{prop:njzb}).}
 \label{tab:capabilities}
@@ -842,7 +842,7 @@ Among unconditional generators, Exact LFM is the most accurate by a wide margin.
 and MMD. On SWD it ties with Exact LFM (0.167 against \pmx{0.159}{0.024}), and on the shape factors it is behind: term structure 0.48
 against 0.23, skew 0.12 against 0.07 and curvature 0.21 against 0.09. ASD and VolGAN are behind Exact LFM on every metric.
 
-\begin{table*}[!t]
+\begin{table*}[tp]
 \caption{SPY 2020--2023: one cube (16 tenors $\times$ 32 nodes), one metric code, 5 sampling seeds $\times$ 5,000 surfaces.
 Distances in volatility points (MMD $\times10^{3}$). U: unconditional; C: conditioned on real history; $M$: mixture components. Ours: mean over three trainings. Valid: share passing the battery. $^\dagger$Share of the real cube.}
 \label{tab:spy}
@@ -868,7 +868,7 @@ Noise floor & & 0.080 & 0.094 & 0.26 & 1.47 & 0.13 & 0.13 & 0.06 & 0.04 & 16.6$^
 \end{tabular*}
 \end{table*}
 
-\begin{figure*}[!t]
+\begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_spy_shapes.png}
 \caption{SPY shape-factor distributions of the real cube and of 2,000 samples from three generators. Exact LFM follows all four;
@@ -883,7 +883,7 @@ real cube, better than the DDPM (0.235). Against the arbitrage-free reference, E
 (SWD 0.252, against 0.298 for persistence, 0.305 for the DDPM and 0.499 for ASD), and against the real cube it has the lowest $\Wone$
 (0.154) and ties persistence on SWD.
 
-\begin{table}[!t]
+\begin{table}[tp]
 \caption{Reference-aware evaluation on SPY ($n=2{,}000$ per method, five reference draws). AF ref.: eSSVI$\times$3 panel fit of the
 same history, 100\% valid; 16.6\% of the real cube is valid.}
 \label{tab:spyref}
@@ -913,7 +913,7 @@ is within noise on SWD (0.178 against 0.173), level, term structure and curvatur
 0.103) and MMD, and better on the 1\% quantile (0.17 against 0.24) and skew (0.05 against 0.08). Every Exact LFM sample is valid,
 whereas 2.6\% of latent FM samples are not.
 
-\begin{table*}[!t]
+\begin{table*}[tp]
 \caption{Unconditional generation against the complete NIFTY training surfaces (5 seeds $\times$ 5,000; ours: mean over three
 trainings, $M{=}3$ components unless stated). Type: exact, penalty or no arbitrage control. Distances in volatility points (MMD $\times10^{3}$). $^\ast$Passes the grid battery, but its family admits
 calendar arbitrage (Proposition~\ref{prop:njzb}). $^\dagger$Share of the training surfaces.}
@@ -947,7 +947,7 @@ between $z=4$, 6 and 8 are within the spread between independent trainings, so w
 Training the exact VAE only on surfaces with every node observed mattered more than any architectural choice on NIFTY: with the 148
 incomplete days included, $\Wone$ of the two-component model was 0.27 instead of 0.15.
 
-\begin{table*}[!t]
+\begin{table*}[tp]
 \caption{Ablation of the mixture size $M$ and latent size $z$ (one training each; $z=6$ fixed in advance). Recon.: reconstruction
 RMSE through the exact decoder (volatility points).}
 \label{tab:ablation}
@@ -997,7 +997,7 @@ The selected model is refitted on pre-test pairs with the representation frozen 
 steps. As benchmarks we report filtered historical simulation (FHS) \cite{fhs02}, the grid flow generator with invalid samples kept,
 and flows over the parameters of MRS-J and of the eSSVI mixture, scored on the same origins and books.
 
-\begin{figure*}[!t]
+\begin{figure*}[tp]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/fig_riskflow.pdf}
 \caption{Risk forecasting with Exact LFM: the state at the close of day $t$ conditions the latent flow, 1,000 scenarios of return and
@@ -1014,7 +1014,7 @@ Exactness is not decisive for risk. FHS passes all four books at 99\%, and the g
 so exact scenarios are competitive but do not dominate. Across books, 99.9989\% of the memoryless scenarios pass the battery after
 implied-volatility inversion; the few failures come from inversion near saturation, not from the decoded prices.
 
-\begin{table*}[!t]
+\begin{table*}[tp]
 \caption{VaR backtests on 554 NIFTY test origins: exceptions $k$ and Kupiec $p$-value (in parentheses). $p<0.05$ is a rejection
 (too many or too few exceptions). The Exact LFM rows use the time-ordered protocol; benchmark rows are scored on the same origins
 and books, and the parameter flows use panel-calibrated states.}
@@ -1041,7 +1041,7 @@ eSSVI parameter flow & 99\% & 12 (0.017) & 9 (0.175) & 8 (0.325) & 14 (0.002) \\
 \end{tabular*}
 \end{table*}
 
-\begin{figure*}[!t]
+\begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_risk.png}
 \caption{99\% VaR forecasts and realised P\&L on the NIFTY test origins for (a) the short one-month straddle and (b) the 3M/1M
@@ -1100,42 +1100,25 @@ independent confirmation.
 \section{Conclusion and future work}\label{sec:conclusion}
 %% ===================================================================
 
-This paper set out to generate implied volatility surfaces that are free of static arbitrage by construction without giving up
-the fidelity of unconstrained generators. Exact Latent Flow Matching does this by placing a decoder built from shared-weight
-mixtures of globally constrained eSSVI call prices inside a surface-trained variational autoencoder, and by learning the
-distribution of its latent codes with flow matching. Validity is a property of the decoder, so it holds for every sample regardless
-of how well the networks are trained.
+We proposed Exact Latent Flow Matching, a generator of implied volatility surfaces whose decoder, a shared-weight mixture of
+globally constrained eSSVI call-price surfaces, makes every sample free of static arbitrage at the represented maturities. On NIFTY
+and SPY the decoder fits real surfaces more closely than the stochastic families of Ning et al.\ (0.45 and 0.38 against 0.57--0.79
+and 0.72--2.62 volatility points). On their held-out protocol the VIX-conditioned model ties their best model on NIFTY and improves
+on it significantly on SPY, while no unconditional model of either approach transfers to the shifted test periods. Against grid
+generators the model is competitive in distributional distance and is the only one whose samples all pass a strict price-space
+test. For option-book risk, memoryless exact scenarios give usable Value-at-Risk forecasts but do not improve on filtered historical
+simulation.
 
-The evidence on NIFTY and SPY supports four conclusions. First, the mixture decoder is the most accurate exact family tested: it
-fits real surfaces to 0.45 and 0.38 volatility points, against 0.57--0.79 and 0.72--2.62 for the stochastic families of Ning et
-al. Second, on their held-out protocol the VIX-conditioned generator ties their best model on NIFTY and is significantly closer to
-the test surfaces on SPY, without a hyperparameter search; unconditionally, no model of either approach transfers to the
-regime-shifted test periods. Third, against grid generators run from public code, Exact LFM is competitive on distributional
-distances and is the only method whose samples all pass a strict price-space battery, although the strongest grid models remain
-ahead on some metrics on NIFTY. Fourth, for option-book risk, memoryless exact scenarios give usable Value-at-Risk forecasts but do
-not improve on filtered historical simulation, and conditioning on a 21-day history did not produce calibrated forecasts. Exactness
-is therefore achievable at little cost in fidelity, but it does not by itself improve risk forecasts.
-
-Several directions follow from these results:
-\begin{itemize}
-\item \textbf{Stronger baselines.} Grid generators followed by a projection onto an arbitrage-free set, flows trained directly on
-calibrated mixture parameters, and VIX-conditioned versions of the L\'evy and grid models would separate the contribution of the
-decoder, the autoencoder and the density model.
-\item \textbf{Out-of-sample evaluation.} A held-out SPY period, further US and Indian markets, more independent trainings and an
-untouched future period for the risk study.
-\item \textbf{Richer exact decoders.} An arbitrage-free interpolation between the represented maturities, and components whose
-weights may vary with maturity while keeping calendar order, would extend the guarantee to the whole surface and reduce the
-fidelity floor of the family.
-\item \textbf{Dynamics.} A conditional model of day-to-day changes that remains calibrated under regime shifts, evaluated with
-expected-shortfall scores on matched information sets.
-\end{itemize}
+Future work will add projection-based and parameter-space baselines and VIX-conditioned versions of the competing models, evaluate
+on further held-out periods and markets, extend the guarantee between maturities with an arbitrage-free interpolation, and develop a
+conditional model of daily dynamics that remains calibrated across volatility regimes.
 
 \backmatter
 
 \bmhead{Acknowledgements}
-We thank Dr.\ V.\ B.\ Nikam, Head of the Department of Computer Engineering and Information Technology, VJTI, for the facilities
-provided. We thank the authors of the base paper for releasing their CTMC pricing code, and the authors of VolGAN, the conditional
-diffusion model, Adapted Sequential Diffusion and latent flow matching for making their implementations public.
+We thank the Department of Computer Engineering and Information Technology, VJTI, for the facilities provided, the authors of the
+base paper for releasing their CTMC pricing code, and the authors of VolGAN, the conditional diffusion model, Adapted Sequential
+Diffusion and latent flow matching for making their implementations public.
 
 \section*{Declarations}
 
