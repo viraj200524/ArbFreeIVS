@@ -1,0 +1,61 @@
+% Architecture of the final approach (Exact Latent Flow Matching). Compile to figs/fig_architecture.pdf:
+%   cd paper/research_paper/figs_src && pdflatex fig_architecture.tex && copy fig_architecture.pdf ../figs/
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{positioning,fit,backgrounds,arrows.meta,calc}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=3pt, fill=blue!6, align=center, text width=2.45cm, minimum height=1.25cm, inner sep=3pt},
+  data/.style={box, fill=orange!12},
+  lat/.style={box, fill=green!10},
+  exact/.style={box, fill=red!8, very thick},
+  arr/.style={-{Stealth[length=2.4mm]}, thick},
+  darr/.style={-{Stealth[length=2.4mm]}, thick, dashed},
+  panel/.style={draw=gray!60, rounded corners=6pt, fill=gray!4, inner sep=6pt},
+  ptitle/.style={anchor=south west, font=\footnotesize\bfseries, text=gray!70!black, inner sep=2pt},
+]
+\def\dx{2.95}
+% ---------------- (a) data and decoder calibration
+\node[data] (A1) at (0,0) {Option quotes\\ NSE bhavcopy (NIFTY),\\ end-of-day chains (SPY)};
+\node[data] (A2) at (\dx,0) {Daily IV surface $y_t$\\ $6{\times}9$ (NIFTY)\\ $16{\times}32$ (SPY)};
+\node[box]  (A3) at (2*\dx,0) {Panel calibration\\ of the eSSVI${\times}M$\\ mixture, all days\\ jointly on GPU};
+\node[box]  (A4) at (3*\dx,0) {Decoder statistics\\ mean $\bar u$, scale $s$\\ of calibrated $u_t$};
+\node[box, text width=5.3cm] (A5) at (4.5*\dx,0) {Static-arbitrage battery in price space:\\ bounds, call spread, butterfly, calendar\\ (applied to market and generated surfaces)};
+\draw[arr] (A1)--(A2); \draw[arr] (A2)--(A3); \draw[arr] (A3)--(A4);
+% ---------------- (b) exact VAE
+\node[data] (B1) at (0,-3.4) {Training surfaces\\ $y$ (observed\\ nodes $\Omega$)};
+\node[box]  (B2) at (\dx,-3.4) {Encoder $E_\phi$\\ MLP 256--128--64};
+\node[lat]  (B3) at (2*\dx,-3.4) {Latent code\\ $z\in\mathbb R^6$\\ $q_\phi(z\mid y)$};
+\node[box]  (B4) at (3*\dx,-3.4) {MLP $D_\vartheta$\\ $u=\bar u+s\odot D_\vartheta(z)$};
+\node[exact, text width=3.0cm, minimum height=1.6cm] (B5) at (4*\dx+0.1,-3.4) {\textbf{Exact mixture decoder} $\Sigma(u)$: $M$ global eSSVI surfaces, Black call prices, shared weights $\omega$, convex price mix, IV inversion};
+\node[data] (B6) at (5*\dx+0.2,-3.4) {Reconstructed\\ surface $\hat y$\\ (arbitrage-free)};
+\draw[arr] (B1)--(B2); \draw[arr] (B2)--(B3); \draw[arr] (B3)--(B4); \draw[arr] (B4)--(B5); \draw[arr] (B5)--(B6);
+\node[font=\scriptsize, align=left, anchor=north west, text width=6.4cm] (L) at (-1.25,-4.3)
+  {training loss: $\sum_{\Omega}\big((\hat y-y)/s\big)^2+\beta\,\mathrm{KL}\big(q_\phi\,\|\,\mathcal N(0,I)\big)$\\ $\beta=0.01$, 1{,}200 epochs; gradients flow through $\Sigma$};
+\draw[arr] (A4) -- node[right, font=\scriptsize]{$\bar u,\ s$} (B4);
+% ---------------- (c) latent flow matching and generation
+\node[lat]  (C1) at (0,-7.9) {Gaussian noise\\ $x_0\sim\mathcal N(0,I_6)$};
+\node[box]  (C2) at (\dx,-7.9) {Flow $v_\xi(x,t\,[,c])$\\ residual MLP 512${\times}$6\\ 128 Heun steps};
+\node[lat]  (C3) at (2*\dx,-7.9) {Generated\\ code $z$};
+\node[box]  (C4) at (3*\dx,-7.9) {Frozen $D_\vartheta$\\ (trained in b)};
+\node[exact] (C5) at (4*\dx+0.1,-7.9) {Exact mixture\\ decoder $\Sigma$};
+\node[data] (C6) at (5*\dx+0.2,-7.9) {Generated surface\\ free of static\\ arbitrage};
+\node[box, dashed, fill=white] (CC) at (\dx,-9.75) {optional condition\\ $c=\log$ VIX};
+\draw[arr] (C1)--(C2); \draw[arr] (C2)--(C3); \draw[arr] (C3)--(C4); \draw[arr] (C4)--(C5); \draw[arr] (C5)--(C6);
+\draw[darr] (CC)--(C2);
+\draw[darr] (B5.south) -- node[right, font=\scriptsize, pos=0.62]{same decoder} (C5.north);
+\draw[darr] (B3.south) -- ++(0,-1.75) -| (C2.north);
+\node[font=\scriptsize, anchor=north] at ($(B3.south)+(0.15,-1.78)$) {posterior means $=$ flow targets $x_1$};
+\draw[darr] (C6.east) -- ++(0.45,0) |- node[pos=0.25, right, font=\scriptsize, align=left]{validity\\ check} (A5.east);
+% ---------------- panels
+\begin{scope}[on background layer]
+  \node[panel, fit=(A1)(A5)] (PA) {};
+  \node[panel, fit=(B1)(B5)(B6)(L)] (PB) {};
+  \node[panel, fit=(C1)(C6)(CC)] (PC) {};
+\end{scope}
+\node[ptitle] at (PA.north west) {(a) Data and decoder calibration};
+\node[ptitle] at (PB.north west) {(b) Exact VAE, trained through the exact decoder};
+\node[ptitle] at (PC.north west) {(c) Latent flow matching and generation};
+\end{tikzpicture}
+\end{document}

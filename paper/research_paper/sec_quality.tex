@@ -1,0 +1,22 @@
+\subsection{Generation quality of Exact LFM}
+\label{sec:quality}
+We first report the generator on its own; Sections~\ref{sec:bp} and~\ref{sec:grid} then compare it with other methods. On each
+market Exact LFM (eSSVI$\times$3, $z=6$, configuration fixed before the runs) is trained three times independently and 5{,}000
+surfaces are drawn per sampling seed. Every distance is measured against the real surfaces and set beside its noise floor, the score
+of a perfect generator that resamples real surfaces (Section~\ref{sec:exp}).
+
+\textbf{Fidelity.} On NIFTY the sliced Wasserstein distance is $0.178\pm0.004$ volatility points (noise floor 0.114) and the
+marginal $\mathcal W_1$ is $0.134\pm0.005$ (floor 0.103); the distances between the distributions of ATM level, term structure,
+skew and curvature are 0.15, 0.18, 0.05 and 0.04 (floors 0.13, 0.10, 0.02 and 0.01), and the 1\% quantile surface is reproduced to
+0.17. On SPY, whose grid has 512 nodes, SWD is $0.159\pm0.024$ (floor 0.094), $\mathcal W_1$ is $0.103\pm0.036$ (floor 0.080), the
+shape-factor distances are 0.18, 0.23, 0.07 and 0.09, and the 99\% quantile error is 2.19 (floor 1.47). Against the arbitrage-free
+decoder-family reference, which removes the invalid noise of the SPY cube, SWD is 0.252 (Table~\ref{tab:spyref}).
+
+\textbf{Validity.} Every generated surface, on both markets and for every training, passes the static battery of
+Section~\ref{sec:battery}, whereas 93.4\% of the real NIFTY surfaces and 16.6\% of the real SPY surfaces do. This follows from the
+decoder (Propositions~1 and~2) and does not depend on how well the VAE or the flow is trained.
+
+\textbf{Stability and remaining error.} The three independent trainings differ by 0.004 (NIFTY) and 0.024 (SPY) in SWD, so the
+result does not rest on one favourable seed. Part of the remaining error is reconstruction: the VAE reconstructs NIFTY surfaces
+through the exact decoder with an error of 0.55 volatility points, above the panel fit of the decoder itself (0.32). The ablations
+below show which architectural choices produce these numbers.

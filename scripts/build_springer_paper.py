@@ -91,6 +91,16 @@ def springerise(text: str) -> tuple[str, list[str]]:
     # [t]-only floats taller than the top-float fraction drift to the end of the document (the 20-row risk
     # table did): allow here, top, bottom or a float page so every float stays near its first reference
     text = re.sub(r"\\begin\{(figure|table)\}(\[[a-zA-Z!]*\])?", r"\\begin{\1}[!htbp]", text)
+    # the six-column architecture diagram is unreadable at single-column width: give it a landscape page
+    # (sidewaysfigure, supported by the template) at its natural size
+    def sideways(m):
+        block = m.group(0)
+        if "fig_architecture" not in block:
+            return block
+        block = re.sub(r"\\begin\{figure\}(\[[^\]]*\])?", r"\\begin{sidewaysfigure}", block)
+        block = block.replace("\\end{figure}", "\\end{sidewaysfigure}")
+        return re.sub(r"\\includegraphics\[[^\]]*\]", r"\\includegraphics[width=0.95\\textheight]", block)
+    text = re.sub(r"\\begin\{figure\}.*?\\end\{figure\}", sideways, text, flags=re.S)
     text = text.replace("\\balance", "")
     text = text.replace("\\bottomrule", "\\botrule")
     text = re.sub(r"\n{3,}", "\n\n", text)

@@ -45,7 +45,7 @@
 
 \begin{document}
 
-\title[Arbitrage-Free Generation of Implied Volatility Surfaces]{Arbitrage-Free Generation of Implied Volatility Surfaces}
+\title[Arbitrage-Free Implied Volatility Generation with Latent Flow Matching]{Arbitrage-Free Implied Volatility Generation with Latent Flow Matching}
 
 \author[1]{\fnm{Viraj} \sur{Vora}}\email{vrvora\_b23@ce.vjti.ac.in}
 
@@ -55,7 +55,7 @@
 
 \author[1]{\fnm{Mihir} \sur{Katakdhond}}\email{mnkatakdhond\_b23@ce.vjti.ac.in}
 
-\author*[1]{\fnm{Sandip} \sur{Shingade}}\email{stshingade@it.vjti.ac.in}
+\author*[1]{\fnm{Sandeep} \sur{Shingade}}\email{stshingade@it.vjti.ac.in}
 
 \affil*[1]{\orgdiv{Department of Computer Engineering and Information Technology}, \orgname{Veermata Jijabai Technological Institute},
 \orgaddress{\street{H. R. Mahajani Road, Matunga}, \city{Mumbai}, \postcode{400019}, \state{Maharashtra}, \country{India}}}
@@ -137,6 +137,7 @@ a neural SDE to an arbitrage-free polytope of option prices and use it for VaR; 
 \cite{funvol24} combines functional PCA with neural SDEs. Amortised calibration
 \cite{hernandez17,horvath21} addresses the cost of the calibration step. Our generator uses an expressive parametric decoder and learns the latent representation through surface reconstruction. Constrained feature reconstruction \cite{zhang21} and mixture dynamics \cite{mixture08} are relevant antecedents. Global eSSVI parameter calibration still supplies decoder scaling in the recorded generation experiments.
 \section{Data}
+\label{sec:data}
 
 \subsection{SPY (benchmark market)}
 We use the freely distributed OptionsDX end-of-day chains of SPY options for January 2020 to December
@@ -212,7 +213,35 @@ strong put skew and a shallow call wing. (c) The COVID crash: level above 50\% a
 steeply inverted term structure.}
 \label{fig:data}
 \end{figure}
-\section{Method}
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Overview of the approach}
+\label{sec:overview}
+Fig.~\ref{fig:architecture} summarises the final approach, Exact Latent Flow Matching (Exact LFM), which has three stages.
+(a)~Daily option quotes are converted into implied-volatility surfaces on a fixed grid (Section~\ref{sec:data}), and the exact
+decoder, a convex mixture of $M$ globally constrained eSSVI surfaces, is calibrated to the whole history at once
+(Section~\ref{sec:calib}); the mean $\bar u$ and scale $s$ of the calibrated decoder parameters fix the decoder's operating range.
+(b)~A variational autoencoder compresses every surface into a six-dimensional code. Its decoder network outputs decoder
+parameters, and every reconstruction passes through the exact decoder, so the network can only produce surfaces that the
+arbitrage-free family can represent. (c)~A flow-matching model learns the distribution of the codes and turns Gaussian noise,
+optionally conditioned on VIX, into new codes, which the same decoder maps to new surfaces.
+
+Static validity is a property of the decoder, not of training: every code, generated or not, decodes to a surface free of static
+arbitrage at the represented maturities (Propositions~1 and~2 below), and every surface, market or generated, is also checked with
+the price-space battery of Section~\ref{sec:battery}. The rest of this section defines the arbitrage conditions, the eSSVI
+component, the mixture, the VAE and the flow, the temporal extension used in the risk study, the panel calibration, and the
+structural baseline MRS-J.
+
+\begin{sidewaysfigure}
+\centering
+\includegraphics[width=0.95\textheight]{figures/fig_architecture.pdf}
+\caption{Architecture of Exact Latent Flow Matching. (a)~Market surfaces are built from option quotes and the exact eSSVI-mixture
+decoder is calibrated to the whole history. (b)~The VAE is trained through the exact decoder, so every reconstruction is
+arbitrage-free. (c)~Flow matching learns the distribution of latent codes (optionally conditioned on VIX); generated codes are
+decoded by the same exact decoder, and the static-arbitrage battery checks market and generated surfaces alike.}
+\label{fig:architecture}
+\end{sidewaysfigure}
 
 \subsection{Static arbitrage}
 Write $c(\kappa,T)=C(K,T)/(D_TF_T)$ for forward-normalised call prices at forward moneyness
@@ -479,120 +508,28 @@ not an input to calibration.}
 \label{fig:calib}
 \end{figure}
 
-\subsection{SPY: head-to-head with adapted public code}
-Table~\ref{tab:spy} is the main result and Fig.~\ref{fig:spyshapes} shows the shape-factor distributions.
+\subsection{Generation quality of Exact LFM}
+\label{sec:quality}
+We first report the generator on its own; Sections~\ref{sec:bp} and~\ref{sec:grid} then compare it with other methods. On each
+market Exact LFM (eSSVI$\times$3, $z=6$, configuration fixed before the runs) is trained three times independently and 5{,}000
+surfaces are drawn per sampling seed. Every distance is measured against the real surfaces and set beside its noise floor, the score
+of a perfect generator that resamples real surfaces (Section~\ref{sec:exp}).
 
-\textbf{No inspected SPY baseline subset passes the strict battery.} Under the discrete price-space battery the share of
-arbitrage-free samples is 0\% for every baseline, conditional or not, and with or without its own
-arbitrage mechanism. The mechanisms work on their own penalties -- LoRA fine-tuning halves the
-ASD arbitrage reward (from $-0.69$ to $-0.39$) -- but every sample keeps butterfly violations, and both
-fine-tuning and VolGAN's re-weighting cost fidelity. The noisy grid and the conjunctive whole-surface criterion materially affect this observation: 83\% of the training cube fails. It is not a universal compliance rate for these methods.
+\textbf{Fidelity.} On NIFTY the sliced Wasserstein distance is $0.178\pm0.004$ volatility points (noise floor 0.114) and the
+marginal $\mathcal W_1$ is $0.134\pm0.005$ (floor 0.103); the distances between the distributions of ATM level, term structure,
+skew and curvature are 0.15, 0.18, 0.05 and 0.04 (floors 0.13, 0.10, 0.02 and 0.01), and the 1\% quantile surface is reproduced to
+0.17. On SPY, whose grid has 512 nodes, SWD is $0.159\pm0.024$ (floor 0.094), $\mathcal W_1$ is $0.103\pm0.036$ (floor 0.080), the
+shape-factor distances are 0.18, 0.23, 0.07 and 0.09, and the 99\% quantile error is 2.19 (floor 1.47). Against the arbitrage-free
+decoder-family reference, which removes the invalid noise of the SPY cube, SWD is 0.252 (Table~\ref{tab:spyref}).
 
-\textbf{Exact LFM is the most accurate unconditional generator by a wide margin.} Against the official
-latent flow matching of \cite{lfm26}, the only other unconditional method, it reduces $\mathcal W_1$ from
-0.546 to $0.103\pm0.036$ and SWD from 0.924 to $0.159\pm0.024$ (three independent trainings), the 99\%
-quantile error from 7.07 to 2.19 and the shape-factor errors by factors of 2.9 to 6.1. Our runs of the
-official code do not reproduce the numbers published on SPX (SWD 0.70, 90.8\% compliance); cross-paper metrics on different markets and batteries cannot support a superiority claim.
+\textbf{Validity.} Every generated surface, on both markets and for every training, passes the static battery of
+Section~\ref{sec:battery}, whereas 93.4\% of the real NIFTY surfaces and 16.6\% of the real SPY surfaces do. This follows from the
+decoder (Propositions~1 and~2) and does not depend on how well the VAE or the flow is trained.
 
-\textbf{Against conditional generators.} The DDPM of \cite{diffusion25}, conditioned on the real surface
-of the previous day, reaches the lowest global $\mathcal W_1$ (0.082, at the noise floor of 0.080) and
-MMD. On SWD it ties with our unconditional generator (0.167 against $0.159\pm0.024$), and on the
-financially relevant shape factors it is clearly behind: term structure 0.48 against 0.23, skew 0.12
-against 0.07 and curvature 0.21 against 0.09. The two other conditional methods, ASD and VolGAN, are worse
-than ours on every metric. Fig.~\ref{fig:spyshapes} shows why the official latent FM loses: its term
-structure and curvature collapse onto narrow modes.
-
-\begin{table}[!htbp]
-\footnotesize
-\caption{SPY 2020--2023, same cube (official constructor of \cite{lfm26}, 16 tenors $\times$ 32 K/S), same metric code, 5 sampling seeds $\times$ 5{,}000 surfaces; distances in vol points (MMD $\times10^3$). U: unconditional; C: conditioned on real history (every training day). Ours: mean $\pm$ s.d.\ over 3 independent trainings. `Valid': share of samples passing the discrete static battery. $^\dagger$share of the real cube itself.}
-\label{tab:spy}
-\begin{tabularx}{\textwidth}{@{}X c rrrrrrrr r@{}}
-\toprule
-\hdr \textbf{Method} & & $\mathcal W_1$ & SWD & MMD & Q99 & level & term & skew & curv. & Valid (\%) \\
-\midrule
-\textbf{Exact LFM, eSSVI$\times$3 (ours)} & U & 0.103$\pm$0.036 & 0.159$\pm$0.024 & 0.57 & 2.19 & 0.18 & 0.23 & 0.07 & 0.09 & 100.0 \\
-Exact LFM, eSSVI$\times$2 (ours) & U & 0.157 & 0.355 & 7.38 & 1.49 & 0.34 & 0.77 & 0.26 & 0.24 & 100.0 \\
-\midrule
-Adapted latent FM \cite{lfm26} & U & 0.546 & 0.924 & 33.08 & 7.07 & 0.60 & 1.37 & 0.41 & 0.26 & 0.0 \\
-DDPM \cite{diffusion25} & C & 0.082 & 0.167 & 0.39 & 1.09 & 0.22 & 0.48 & 0.12 & 0.21 & 0.0 \\
-ASD \cite{han26} & C & 0.331 & 0.486 & 4.10 & 5.01 & 0.65 & 0.66 & 0.32 & 0.18 & 0.0 \\
-ASD + LoRA penalty \cite{han26} & C & 0.405 & 0.548 & 4.58 & 6.77 & 0.70 & 0.89 & 0.32 & 0.16 & 0.0 \\
-VolGAN, raw \cite{volgan} & C & 0.303 & 0.382 & 4.39 & 2.39 & 0.28 & 0.88 & 0.31 & 0.16 & 0.0 \\
-VolGAN, re-weighted \cite{volgan} & C & 0.624 & 0.592 & 6.33 & 5.89 & 0.72 & 1.35 & 0.42 & 0.17 & 0.0 \\
-\midrule
-Perfect resampler (noise floor) & -- & 0.080 & 0.094 & 0.26 & 1.47 & 0.13 & 0.13 & 0.06 & 0.04 & 16.6$^\dagger$ \\
-\botrule
-\end{tabularx}
-\end{table}
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=0.98\textwidth]{figures/fig_spy_shapes.png}
-\caption{SPY shape-factor distributions of the real cube and 2{,}000 samples of three generators. Exact LFM
-follows all four; the adapted latent FM collapses term structure and curvature onto narrow modes; the
-conditional DDPM is close in level but wider in term structure.}
-\label{fig:spyshapes}
-\end{figure}
-
-\textbf{What the protocol rewards.} Table~\ref{tab:spyref} separates two effects. First, a conditional
-generator evaluated by conditioning on every real day is scored against the days it was conditioned on:
-the persistence reference, which copies yesterday's surface, reaches SWD 0.199 against the real cube,
-better than the DDPM (0.235), so that score measures closeness to the conditioning data rather than
-learned dynamics. Second, the real cube is mostly not arbitrage-free, so it is the wrong target for an
-exact generator. Against this decoder-family reference, Exact LFM has the smallest reported distances among these reruns (SWD 0.252,
-against 0.298 for persistence, 0.305 for the DDPM and 0.499 for ASD), and against the real cube it has
-the lowest $\mathcal W_1$ (0.154) and ties persistence on SWD.
-
-\begin{table}[!htbp]
-\footnotesize
-\caption{Reference-aware evaluation on SPY (equal $n=2{,}000$ per method, 5 reference draws). `AF reference' is the eSSVI$\times$3 panel fit of the same history, a fitted member of the arbitrage-free decoder family (0.38 vol pts from it); only 16.6\% of the real cube is itself arbitrage-free.}
-\label{tab:spyref}
-\begin{tabularx}{\columnwidth}{@{}X rr rr r@{}}
-\toprule
-\hdr & \multicolumn{2}{c}{\textbf{vs real cube}} & \multicolumn{2}{c}{\textbf{vs AF reference}} & \\
-\hdr \textbf{Method} & $\mathcal W_1$ & SWD & $\mathcal W_1$ & SWD & Valid (\%) \\
-\midrule
-\textbf{Exact LFM, eSSVI$\times$3 (ours)} & 0.154 & 0.200 & 0.168 & 0.252 & 100.0 \\
-Persistence (day $t$ as the sample for $t{+}1$) & 0.201 & 0.199 & 0.208 & 0.298 & 15.2 \\
-DDPM \cite{diffusion25} & 0.187 & 0.235 & 0.175 & 0.305 & 0.0 \\
-ASD \cite{han26} & 0.336 & 0.458 & 0.307 & 0.499 & 0.0 \\
-ASD + LoRA \cite{han26} & 0.391 & 0.508 & 0.366 & 0.549 & 0.0 \\
-Adapted latent FM \cite{lfm26} & 0.576 & 0.947 & 0.540 & 0.983 & 0.0 \\
-AF reference, resampled (floor) & 0.175 & 0.297 & 0.184 & 0.193 & 100.0 \\
-\botrule
-\end{tabularx}
-\end{table}
-
-\subsection{NIFTY}
-Table~\ref{tab:nifty} compares Exact LFM with the exact structural generators of Phase 1 and with grid
-generators on the NIFTY training surfaces. Exact LFM reduces every error of the best structural generator
-(MRS-J + CFM) by a factor of at least 2 (13 for MMD) and of the original structural approach (NJZB + VAE
-\cite{arbfree23}) by factors of 2.5 to 25. Against the best grid generator, latent flow matching
-\cite{lfm26}, it is within noise on SWD (0.178 against 0.173), level, term structure and curvature,
-behind on $\mathcal W_1$ (0.134 against 0.105, floor 0.103) and MMD, and better on the 1\% quantile (0.17
-against 0.24) and skew (0.05 against 0.08), while every sample is valid and 2.6\% of latent-FM samples
-are not. Reconstruction remains a possible bottleneck: the VAE reconstructs through the exact decoder with an error of 0.55 volatility points, above the panel fit. This does not isolate all sources of generative error.
-
-\begin{table}[!htbp]
-\footnotesize
-\caption{Unconditional generation against the complete NIFTY training surfaces (5 seeds $\times$ 5{,}000; ours: mean $\pm$ s.d.\ over 3 trainings). Distances in vol points (MMD $\times10^3$). `Valid': discrete static battery. $^\ast$NJZB passes the grid battery but its family admits calendar arbitrage (Proposition 4). $^\dagger$share of the training surfaces.}
-\label{tab:nifty}
-\begin{tabularx}{\textwidth}{@{}X c rrrrrrrr r@{}}
-\toprule
-\hdr \textbf{Method} & \textbf{Validity} & $\mathcal W_1$ & SWD & MMD & Q01 & level & term & skew & curv. & Valid (\%) \\
-\midrule
-\textbf{Exact LFM, eSSVI$\times$3 (ours)} & exact & 0.134$\pm$0.005 & 0.178$\pm$0.004 & 0.42 & 0.17 & 0.15 & 0.18 & 0.05 & 0.04 & 100.0 \\
-Exact LFM, eSSVI$\times$2 (ours) & exact & 0.148 & 0.188 & 0.53 & 0.20 & 0.17 & 0.21 & 0.05 & 0.04 & 100.0 \\
-MRS-J + CFM (Phase 1) & exact & 0.282 & 0.428 & 5.66 & 0.47 & 0.31 & 0.56 & 0.27 & 0.20 & 100.0 \\
-NJZB + VAE \cite{arbfree23} & --$^\ast$ & 0.837 & 0.895 & 10.59 & 0.71 & 0.84 & 0.97 & 0.32 & 0.10 & 100.0 \\
-Adapted latent FM \cite{lfm26} & penalty & 0.105 & 0.173 & 0.32 & 0.24 & 0.15 & 0.17 & 0.08 & 0.04 & 97.4 \\
-Grid FM, no penalty & none & 0.163 & 0.187 & 0.32 & 0.07 & 0.20 & 0.18 & 0.05 & 0.02 & 94.6 \\
-Grid VAE + penalty & penalty & 1.268 & 1.194 & 20.85 & 0.44 & 1.36 & 0.88 & 0.16 & 0.13 & 97.3 \\
-\midrule
-Perfect resampler (noise floor) & -- & 0.103 & 0.114 & 0.28 & 0.04 & 0.13 & 0.10 & 0.02 & 0.01 & 93.4$^\dagger$ \\
-\botrule
-\end{tabularx}
-\end{table}
+\textbf{Stability and remaining error.} The three independent trainings differ by 0.004 (NIFTY) and 0.024 (SPY) in SWD, so the
+result does not rest on one favourable seed. Part of the remaining error is reconstruction: the VAE reconstructs NIFTY surfaces
+through the exact decoder with an error of 0.55 volatility points, above the panel fit of the decoder itself (0.32). The ablations
+below show which architectural choices produce these numbers.
 
 \subsection{Ablations and robustness}
 Table~\ref{tab:ablation} varies the two architectural choices. Within these runs, changing the mixture count has a larger observed effect than changing the latent dimension: one eSSVI component cannot represent SPY (SWD 0.95) and misses NIFTY curvature (0.19), two
@@ -910,6 +847,124 @@ Conditional generation (VIX) & -- & \checkmark & -- & -- & \checkmark \\
 GPU panel calibration of the whole history & -- & -- & -- & -- & \checkmark \\
 Validity tested with a price-space battery & -- & -- & -- & -- & \checkmark \\
 Evaluated on NIFTY and SPY with noise floors & -- & -- & -- & -- & \checkmark \\
+\botrule
+\end{tabularx}
+\end{table}
+\section{Comparison with grid-based generators}
+\label{sec:grid}
+The base paper did not compare its structural generators with generators that model the implied-volatility grid directly. We therefore also compare Exact LFM with the published grid generators: on SPY with adapted public code of latent flow matching \cite{lfm26}, VolGAN \cite{volgan}, a conditional DDPM \cite{diffusion25} and Adapted Sequential Diffusion \cite{han26} (Section~\ref{sec:exp}), and on NIFTY with local grid baselines and the exact structural generators.
+
+\subsection{SPY: adapted public code}
+Table~\ref{tab:spy} is the main result and Fig.~\ref{fig:spyshapes} shows the shape-factor distributions.
+
+\textbf{No inspected SPY baseline subset passes the strict battery.} Under the discrete price-space battery the share of
+arbitrage-free samples is 0\% for every baseline, conditional or not, and with or without its own
+arbitrage mechanism. The mechanisms work on their own penalties -- LoRA fine-tuning halves the
+ASD arbitrage reward (from $-0.69$ to $-0.39$) -- but every sample keeps butterfly violations, and both
+fine-tuning and VolGAN's re-weighting cost fidelity. The noisy grid and the conjunctive whole-surface criterion materially affect this observation: 83\% of the training cube fails. It is not a universal compliance rate for these methods.
+
+\textbf{Exact LFM is the most accurate unconditional generator by a wide margin.} Against the official
+latent flow matching of \cite{lfm26}, the only other unconditional method, it reduces $\mathcal W_1$ from
+0.546 to $0.103\pm0.036$ and SWD from 0.924 to $0.159\pm0.024$ (three independent trainings), the 99\%
+quantile error from 7.07 to 2.19 and the shape-factor errors by factors of 2.9 to 6.1. Our runs of the
+official code do not reproduce the numbers published on SPX (SWD 0.70, 90.8\% compliance); cross-paper metrics on different markets and batteries cannot support a superiority claim.
+
+\textbf{Against conditional generators.} The DDPM of \cite{diffusion25}, conditioned on the real surface
+of the previous day, reaches the lowest global $\mathcal W_1$ (0.082, at the noise floor of 0.080) and
+MMD. On SWD it ties with our unconditional generator (0.167 against $0.159\pm0.024$), and on the
+financially relevant shape factors it is clearly behind: term structure 0.48 against 0.23, skew 0.12
+against 0.07 and curvature 0.21 against 0.09. The two other conditional methods, ASD and VolGAN, are worse
+than ours on every metric. Fig.~\ref{fig:spyshapes} shows why the official latent FM loses: its term
+structure and curvature collapse onto narrow modes.
+
+\begin{table}[!htbp]
+\footnotesize
+\caption{SPY 2020--2023, same cube (official constructor of \cite{lfm26}, 16 tenors $\times$ 32 K/S), same metric code, 5 sampling seeds $\times$ 5{,}000 surfaces; distances in vol points (MMD $\times10^3$). U: unconditional; C: conditioned on real history (every training day). Ours: mean $\pm$ s.d.\ over 3 independent trainings. `Valid': share of samples passing the discrete static battery. $^\dagger$share of the real cube itself.}
+\label{tab:spy}
+\begin{tabularx}{\textwidth}{@{}X c rrrrrrrr r@{}}
+\toprule
+\hdr \textbf{Method} & & $\mathcal W_1$ & SWD & MMD & Q99 & level & term & skew & curv. & Valid (\%) \\
+\midrule
+\textbf{Exact LFM, eSSVI$\times$3 (ours)} & U & 0.103$\pm$0.036 & 0.159$\pm$0.024 & 0.57 & 2.19 & 0.18 & 0.23 & 0.07 & 0.09 & 100.0 \\
+Exact LFM, eSSVI$\times$2 (ours) & U & 0.157 & 0.355 & 7.38 & 1.49 & 0.34 & 0.77 & 0.26 & 0.24 & 100.0 \\
+\midrule
+Adapted latent FM \cite{lfm26} & U & 0.546 & 0.924 & 33.08 & 7.07 & 0.60 & 1.37 & 0.41 & 0.26 & 0.0 \\
+DDPM \cite{diffusion25} & C & 0.082 & 0.167 & 0.39 & 1.09 & 0.22 & 0.48 & 0.12 & 0.21 & 0.0 \\
+ASD \cite{han26} & C & 0.331 & 0.486 & 4.10 & 5.01 & 0.65 & 0.66 & 0.32 & 0.18 & 0.0 \\
+ASD + LoRA penalty \cite{han26} & C & 0.405 & 0.548 & 4.58 & 6.77 & 0.70 & 0.89 & 0.32 & 0.16 & 0.0 \\
+VolGAN, raw \cite{volgan} & C & 0.303 & 0.382 & 4.39 & 2.39 & 0.28 & 0.88 & 0.31 & 0.16 & 0.0 \\
+VolGAN, re-weighted \cite{volgan} & C & 0.624 & 0.592 & 6.33 & 5.89 & 0.72 & 1.35 & 0.42 & 0.17 & 0.0 \\
+\midrule
+Perfect resampler (noise floor) & -- & 0.080 & 0.094 & 0.26 & 1.47 & 0.13 & 0.13 & 0.06 & 0.04 & 16.6$^\dagger$ \\
+\botrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig_spy_shapes.png}
+\caption{SPY shape-factor distributions of the real cube and 2{,}000 samples of three generators. Exact LFM
+follows all four; the adapted latent FM collapses term structure and curvature onto narrow modes; the
+conditional DDPM is close in level but wider in term structure.}
+\label{fig:spyshapes}
+\end{figure}
+
+\textbf{What the protocol rewards.} Table~\ref{tab:spyref} separates two effects. First, a conditional
+generator evaluated by conditioning on every real day is scored against the days it was conditioned on:
+the persistence reference, which copies yesterday's surface, reaches SWD 0.199 against the real cube,
+better than the DDPM (0.235), so that score measures closeness to the conditioning data rather than
+learned dynamics. Second, the real cube is mostly not arbitrage-free, so it is the wrong target for an
+exact generator. Against this decoder-family reference, Exact LFM has the smallest reported distances among these reruns (SWD 0.252,
+against 0.298 for persistence, 0.305 for the DDPM and 0.499 for ASD), and against the real cube it has
+the lowest $\mathcal W_1$ (0.154) and ties persistence on SWD.
+
+\begin{table}[!htbp]
+\footnotesize
+\caption{Reference-aware evaluation on SPY (equal $n=2{,}000$ per method, 5 reference draws). `AF reference' is the eSSVI$\times$3 panel fit of the same history, a fitted member of the arbitrage-free decoder family (0.38 vol pts from it); only 16.6\% of the real cube is itself arbitrage-free.}
+\label{tab:spyref}
+\begin{tabularx}{\columnwidth}{@{}X rr rr r@{}}
+\toprule
+\hdr & \multicolumn{2}{c}{\textbf{vs real cube}} & \multicolumn{2}{c}{\textbf{vs AF reference}} & \\
+\hdr \textbf{Method} & $\mathcal W_1$ & SWD & $\mathcal W_1$ & SWD & Valid (\%) \\
+\midrule
+\textbf{Exact LFM, eSSVI$\times$3 (ours)} & 0.154 & 0.200 & 0.168 & 0.252 & 100.0 \\
+Persistence (day $t$ as the sample for $t{+}1$) & 0.201 & 0.199 & 0.208 & 0.298 & 15.2 \\
+DDPM \cite{diffusion25} & 0.187 & 0.235 & 0.175 & 0.305 & 0.0 \\
+ASD \cite{han26} & 0.336 & 0.458 & 0.307 & 0.499 & 0.0 \\
+ASD + LoRA \cite{han26} & 0.391 & 0.508 & 0.366 & 0.549 & 0.0 \\
+Adapted latent FM \cite{lfm26} & 0.576 & 0.947 & 0.540 & 0.983 & 0.0 \\
+AF reference, resampled (floor) & 0.175 & 0.297 & 0.184 & 0.193 & 100.0 \\
+\botrule
+\end{tabularx}
+\end{table}
+
+\subsection{NIFTY}
+Table~\ref{tab:nifty} compares Exact LFM with the exact structural generators of Phase 1 and with grid
+generators on the NIFTY training surfaces. Exact LFM reduces every error of the best structural generator
+(MRS-J + CFM) by a factor of at least 2 (13 for MMD) and of the original structural approach (NJZB + VAE
+\cite{arbfree23}) by factors of 2.5 to 25. Against the best grid generator, latent flow matching
+\cite{lfm26}, it is within noise on SWD (0.178 against 0.173), level, term structure and curvature,
+behind on $\mathcal W_1$ (0.134 against 0.105, floor 0.103) and MMD, and better on the 1\% quantile (0.17
+against 0.24) and skew (0.05 against 0.08), while every sample is valid and 2.6\% of latent-FM samples
+are not. Reconstruction remains a possible bottleneck: the VAE reconstructs through the exact decoder with an error of 0.55 volatility points, above the panel fit. This does not isolate all sources of generative error.
+
+\begin{table}[!htbp]
+\footnotesize
+\caption{Unconditional generation against the complete NIFTY training surfaces (5 seeds $\times$ 5{,}000; ours: mean $\pm$ s.d.\ over 3 trainings). Distances in vol points (MMD $\times10^3$). `Valid': discrete static battery. $^\ast$NJZB passes the grid battery but its family admits calendar arbitrage (Proposition 4). $^\dagger$share of the training surfaces.}
+\label{tab:nifty}
+\begin{tabularx}{\textwidth}{@{}X c rrrrrrrr r@{}}
+\toprule
+\hdr \textbf{Method} & \textbf{Validity} & $\mathcal W_1$ & SWD & MMD & Q01 & level & term & skew & curv. & Valid (\%) \\
+\midrule
+\textbf{Exact LFM, eSSVI$\times$3 (ours)} & exact & 0.134$\pm$0.005 & 0.178$\pm$0.004 & 0.42 & 0.17 & 0.15 & 0.18 & 0.05 & 0.04 & 100.0 \\
+Exact LFM, eSSVI$\times$2 (ours) & exact & 0.148 & 0.188 & 0.53 & 0.20 & 0.17 & 0.21 & 0.05 & 0.04 & 100.0 \\
+MRS-J + CFM (Phase 1) & exact & 0.282 & 0.428 & 5.66 & 0.47 & 0.31 & 0.56 & 0.27 & 0.20 & 100.0 \\
+NJZB + VAE \cite{arbfree23} & --$^\ast$ & 0.837 & 0.895 & 10.59 & 0.71 & 0.84 & 0.97 & 0.32 & 0.10 & 100.0 \\
+Adapted latent FM \cite{lfm26} & penalty & 0.105 & 0.173 & 0.32 & 0.24 & 0.15 & 0.17 & 0.08 & 0.04 & 97.4 \\
+Grid FM, no penalty & none & 0.163 & 0.187 & 0.32 & 0.07 & 0.20 & 0.18 & 0.05 & 0.02 & 94.6 \\
+Grid VAE + penalty & penalty & 1.268 & 1.194 & 20.85 & 0.44 & 1.36 & 0.88 & 0.16 & 0.13 & 97.3 \\
+\midrule
+Perfect resampler (noise floor) & -- & 0.103 & 0.114 & 0.28 & 0.04 & 0.13 & 0.10 & 0.02 & 0.01 & 93.4$^\dagger$ \\
 \botrule
 \end{tabularx}
 \end{table}

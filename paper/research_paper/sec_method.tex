@@ -1,4 +1,32 @@
-\section{Method}
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Overview of the approach}
+\label{sec:overview}
+Fig.~\ref{fig:architecture} summarises the final approach, Exact Latent Flow Matching (Exact LFM), which has three stages.
+(a)~Daily option quotes are converted into implied-volatility surfaces on a fixed grid (Section~\ref{sec:data}), and the exact
+decoder, a convex mixture of $M$ globally constrained eSSVI surfaces, is calibrated to the whole history at once
+(Section~\ref{sec:calib}); the mean $\bar u$ and scale $s$ of the calibrated decoder parameters fix the decoder's operating range.
+(b)~A variational autoencoder compresses every surface into a six-dimensional code. Its decoder network outputs decoder
+parameters, and every reconstruction passes through the exact decoder, so the network can only produce surfaces that the
+arbitrage-free family can represent. (c)~A flow-matching model learns the distribution of the codes and turns Gaussian noise,
+optionally conditioned on VIX, into new codes, which the same decoder maps to new surfaces.
+
+Static validity is a property of the decoder, not of training: every code, generated or not, decodes to a surface free of static
+arbitrage at the represented maturities (Propositions~1 and~2 below), and every surface, market or generated, is also checked with
+the price-space battery of Section~\ref{sec:battery}. The rest of this section defines the arbitrage conditions, the eSSVI
+component, the mixture, the VAE and the flow, the temporal extension used in the risk study, the panel calibration, and the
+structural baseline MRS-J.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_architecture.pdf}
+\caption{Architecture of Exact Latent Flow Matching. (a)~Market surfaces are built from option quotes and the exact eSSVI-mixture
+decoder is calibrated to the whole history. (b)~The VAE is trained through the exact decoder, so every reconstruction is
+arbitrage-free. (c)~Flow matching learns the distribution of latent codes (optionally conditioned on VIX); generated codes are
+decoded by the same exact decoder, and the static-arbitrage battery checks market and generated surfaces alike.}
+\label{fig:architecture}
+\end{figure*}
 
 \subsection{Static arbitrage}
 Write $c(\kappa,T)=C(K,T)/(D_TF_T)$ for forward-normalised call prices at forward moneyness
