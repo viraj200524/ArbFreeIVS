@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Guide: Arbitrage-Free Implied Volatility Surface Generation</title>
+<link rel="stylesheet" href="study_guide_assets/katex/katex.min.css">
+<style>
+:root{
+  --bg:#faf9f6; --panel:#f2efe8; --text:#24221f; --muted:#6b665e; --line:#e3ddd2; --accent:#c2562d; --accent-soft:#f6e3d8;
+  --navy:#1e3a8a; --code:#f0ece4; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.05);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,"Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,monospace;
+}
+[data-theme="dark"]{
+  --bg:#1f1e1c; --panel:#262522; --text:#ece8e1; --muted:#a39d93; --line:#3a3833; --accent:#e58a5f; --accent-soft:#3a2a22;
+  --navy:#9fb0e8; --code:#2c2b28; --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.75 var(--sans);-webkit-font-smoothing:antialiased;transition:background .2s,color .2s}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent);z-index:60}
+header.bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 18px;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.bar .t{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+header.bar .t small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:7px 11px;font:500 14px var(--sans);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+#menuBtn{display:none}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;padding:22px 14px 40px 22px;border-right:1px solid var(--line);font-size:14px}
+nav.toc .search{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:14px var(--sans);margin-bottom:12px}
+nav.toc ul{list-style:none;margin:0;padding:0}
+nav.toc ul ul{padding-left:14px;margin:2px 0 6px;border-left:1px solid var(--line)}
+nav.toc a{display:block;padding:4px 10px;border-radius:8px;color:var(--muted);text-decoration:none;line-height:1.35}
+nav.toc > div > ul > li > a{color:var(--text);font-weight:600;margin-top:4px}
+nav.toc a:hover{background:var(--panel);color:var(--text)}
+nav.toc a.active{background:var(--accent-soft);color:var(--accent)}
+nav.toc li.hide{display:none}
+main{padding:28px 28px 120px;min-width:0}
+article{max-width:780px;margin:0 auto}
+article h1{font:700 2.05rem/1.2 var(--serif);letter-spacing:-.01em;margin:.4em 0 .5em}
+article h2{font:650 1.55rem/1.3 var(--serif);margin:2.4em 0 .6em;padding-top:.6em;border-top:1px solid var(--line)}
+article h3{font:650 1.18rem/1.35 var(--sans);margin:1.9em 0 .4em}
+article h2 a.anchor,article h3 a.anchor{opacity:0;margin-left:8px;color:var(--muted);text-decoration:none;font-size:.8em}
+article h2:hover a.anchor,article h3:hover a.anchor{opacity:1}
+article p{margin:.75em 0}
+article a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+article strong{font-weight:650}
+article ul,article ol{padding-left:1.4em;margin:.6em 0}
+article li{margin:.3em 0}
+article hr{border:0;border-top:1px solid var(--line);margin:2.2em 0}
+article code{font:0.88em var(--mono);background:var(--code);padding:.12em .38em;border-radius:6px}
+article pre{background:var(--code);padding:14px 16px;border-radius:12px;overflow:auto}
+article pre code{background:none;padding:0}
+article blockquote{margin:1em 0;padding:.6em 1.1em;border-left:3px solid var(--accent);background:var(--panel);border-radius:0 10px 10px 0}
+.table-wrap{overflow-x:auto;margin:1.1em 0;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.5}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--panel);font-weight:650;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td[align=right],th[align=right]{text-align:right;font-variant-numeric:tabular-nums}
+figure{margin:1.6em 0;padding:12px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+[data-theme="dark"] figure{background:#f7f5f1}
+figure img{display:block;width:100%;height:auto;border-radius:8px;cursor:zoom-in}
+figcaption{font-size:.86em;line-height:1.55;color:#5b574f;padding:10px 4px 2px}
+.math.display{overflow-x:auto;overflow-y:hidden;margin:1.1em 0;padding:12px 14px;background:var(--panel);border-radius:12px}
+.katex{font-size:1.06em}
+.katex-display{margin:0}
+#lightbox{position:fixed;inset:0;background:rgba(15,14,12,.88);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;cursor:zoom-out}
+#lightbox img{max-width:100%;max-height:100%;border-radius:10px;background:#fff}
+#toTop{position:fixed;right:20px;bottom:20px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+#toTop.show{opacity:1;pointer-events:auto}
+.scrim{display:none}
+@media (max-width:980px){
+  .layout{grid-template-columns:1fr}
+  #menuBtn{display:inline-block}
+  nav.toc{position:fixed;top:0;left:0;width:min(86vw,340px);height:100vh;z-index:80;background:var(--bg);transform:translateX(-102%);transition:transform .22s ease;box-shadow:var(--shadow);padding-top:20px}
+  nav.toc.open{transform:none}
+  .scrim.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:70}
+  main{padding:18px 16px 100px}
+  body{font-size:16.5px}
+  article h1{font-size:1.65rem}
+  article h2{font-size:1.32rem}
+}
+@media print{header.bar,nav.toc,#toTop,#progress{display:none}.layout{display:block}figure{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<header class="bar">
+  <button class="btn" id="menuBtn" aria-label="Contents">&#9776;</button>
+  <div class="t">Study Guide<small>Arbitrage-Free Implied Volatility Surface Generation · Exact LFM</small></div>
+  <button class="btn" id="themeBtn" aria-label="Toggle theme">&#9680; Theme</button>
+</header>
+<div class="layout">
+  <nav class="toc" id="toc"><input class="search" id="tocSearch" placeholder="Filter sections..." aria-label="Filter sections"><div class="toc">
+<ul>
+<li><a href="#contents">Contents</a></li>
+<li><a href="#1-the-project-in-one-page">1. The project in one page</a></li>
+<li><a href="#2-finance-basics-options">2. Finance basics: options</a></li>
+<li><a href="#3-volatility-black-scholes-and-the-implied-volatility-surface">3. Volatility, Black-Scholes and the implied volatility surface</a></li>
+<li><a href="#4-arbitrage-the-four-rules-a-surface-must-obey">4. Arbitrage: the four rules a surface must obey</a></li>
+<li><a href="#5-why-we-generate-surfaces-and-how-risk-is-measured">5. Why we generate surfaces, and how risk is measured</a></li>
+<li><a href="#6-machine-learning-foundations">6. Machine learning foundations</a></li>
+<li><a href="#7-parametric-surface-models-svi-ssvi-essvi">7. Parametric surface models: SVI, SSVI, eSSVI</a></li>
+<li><a href="#8-stochastic-models-used-by-the-base-paper">8. Stochastic models used by the base paper</a></li>
+<li><a href="#9-the-base-paper-ning-et-al-2023">9. The base paper: Ning et al. (2023)</a></li>
+<li><a href="#10-our-model-exact-latent-flow-matching-architecture-and-working">10. Our model: Exact Latent Flow Matching, architecture and working</a><ul>
+<li><a href="#101-the-design-in-one-sentence">10.1 The design in one sentence</a></li>
+<li><a href="#102-end-to-end-data-flow-with-dimensions">10.2 End-to-end data flow with dimensions</a></li>
+<li><a href="#103-piece-1-the-exact-mixture-decoder-the-rule-keeper">10.3 Piece 1: the exact mixture decoder Σ (the rule-keeper)</a></li>
+<li><a href="#104-piece-2-panel-calibration-fitting-all-of-history-at-once">10.4 Piece 2: panel calibration (fitting all of history at once)</a></li>
+<li><a href="#105-piece-3-the-exact-vae-learning-the-shape">10.5 Piece 3: the exact VAE (learning the shape)</a></li>
+<li><a href="#106-piece-4-latent-flow-matching-learning-the-distribution-of-codes">10.6 Piece 4: latent flow matching (learning the distribution of codes)</a></li>
+<li><a href="#107-the-key-property">10.7 The key property</a></li>
+<li><a href="#108-mrs-j-our-fix-for-the-base-papers-structural-model">10.8 MRS-J: our fix for the base paper's structural model</a></li>
+<li><a href="#109-the-risk-model-one-day-ahead">10.9 The risk model (one day ahead)</a></li>
+<li><a href="#1010-engineering">10.10 Engineering</a></li>
+</ul>
+</li>
+<li><a href="#11-data-how-the-surfaces-are-built">11. Data: how the surfaces are built</a></li>
+<li><a href="#12-how-we-evaluate-validity-fidelity-and-the-base-papers-protocol">12. How we evaluate: validity, fidelity and the base paper's protocol</a><ul>
+<li><a href="#121-validity-the-price-space-battery">12.1 Validity: the price-space battery</a></li>
+<li><a href="#122-fidelity-how-close-are-generated-surfaces-to-real-ones">12.2 Fidelity: how close are generated surfaces to real ones?</a></li>
+<li><a href="#123-the-base-papers-protocol">12.3 The base paper's protocol</a></li>
+</ul>
+</li>
+<li><a href="#13-results-and-why-they-behave-the-way-they-do">13. Results, and why they behave the way they do</a><ul>
+<li><a href="#131-fit-accuracy-can-the-family-represent-real-surfaces">13.1 Fit accuracy: can the family represent real surfaces?</a></li>
+<li><a href="#132-the-base-papers-protocol-distance-to-unseen-test-surfaces">13.2 The base paper's protocol: distance to unseen test surfaces</a></li>
+<li><a href="#133-grid-generators-spy">13.3 Grid generators (SPY)</a></li>
+<li><a href="#134-ablations-what-matters">13.4 Ablations: what matters</a></li>
+<li><a href="#135-risk-study-nifty-554-test-days-four-option-books">13.5 Risk study: NIFTY, 554 test days, four option books</a></li>
+<li><a href="#136-contributions">13.6 Contributions</a></li>
+<li><a href="#137-limitations-and-future-work">13.7 Limitations and future work</a></li>
+</ul>
+</li>
+<li><a href="#14-the-codebase-and-how-to-run-it">14. The codebase and how to run it</a><ul>
+<li><a href="#141-folder-map">14.1 Folder map</a></li>
+<li><a href="#142-the-core-modules-in-niftyvol-mapped-to-the-concepts">14.2 The core modules in niftyvol/, mapped to the concepts</a></li>
+<li><a href="#143-the-pipeline-step-by-step">14.3 The pipeline, step by step</a></li>
+<li><a href="#144-how-to-see-it-working">14.4 How to see it working</a></li>
+<li><a href="#145-honest-caveats-recorded-in-the-readme-know-these-before-a-viva">14.5 Honest caveats recorded in the README (know these before a viva)</a></li>
+</ul>
+</li>
+<li><a href="#15-likely-viva-questions">15. Likely viva questions</a></li>
+<li><a href="#16-glossary">16. Glossary</a></li>
+</ul>
+</div>
+</nav>
+  <div class="scrim" id="scrim"></div>
+  <main><article id="content"><h1 id="study-guide-arbitrage-free-implied-volatility-surface-generation">Study Guide: Arbitrage-Free Implied Volatility Surface Generation</h1>
+<p>A complete, from-zero guide to our final-year project. It starts with what an option is and ends with every result we report,
+explaining on the way the finance, the formulas, the machine learning, the architecture of our model, the base paper we build on,
+and why the results behave the way they do.</p>
+<p><strong>How to read it.</strong> Read Sections 1 to 13 in order once. Each section starts with the intuition, then gives the formulas, then
+says where it shows up in the project. Afterwards, use the viva questions (Section 15) and the glossary (Section 16) for revision.
+Formulas are written in LaTeX; they render in the HTML version (<code>docs/study_guide.html</code>), on GitHub, and in VS Code's Markdown
+preview (Ctrl+Shift+V). Images live in <code>docs/study_guide_images/</code>.</p>
+<hr />
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#1-the-project-in-one-page">The project in one page</a></li>
+<li><a href="#2-finance-basics-options">Finance basics: options</a></li>
+<li><a href="#3-volatility-black-scholes-and-the-implied-volatility-surface">Volatility, Black-Scholes and the implied volatility surface</a></li>
+<li><a href="#4-arbitrage-the-four-rules-a-surface-must-obey">Arbitrage: the four rules a surface must obey</a></li>
+<li><a href="#5-why-we-generate-surfaces-and-how-risk-is-measured">Why we generate surfaces, and how risk is measured</a></li>
+<li><a href="#6-machine-learning-foundations">Machine learning foundations</a></li>
+<li><a href="#7-parametric-surface-models-svi-ssvi-essvi">Parametric surface models: SVI, SSVI, eSSVI</a></li>
+<li><a href="#8-stochastic-models-used-by-the-base-paper">Stochastic models used by the base paper</a></li>
+<li><a href="#9-the-base-paper-ning-et-al-2023">The base paper: Ning et al. (2023)</a></li>
+<li><a href="#10-our-model-exact-latent-flow-matching-architecture-and-working">Our model: Exact Latent Flow Matching, architecture and working</a></li>
+<li><a href="#11-data-how-the-surfaces-are-built">Data: how the surfaces are built</a></li>
+<li><a href="#12-how-we-evaluate-validity-fidelity-and-the-base-papers-protocol">How we evaluate: validity, fidelity and the base paper's protocol</a></li>
+<li><a href="#13-results-and-why-they-behave-the-way-they-do">Results, and why they behave the way they do</a></li>
+<li><a href="#14-the-codebase-and-how-to-run-it">The codebase and how to run it</a></li>
+<li><a href="#15-likely-viva-questions">Likely viva questions</a></li>
+<li><a href="#16-glossary">Glossary</a></li>
+</ol>
+<hr />
+<h2 id="1-the-project-in-one-page">1. The project in one page</h2>
+<figure><img loading="lazy" alt="A real NIFTY implied volatility surface" src="study_guide_images/s03_surface.png" /><figcaption>Figure 1. A real NIFTY implied volatility surface (1 July 2024). Height is implied volatility; the floor axes are strike
+(moneyness) and time to expiry.</figcaption></figure>
+<p><strong>The object.</strong> Every day the options market produces an <em>implied volatility surface</em>: a 3-D shape that says how risky the market
+believes an index (NIFTY 50 in India, the S&amp;P 500 in the US) is, for every strike price and every expiry date.</p>
+<p><strong>The need.</strong> Banks, exchanges and regulators want <em>new</em> surfaces that could plausibly appear tomorrow (scenarios), to stress-test
+portfolios and compute risk numbers such as Value-at-Risk. History provides only about 250 surfaces a year and very few crises, so
+we train a <em>generative model</em>: a neural network that learns the distribution of past surfaces and samples new ones.</p>
+<p><strong>The catch.</strong> A surface is only usable if it contains <em>no static arbitrage</em>: no combination of options can be bought and sold for
+a guaranteed, riskless profit. Ordinary generative models produce surfaces that often break these rules, because they only
+<em>discourage</em> violations with a penalty in the loss.</p>
+<p><strong>The base paper</strong> (Ning, Jaimungal, Zhang and Bergeron, 2023) guarantees validity differently: it generates the <em>parameters of a
+stochastic finance model</em> and prices the surface from them. That is valid by construction, but a single stochastic model is too
+rigid to fit real equity-index surfaces closely, and we show that one of its models can still produce calendar arbitrage.</p>
+<p><strong>Our model, Exact LFM (Exact Latent Flow Matching)</strong>, keeps the guarantee and removes most of its cost:</p>
+<ol>
+<li>An <strong>exact decoder</strong> turns <em>any</em> vector of numbers into a surface that is arbitrage-free <em>by mathematics</em>: a mixture of three
+   eSSVI surfaces (an established arbitrage-free formula), averaged in price space with weights that are the same for every strike
+   and maturity.</li>
+<li>A <strong>variational autoencoder (VAE)</strong> learns to compress each real surface into just 6 numbers (a <em>latent code</em>) and to rebuild it
+   <em>through</em> the exact decoder.</li>
+<li><strong>Flow matching</strong> learns the distribution of the 6-number codes and turns random noise into new codes; the decoder turns them
+   into new, always-valid surfaces. It can be conditioned on the VIX, the market's "fear index".</li>
+</ol>
+<figure><img loading="lazy" alt="Exact LFM architecture" src="study_guide_images/arch.png" /><figcaption>Figure 2. Our model. Top row, training: surface → encoder → 6-number code → decoder network → exact decoder → surface. Bottom row,
+generation: noise → flow → code → the same decoders → new arbitrage-free surface. Navy boxes are learned networks, orange boxes are
+exact mathematics, white boxes are data.</figcaption></figure>
+<p><strong>Main results.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fit to real surfaces (lower is better)</td>
+<td>SPY 0.38 vs 0.72 to 2.62 vol points for the base paper's families; NIFTY 0.45 vs 0.57 to 0.79</td>
+</tr>
+<tr>
+<td>Base paper's own test, with VIX conditioning</td>
+<td>SPY 37.67 vs 65.49 (significantly better); NIFTY 7.75 vs 8.00 (a statistical tie)</td>
+</tr>
+<tr>
+<td>Validity against published grid generators (SPY)</td>
+<td>100% of our samples valid; 0% for every grid generator we ran</td>
+</tr>
+<tr>
+<td>Realism against grid generators (SPY, sliced Wasserstein)</td>
+<td>0.159, the best; latent FM 0.924</td>
+</tr>
+<tr>
+<td>Risk (Value-at-Risk backtest, NIFTY)</td>
+<td>Passes the Kupiec test on 3 of 4 books at 99% and 4 of 4 at 97.5%</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="2-finance-basics-options">2. Finance basics: options</h2>
+<p><strong>Underlying / index.</strong> The asset an option is written on. We use two stock-market indices:</p>
+<ul>
+<li><strong>NIFTY 50</strong>: an index of 50 large Indian companies, traded on the National Stock Exchange (NSE).</li>
+<li><strong>SPY</strong>: an exchange-traded fund that tracks the US S&amp;P 500 index.</li>
+</ul>
+<p><strong>Option.</strong> A contract that gives the <em>right, but not the obligation</em>, to buy or sell the underlying at a fixed price on a fixed date.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Call option</td>
+<td><span class="math">C</span></td>
+<td>Right to <em>buy</em> at the strike; gains when the price rises</td>
+</tr>
+<tr>
+<td>Put option</td>
+<td><span class="math">P</span></td>
+<td>Right to <em>sell</em> at the strike; gains when the price falls</td>
+</tr>
+<tr>
+<td>Strike</td>
+<td><span class="math">K</span></td>
+<td>The fixed price written in the contract</td>
+</tr>
+<tr>
+<td>Expiry / maturity</td>
+<td><span class="math">T</span></td>
+<td>The date the contract ends; <em>tenor</em> = time remaining (7 days, 1 month, 6 months...)</td>
+</tr>
+<tr>
+<td>Spot</td>
+<td><span class="math">S_t</span></td>
+<td>Index level at time <span class="math">t</span></td>
+</tr>
+<tr>
+<td>Premium</td>
+<td><span class="math">C</span>, <span class="math">P</span></td>
+<td>What the option costs today</td>
+</tr>
+<tr>
+<td>European / American</td>
+<td></td>
+<td>Exercise only at expiry (NIFTY) / any time before expiry (SPY)</td>
+</tr>
+<tr>
+<td>Cash-settled</td>
+<td></td>
+<td>Settled in cash instead of shares (NIFTY options)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Payoffs at expiry.</strong> With <span class="math">S_T</span> the index level at expiry and <span class="math">x^+ = \max(x, 0)</span>:</p>
+<div class="math display">\text{call payoff} = (S_T - K)^+, \qquad \text{put payoff} = (K - S_T)^+ .</div>
+<figure><img loading="lazy" alt="Call and put payoffs" src="study_guide_images/g01_payoffs.png" /><figcaption>Figure 3. Payoff at expiry. A call pays when the index ends above the strike, a put when it ends below.</figcaption></figure>
+<p><strong>Moneyness</strong> says how far the strike is from the current price. <em>At-the-money (ATM)</em>: strike near the price. <em>Out-of-the-money
+(OTM)</em>: the option would be worthless if exercised now (a call with <span class="math">K</span> above the price, a put with <span class="math">K</span> below). <em>In-the-money (ITM)</em>:
+the opposite. We measure it with:</p>
+<div class="math display">\kappa = \frac{K}{F_T} \;\;(\text{forward moneyness}), \qquad k = \log\frac{K}{F_T} \;\;(\text{log-moneyness}).</div>
+<p>Negative <span class="math">k</span> means low strikes (the put side), positive <span class="math">k</span> high strikes (the call side). Our NIFTY grid uses the time-scaled
+version <span class="math">x = \log(K/F)/\sqrt{\tau}</span> on nine nodes from <span class="math">-0.40</span> to <span class="math">0.18</span>, which keeps the short-dated weekly slice inside its quoted
+range.</p>
+<p><strong>Forward price and discount factor.</strong> The <em>forward</em> <span class="math">F_T</span> is the fair price agreed today for delivery at <span class="math">T</span>; it accounts for
+interest and dividends. The <em>discount factor</em> <span class="math">D_T</span> is today's value of 1 paid at <span class="math">T</span> (slightly below 1). For a constant interest rate
+<span class="math">r</span> and dividend yield <span class="math">q</span>:</p>
+<div class="math display">D_T = e^{-rT}, \qquad F_T = S_0\,e^{(r-q)T}.</div>
+<p><strong>Put-call parity.</strong> Holding a call and selling a put at the same strike gives exactly the payoff <span class="math">S_T - K</span>, so their prices must
+satisfy</p>
+<div class="math display">C - P = D_T\,(F_T - K).</div>
+<p>We use this to <em>estimate the forward</em> from market prices: <span class="math">F_T = K + (C - P)/D_T</span>, taking a volume-weighted median over
+near-the-money strikes because closing prices are not synchronous.</p>
+<p><strong>Bhavcopy.</strong> NSE's official end-of-day file listing every traded contract with prices and volume. Our NIFTY dataset is built from
+every bhavcopy between 1 January 2019 and 25 September 2026.</p>
+<p><strong>Option strategies you will meet later.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Construction</th>
+<th>Why it matters here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Call spread</td>
+<td>Buy a call at <span class="math">K_1</span>, sell a call at <span class="math">K_2 &gt; K_1</span></td>
+<td>Gives the call-spread arbitrage rule</td>
+</tr>
+<tr>
+<td>Butterfly</td>
+<td>Buy calls at <span class="math">K-h</span> and <span class="math">K+h</span>, sell two at <span class="math">K</span></td>
+<td>Payoff never negative, so its price cannot be negative: the butterfly rule</td>
+</tr>
+<tr>
+<td>Calendar spread</td>
+<td>Buy a long-maturity option, sell a short-maturity one at the same strike</td>
+<td>Gives the calendar rule</td>
+</tr>
+<tr>
+<td>Straddle</td>
+<td>Call + put at the same strike</td>
+<td>Bets on the size of the move; one of our risk books</td>
+</tr>
+<tr>
+<td>Risk reversal</td>
+<td>Long a put, short a call (or the reverse)</td>
+<td>Bets on skew; one of our risk books</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="3-volatility-black-scholes-and-the-implied-volatility-surface">3. Volatility, Black-Scholes and the implied volatility surface</h2>
+<p><strong>Volatility <span class="math">\sigma</span></strong> measures how much a price moves: the annualised standard deviation of log-returns. 20% volatility means the
+index typically moves about <span class="math">\pm 20\%</span> in a year. <em>Realised (historical) volatility</em> is measured from past prices; RV5 and RV22 in
+our risk model are 5-day and 22-day realised volatility. <em>Implied volatility</em> is the volatility the market is pricing in.</p>
+<p><strong>The Black-Scholes formula</strong> prices a European call when the index follows a geometric Brownian motion with constant volatility:</p>
+<div class="math display">C = S_0\,N(d_1) - K e^{-rT} N(d_2), \qquad d_1 = \frac{\ln(S_0/K) + (r + \tfrac12\sigma^2)T}{\sigma\sqrt T}, \qquad d_2 = d_1 - \sigma\sqrt T,</div>
+<p>where <span class="math">N(\cdot)</span> is the standard normal cumulative distribution function. Every input except <span class="math">\sigma</span> is observable.</p>
+<p><strong>Black-76</strong> is the same formula written with the forward, which is what we use:</p>
+<div class="math display">C = D_T\big[F_T\,N(d_1) - K\,N(d_2)\big], \qquad d_{1,2} = \frac{-\log\kappa \pm \tfrac12\sigma^2 T}{\sigma\sqrt T}.</div>
+<p>Dividing by <span class="math">D_T F_T</span> gives the <strong>forward-normalised call price</strong>, the quantity all our arbitrage tests use:</p>
+<div class="math display">c(\kappa, T) = \frac{C(K,T)}{D_T F_T} = N(d_1) - \kappa\,N(d_2).</div>
+<p><strong>Implied volatility (IV), precisely.</strong> Given a market price <span class="math">C^{\text{mkt}}</span>, the implied volatility is the <span class="math">\sigma</span> that solves
+<span class="math">C_{\text{Black}}(\sigma) = C^{\text{mkt}}</span>. The Black price increases strictly with <span class="math">\sigma</span> (its derivative, <em>vega</em>, is positive),
+so the answer is unique. We find it by <strong>bisection</strong>: start with an interval that contains the answer, evaluate the midpoint, keep
+the half that still brackets the price, and repeat (100 halvings in <code>black.py</code>). This step is called <em>inversion</em>.</p>
+<p><strong>Volatility points.</strong> IV in percentage points. "An error of 0.38 vol points" means 20.00% versus 20.38%. All our errors are in vol
+points.</p>
+<p><strong>Smile, skew and wings.</strong> If Black-Scholes were exactly right, IV would be the same at every strike. It is not. For equity indices
+IV is higher at low strikes, because crash protection is in demand; this tilt is the <strong>skew</strong>, the curved shape is the <strong>smile</strong>, and
+the far ends are the <strong>wings</strong> (put wing on the left, call wing on the right).</p>
+<p><strong>Slice and term structure.</strong> A <em>slice</em> is all IVs for one expiry. The <em>term structure</em> is IV against maturity at a fixed moneyness
+(usually ATM). It normally rises with maturity and inverts in crises, when short-term fear exceeds long-term fear.</p>
+<figure><img loading="lazy" alt="Smiles and term structure of a real NIFTY day" src="study_guide_images/g02_smile_term.png" /><figcaption>Figure 4. Two views of one real surface. Left: smiles (low strikes have higher IV). Right: the ATM term structure.</figcaption></figure>
+<p><strong>Implied volatility surface (IVS).</strong> IV as a function of both log-moneyness and maturity, <span class="math">\sigma(k, T)</span>. Our grids:</p>
+<ul>
+<li><strong>NIFTY</strong>: 6 maturities (7, 14, 30, 60, 91, 182 days) × 9 moneyness nodes = <strong>54 numbers per day</strong>.</li>
+<li><strong>SPY</strong>: 16 maturities (7 to 365 days) × 32 strikes (<span class="math">K/S</span> from 0.8 to 1.2) = <strong>512 numbers per day</strong>.</li>
+</ul>
+<p><strong>Total implied variance</strong> is the most natural coordinate for the calendar rule:</p>
+<div class="math display">w(k, T) = \sigma^2(k, T)\,T .</div>
+<p><strong>VIX and India VIX</strong> are "fear indices" computed from index option prices; roughly the market's 30-day implied volatility. India
+VIX tracks NIFTY, CBOE VIX tracks the S&amp;P 500. NIFTY's 1-month ATM IV has a correlation of 0.986 with India VIX.</p>
+<figure><img loading="lazy" alt="NIFTY data overview" src="study_guide_images/fig_data_overview.png" /><figcaption>Figure 5. (a) NIFTY 1-month ATM IV follows India VIX almost exactly; the dashed line is the train/test split. (b) Smiles on a calm
+day. (c) The COVID crash: IV above 50% and an inverted term structure.</figcaption></figure>
+<hr />
+<h2 id="4-arbitrage-the-four-rules-a-surface-must-obey">4. Arbitrage: the four rules a surface must obey</h2>
+<p><strong>Arbitrage</strong> is a set of trades that costs nothing (or pays you today) and can never lose money, with a chance of profit: free money.
+In a liquid market it disappears almost instantly, so a model that implies it is wrong.</p>
+<p><strong>Static arbitrage</strong> uses only options and the underlying bought <em>today and held to expiry</em>, with no trading in between. These are
+the rules a single day's surface must satisfy. (<em>Dynamic</em> arbitrage, which needs trading over time, is a separate question and not what
+we guarantee.)</p>
+<p><strong>Definition.</strong> A forward-normalised call-price surface <span class="math">c(\kappa, T)</span> is <em>free of static arbitrage</em> if, for every <span class="math">\kappa</span> and <span class="math">T</span>:</p>
+<div class="math display">\begin{aligned}
+&amp;\text{(i) bounds:} &amp;&amp; (1-\kappa)^+ \le c(\kappa,T) \le 1,\\
+&amp;\text{(ii) call spread:} &amp;&amp; -1 \le \partial_\kappa c(\kappa,T) \le 0,\\
+&amp;\text{(iii) butterfly:} &amp;&amp; \kappa \mapsto c(\kappa,T) \text{ is convex},\\
+&amp;\text{(iv) calendar:} &amp;&amp; T \mapsto c(\kappa,T) \text{ is non-decreasing, equivalently } T \mapsto w(k,T) \text{ is non-decreasing.}
+\end{aligned}</div>
+<p><strong>Intuition for each rule.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Plain meaning</th>
+<th>The arbitrage if it fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(i) Bounds</td>
+<td>A call is worth at least what exercising now would give, and at most the forward itself</td>
+<td>Buy the underpriced call (or sell the overpriced one) and hedge with the forward for a sure profit</td>
+</tr>
+<tr>
+<td>(ii) Call spread</td>
+<td>A higher strike never costs more than a lower one, and not by more than the strike gap</td>
+<td>The call spread would have a negative cost and a non-negative payoff</td>
+</tr>
+<tr>
+<td>(iii) Butterfly</td>
+<td>Call prices curve upward in strike</td>
+<td>A butterfly spread, whose payoff is never negative, would have a negative price</td>
+</tr>
+<tr>
+<td>(iv) Calendar</td>
+<td>More time never costs less</td>
+<td>Buy the long-dated option, sell the short-dated one, and lock in a profit</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Why the butterfly rule means "no negative probabilities".</strong> The <em>risk-neutral density</em> <span class="math">q_T(K)</span> is the probability density of
+<span class="math">S_T</span> implied by option prices. The <strong>Breeden-Litzenberger</strong> identity says</p>
+<div class="math display">q_T(K) = \frac{1}{D_T}\,\frac{\partial^2 C(K,T)}{\partial K^2}.</div>
+<p>A butterfly with spacing <span class="math">h</span> costs about <span class="math">h^2\,\partial^2 C/\partial K^2</span>, so a negative butterfly price means a negative density:
+a probability below zero, which is impossible.</p>
+<figure><img loading="lazy" alt="Butterfly spread payoff and convexity" src="study_guide_images/g03_butterfly.png" /><figcaption>Figure 6. Left: a butterfly spread never pays less than zero, so its price can never be negative. Right: this forces call prices to
+curve upward in strike; a bump means a negative butterfly price.</figcaption></figure>
+<p><strong>Why the calendar rule is about total variance.</strong> At fixed log-moneyness, a longer maturity must carry at least as much total
+uncertainty: <span class="math">w(k, T_2) \ge w(k, T_1)</span> for <span class="math">T_2 &gt; T_1</span>. A useful check: two slices may have <em>falling IV</em> across maturity without any
+arbitrage, as long as total variance <span class="math">\sigma^2 T</span> still rises. This is why "IV must increase with maturity" is a shape condition, not
+an arbitrage condition.</p>
+<figure><img loading="lazy" alt="Calendar arbitrage illustration" src="study_guide_images/s05_calendar.png" /><figcaption>Figure 7. Calendar rule in total variance. Top: valid, the 3-month curve stays above the 1-month curve. Bottom: the curves cross;
+the orange area is a riskless profit.</figcaption></figure>
+<p><strong>Martingale.</strong> A process whose expected future value, given today, equals today's value: a fair game. Under the pricing measure
+the forward-normalised price <span class="math">S_t/F_t</span> is a martingale. <strong>Kellerer's theorem</strong> says a family of maturity slices is free of calendar
+arbitrage exactly when the slices can be the marginal distributions of <em>one</em> martingale. This is the key to the base paper's flaw
+(Section 9).</p>
+<p><strong>The property our model rests on.</strong> All four rules are <em>linear inequalities</em> in the prices <span class="math">c</span>. If two price surfaces each satisfy
+them, then for any weights <span class="math">\omega_1, \omega_2 \ge 0</span> with <span class="math">\omega_1 + \omega_2 = 1</span> the average <span class="math">\omega_1 c_1 + \omega_2 c_2</span> also
+satisfies them (each inequality is preserved by positive averaging, and so is convexity). Our decoder is built on exactly this fact.</p>
+<p><strong>Testing on a smooth curve: the Durrleman condition.</strong> For a smooth slice <span class="math">w(k)</span>, butterfly-freeness is equivalent to</p>
+<div class="math display">g(k) = \Big(1 - \frac{k\,w&#x27;(k)}{2w(k)}\Big)^2 - \frac{w&#x27;(k)^2}{4}\Big(\frac{1}{w(k)} + \frac14\Big) + \frac{w&#x27;&#x27;(k)}{2} \;\ge\; 0 .</div>
+<p>Many generative papers check it with finite differences on a grid. We show that this finite-difference version wrongly flags 30% of
+provably valid surfaces, which is why we test in price space instead (Section 12).</p>
+<p><strong>How common are violations in real data?</strong></p>
+<ul>
+<li>85.1% of raw NIFTY expiry slices break at least one rule (closing prices across strikes are not synchronous).</li>
+<li>After SVI smoothing, 6.6% of complete NIFTY grid surfaces still fail (rising to 14% in 2025).</li>
+<li>Only 16.6% of SPY surfaces pass every check.</li>
+</ul>
+<p>The training data itself is not clean, so any generator that simply imitates it will copy the violations.</p>
+<figure><img loading="lazy" alt="Share of raw data breaking a rule" src="study_guide_images/s06_input.png" /><figcaption>Figure 8. Most raw market data already breaks at least one rule; our samples break none by construction.</figcaption></figure>
+<figure><img loading="lazy" alt="Violations by year" src="study_guide_images/fig_input_checks.png" /><figcaption>Figure 9. Share of complete gridded NIFTY surfaces failing the butterfly, calendar and combined tests, by year.</figcaption></figure>
+<hr />
+<h2 id="5-why-we-generate-surfaces-and-how-risk-is-measured">5. Why we generate surfaces, and how risk is measured</h2>
+<p><strong>Scenario.</strong> A surface that did not happen but plausibly could. Scenarios are used for <em>stress testing</em> ("what if volatility jumps as
+in March 2020?"), <em>risk measurement</em> of option portfolios, and <em>pricing research</em>.</p>
+<p><strong>Profit and loss (P&amp;L) of an option book.</strong> A book is a set of positions <span class="math">n_j</span> in options <span class="math">j</span>. If <span class="math">V_j</span> is an option's value today and
+<span class="math">\tilde V_j</span> its value under a scenario for tomorrow (new index level and new surface), the scenario P&amp;L is</p>
+<div class="math display">\Delta\Pi = \sum_j n_j\,\big(\tilde V_j - V_j\big).</div>
+<p>Generating many scenarios gives a distribution of <span class="math">\Delta\Pi</span>, from which the risk numbers below are read.</p>
+<p><strong>Value-at-Risk (VaR).</strong> With loss <span class="math">L = -\Delta\Pi</span>, the VaR at confidence <span class="math">\alpha</span> is the loss exceeded only with probability
+<span class="math">1-\alpha</span>:</p>
+<div class="math display">\Pr\big(L &gt; \mathrm{VaR}_\alpha\big) = 1 - \alpha .</div>
+<p>"1-day 99% VaR = ₹10 lakh" means losses should exceed ₹10 lakh on only about 1 day in 100.</p>
+<p><strong>Expected Shortfall (ES)</strong> is the average loss on those bad days:</p>
+<div class="math display">\mathrm{ES}_\alpha = \mathbb{E}\big[L \mid L &gt; \mathrm{VaR}_\alpha\big].</div>
+<p><strong>Backtesting and exceptions.</strong> An <em>exception</em> is a day when the realised loss exceeded the forecast VaR. With <span class="math">n</span> days and VaR
+level <span class="math">\alpha</span>, a correct model gives about <span class="math">n(1-\alpha)</span> exceptions: <span class="math">554 \times 0.01 \approx 5.5</span> at 99%.</p>
+<p><strong>Kupiec proportion-of-failures test.</strong> With <span class="math">x</span> exceptions in <span class="math">n</span> days and expected rate <span class="math">p = 1-\alpha</span>, the likelihood-ratio
+statistic is</p>
+<div class="math display">\mathrm{LR}_{\text{POF}} = -2\ln\frac{(1-p)^{\,n-x}\,p^{\,x}}{\big(1-\tfrac{x}{n}\big)^{n-x}\big(\tfrac{x}{n}\big)^{x}} \;\sim\; \chi^2_1 .</div>
+<p>The model is rejected at the 5% level if <span class="math">\mathrm{LR}_{\text{POF}} &gt; 3.84</span>. For <span class="math">n = 554</span> and <span class="math">p = 0.01</span> this accepts 2 to 10
+exceptions. Too many exceptions means VaR is too small (risky); too few means it is too large (wasteful).</p>
+<p><strong>Filtered Historical Simulation (FHS).</strong> A standard industry VaR method: past returns are rescaled by today's estimated volatility
+and replayed. It is our risk benchmark.</p>
+<p><strong>Why generative models.</strong> History is short and contains few crises. A model that learns the <em>distribution</em> of surfaces can produce
+thousands of new ones. If those surfaces contain arbitrage, any price or risk number computed from them is meaningless and pricing
+engines may reject them. That is the gap this project fills.</p>
+<figure><img loading="lazy" alt="Real vs generated smiles" src="study_guide_images/s04_fan.png" /><figcaption>Figure 10. 1-month smiles of 120 real NIFTY days (cream) and 120 new scenarios from our model (orange): the generated cloud covers
+the real one.</figcaption></figure>
+<hr />
+<h2 id="6-machine-learning-foundations">6. Machine learning foundations</h2>
+<p><strong>Neural network (MLP).</strong> A function built from layers. One layer computes <span class="math">h&#x27; = \phi(Wh + b)</span>: multiply by a weight matrix <span class="math">W</span>, add
+a bias <span class="math">b</span>, apply a non-linear activation <span class="math">\phi</span>. We use <strong>SiLU</strong>, <span class="math">\phi(x) = x\cdot\mathrm{sigmoid}(x)</span>. "Widths 256, 128, 64" means
+three hidden layers of those sizes.</p>
+<p><strong>Training.</strong> The network's weights <span class="math">\theta</span> are adjusted to reduce a <strong>loss</strong> <span class="math">\mathcal L(\theta)</span> by gradient descent,
+<span class="math">\theta \leftarrow \theta - \eta\,\nabla_\theta \mathcal L</span>, with learning rate <span class="math">\eta</span>. <strong>Adam/AdamW</strong> are adaptive versions. An
+<em>epoch</em> is one pass over the data; a <em>batch</em> is the subset used for one update. A <strong>chronological train/test split</strong> (past for training,
+future for testing) is how we check the model generalises rather than memorises.</p>
+<p><strong>Generative model.</strong> A model of the probability distribution <span class="math">p(\text{data})</span> that can <em>sample new examples</em>.</p>
+<p><strong>Latent code.</strong> A compressed representation <span class="math">z</span> of an example. In our model one surface (54 or 512 numbers) becomes <span class="math">z \in \mathbb R^6</span>. Similar surfaces get nearby codes.</p>
+<p><strong>Autoencoder.</strong> An <em>encoder</em> <span class="math">E</span> maps an input <span class="math">y</span> to a code <span class="math">z = E(y)</span>; a <em>decoder</em> <span class="math">D</span> rebuilds <span class="math">\hat y = D(z)</span>; training minimises
+<span class="math">\|\hat y - y\|^2</span>.</p>
+<p><strong>Variational autoencoder (VAE).</strong> The encoder outputs a Gaussian over codes, <span class="math">q_\phi(z \mid y) = \mathcal N(\mu, \mathrm{diag}\, \sigma^2)</span>, instead of one point. A code is drawn with the <strong>reparameterisation trick</strong>,</p>
+<div class="math display">z = \mu + \sigma \odot \varepsilon, \qquad \varepsilon \sim \mathcal N(0, I),</div>
+<p>which keeps sampling differentiable. The loss has two parts:</p>
+<div class="math display">\mathcal L_{\text{VAE}} = \underbrace{\mathbb E_{q_\phi(z\mid y)}\,\|D(z) - y\|^2}_{\text{reconstruction}} \;+\; \beta\,\underbrace{\mathrm{KL}\big(q_\phi(z\mid y)\,\|\,\mathcal N(0,I)\big)}_{\text{keeps codes near a standard normal}},</div>
+<p>with the closed form <span class="math">\mathrm{KL} = -\tfrac12\sum_j\big(1 + \log\sigma_j^2 - \mu_j^2 - \sigma_j^2\big)</span>. A <strong>β-VAE</strong> uses <span class="math">\beta \ne 1</span>:
+small <span class="math">\beta</span> favours accurate reconstruction, large <span class="math">\beta</span> a smoother latent space. The encoder's mean <span class="math">\mu</span> for a surface is its
+<em>posterior mean code</em>.</p>
+<p><strong>Conditional VAE (CVAE).</strong> Encoder and decoder also receive side information <span class="math">c</span> (for the base paper, the VIX close), so the model
+can generate surfaces <em>given</em> a market state.</p>
+<p><strong>GAN.</strong> A generator trained against a discriminator that tries to tell real from generated data (VolGAN is one).
+<strong>Diffusion model (DDPM).</strong> Learns to remove noise step by step; sampling starts from pure noise.</p>
+<p><strong>Flow matching.</strong> Learns a time-dependent <strong>velocity field</strong> <span class="math">v_\xi(x, t)</span> that carries noise at <span class="math">t=0</span> to data at <span class="math">t=1</span>. Training
+uses straight paths between a noise point <span class="math">x_0 \sim \mathcal N(0, I)</span> and a data point <span class="math">x_1</span>:</p>
+<div class="math display">x_t = (1-t)\,x_0 + t\,x_1, \qquad \frac{dx_t}{dt} = x_1 - x_0, \qquad \mathcal L_{\text{FM}} = \mathbb E_{t, x_0, x_1}\,\big\|v_\xi(x_t, t) - (x_1 - x_0)\big\|^2 .</div>
+<p>The network learns to predict, at any point on any path, which way the path is going. To <strong>sample</strong>, draw <span class="math">x_0 \sim \mathcal N(0, I)</span>
+and solve the ordinary differential equation <span class="math">dx/dt = v_\xi(x, t)</span> from <span class="math">t=0</span> to <span class="math">1</span>. We use <strong>Heun's method</strong> with step <span class="math">h</span>:</p>
+<div class="math display">\tilde x = x + h\,v_\xi(x, t), \qquad x \leftarrow x + \tfrac{h}{2}\big(v_\xi(x, t) + v_\xi(\tilde x, t+h)\big).</div>
+<p><strong>Latent flow matching</strong> applies flow matching to the latent codes instead of raw surfaces: a 6-D problem instead of 54-D or 512-D.
+<strong>Conditioning</strong> adds an input <span class="math">c</span> (for example <span class="math">\log\mathrm{VIX}</span>) to the velocity network, <span class="math">v_\xi(x, t \mid c)</span>.</p>
+<figure><img loading="lazy" alt="Flow matching concept" src="study_guide_images/g05_flow_matching.png" /><figcaption>Figure 11. Flow matching: each noise point (navy) is carried along a learned velocity field to a data point (orange).</figcaption></figure>
+<p><strong>Other components.</strong></p>
+<ul>
+<li><strong>Softmax</strong> turns numbers <span class="math">a_1, \dots, a_M</span> into weights <span class="math">\omega_m = e^{a_m}/\sum_j e^{a_j}</span>, positive and summing to 1. Our
+  mixture weights come from a softmax.</li>
+<li><strong>GRU</strong> (gated recurrent unit): a small network that reads a sequence (here 21 days of history) and summarises it in a vector.</li>
+<li><strong>EMA of weights</strong>: averaging network weights over training for more stable sampling.</li>
+<li><strong>LoRA</strong>: cheap fine-tuning of a large network through small add-on matrices (used by the ASD baseline).</li>
+<li><strong>Hyperparameters</strong>: settings fixed before training (latent size 6, <span class="math">\beta = 0.01</span>, learning rate, number of steps).</li>
+</ul>
+<hr />
+<h2 id="7-parametric-surface-models-svi-ssvi-essvi">7. Parametric surface models: SVI, SSVI, eSSVI</h2>
+<p>These are closed-form formulas for a smile or a whole surface, widely used by banks.</p>
+<p><strong>Raw SVI</strong> (Stochastic Volatility Inspired) describes one slice's total variance with five parameters:</p>
+<div class="math display">w(k) = a + b\Big(\rho\,(k - m) + \sqrt{(k-m)^2 + s^2}\Big).</div>
+<p><span class="math">a</span> sets the level, <span class="math">b</span> the slope of the wings, <span class="math">\rho</span> the tilt (skew), <span class="math">m</span> the horizontal shift and <span class="math">s</span> the curvature at the bottom.
+SVI fits single smiles well but a free choice of parameters can still produce arbitrage. We use raw SVI to <em>smooth</em> each raw NIFTY
+expiry (median fit error 0.44 vol points), weighting each quote by <span class="math">\log(1 + \text{contracts traded})</span>.</p>
+<p><strong>SSVI</strong> (Surface SVI) extends SVI to the whole surface with few parameters and known no-arbitrage conditions.</p>
+<p><strong>eSSVI</strong> (extended SSVI) lets the correlation depend on maturity. Slice <span class="math">i</span> has total variance</p>
+<div class="math display">w_i(k) = \tfrac12\Big(\theta_i + \rho_i\psi_i k + \sqrt{(\psi_i k + \theta_i\rho_i)^2 + \theta_i^2(1-\rho_i^2)}\Big),</div>
+<p>with three parameters per maturity:</p>
+<ul>
+<li><span class="math">\theta_i</span>: at-the-money total variance (the overall level; <span class="math">w_i(0) = \theta_i</span>),</li>
+<li><span class="math">\rho_i \in (-1, 1)</span>: the correlation, which controls the skew,</li>
+<li><span class="math">\psi_i = \theta_i\varphi_i</span>: the curvature and wing steepness.</li>
+</ul>
+<p><strong>Mingone's global parameterisation (2022)</strong> rewrites eSSVI so that <em>every</em> choice of free parameters satisfies all the no-arbitrage
+conditions. For maturities <span class="math">i = 2, \dots, N</span>:</p>
+<div class="math display">p_i = \max\Big\{\frac{1+\rho_{i-1}}{1+\rho_i},\, \frac{1-\rho_{i-1}}{1-\rho_i}\Big\}, \qquad \theta_i = \theta_{i-1}\,p_i + a_i,</div>
+<p>which forces total variance to grow enough between maturities (the calendar rule). The slopes <span class="math">\psi_i</span> are then placed inside an
+admissible interval with a fraction <span class="math">c_i \in (0, 1)</span>, through the backward recursion</p>
+<div class="math display">\begin{aligned}
+f_i &amp;= \min\Big\{\tfrac{4}{1+|\rho_i|},\; \sqrt{\tfrac{4\theta_i}{1+|\rho_i|}}\Big\}, \qquad b_N = f_N,\quad b_i = \min\big(f_i,\, b_{i+1}/p_{i+1}\big),\\
+A_i &amp;= \psi_{i-1}p_i,\qquad C_i = \min\big(\psi_{i-1}\theta_i/\theta_{i-1},\, b_i\big),\qquad \psi_i = A_i + c_i\,(C_i - A_i),
+\end{aligned}</div>
+<p>where <span class="math">f_i</span> is the butterfly bound on the slope. The free parameters are <span class="math">\rho_i \in (-1,1)</span>, <span class="math">\theta_1, a_i &gt; 0</span> and <span class="math">c_i \in (0,1)</span>.
+We reach them from an unconstrained vector <span class="math">u \in \mathbb R^{3N}</span> with</p>
+<div class="math display">\rho = 0.999\tanh(u), \qquad \theta_1, a_i = \exp(u), \qquad c_i = \mathrm{sigmoid}(u).</div>
+<p><strong>Result.</strong> <em>Any</em> real vector <span class="math">u</span> gives a valid eSSVI surface. We checked 60,000 random vectors: all pass the price-space battery,
+while the finite-difference Durrleman test flags 30% of them. This is implemented in <code>niftyvol/essvi.py</code>.</p>
+<p><strong>Limitation of one eSSVI.</strong> Three parameters per maturity cannot move the wings and the curvature independently of the level. On
+SPY one eSSVI fits real surfaces only to 1.22 vol points. Section 10 fixes this with a mixture.</p>
+<hr />
+<h2 id="8-stochastic-models-used-by-the-base-paper">8. Stochastic models used by the base paper</h2>
+<p>A <strong>stochastic model</strong> describes how the index moves randomly over time. Its parameters determine the price of every option, so a
+parameter vector gives a whole surface. If the model's normalised price is a martingale, the surface is automatically free of static
+arbitrage.</p>
+<p><strong>Log-price.</strong> Write <span class="math">X_t = \log(S_t/F_t)</span>. The model is specified through the <strong>characteristic function</strong> of <span class="math">X_T</span>,</p>
+<div class="math display">\phi_T(v) = \mathbb E\big[e^{ivX_T}\big],</div>
+<p>the Fourier transform of its distribution. For the models below it has a closed form, which makes fast pricing possible.</p>
+<p><strong>Lévy and additive processes.</strong> A <em>Lévy process</em> has independent, identically distributed increments; its characteristic function
+is <span class="math">\phi_T(v) = e^{T\psi(v)}</span> with <em>characteristic exponent</em> <span class="math">\psi</span>. An <em>additive process</em> lets the increment law change with time; the
+base paper uses exponents that are piecewise constant between maturities.</p>
+<p><strong>Martingale condition (compensation).</strong> <span class="math">e^{X_t}</span> is a martingale when <span class="math">\mathbb E[e^{X_t}] = 1</span>, which for a Lévy exponent means</p>
+<div class="math display">\psi(-i) = 0 .</div>
+<p>We <em>compensate</em> every family (adjust its drift so this holds), which makes it properly arbitrage-free.</p>
+<p><strong>The models.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>What it is</th>
+<th>Exponent idea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Brownian motion (Black-Scholes)</td>
+<td>Continuous random movement</td>
+<td><span class="math">\psi(v) = -\tfrac12\sigma^2(v^2 + iv)</span></td>
+</tr>
+<tr>
+<td>Merton jump diffusion</td>
+<td>Diffusion plus normally distributed jumps at rate <span class="math">\lambda</span></td>
+<td>adds <span class="math">\lambda\big(e^{ivm_J - \frac12 s_J^2 v^2} - 1\big)</span> plus compensation</td>
+</tr>
+<tr>
+<td>Kou double-exponential (DE-JD)</td>
+<td>Jumps with exponential tails, separate up and down</td>
+<td>heavier, asymmetric jump tails</td>
+</tr>
+<tr>
+<td>Gaussian-mixture JD (GM-JD)</td>
+<td>Jump sizes from a mix of two normals</td>
+<td>two jump types (small and crash)</td>
+</tr>
+<tr>
+<td>CGMY / KoBoL</td>
+<td>Pure-jump process with many small and few large jumps; parameters <span class="math">C, G, M, Y</span></td>
+<td>flexible tails; we restrict <span class="math">Y &lt; 1</span></td>
+</tr>
+<tr>
+<td>CTMC regime switching (NJZB)</td>
+<td>A Markov chain <span class="math">\alpha_t</span> switches between 3 regimes, each with its own drift and volatility</td>
+<td>Section 9</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Markov chain (CTMC).</strong> A process that jumps between a few states (regimes such as calm, stressed and crisis) at random times; the
+chance of the next switch depends only on the current state. The <strong>generator matrix</strong> <span class="math">Q</span> holds the switching intensities. With regimes,
+the characteristic function at tenor <span class="math">T_i</span> becomes a product of matrix exponentials:</p>
+<div class="math display">\phi_{T_i}(v) = \pi^{\top}\prod_{s \le i}\exp\big(\Delta_s\,(Q_s + \mathrm{diag}\,\psi_s(v))\big)\mathbf 1,</div>
+<p>where <span class="math">\pi</span> is the initial regime distribution, <span class="math">\Delta_s</span> the length of maturity segment <span class="math">s</span>, and <span class="math">\psi_s(v)</span> the vector of the
+regimes' exponents.</p>
+<p><strong>Pricing with the COS method.</strong> Option prices are integrals against the density of <span class="math">X_T</span>. The COS method approximates that density on
+an interval <span class="math">[a, b]</span> by a cosine series whose coefficients come directly from the characteristic function,</p>
+<div class="math display">f(x) \approx \sum_{n=0}^{N-1}{}^{&#x27;}\; \mathrm{Re}\Big[\phi_T\Big(\frac{n\pi}{b-a}\Big)e^{-i\frac{n\pi a}{b-a}}\Big]\,\frac{2}{b-a}\cos\Big(n\pi\frac{x-a}{b-a}\Big),</div>
+<p>(<span class="math">\sum&#x27;</span> halves the first term), and integrates the payoff against each cosine in closed form. We wrote a batched, differentiable COS
+engine on GPU and validated it: Black-Scholes to <span class="math">2.3\times 10^{-16}</span>, the base paper's own pricer to <span class="math">5.5\times 10^{-11}</span>, the
+martingale identity to <span class="math">1.6\times 10^{-14}</span>, and a 400,000-path simulation for MRS-J.</p>
+<p><strong>Calibration</strong> finds the parameters that make model prices match market prices on a given day:</p>
+<div class="math display">\hat u_t = \arg\min_u \;\frac{1}{|\Omega_t|}\sum_{(i,j)\in\Omega_t}\big(\sigma^{\text{model}}_{ij}(u) - \sigma^{\text{mkt}}_{ij,t}\big)^2,</div>
+<p>over the observed grid nodes <span class="math">\Omega_t</span>. Doing it for every day gives a time series of parameter vectors, the input of the base paper's
+generator.</p>
+<hr />
+<h2 id="9-the-base-paper-ning-et-al-2023">9. The base paper: Ning et al. (2023)</h2>
+<p><strong>Citation.</strong> B. X. Ning, S. Jaimungal, X. Zhang and M. Bergeron, "Arbitrage-free implied volatility surface generation with
+variational autoencoders," <em>SIAM Journal on Financial Mathematics</em>, 14(4):1004-1027, 2023.</p>
+<p><strong>Their idea.</strong> A generator trained directly on IV grids has no reason to produce arbitrage-free surfaces. Instead, generate the
+<em>parameters of a stochastic model</em> whose prices are arbitrage-free by construction.</p>
+<p><strong>Their method in three steps.</strong></p>
+<ol>
+<li><strong>Projection (calibration):</strong> calibrate a stochastic model to each historical day, giving one parameter vector <span class="math">\theta_t</span> per day.</li>
+<li><strong>Learning:</strong> train a β-VAE on the vectors <span class="math">\{\theta_t\}</span> (or a conditional VAE given the VIX close).</li>
+<li><strong>Generation:</strong> sample latent codes from the posterior of randomly chosen training days, decode to parameters <span class="math">\theta</span>, price
+   the options with the model, invert to implied volatility.</li>
+</ol>
+<p><strong>Their four model families</strong>: the 3-regime CTMC regime-switching model (we call it <strong>NJZB</strong>, after the authors' initials), Kou
+DE-JD, GM-JD and CGMY/KoBoL. <strong>Their benchmarks</strong>: an IV-VAE (a VAE directly on implied volatilities, no constraint), PCA + KDE
+(principal components of the CTMC parameters with a kernel density estimate), and the empirical training set.</p>
+<p><strong>Their settings.</strong> VAE hidden layers 64-128-256-512, AdamW, learning rate <span class="math">10^{-3}</span>, batches of 200 days, 2,000 epochs, on the grid
+<span class="math">\beta \in \{0.01, 0.1, 1, 10\} \times</span> latent size <span class="math">\{3, 5, 10, 15\}</span>.</p>
+<p><strong>Their data and metric.</strong> Foreign-exchange options (AUD-USD, EUR-USD, CAD-USD, September 2012 to December 2019, five strikes × eight
+maturities), split into training and test halves, scored with the 1-Wasserstein distance between generated and held-out surfaces.</p>
+<p><strong>Their findings.</strong> CTMC fits best; CTMC-VAE generally beats the Lévy VAEs; the VIX-conditioned CTMC-CVAE is best overall; the
+unconditional generators are only about as close to the test period as the training set itself.</p>
+<p><strong>The gaps that started our project.</strong></p>
+<ol>
+<li><strong>Calendar arbitrage in NJZB.</strong> NJZB normalises each maturity separately, <span class="math">S_T = F_T\,e^{X_T}/\mathbb E[e^{X_T}]</span>. Each slice is
+   then a valid distribution with the right mean, but the slices need not be the marginals of <em>one</em> martingale (Kellerer), so calendar
+   arbitrage is possible. <strong>Counterexample:</strong> two equally likely regimes, no switching, no diffusion, drifts <span class="math">(+a, -a)</span> on <span class="math">(0, T_1]</span>
+   and <span class="math">(-a, +a)</span> on <span class="math">(T_1, 2T_1]</span>. The two regimes' log-prices go up then back down, so <span class="math">S_{2T_1} = F</span> for certain, while <span class="math">S_{T_1}</span>
+   takes two values. At the money, <span class="math">C(F, T_1) &gt; 0 = C(F, 2T_1)</span>: a longer option is cheaper, which is calendar arbitrage. An
+   adversarial search found such cases from 66% of 64 random starts, confirmed with the authors' own pricer, and two calibrated NIFTY
+   days show it.</li>
+<li><strong>Limited expressiveness.</strong> One stochastic model has few shape parameters per maturity. Equity-index surfaces with steep skews fit
+   much worse than five-strike FX quotes (SPY: 0.72 to 2.62 vol points).</li>
+<li><strong>A modest density model.</strong> A β-VAE with posterior sampling is weaker than modern flow models.</li>
+<li><strong>Slow calibration.</strong> Maturity-by-maturity calibration with quadrature pricing.</li>
+<li><strong>Narrow evaluation.</strong> One distance, no arbitrage check of the market data, no comparison with grid generators published after 2021.</li>
+</ol>
+<figure><img loading="lazy" alt="Two schools of generators" src="study_guide_images/s07_position.png" /><figcaption>Figure 12. The trade-off before this project: grid generators are realistic but not guaranteed valid; the base paper is guaranteed
+valid but rigid. Exact LFM aims for both.</figcaption></figure>
+<hr />
+<h2 id="10-our-model-exact-latent-flow-matching-architecture-and-working">10. Our model: Exact Latent Flow Matching, architecture and working</h2>
+<h3 id="101-the-design-in-one-sentence">10.1 The design in one sentence</h3>
+<p>Keep the base paper's guarantee (validity by construction) but make the surface family far more expressive and the density model far
+stronger, by putting an exact pricing map <em>inside</em> a modern latent generative model.</p>
+<h3 id="102-end-to-end-data-flow-with-dimensions">10.2 End-to-end data flow with dimensions</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Object</th>
+<th>NIFTY size</th>
+<th>SPY size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Market surface</td>
+<td><span class="math">\sigma^{\text{mkt}}</span> (grid of IVs)</td>
+<td>6 × 9 = 54</td>
+<td>16 × 32 = 512</td>
+</tr>
+<tr>
+<td>Encoder output</td>
+<td>mean and log-variance of <span class="math">q_\phi(z \mid y)</span></td>
+<td>2 × 6</td>
+<td>2 × 6</td>
+</tr>
+<tr>
+<td>Latent code</td>
+<td><span class="math">z</span></td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Decoder network output</td>
+<td>parameter vector <span class="math">u = \bar u + s \odot D_\vartheta(z)</span></td>
+<td><span class="math">3MN + M - 1 = 56</span></td>
+<td><span class="math">146</span></td>
+</tr>
+<tr>
+<td>Exact decoder output</td>
+<td>surface <span class="math">\Sigma(u)</span></td>
+<td>54</td>
+<td>512</td>
+</tr>
+</tbody>
+</table></div>
+<p>With <span class="math">M = 3</span> components and <span class="math">N</span> maturities, <span class="math">u</span> holds three eSSVI parameters per maturity per component plus <span class="math">M-1 = 2</span> mixture
+logits: <span class="math">3 \cdot 3 \cdot 6 + 2 = 56</span> for NIFTY and <span class="math">3 \cdot 3 \cdot 16 + 2 = 146</span> for SPY.</p>
+<h3 id="103-piece-1-the-exact-mixture-decoder-the-rule-keeper">10.3 Piece 1: the exact mixture decoder Σ (the rule-keeper)</h3>
+<p><strong>Construction.</strong></p>
+<ol>
+<li>Split <span class="math">u</span> into three component vectors <span class="math">u^{(1)}, u^{(2)}, u^{(3)}</span> and two logits <span class="math">a_2, a_3</span>.</li>
+<li>Each <span class="math">u^{(m)}</span> goes through Mingone's global eSSVI (Section 7), so each component surface is arbitrage-free for any <span class="math">u^{(m)}</span>.</li>
+<li>Price each component with Black's formula: <span class="math">c_m(\kappa, T) = N(d_1) - \kappa N(d_2)</span> with <span class="math">\sigma_m(k, T)</span>.</li>
+<li>Weights from a softmax with the first logit fixed to 0: <span class="math">\omega = \mathrm{softmax}(0, a_2, a_3)</span>.</li>
+<li>Mix in price space and invert back to implied volatility:</li>
+</ol>
+<div class="math display">c(\kappa, T) = \sum_{m=1}^{M}\omega_m\,c_m(\kappa, T), \qquad \Sigma(u) = \text{IV}\big(c\big).</div>
+<p><strong>Proposition (mixing preserves validity).</strong> If <span class="math">c_1, \dots, c_M</span> are free of static arbitrage on a common forward-moneyness domain and
+set of maturities, and <span class="math">\omega</span> is a probability vector that does <em>not</em> depend on <span class="math">\kappa</span> or <span class="math">T</span>, then <span class="math">c = \sum_m \omega_m c_m</span> is
+free of static arbitrage.</p>
+<p><em>Proof.</em> Rules (i) to (iv) are linear inequalities that each <span class="math">c_m</span> satisfies, and positive weighted averages with weights summing to 1
+preserve linear inequalities (and convexity). Probabilistically, <span class="math">c</span> is the price under a mixture of <span class="math">M</span> martingale laws: first draw
+which component world you are in, then follow its martingale. <span class="math">\square</span></p>
+<p><strong>Why the weights must be shared across maturities.</strong> If <span class="math">\omega</span> changed with <span class="math">T</span>, the short slice could put weight on a high-variance
+component and the long slice on a low-variance one, so total variance could fall with maturity: calendar arbitrage. Shared weights rule
+this out.</p>
+<p><strong>Why mix in price space, not IV space.</strong> The rules are linear in prices, not in implied volatilities. Averaging IVs does not preserve
+convexity in price.</p>
+<p><strong>Identifiability.</strong> The same mixture can be written with components in any order ("label switching"). We order components by
+first-maturity variance: component <span class="math">m \ge 2</span> has <span class="math">\theta^{(m)}_1 = \theta^{(m-1)}_1 + \mathrm{softplus}(u)</span>, a positive increment. This
+removes the ambiguity without affecting validity.</p>
+<p><strong>Numerical note.</strong> Validity holds at the represented maturities and in exact arithmetic. In a stress test with latent codes at ten
+times their training spread, 2 of 200 surfaces failed a calendar check because the IV inversion saturated; the decoded <em>prices</em> are
+still valid, so this is a floating-point limit, not a failure of the construction. On 5,000 random three-component mixtures every
+surface passes.</p>
+<figure><img loading="lazy" alt="The exact decoder" src="study_guide_images/decoder.png" /><figcaption>Figure 13. The exact decoder. <span class="math">u</span> sets three eSSVI surfaces (orange outline, each arbitrage-free); their call prices are mixed with
+softmax weights shared across all strikes and maturities, and the mixture is inverted back to implied volatility.</figcaption></figure>
+<figure><img loading="lazy" alt="Mixture concept" src="study_guide_images/g04_mixture.png" /><figcaption>Figure 14. Why mixing helps: three simple valid smiles (dashed) mix into a richer smile (orange) that none could produce alone, and
+the result is still valid.</figcaption></figure>
+<p><strong>Why three components.</strong> Panel fit to real surfaces, in vol points:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Decoder</th>
+<th style="text-align: right;">NIFTY</th>
+<th style="text-align: right;">SPY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One eSSVI</td>
+<td style="text-align: right;">0.54</td>
+<td style="text-align: right;">1.22</td>
+</tr>
+<tr>
+<td>Mixture of 2</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">0.54</td>
+</tr>
+<tr>
+<td><strong>Mixture of 3</strong></td>
+<td style="text-align: right;"><strong>0.45</strong></td>
+<td style="text-align: right;"><strong>0.38</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="104-piece-2-panel-calibration-fitting-all-of-history-at-once">10.4 Piece 2: panel calibration (fitting all of history at once)</h3>
+<p>Before training the VAE we fit the decoder to <em>every</em> historical day in one optimisation:</p>
+<div class="math display">\min_{u_1, \dots, u_T}\; \sum_t \overline{\big(\Sigma(u_t) - \sigma^{\text{mkt}}_t\big)^2} \;+\; \gamma \sum_t \frac{\|u_t - u_{t-1}\|^2}{\mathrm{gap}_t},</div>
+<p>where the bar averages over the observed nodes of day <span class="math">t</span> and <span class="math">\mathrm{gap}_t</span> is the number of calendar days since the previous
+surface. The second term keeps consecutive days' parameters close, so the parameter path is smooth. All days are optimised together on a
+GPU with Adam (3,000 steps, <span class="math">\gamma = 3 \times 10^{-5}</span>): 4 minutes for NIFTY, 15 for SPY. A 3-component mixture is initialised from the
+1-component solution with small perturbations of the extra components. The result gives the mean <span class="math">\bar u</span> and spread <span class="math">s</span> of the
+parameters, used to scale the VAE's output.</p>
+<p><em>Caveat:</em> because of the smoothness term, a fitted <span class="math">u_t</span> can depend on later days, so test-period calibration errors are descriptive.
+The risk study re-calibrates each date independently to stay strictly time-ordered.</p>
+<h3 id="105-piece-3-the-exact-vae-learning-the-shape">10.5 Piece 3: the exact VAE (learning the shape)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Architecture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Encoder <span class="math">E_\phi</span></td>
+<td>54 (or 512) → 256 → 128 → 64 → 12, SiLU; outputs mean and log-variance of a 6-D Gaussian</td>
+</tr>
+<tr>
+<td>Decoder network <span class="math">D_\vartheta</span></td>
+<td>6 → 256 → 256 → 256 → 56 (or 146), SiLU; last layer initialised to zero</td>
+</tr>
+<tr>
+<td>Parameter map</td>
+<td><span class="math">u = \bar u + s \odot D_\vartheta(z)</span></td>
+</tr>
+<tr>
+<td>Exact decoder</td>
+<td><span class="math">\Sigma(u)</span>, the mixture above</td>
+</tr>
+</tbody>
+</table></div>
+<p>Because the last layer starts at zero, training begins at the <em>average calibrated surface</em>. The loss is computed on the final surface,
+after the exact decoder:</p>
+<div class="math display">\mathcal L = \mathbb E_{q_\phi(z\mid y)}\sum_{(i,j)\in\Omega}\Big(\frac{\Sigma_{ij}(z) - \sigma^{\text{mkt}}_{ij}}{s_{ij}}\Big)^2 + \beta\,\mathrm{KL}\big(q_\phi(z\mid y)\,\|\,\mathcal N(0, I)\big),</div>
+<p>with <span class="math">\Omega</span> the observed nodes and <span class="math">s_{ij}</span> the standard deviation of node <span class="math">(i, j)</span>, so every node counts equally. Settings: <span class="math">\beta = 0.01</span> after a 200-epoch warm-up, latent size 6, 1,200 epochs of Adam with cosine learning-rate decay, batch size 64. On NIFTY a small
+term (weight 0.01) keeps decoded parameters close to that day's calibrated mixture; on SPY it is not used. Because the reconstruction
+passes through <span class="math">\Sigma</span>, the VAE can only ever output valid surfaces, even before it is well trained.</p>
+<h3 id="106-piece-4-latent-flow-matching-learning-the-distribution-of-codes">10.6 Piece 4: latent flow matching (learning the distribution of codes)</h3>
+<ol>
+<li>Encode every training surface and keep its posterior mean code <span class="math">\mu</span>; standardise the codes.</li>
+<li>Train a velocity network <span class="math">v_\xi(x, t)</span> with the flow-matching loss of Section 6 on these 6-D codes.</li>
+<li><strong>Velocity network:</strong> input projection to width 512, six residual blocks (LayerNorm → linear → SiLU, with a time embedding added),
+   output layer back to 6. Time enters through a 32-dimensional sinusoidal embedding. Trained for 40,000 steps, learning rate
+   <span class="math">3\times10^{-4}</span>, with an exponential moving average of the weights.</li>
+<li><strong>Sampling:</strong> draw <span class="math">x_0 \sim \mathcal N(0, I)</span>, integrate 128 Heun steps to get a code, map it through <span class="math">D_\vartheta</span> and <span class="math">\Sigma</span>.</li>
+</ol>
+<p><strong>Exact LFM + VIX.</strong> Freeze the VAE and train a second flow conditioned on <span class="math">c = \log\mathrm{VIX}</span> (width 256, depth 4, 20,000 steps).
+Sampling with a given VIX produces surfaces for that fear level. Both VIX indices are computed from the same index options, so VIX nearly
+reveals the surface level; the base paper's CVAE receives exactly the same information, so the comparison is fair.</p>
+<h3 id="107-the-key-property">10.7 The key property</h3>
+<p><strong>Validity is a property of the decoder, not of training.</strong> Every code, from any network, at any stage of training, decodes to a surface
+free of static arbitrage at the represented maturities. No penalty, no rejection, no repair step.</p>
+<figure><img loading="lazy" alt="Six generated surfaces" src="study_guide_images/s08_samples.png" /><figcaption>Figure 15. Six new NIFTY surfaces sampled from Exact LFM at different volatility levels; every one is arbitrage-free.</figcaption></figure>
+<h3 id="108-mrs-j-our-fix-for-the-base-papers-structural-model">10.8 MRS-J: our fix for the base paper's structural model</h3>
+<p>To compare with the structural approach on equal terms, we also built <strong>MRS-J</strong>, a Markov-modulated (regime-switching) Merton jump
+diffusion. Regime <span class="math">j</span> in segment <span class="math">s</span> has exponent</p>
+<div class="math display">\psi_{s,j}(v) = -\tfrac12\sigma_{s,j}^2\,(v^2 + iv) + \lambda_j\kappa_s\Big(e^{ivm_J - \frac12 s_J^2 v^2} - 1 - iv\,\bar\kappa\Big), \qquad \bar\kappa = e^{m_J + s_J^2/2} - 1 .</div>
+<p>Every exponent satisfies <span class="math">\psi_{s,j}(-i) = 0</span>, so conditional on the regime path <span class="math">e^{X_t}</span> has unit expectation, and by the tower property
+it is a true martingale. Jensen's inequality then gives the calendar rule. <strong>Every MRS-J parameter vector gives an arbitrage-free surface,
+including calendar</strong>, with 34 parameters against NJZB's 54. Its parameters are generated by flow matching ("MRS-J + CFM"), and its
+calibrated stress-regime probability rises exactly when India VIX spikes, so the regimes have a real meaning.</p>
+<figure><img loading="lazy" alt="NJZB vs MRS-J" src="study_guide_images/fig_calibration.png" /><figcaption>Figure 16. NIFTY. (a) Calibration error by tenor: the base paper's NJZB vs our MRS-J. (b) MRS-J's stress-regime probability rises when
+India VIX spikes (COVID 2020).</figcaption></figure>
+<h3 id="109-the-risk-model-one-day-ahead">10.9 The risk model (one day ahead)</h3>
+<p>For Value-at-Risk we generate <em>tomorrow's</em> index return and surface given today's state:</p>
+<ul>
+<li><strong>State at the close of day <span class="math">t</span>:</strong> the code <span class="math">z_t</span> and features <span class="math">f_t = (r_t, \mathrm{RV5}_t, \mathrm{RV22}_t, \mathrm{VIX}_t)</span> (return,
+  5- and 22-day realised volatility, VIX): 6 + 4 = 10 numbers.</li>
+<li><strong>Target:</strong> the next-day return and code change <span class="math">(r_{t+1}, \Delta z_{t+1})</span>: 1 + 6 = 7 numbers, generated by a conditional flow.</li>
+<li><strong>Scenario surface:</strong> decode <span class="math">z_t + \Delta z_{t+1}</span> through the exact decoder.</li>
+<li><strong>History variant:</strong> a two-layer GRU of width 64 reads the last 21 days, <span class="math">h_t = \mathrm{GRU}\big([(z_s, f_s)]_{s=t-20}^{t}\big)</span>, and
+  the flow is conditioned on <span class="math">(z_t, f_t, h_t)</span>: 10 + 64 = 74 numbers.</li>
+<li><strong>Protocol:</strong> each date is calibrated independently; everything is fitted strictly before the validation boundary (9 June 2023); the
+  condition noise is chosen on validation data; then 1,000 scenarios per day with 32 Heun steps reprice the four books.</li>
+</ul>
+<figure><img loading="lazy" alt="Risk forecasting pipeline" src="study_guide_images/fig_riskflow.png" /><figcaption>Figure 17. Risk forecasting: today's state conditions the flow, 1,000 scenarios of return and code change are decoded to tomorrow's
+surfaces, and the option books are repriced to get VaR and ES.</figcaption></figure>
+<h3 id="1010-engineering">10.10 Engineering</h3>
+<p>Python package <code>niftyvol</code> with PyTorch models; double-precision exact decoders; a batched, differentiable COS pricer validated
+against independent references; GPU panel calibration; a pytest suite; a Streamlit web console. One Exact LFM run (VAE, flow and 25,000
+samples) takes 30 to 55 minutes on one NVIDIA T4 GPU; risk experiments ran on an RTX 3050. Section 14 maps every piece to its file.</p>
+<hr />
+<h2 id="11-data-how-the-surfaces-are-built">11. Data: how the surfaces are built</h2>
+<p><strong>NIFTY 50 (our own dataset).</strong></p>
+<ol>
+<li><strong>Collect:</strong> every NSE futures-and-options bhavcopy from 1 January 2019 to 25 September 2026, with NIFTY 50 and India VIX closes.</li>
+<li><strong>Filter:</strong> keep contracts that traded at least once and expiries with at least three calendar days left.</li>
+<li><strong>Forward:</strong> <span class="math">F_T</span> = volume-weighted median of <span class="math">K + (C - P)/D_T</span> over near-the-money strikes (put-call parity). Regressing <span class="math">C - P</span> on
+   <span class="math">K</span> is unreliable because closing prices are not synchronous.</li>
+<li><strong>Implied volatility:</strong> invert out-of-the-money prices to Black-76 IV by bisection.</li>
+<li><strong>Smooth:</strong> fit one raw-SVI slice per expiry, weighting quotes by <span class="math">\log(1 + \text{contracts})</span> (median error 0.44 vol points).</li>
+<li><strong>Grid:</strong> evaluate on 6 tenors (7, 14, 30, 60, 91, 182 days) × 9 nodes of <span class="math">x = \log(K/F)/\sqrt\tau</span> from <span class="math">-0.40</span> to <span class="math">0.18</span>.</li>
+<li><strong>Split by time:</strong> training up to 30 June 2024, testing afterwards.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trading days / complete-grid days</td>
+<td>1,909 / 1,752</td>
+</tr>
+<tr>
+<td>Traded OTM quotes / expiry slices</td>
+<td>689,329 / 14,823</td>
+</tr>
+<tr>
+<td>Median quotes per slice</td>
+<td>41</td>
+</tr>
+<tr>
+<td>Correlation of 1M ATM IV with India VIX</td>
+<td>0.986</td>
+</tr>
+<tr>
+<td>Raw slices violating a discrete test</td>
+<td>85.1%</td>
+</tr>
+<tr>
+<td>Gridded surfaces violating a test (butterfly / calendar / call spread)</td>
+<td>6.6% (4.0 / 4.9 / 3.8%)</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img loading="lazy" alt="NIFTY history and grid" src="study_guide_images/s12_data.png" /><figcaption>Figure 18. Top: NIFTY 1-month ATM volatility 2019 to 2026, test period shaded. Bottom: one surface is 6 maturities × 9 strikes = 54
+numbers.</figcaption></figure>
+<p><strong>SPY.</strong> End-of-day SPY option chains from January 2020 to December 2023 (1,008 trading days), passed unchanged through the public
+surface builder of the latent-FM paper: SVI per expiry, total variance interpolated across maturities, evaluated on 16 tenors (7 to 365
+days, log-spaced) × 32 strikes (<span class="math">K/S</span> in <span class="math">[0.8, 1.2]</span>). SPY options are American and pay dividends, so the European treatment is an
+approximation. Only 16.6% of these surfaces pass every discrete check (butterfly 46.2%, call spread 28.4%, calendar 100%), mostly
+because of the 7 to 15-day slices. <strong>An exact generator therefore cannot, and should not, reproduce the real cube exactly.</strong></p>
+<p><strong>Base-paper protocol splits.</strong> NIFTY: 1,197 complete training surfaces before 1 July 2024 and 555 test surfaces after. SPY: 2020-2021 for
+training (502 days) and 2022-2023 for testing (506 days).</p>
+<hr />
+<h2 id="12-how-we-evaluate-validity-fidelity-and-the-base-papers-protocol">12. How we evaluate: validity, fidelity and the base paper's protocol</h2>
+<h3 id="121-validity-the-price-space-battery">12.1 Validity: the price-space battery</h3>
+<p>Every surface, real or generated, is converted to forward-normalised call prices <span class="math">c_{ij}</span> at the grid nodes and tested on the discrete
+versions of the four rules, with tolerance <span class="math">\epsilon = 10^{-7}</span> for rounding:</p>
+<div class="math display">\begin{aligned}
+&amp;\text{bounds:} &amp;&amp; (1-\kappa_j)^+ - \epsilon \le c_{ij} \le 1 + \epsilon,\\
+&amp;\text{call spread:} &amp;&amp; -1-\epsilon \le \frac{c_{i,j+1} - c_{ij}}{\kappa_{j+1} - \kappa_j} \le \epsilon,\\
+&amp;\text{butterfly:} &amp;&amp; \text{the slopes above (including the slope to the zero-strike call } c = 1\text{) are non-decreasing in } j,\\
+&amp;\text{calendar:} &amp;&amp; w_{i+1}(k_{ij}) \ge w_i(k_{ij}) - \epsilon \text{ (next tenor&#x27;s total variance, interpolated linearly in } k\text{)}.
+\end{aligned}</div>
+<p>This is <code>niftyvol/arbitrage.check()</code>. <strong>Why price space?</strong> Two common alternatives mislead: the finite-difference Durrleman test flags
+30% of provably valid eSSVI surfaces, and the "IV must increase with maturity" test used with the latent-FM paper is a shape condition
+that rejects every real SPY surface and 99.7% of real NIFTY surfaces.</p>
+<h3 id="122-fidelity-how-close-are-generated-surfaces-to-real-ones">12.2 Fidelity: how close are generated surfaces to real ones?</h3>
+<p>Each method generates 5,000 surfaces per sampling seed (five seeds), all scored by the same code against the real surfaces. All
+distances are in vol points; <strong>lower is better</strong>.</p>
+<p><strong>Wasserstein-1 (W1), the "earth mover's distance".</strong> For one-dimensional distributions with cumulative distribution functions <span class="math">F</span> and
+<span class="math">G</span>:</p>
+<div class="math display">W_1(F, G) = \int_{-\infty}^{\infty}\big|F(x) - G(x)\big|\,dx .</div>
+<p>It is the minimum average distance probability mass must be moved to turn one distribution into the other. The <em>marginal</em> W1 averages
+this over grid nodes. For whole surfaces with equal-size samples <span class="math">\{x_a\}</span> and <span class="math">\{y_b\}</span>, the <em>multivariate</em> W1 is an optimal assignment:</p>
+<div class="math display">W_1 = \min_{\pi}\;\frac1n\sum_{a=1}^{n}\big\|x_a - y_{\pi(a)}\big\|,</div>
+<p>over permutations <span class="math">\pi</span>, solved exactly with the Hungarian algorithm. This is the base paper's metric; it grows with the number of grid
+nodes.</p>
+<p><strong>Sliced Wasserstein distance (SWD).</strong> Project both sets of surfaces onto many random unit directions <span class="math">\theta</span> (300 here) and average the
+one-dimensional distances:</p>
+<div class="math display">\mathrm{SWD} = \frac{1}{L}\sum_{l=1}^{L} W_1\big(\theta_l^\top X,\; \theta_l^\top Y\big).</div>
+<p>It captures relationships between nodes, which marginal W1 ignores, at low cost.</p>
+<p><strong>Maximum mean discrepancy (MMD)</strong> with an RBF kernel <span class="math">k(x, y) = \exp(-\|x-y\|^2/2h^2)</span> (bandwidth <span class="math">h</span> by the median heuristic):</p>
+<div class="math display">\mathrm{MMD}^2 = \mathbb E\,k(x, x&#x27;) + \mathbb E\,k(y, y&#x27;) - 2\,\mathbb E\,k(x, y).</div>
+<p><strong>Quantile errors (Q01, Q99):</strong> mean absolute error between the pointwise 1% and 99% quantile surfaces (the tails).</p>
+<p><strong>Shape factors.</strong> For each surface, with ATM node <span class="math">a</span>, put nodes <span class="math">x &lt; -0.1</span> and call nodes <span class="math">x &gt; 0.1</span>:</p>
+<div class="math display">\begin{aligned}
+\text{level} &amp;= \text{mean over tenors of } \sigma_{\cdot, a}, \qquad \text{term} = \sigma_{\text{longest}, a} - \sigma_{\text{shortest}, a},\\
+\text{skew} &amp;= \overline{\sigma}_{\text{put}} - \overline{\sigma}_{\text{call}}, \qquad \text{curvature} = \tfrac12\big(\overline{\sigma}_{\text{put}} + \overline{\sigma}_{\text{call}}\big) - \text{level},
+\end{aligned}</div>
+<p>and we report the W1 distance between real and generated distributions of each factor.</p>
+<p><strong>Noise floor.</strong> The score of a <em>perfect</em> generator that simply resamples 5,000 real surfaces (20 repetitions). Nothing can beat it
+reliably, and methods within the noise floor of each other are tied. On NIFTY the Q99 noise floor is 3.94 ± 2.53 vol points because that
+quantile rests on about a dozen crash days, so Q99 is not used to rank methods there.</p>
+<p><strong>Persistence reference.</strong> Three baselines generate tomorrow's surface <em>given today's real surface</em>. We add "tomorrow = today" as a
+reference: a conditional method that sees real history must beat it to show real skill.</p>
+<p><strong>Arbitrage-free reference.</strong> Because the real SPY cube is mostly invalid, we also score against the panel fit of the same history by
+the 3-component mixture (0.38 vol points from the market, 100% valid).</p>
+<h3 id="123-the-base-papers-protocol">12.3 The base paper's protocol</h3>
+<figure><img loading="lazy" alt="Base paper protocol" src="study_guide_images/fig_protocol.png" /><figcaption>Figure 19. The comparison protocol: chronological split, calibration of every family, the generator grid and bootstrap intervals.</figcaption></figure>
+<ol>
+<li>Calibrate all four families (with compensated Lévy exponents) on the chronological training period.</li>
+<li>Train every generator on the full grid <span class="math">\beta \in \{0.01, 0.1, 1, 10\} \times z \in \{3, 5, 10, 15\}</span>, plus the CTMC-CVAE, IV-VAE,
+   PCA + KDE and the empirical set: <strong>96 networks per market</strong>.</li>
+<li>Score the multivariate W1 between generated and held-out test surfaces, averaged over five generated sets; add SWD, MMD and validity.</li>
+<li><strong>Bootstrap confidence intervals:</strong> resample the test and generated sets 200 times and take the 2.5% and 97.5% quantiles of
+   <span class="math">W_1(\text{ours}) - W_1(\text{model})</span>. An interval entirely below zero means ours is <em>significantly</em> closer.</li>
+</ol>
+<p>Our models were configured <em>before</em> these runs and not tuned on the test set; each base model is reported at its <em>best</em> setting, which
+favours the base paper.</p>
+<hr />
+<h2 id="13-results-and-why-they-behave-the-way-they-do">13. Results, and why they behave the way they do</h2>
+<h3 id="131-fit-accuracy-can-the-family-represent-real-surfaces">13.1 Fit accuracy: can the family represent real surfaces?</h3>
+<p>RMSE in vol points over all calibrated days:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Parameters per day (NIFTY / SPY)</th>
+<th style="text-align: right;">NIFTY</th>
+<th style="text-align: right;">SPY</th>
+<th>Calendar-free?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CTMC regime switching (NJZB, base paper)</td>
+<td>54 / 144</td>
+<td style="text-align: right;">0.79</td>
+<td style="text-align: right;">2.62</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Kou jump diffusion</td>
+<td>30 / 80</td>
+<td style="text-align: right;">0.66</td>
+<td style="text-align: right;">0.90</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Gaussian-mixture JD</td>
+<td>42 / 112</td>
+<td style="text-align: right;">0.57</td>
+<td style="text-align: right;">0.72</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>CGMY / KoBoL</td>
+<td>30 / 80</td>
+<td style="text-align: right;">0.71</td>
+<td style="text-align: right;">1.12</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>MRS-J (ours)</td>
+<td>34 / 74</td>
+<td style="text-align: right;">0.81</td>
+<td style="text-align: right;">1.53</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>single eSSVI</td>
+<td>18 / 48</td>
+<td style="text-align: right;">0.54</td>
+<td style="text-align: right;">1.22</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><strong>eSSVI × 3 mixture (ours)</strong></td>
+<td>56 / 146</td>
+<td style="text-align: right;"><strong>0.45</strong></td>
+<td style="text-align: right;"><strong>0.38</strong></td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img loading="lazy" alt="Fit accuracy chart" src="study_guide_images/s14_fit.png" /><figcaption>Figure 20. Fit error to real surfaces. Our mixture (orange) beats every family of the base paper on both markets.</figcaption></figure>
+<figure><img loading="lazy" alt="Calibration by tenor" src="study_guide_images/fig_bp_calib_tenor.png" /><figcaption>Figure 21. Calibration error by tenor for every family on NIFTY and SPY; the eSSVI mixture is lowest at every tenor.</figcaption></figure>
+<p><strong>Why it behaves this way.</strong> A stochastic model ties the whole surface to a few dynamic parameters, so steep, changing equity skews are
+hard to match; SPY's dense 32-strike grid exposes this most. The mixture has three independent level-skew-curvature triples per maturity
+and needs no dynamics, so it bends to the data. NIFTY's coarse 9-node grid is easier for everyone, so the gap there is smaller.</p>
+<h3 id="132-the-base-papers-protocol-distance-to-unseen-test-surfaces">13.2 The base paper's protocol: distance to unseen test surfaces</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Model (best setting)</th>
+<th style="text-align: right;">NIFTY <span class="math">W_1</span></th>
+<th style="text-align: right;">SPY <span class="math">W_1</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Best base model with VIX (CTMC-CVAE)</td>
+<td style="text-align: right;">8.00</td>
+<td style="text-align: right;">65.49</td>
+</tr>
+<tr>
+<td>Best base model without VIX</td>
+<td style="text-align: right;">21.99 (GM-JD-VAE)</td>
+<td style="text-align: right;">62.63 (GM-JD-VAE)</td>
+</tr>
+<tr>
+<td>Training set (copy history)</td>
+<td style="text-align: right;">28.34</td>
+<td style="text-align: right;">64.84</td>
+</tr>
+<tr>
+<td>Exact LFM (ours)</td>
+<td style="text-align: right;">29.35 ± 0.46</td>
+<td style="text-align: right;">62.51 ± 3.11</td>
+</tr>
+<tr>
+<td><strong>Exact LFM + VIX (ours)</strong></td>
+<td style="text-align: right;"><strong>7.75 ± 0.04</strong></td>
+<td style="text-align: right;"><strong>37.67 ± 0.21</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Significance (95% bootstrap intervals of ours minus theirs):</strong> with VIX, SPY <span class="math">[-29.81, -22.95]</span> against the CTMC-CVAE, entirely below
+zero, so significantly better; NIFTY <span class="math">[-0.57, +0.55]</span>, which contains zero, so a tie.</p>
+<figure><img loading="lazy" alt="Base paper protocol results" src="study_guide_images/s15_bp.png" /><figcaption>Figure 22. Distance to unseen test surfaces on the base paper's protocol (lower is better).</figcaption></figure>
+<figure><img loading="lazy" alt="Latent dimension sweep" src="study_guide_images/fig_bp_w1_latent.png" /><figcaption>Figure 23. The base paper's models across their latent sizes against Exact LFM (flat lines: one fixed setting). The VIX-conditioned
+models sit far below the rest.</figcaption></figure>
+<p><strong>Why it behaves this way.</strong></p>
+<ul>
+<li><strong>Unconditional models do not transfer.</strong> The test periods (after July 2024 for NIFTY, 2022-2023 for SPY) are different volatility
+  regimes from training. A model that learns the <em>training</em> distribution, however well, generates training-like surfaces, so it scores
+  about the same as copying the training set. This holds for every unconditional model of both approaches; it is a property of the task.</li>
+<li><strong>Conditioning fixes it.</strong> Given today's VIX, the model generates surfaces at the right level, so the distance collapses (29.35 → 7.75
+  on NIFTY).</li>
+<li><strong>Why we win on SPY but tie on NIFTY.</strong> With VIX, both models get the level right; what remains is shape. The CTMC family fits SPY at
+  2.62 vol points, our decoder at 0.38, so on SPY the better decoder shows. On NIFTY the CTMC fit is closer (0.79) and the grid is coarse.</li>
+<li><strong>Why SPY numbers are much bigger than NIFTY's.</strong> The multivariate W1 sums over nodes: 512 for SPY, 54 for NIFTY. It is not worse
+  performance, and numbers must never be compared across markets.</li>
+</ul>
+<h3 id="133-grid-generators-spy">13.3 Grid generators (SPY)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Type</th>
+<th style="text-align: right;"><span class="math">W_1</span></th>
+<th style="text-align: right;">SWD</th>
+<th style="text-align: right;">Valid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Exact LFM (ours)</strong></td>
+<td>unconditional</td>
+<td style="text-align: right;">0.103</td>
+<td style="text-align: right;"><strong>0.159</strong></td>
+<td style="text-align: right;"><strong>100%</strong></td>
+</tr>
+<tr>
+<td>Latent FM</td>
+<td>unconditional</td>
+<td style="text-align: right;">0.546</td>
+<td style="text-align: right;">0.924</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr>
+<td>DDPM</td>
+<td>conditional (sees yesterday)</td>
+<td style="text-align: right;">0.082</td>
+<td style="text-align: right;">0.167</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr>
+<td>VolGAN</td>
+<td>conditional</td>
+<td style="text-align: right;">0.303</td>
+<td style="text-align: right;">0.382</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr>
+<td>ASD</td>
+<td>conditional</td>
+<td style="text-align: right;">0.331</td>
+<td style="text-align: right;">0.486</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr>
+<td>ASD + LoRA</td>
+<td>conditional</td>
+<td style="text-align: right;">0.405</td>
+<td style="text-align: right;">0.548</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr>
+<td>VolGAN re-weighted</td>
+<td>conditional</td>
+<td style="text-align: right;">0.624</td>
+<td style="text-align: right;">0.592</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr>
+<td>Noise floor</td>
+<td></td>
+<td style="text-align: right;">0.080</td>
+<td style="text-align: right;">0.094</td>
+<td style="text-align: right;">16.6% (real cube)</td>
+</tr>
+</tbody>
+</table></div>
+<p>On NIFTY, Exact LFM is within noise of the best grid model (SWD 0.178 vs 0.173) while being the only fully valid one.</p>
+<figure><img loading="lazy" alt="SPY grid generators" src="study_guide_images/s16_grid.png" /><figcaption>Figure 24. SPY sliced Wasserstein distance and validity. Exact LFM has the lowest distance and is the only method with valid samples.</figcaption></figure>
+<figure><img loading="lazy" alt="SPY shape factors" src="study_guide_images/fig_spy_shapes.png" /><figcaption>Figure 25. Distributions of level, term structure, skew and curvature: real SPY vs Exact LFM, DDPM and latent FM. Ours follows all four;
+latent FM collapses term structure and curvature.</figcaption></figure>
+<p><strong>Why it behaves this way.</strong></p>
+<ul>
+<li><strong>0% valid for every baseline.</strong> They learn from a cube in which 83% of surfaces break a rule, and their penalties only discourage
+  violations. Every sample keeps some butterfly violations. Fine-tuning for arbitrage (ASD + LoRA) halves its arbitrage reward but still
+  leaves violations, and costs fidelity.</li>
+<li><strong>DDPM has a slightly lower W1.</strong> It is conditioned on yesterday's <em>real</em> surface, so it is partly copying. That is why we add the
+  persistence reference: "tomorrow = today" reaches SWD 0.199 against the real cube, better than the DDPM's 0.235 in that evaluation.
+  Against the arbitrage-free reference, Exact LFM has the smallest distances of all methods (SWD 0.252 vs 0.298 persistence, 0.305 DDPM).</li>
+<li><strong>Latent FM collapses shapes.</strong> Its decoder is an unconstrained grid network trained with penalties; it averages term structure and
+  curvature into narrow modes. Our decoder can only produce shapes from the eSSVI family, which already have realistic structure.</li>
+</ul>
+<h3 id="134-ablations-what-matters">13.4 Ablations: what matters</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th style="text-align: right;">SPY recon.</th>
+<th style="text-align: right;">SPY SWD</th>
+<th style="text-align: right;">NIFTY SWD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math">M=1</span>, <span class="math">z=6</span></td>
+<td style="text-align: right;">1.31</td>
+<td style="text-align: right;">0.948</td>
+<td style="text-align: right;">0.261</td>
+</tr>
+<tr>
+<td><span class="math">M=2</span>, <span class="math">z=6</span></td>
+<td style="text-align: right;">0.56</td>
+<td style="text-align: right;">0.355</td>
+<td style="text-align: right;">0.188</td>
+</tr>
+<tr>
+<td><span class="math">M=3</span>, <span class="math">z=4</span></td>
+<td style="text-align: right;">0.35</td>
+<td style="text-align: right;">0.144</td>
+<td style="text-align: right;">0.166</td>
+</tr>
+<tr>
+<td><strong><span class="math">M=3</span>, <span class="math">z=6</span> (chosen in advance)</strong></td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">0.153</td>
+<td style="text-align: right;">0.174</td>
+</tr>
+<tr>
+<td><span class="math">M=3</span>, <span class="math">z=8</span></td>
+<td style="text-align: right;">0.27</td>
+<td style="text-align: right;">0.127</td>
+<td style="text-align: right;">0.171</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Reading.</strong> The number of mixture components matters most: one component cannot represent SPY; two fix NIFTY; three fix SPY. Latent sizes
+4, 6 and 8 differ by less than the spread between independent trainings (about 0.024 on SPY), so they are equivalent. On NIFTY, training the
+VAE only on complete days mattered more than any architectural choice (with incomplete days included, <span class="math">W_1</span> of the 2-component
+model was 0.27 instead of 0.15).</p>
+<h3 id="135-risk-study-nifty-554-test-days-four-option-books">13.5 Risk study: NIFTY, 554 test days, four option books</h3>
+<p>Books: a short one-month straddle; a one-week risk reversal; a long 3-month / short 1-month calendar straddle spread; short tail puts at
+every tenor.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>99% VaR exceptions (expected ≈ 5.5; Kupiec accepts 2 to 10)</th>
+<th>97.5%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Exact LFM, memoryless</strong></td>
+<td>7, 10, 4, 11 → passes 3 of 4 books (tail puts rejected)</td>
+<td>passes all 4</td>
+</tr>
+<tr>
+<td>Exact LFM, 21-day history</td>
+<td>187 to 271 → fails every book</td>
+<td>fails every book</td>
+</tr>
+<tr>
+<td>FHS (benchmark)</td>
+<td>passes all 4</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<figure><img loading="lazy" alt="VaR exceptions" src="study_guide_images/s17_risk.png" /><figcaption>Figure 26. 99% VaR exceptions of the memoryless model on four books against the Kupiec acceptance band (2 to 10).</figcaption></figure>
+<figure><img loading="lazy" alt="VaR forecasts vs realised P&amp;L" src="study_guide_images/fig_risk.png" /><figcaption>Figure 27. 99% VaR forecasts against realised P&amp;L on NIFTY test days for the straddle and calendar books.</figcaption></figure>
+<p><strong>Why it behaves this way.</strong></p>
+<ul>
+<li><strong>Memoryless works.</strong> Conditioning on today's state alone gives scenarios wide enough to cover realised moves on three books.</li>
+<li><strong>Tail puts fail narrowly (11 exceptions).</strong> Short tail puts lose most in sudden crashes, the rarest and hardest event to forecast.</li>
+<li><strong>The calendar book is conservative (4 exceptions).</strong> The model over-disperses this book: its scenarios spread the value of the
+  3-month/1-month spread more widely than reality, so VaR is a little too large.</li>
+<li><strong>The 21-day history model fails badly.</strong> With a long history the conditional flow becomes over-confident: its scenario distribution is
+  far too narrow, so realised losses exceed VaR on hundreds of days.</li>
+<li><strong>Exactness is not decisive for risk.</strong> FHS also passes every book, and 99.9989% of our memoryless scenarios pass the battery after IV
+  inversion. Exact scenarios are usable and competitive, but validity alone does not improve risk forecasts.</li>
+</ul>
+<h3 id="136-contributions">13.6 Contributions</h3>
+<ol>
+<li><strong>Exact LFM</strong>: a generator that is realistic and arbitrage-free by construction.</li>
+<li><strong>A full comparison with the base paper</strong>: every model re-implemented (96 networks per market), on its own protocol, on two markets,
+   with a VIX-conditioned version for a like-for-like comparison.</li>
+<li><strong>A calendar-arbitrage counterexample</strong> for the base paper's regime model, and MRS-J, a martingale alternative.</li>
+<li><strong>A common benchmark</strong>: the first generative-surface study on Indian NIFTY options, arbitrage measured in the input, and four published
+   grid generators tested under one price-space battery.</li>
+<li><strong>Two papers</strong>: a survey submitted to <em>Computational Economics</em> (Springer Nature) and a research article in the Springer Nature
+   journal format.</li>
+</ol>
+<h3 id="137-limitations-and-future-work">13.7 Limitations and future work</h3>
+<p><strong>Limitations.</strong></p>
+<ul>
+<li>The no-arbitrage guarantee covers the maturities on the model grid; maturities in between are interpolated.</li>
+<li>Fit has a floor of about 0.38 to 0.45 vol points, because every surface must belong to the mixture family.</li>
+<li>Evaluated on two equity-index markets; SPY on one 2020 to 2023 period.</li>
+<li>The risk model treats each day independently; the history-conditioned version did not work.</li>
+</ul>
+<p><strong>Future work.</strong></p>
+<ul>
+<li>Arbitrage-free interpolation between maturities, extending the guarantee to every maturity.</li>
+<li>Regime-aware dynamic models for day-to-day forecasting and risk.</li>
+<li>More markets and asset classes: single stocks, currencies, commodities.</li>
+<li>Quantum computing: quantum generative models, and quantum amplitude estimation to price options and compute risk on generated
+  scenarios faster.</li>
+</ul>
+<hr />
+<h2 id="14-the-codebase-and-how-to-run-it">14. The codebase and how to run it</h2>
+<p>This section maps every idea above to the file that implements it. The repository README and <code>REPORT.md</code> give the full
+reproduction commands; this is the orientation you need first.</p>
+<h3 id="141-folder-map">14.1 Folder map</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Folder / file</th>
+<th>What is in it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>niftyvol/</code></td>
+<td>The core Python package: all models, pricing, calibration, metrics and risk code</td>
+</tr>
+<tr>
+<td><code>arbfreeivs/</code></td>
+<td>Public package name and command-line entry points (<code>cli.py</code>)</td>
+</tr>
+<tr>
+<td><code>scripts/</code></td>
+<td>One script per job: download data, build surfaces, calibrate, train, evaluate, make tables and figures</td>
+</tr>
+<tr>
+<td><code>baselines/</code></td>
+<td>Wrappers that run the four published grid generators (latent FM, VolGAN, DDPM, ASD) on our SPY cube</td>
+</tr>
+<tr>
+<td><code>data/raw</code>, <code>data/processed</code>, <code>data/external</code></td>
+<td>NSE bhavcopies, the built NIFTY grids (<code>surfaces_NIFTY.npz</code>), the SPY cube</td>
+</tr>
+<tr>
+<td><code>results/</code></td>
+<td>Every saved output: calibrations, generated samples, metrics JSON, risk forecasts, base-paper tables</td>
+</tr>
+<tr>
+<td><code>models/</code></td>
+<td>Exported trained checkpoints (<code>.pt</code>) with a hash manifest</td>
+</tr>
+<tr>
+<td><code>notebooks/</code></td>
+<td>01 data pipeline, 02 EDA, 03 pricer and calibration, 04 generative models, 05 risk backtest, 06 paper tables, 07 Exact LFM end to end</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>Automated tests (pytest/unittest) and numerical validation scripts</td>
+</tr>
+<tr>
+<td><code>app.py</code></td>
+<td>The Streamlit web console (dashboard)</td>
+</tr>
+<tr>
+<td><code>report/index.html</code></td>
+<td>A self-contained HTML report with a live arbitrage validator; open it directly in a browser</td>
+</tr>
+<tr>
+<td><code>paper/</code></td>
+<td>LaTeX sources: survey, research article (<code>springer_nature/</code>), blackbook</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="142-the-core-modules-in-niftyvol-mapped-to-the-concepts">14.2 The core modules in <code>niftyvol/</code>, mapped to the concepts</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Implements</th>
+<th>Section of this guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>surface.py</code></td>
+<td>Builds a day's surface from raw quotes: cleaning, forward from put-call parity, SVI fit per expiry, evaluation on the grid</td>
+<td>11</td>
+</tr>
+<tr>
+<td><code>black.py</code></td>
+<td>Black-76 call/put prices and implied-volatility inversion by bisection</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>arbitrage.py</code></td>
+<td><code>check()</code>: the price-space battery (bounds, call spread, butterfly, calendar), plus the Durrleman and IV-calendar tests for comparison</td>
+<td>4, 12.1</td>
+</tr>
+<tr>
+<td><code>essvi.py</code></td>
+<td>The <code>ESSVI</code> class: Mingone's global eSSVI, maps any vector u to a valid surface</td>
+<td>7</td>
+</tr>
+<tr>
+<td><code>mixture.py</code></td>
+<td>The <code>Mixture</code> class: M components, softmax weights shared across strikes and maturities, price-space mixing, ordering to avoid label switching</td>
+<td>10.3</td>
+</tr>
+<tr>
+<td><code>exact_lfm.py</code></td>
+<td><code>ExactVAE</code> (encoder, decoder network, loss through the exact decoder) and <code>ExactLFM</code> (flow over return and code change, optional GRU history)</td>
+<td>10.5, 10.9</td>
+</tr>
+<tr>
+<td><code>generative.py</code></td>
+<td>Building blocks: <code>VAE</code>, <code>CFM</code> (conditional flow matching), velocity network, GRU history encoder, standardisers, the penalty used by grid baselines</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>models.py</code></td>
+<td>Stochastic models for the base-paper comparison: <code>NJZB</code>, <code>MRSJ</code>, <code>DEJD</code>, <code>GMJD</code>, <code>CGMY</code>, their characteristic functions and the COS pricer</td>
+<td>8, 10.8</td>
+</tr>
+<tr>
+<td><code>calibrate.py</code></td>
+<td>Multi-start initialisation and <code>panel_calibrate()</code>: fit all days at once on GPU</td>
+<td>10.4</td>
+</tr>
+<tr>
+<td><code>basepaper.py</code>, <code>protocol.py</code></td>
+<td>The base paper's held-out protocol: splits, generator grid, multivariate W1, bootstrap intervals</td>
+<td>12.3</td>
+</tr>
+<tr>
+<td><code>metrics.py</code></td>
+<td><code>w1_global</code>, <code>sliced_w</code>, <code>mmd_rbf</code>, <code>quantile_errors</code>, <code>shape_factors</code>, <code>full_report</code></td>
+<td>12.2</td>
+</tr>
+<tr>
+<td><code>risk.py</code>, <code>risk_pipeline.py</code>, <code>causal.py</code></td>
+<td>The four option books, VaR/ES, the Kupiec test, and the time-ordered (causal) risk protocol</td>
+<td>5, 10.9, 13.5</td>
+</tr>
+<tr>
+<td><code>checkpoints.py</code>, <code>training.py</code></td>
+<td>Saving/restoring trained models with their configuration</td>
+<td>14.3</td>
+</tr>
+<tr>
+<td><code>dashboard.py</code>, <code>eda.py</code>, <code>publication.py</code></td>
+<td>Web console logic, exploratory analysis, tables and figures for the paper</td>
+<td>14.4</td>
+</tr>
+</tbody>
+</table></div>
+<p>A good reading order for the code: <code>black.py</code> → <code>arbitrage.py</code> → <code>essvi.py</code> → <code>mixture.py</code> → <code>exact_lfm.py</code> →
+<code>generative.py</code> (the <code>CFM</code> class) → <code>metrics.py</code>. The four rules of Section 4 appear almost line by line in
+<code>arbitrage.check()</code>, and Proposition 2 (mixing keeps validity) is the 10-line <code>Mixture.surface_iv()</code>.</p>
+<h3 id="143-the-pipeline-step-by-step">14.3 The pipeline, step by step</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Script</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Download NSE files</td>
+<td><code>scripts/download_nse.py</code></td>
+<td>raw bhavcopies</td>
+</tr>
+<tr>
+<td>2. Build the NIFTY surfaces</td>
+<td><code>scripts/build_surfaces.py</code></td>
+<td><code>data/processed/surfaces_NIFTY.npz</code></td>
+</tr>
+<tr>
+<td>3. Audit the input for arbitrage</td>
+<td><code>scripts/data_audit.py</code></td>
+<td><code>audit_NIFTY.json</code>, features</td>
+</tr>
+<tr>
+<td>4. Panel-calibrate eSSVI × 1, 2, 3</td>
+<td><code>scripts/calibrate_essvi.py --mix 3</code></td>
+<td><code>results/calibration/calib_*_ESSVIx3_*.npz</code></td>
+</tr>
+<tr>
+<td>5. Train Exact LFM (VAE + flow)</td>
+<td><code>scripts/run_exact_lfm.py</code></td>
+<td>checkpoint <code>.pt</code> + generated samples <code>gen_*.npz</code></td>
+</tr>
+<tr>
+<td>6. Base-paper protocol</td>
+<td><code>scripts/run_basepaper_protocol.py</code>, <code>scripts/make_results_basepaper.py</code></td>
+<td><code>results/basepaper/bp_tables.md</code></td>
+</tr>
+<tr>
+<td>7. Grid baselines (SPY)</td>
+<td><code>baselines/run_*.py</code></td>
+<td><code>results/spy/&lt;baseline&gt;/</code></td>
+</tr>
+<tr>
+<td>8. Risk backtest</td>
+<td><code>scripts/run_risk_v2.py</code> and the causal pipeline</td>
+<td><code>results/risk_v2/</code>, <code>results/verified/</code></td>
+</tr>
+<tr>
+<td>9. Tables and figures</td>
+<td><code>scripts/make_results*.py</code>, <code>scripts/make_report_figures.py</code></td>
+<td>paper tables and figures</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="144-how-to-see-it-working">14.4 How to see it working</h3>
+<ul>
+<li><strong>Web console:</strong> <code>python -m streamlit run app.py</code>. Eight modules: Overview, Surface Generator (live sampling from the saved
+  flow and exact decoder), Surface Explorer, Arbitrage Validator (run the battery on any surface), Benchmarks, Model
+  Architecture, Risk Engine (VaR backtests and Kupiec verdicts) and System &amp; Artifacts.</li>
+<li><strong>Notebook 07</strong> (<code>notebooks/07_exact_latent_flow_matching.ipynb</code>): loads a trained model, decodes 100 latent samples, runs the
+  arbitrage battery and scores the risk forecasts, all from real artifacts.</li>
+<li><strong>Stage report:</strong> open <code>report/index.html</code> in a browser; it has a live JavaScript arbitrage validator.</li>
+<li><strong>Tests:</strong> <code>python -m pytest tests -q</code>. According to the README, the full suite passed 64 tests on 2 November 2026.</li>
+</ul>
+<h3 id="145-honest-caveats-recorded-in-the-readme-know-these-before-a-viva">14.5 Honest caveats recorded in the README (know these before a viva)</h3>
+<ul>
+<li>The <strong>21-day history</strong> risk model was trained, but the claim that it passes all four books is <strong>not supported</strong>: the
+  original runs had 14, 24, 6 and 23 exceptions. The guide and the paper use the memoryless model's results.</li>
+<li>A <strong>fresh redraw</strong> of the NIFTY model gave SWD 0.202 against the recorded 0.178; the quoted ±0.004 is the spread between
+  three training averages, and single sampling seeds vary by about 0.05.</li>
+<li>The real SPY cube passes 16.6% of the battery at tolerance 10⁻⁷ but 94.5% at 10⁻⁴, while the baselines stay near 0% even at
+  10⁻³. Tolerance matters when quoting compliance rates.</li>
+<li>The IV-calendar test attributed to the latent-FM paper is our strict reading of their training penalty; their paper does not
+  state an evaluation test.</li>
+<li>The panel calibration uses a smoothness term across days, so test-period calibration errors are descriptive, and the risk
+  study re-calibrates each day independently to stay causal.</li>
+</ul>
+<hr />
+<h2 id="15-likely-viva-questions">15. Likely viva questions</h2>
+<p><strong>Q: What is an implied volatility surface, in one sentence?</strong>
+The volatility that makes Black-Scholes match each option's market price, plotted over strike and maturity; the market's map of
+risk.</p>
+<p><strong>Q: What is static arbitrage and why does it matter for generated surfaces?</strong>
+Riskless profit from options held to expiry. A surface with it implies negative probabilities or free money, so prices and risk
+numbers computed from it are meaningless and pricing engines reject it.</p>
+<p><strong>Q: How is your approach different from the base paper?</strong>
+Both guarantee validity structurally. The base paper generates parameters of one stochastic model (rigid; one of its models can
+even have calendar arbitrage). We use a mixture of three eSSVI surfaces that is valid for any input and much more flexible,
+learned through a surface-trained VAE and a flow-matching density model.</p>
+<p><strong>Q: Why does mixing keep the surface arbitrage-free?</strong>
+All four rules are linear inequalities in call prices, and a positive weighted average (weights summing to 1) preserves them,
+provided the weights do not depend on strike or maturity.</p>
+<p><strong>Q: Why mix in price space and not in implied-volatility space?</strong>
+The rules are linear in prices, not in IV. Averaging IVs does not preserve them.</p>
+<p><strong>Q: Why are your SPY numbers so much bigger than NIFTY's? Is SPY worse?</strong>
+No. The base-paper metric is a whole-surface distance that grows with the number of grid nodes (512 vs 54). In relative terms SPY
+is where we gain most.</p>
+<p><strong>Q: Why does the unconditional model not beat the base paper on NIFTY?</strong>
+The test period is a different volatility regime; no unconditional model of either approach transfers, and even the training set
+scores about the same. With VIX conditioning we tie the best base model on NIFTY and beat it clearly on SPY.</p>
+<p><strong>Q: What does "within the noise floor" mean?</strong>
+Even a perfect generator that resamples real data scores this much by chance; differences smaller than that are ties.</p>
+<p><strong>Q: Why not just add a penalty for arbitrage, like other generators?</strong>
+A penalty only discourages violations; some samples stay invalid (0% valid for every grid generator we ran on SPY). Our
+guarantee holds for every sample.</p>
+<p><strong>Q: What is flow matching and why use it instead of the base paper's β-VAE sampling?</strong>
+It learns a velocity field that moves noise to data along straight paths; it is a stronger density model, needs no grid
+search over β, and works well in a small 6-D latent space.</p>
+<p><strong>Q: What is the calendar-arbitrage flaw you found?</strong>
+The base paper normalises each maturity separately. With regimes whose drifts reverse between maturities, the short-maturity
+price can exceed the long-maturity price at the same strike. We proved it, found it in 66% of random searches, confirmed it with
+the authors' pricer, and fixed it with MRS-J, a true martingale.</p>
+<p><strong>Q: How do you know your pricer is correct?</strong>
+It is validated against independent references: Black-Scholes to 10⁻¹⁶, the base paper's pricer to 5.5 × 10⁻¹¹, the Lewis
+integral for the Lévy families, and a 400,000-path simulation for MRS-J.</p>
+<p><strong>Q: Walk me through one generated surface, end to end.</strong>
+Draw 6 numbers from a standard normal; integrate the learned flow for 128 Heun steps to get a latent code; the decoder network maps it to
+56 numbers <span class="math">u</span>; these set three eSSVI surfaces (each valid by Mingone's construction) and two mixture logits; the three surfaces are
+priced with Black's formula, averaged with the softmax weights, and inverted back to implied volatility.</p>
+<p><strong>Q: What is the size of the latent space and why 6?</strong>
+Six, fixed before the experiments; the ablation shows 4, 6 and 8 are equivalent within training noise.</p>
+<p><strong>Q: What does the KL term do, and why is β so small?</strong>
+It keeps the codes close to a standard normal so the latent space is smooth; β = 0.01 favours accurate reconstruction, because the flow
+(not the VAE prior) is what generates new codes.</p>
+<p><strong>Q: Why flow matching on the latent codes instead of on the surfaces directly?</strong>
+The codes are 6-D instead of 54-D or 512-D, smoother, and every code is guaranteed to decode to a valid surface, so the density model
+never has to learn the rules.</p>
+<p><strong>Q: What is the Kupiec test, and what does 7 exceptions mean?</strong>
+A likelihood-ratio test of whether the number of VaR exceptions matches the confidence level. At 99% over 554 days about 5.5 are
+expected and 2 to 10 are accepted, so 7 passes.</p>
+<p><strong>Q: Is your comparison with the base paper fair?</strong>
+We re-implemented every model with their architecture and training settings, gave each model its best setting out of 16 chosen on the
+test set (which favours them), configured ours in advance, used their split and metric, gave both conditional models the same VIX input,
+and report bootstrap intervals.</p>
+<p><strong>Q: What would you do with more time?</strong>
+Extend the guarantee between maturities with arbitrage-free interpolation, model day-to-day dynamics that stay calibrated across
+regimes, test more markets, and explore quantum generative models and quantum amplitude estimation for faster pricing and risk.</p>
+<p><strong>Q: What are the limitations?</strong>
+Guarantee at the modelled maturities, a fit floor from the family, two markets, and a memoryless risk model.</p>
+<hr />
+<h2 id="16-glossary">16. Glossary</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Additive process</td>
+<td>Like a Lévy process, but the increment distribution can change with time</td>
+</tr>
+<tr>
+<td>Arbitrage</td>
+<td>A riskless profit with no net cost</td>
+</tr>
+<tr>
+<td>ATM / ITM / OTM</td>
+<td>At / in / out of the money: strike near / favourable / unfavourable versus the current price</td>
+</tr>
+<tr>
+<td>Backtest</td>
+<td>Checking a risk model against realised outcomes</td>
+</tr>
+<tr>
+<td>Bhavcopy</td>
+<td>NSE's official daily file of traded contracts</td>
+</tr>
+<tr>
+<td>Black-Scholes / Black-76</td>
+<td>Option pricing formula (spot / forward version)</td>
+</tr>
+<tr>
+<td>Bootstrap CI</td>
+<td>Confidence interval from repeatedly resampling the data</td>
+</tr>
+<tr>
+<td>Breeden-Litzenberger</td>
+<td>Risk-neutral density = second strike-derivative of the call price</td>
+</tr>
+<tr>
+<td>Butterfly arbitrage</td>
+<td>Call prices not convex in strike; implies negative probability</td>
+</tr>
+<tr>
+<td>Calendar arbitrage</td>
+<td>A longer maturity costing less than a shorter one at the same moneyness</td>
+</tr>
+<tr>
+<td>Calibration</td>
+<td>Fitting model parameters to market prices</td>
+</tr>
+<tr>
+<td>Call / Put</td>
+<td>Right to buy / sell at the strike</td>
+</tr>
+<tr>
+<td>Call-spread arbitrage</td>
+<td>A higher strike costing more than a lower one</td>
+</tr>
+<tr>
+<td>CGMY / KoBoL</td>
+<td>Flexible pure-jump Lévy model</td>
+</tr>
+<tr>
+<td>Characteristic function</td>
+<td>Fourier transform of a distribution; enables fast pricing</td>
+</tr>
+<tr>
+<td>Conditioning</td>
+<td>Giving a generator side information (e.g. VIX)</td>
+</tr>
+<tr>
+<td>COS method</td>
+<td>Fourier-cosine option pricing method</td>
+</tr>
+<tr>
+<td>CTMC</td>
+<td>Continuous-time Markov chain (regime switching)</td>
+</tr>
+<tr>
+<td>CVAE</td>
+<td>Conditional variational autoencoder</td>
+</tr>
+<tr>
+<td>DDPM / diffusion</td>
+<td>Generator that learns to denoise step by step</td>
+</tr>
+<tr>
+<td>Decoder (exact) Σ</td>
+<td>Our closed-form map from a parameter vector to an arbitrage-free surface</td>
+</tr>
+<tr>
+<td>DE-JD (Kou)</td>
+<td>Double-exponential jump diffusion</td>
+</tr>
+<tr>
+<td>Discount factor D</td>
+<td>Present value of 1 paid at expiry</td>
+</tr>
+<tr>
+<td>eSSVI</td>
+<td>Extended Surface SVI; arbitrage-free parametric surface with θ, ρ, ψ per maturity</td>
+</tr>
+<tr>
+<td>Exact LFM</td>
+<td>Our model: exact decoder + VAE + latent flow matching</td>
+</tr>
+<tr>
+<td>Exception (VaR)</td>
+<td>A day when the real loss exceeded VaR</td>
+</tr>
+<tr>
+<td>Expected Shortfall</td>
+<td>Average loss beyond VaR</td>
+</tr>
+<tr>
+<td>FHS</td>
+<td>Filtered Historical Simulation, an industry VaR benchmark</td>
+</tr>
+<tr>
+<td>Flow matching</td>
+<td>Generative method learning a velocity field from noise to data</td>
+</tr>
+<tr>
+<td>Forward price F</td>
+<td>Fair price today for delivery at expiry</td>
+</tr>
+<tr>
+<td>GAN</td>
+<td>Generative adversarial network</td>
+</tr>
+<tr>
+<td>GM-JD</td>
+<td>Gaussian-mixture jump diffusion</td>
+</tr>
+<tr>
+<td>GRU</td>
+<td>Small recurrent network for sequences</td>
+</tr>
+<tr>
+<td>Heun method</td>
+<td>ODE solver used to sample from the flow</td>
+</tr>
+<tr>
+<td>Implied volatility</td>
+<td>Volatility that makes Black-Scholes match the market price</td>
+</tr>
+<tr>
+<td>India VIX / VIX</td>
+<td>Fear indices from index options (India / US)</td>
+</tr>
+<tr>
+<td>Jump diffusion</td>
+<td>Diffusion plus random jumps</td>
+</tr>
+<tr>
+<td>KL divergence</td>
+<td>Difference between two distributions</td>
+</tr>
+<tr>
+<td>Kupiec test</td>
+<td>Tests whether the VaR exception count is consistent with the confidence level</td>
+</tr>
+<tr>
+<td>Latent code z</td>
+<td>Compressed representation (6 numbers in our model)</td>
+</tr>
+<tr>
+<td>Lévy process</td>
+<td>Process with independent, identically distributed increments</td>
+</tr>
+<tr>
+<td>Log-moneyness k</td>
+<td>log(K/F)</td>
+</tr>
+<tr>
+<td>LoRA</td>
+<td>Lightweight fine-tuning method</td>
+</tr>
+<tr>
+<td>Martingale</td>
+<td>A fair-game process: expected future value = current value</td>
+</tr>
+<tr>
+<td>Mingone parameterisation</td>
+<td>eSSVI parameterisation valid for every parameter vector</td>
+</tr>
+<tr>
+<td>MMD</td>
+<td>Kernel distance between distributions</td>
+</tr>
+<tr>
+<td>MRS-J</td>
+<td>Our Markov-modulated Merton jump model; a true martingale</td>
+</tr>
+<tr>
+<td>NIFTY 50</td>
+<td>Index of 50 large Indian companies</td>
+</tr>
+<tr>
+<td>NJZB</td>
+<td>Our name for the base paper's CTMC regime-switching model</td>
+</tr>
+<tr>
+<td>Noise floor</td>
+<td>Score of a perfect resampling generator</td>
+</tr>
+<tr>
+<td>Panel calibration</td>
+<td>Fitting all historical days at once</td>
+</tr>
+<tr>
+<td>Persistence reference</td>
+<td>"Tomorrow = today" baseline</td>
+</tr>
+<tr>
+<td>Put-call parity</td>
+<td>C − P = D(F − K)</td>
+</tr>
+<tr>
+<td>Risk-neutral density</td>
+<td>Distribution of the future price implied by option prices</td>
+</tr>
+<tr>
+<td>RMSE</td>
+<td>Root-mean-square error</td>
+</tr>
+<tr>
+<td>Skew / smile</td>
+<td>Tilt / curve of IV across strikes</td>
+</tr>
+<tr>
+<td>Slice</td>
+<td>All IVs for one maturity</td>
+</tr>
+<tr>
+<td>Softmax</td>
+<td>Turns numbers into positive weights summing to 1</td>
+</tr>
+<tr>
+<td>SPY</td>
+<td>ETF tracking the S&amp;P 500</td>
+</tr>
+<tr>
+<td>Static arbitrage</td>
+<td>Arbitrage from options held to expiry</td>
+</tr>
+<tr>
+<td>Straddle</td>
+<td>Call + put at the same strike</td>
+</tr>
+<tr>
+<td>SVI / SSVI</td>
+<td>Parametric smile / surface formulas</td>
+</tr>
+<tr>
+<td>SWD</td>
+<td>Sliced Wasserstein distance</td>
+</tr>
+<tr>
+<td>Tenor</td>
+<td>Time to expiry</td>
+</tr>
+<tr>
+<td>Term structure</td>
+<td>IV across maturities</td>
+</tr>
+<tr>
+<td>Total variance w</td>
+<td>σ² × T</td>
+</tr>
+<tr>
+<td>VAE / β-VAE</td>
+<td>Variational autoencoder / with a weighted KL term</td>
+</tr>
+<tr>
+<td>VaR</td>
+<td>Value-at-Risk: loss not exceeded with given confidence</td>
+</tr>
+<tr>
+<td>Vol points</td>
+<td>Percentage points of implied volatility</td>
+</tr>
+<tr>
+<td>W1 (Wasserstein-1)</td>
+<td>Earth mover's distance between distributions</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><em>Sources: the research article (<code>paper/springer_nature/sn-article.tex</code>), the blackbook (<code>paper/blackbook/</code>), <code>README.md</code>,
+<code>REPORT.md</code>, the <code>niftyvol</code> source code and the result tables in <code>results/basepaper/bp_tables.md</code>. Every number in this guide is
+taken from those files.</em></p></article></main>
+</div>
+<button class="btn" id="toTop" aria-label="Back to top">&#8593; Top</button>
+<div id="lightbox"><img alt=""></div>
+<script src="study_guide_assets/katex/katex.min.js"></script>
+<script>
+(function(){
+  // formulas
+  document.querySelectorAll('.math').forEach(function(el){
+    var tex = el.textContent, disp = el.classList.contains('display');
+    try { katex.render(tex, el, {displayMode: disp, throwOnError: false, strict: 'ignore'}); }
+    catch(e){ el.textContent = tex; }
+  });
+  // re-scroll to the linked section once formulas have changed the layout
+  if (location.hash) { var tgt = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (tgt) tgt.scrollIntoView(); }
+  // theme
+  var root = document.documentElement, saved = localStorage.getItem('sg-theme');
+  if (saved) root.setAttribute('data-theme', saved);
+  else if (matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme', 'dark');
+  document.getElementById('themeBtn').onclick = function(){
+    var t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', t); localStorage.setItem('sg-theme', t);
+  };
+  // heading anchors
+  document.querySelectorAll('article h2[id], article h3[id]').forEach(function(h){
+    var a = document.createElement('a'); a.href = '#' + h.id; a.className = 'anchor'; a.textContent = '#'; h.appendChild(a);
+  });
+  // mobile drawer
+  var toc = document.getElementById('toc'), scrim = document.getElementById('scrim');
+  function close(){ toc.classList.remove('open'); scrim.classList.remove('open'); }
+  document.getElementById('menuBtn').onclick = function(){ toc.classList.add('open'); scrim.classList.add('open'); };
+  scrim.onclick = close;
+  toc.addEventListener('click', function(e){ if (e.target.tagName === 'A') close(); });
+  // filter
+  document.getElementById('tocSearch').addEventListener('input', function(){
+    var q = this.value.toLowerCase();
+    toc.querySelectorAll('li').forEach(function(li){ li.classList.toggle('hide', q && li.textContent.toLowerCase().indexOf(q) < 0); });
+  });
+  // scrollspy, progress, back-to-top
+  var links = Array.prototype.slice.call(toc.querySelectorAll('a[href^="#"]'));
+  var heads = links.map(function(a){ return document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); });
+  var bar = document.getElementById('progress'), top = document.getElementById('toTop');
+  function onScroll(){
+    var y = window.scrollY, h = document.documentElement.scrollHeight - innerHeight;
+    bar.style.width = (h > 0 ? 100 * y / h : 0) + '%';
+    top.classList.toggle('show', y > 900);
+    var cur = -1;
+    heads.forEach(function(el, i){ if (el && el.getBoundingClientRect().top < 110) cur = i; });
+    links.forEach(function(a, i){ a.classList.toggle('active', i === cur); });
+    if (cur >= 0 && innerWidth > 980) {
+      var a = links[cur], r = a.getBoundingClientRect(), tr = toc.getBoundingClientRect();
+      if (r.top < tr.top + 40 || r.bottom > tr.bottom - 40) toc.scrollTop += r.top - tr.top - tr.height / 3;
+    }
+  }
+  addEventListener('scroll', onScroll, {passive: true}); onScroll();
+  top.onclick = function(){ scrollTo({top: 0, behavior: 'smooth'}); };
+  // lightbox
+  var lb = document.getElementById('lightbox'), lbi = lb.querySelector('img');
+  document.querySelectorAll('figure img').forEach(function(img){
+    img.onclick = function(){ lbi.src = img.src; lbi.alt = img.alt; lb.style.display = 'flex'; };
+  });
+  lb.onclick = function(){ lb.style.display = 'none'; };
+  addEventListener('keydown', function(e){ if (e.key === 'Escape') { lb.style.display = 'none'; close(); } });
+})();
+</script>
+</body>
+</html>

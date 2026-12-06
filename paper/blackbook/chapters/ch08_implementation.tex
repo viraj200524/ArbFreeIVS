@@ -1,14 +1,16 @@
-\chapter{System Implementation}
+\chapter{Implementation, Testing and Technology Stack}
 \label{ch:impl}
 
 \section{Overview}
 
-This chapter describes how the methodology of Chapter~\ref{ch:method} is realised in code. The system is
+This chapter describes how the methodology of Section~\ref{sec:method} is realised in code. The system is
 a Python package, \texttt{niftyvol}, of about 4,200 lines in 21 modules, with a thin alias package
 \texttt{arbfreeivs} that provides installed command-line tools. Around it sit about 40 pipeline scripts,
 wrappers that run the public code of four published generators, an automated test suite, seven
 documented notebooks and the LaTeX sources of the papers and this report. Every pipeline stage reads files
-written by the previous stage and writes its own, so any stage can be re-run on its own.
+written by the previous stage and writes its own, so any stage can be re-run on its own. The chapter ends
+with the testing and validation of the system (Section~\ref{sec:testing}) and the technology stack
+(Section~\ref{sec:tech}).
 
 \section{Repository Organisation}
 
@@ -60,7 +62,7 @@ FYP/
 \texttt{niftyvol/eda.py},\newline \texttt{niftyvol/publication.py} & Data-analysis figures; risk tables and figures from forecasts\\
 \texttt{scripts/} & Download, surface building, calibration, training, evaluation, tables\\
 \texttt{baselines/} & Published generators run unchanged on our SPY cube\\
-\texttt{tests/} & Unit, integration, oracle and adversarial tests (Chapter~\ref{ch:testing})\\
+\texttt{tests/} & Unit, integration, oracle and adversarial tests (Section~\ref{sec:testing})\\
 \bottomrule
 \end{tabularx}
 \end{table}

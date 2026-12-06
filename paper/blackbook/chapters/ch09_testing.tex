@@ -1,7 +1,7 @@
-\chapter{Testing and Validation}
-\label{ch:testing}
+\section{Testing and Validation}
+\label{sec:testing}
 
-\section{Testing Strategy}
+\subsection{Testing Strategy}
 
 A generator of option surfaces can fail silently. A sign error in a characteristic function, a mis-scaled
 moneyness grid or an inversion that saturates produces surfaces that look plausible and are wrong. Testing
@@ -11,7 +11,7 @@ tests} search for inputs that break a guarantee. \emph{End-to-end tests} run com
 inputs and check their outputs. The automated suite has 84 tests, run with \texttt{pytest} before every
 commit.
 
-\section{Automated Test Suites}
+\subsection{Automated Test Suites}
 
 \begin{table}[!htbp]
 \centering
@@ -34,7 +34,7 @@ other suites & 12 & temporal conditioning, adversarial oracle, deep checks\\
 \end{tabularx}
 \end{table}
 
-\section{Oracle Tests of the Pricers}
+\subsection{Oracle Tests of the Pricers}
 
 Every pricer is compared with a reference that shares no code with it (Table~\ref{tab:oracle}). The
 reference for the base paper's CTMC model is the authors' own quadrature pricer; the Merton reference is the
@@ -62,7 +62,7 @@ Automatic differentiation against central differences & $<10^{-8}$ relative\\
 \end{tabularx}
 \end{table}
 
-\section{Adversarial Tests}
+\subsection{Adversarial Tests}
 
 Adversarial tests look for inputs that break a guarantee rather than confirm that ordinary inputs work.
 
@@ -80,7 +80,7 @@ implementation are therefore reported separately.
 encoder's output unchanged to machine precision, so the encoder cannot see the future.
 \end{itemize}
 
-\section{Validation of the Arbitrage Battery}
+\subsection{Validation of the Arbitrage Battery}
 
 The battery is the yardstick for every validity number, so it was itself validated. On random global eSSVI
 surfaces, which are provably free of static arbitrage, it reports no failure, while a finite-difference
@@ -88,7 +88,7 @@ Durrleman test flags 30\% of the same surfaces. On surfaces constructed with a k
 call price, a crossing of total variance) it flags exactly the planted condition and node. The battery in
 the interactive report agrees with the Python battery on every test surface.
 
-\section{Validation of the Data}
+\subsection{Validation of the Data}
 
 The NIFTY surface pipeline was checked at each stage. A regression estimate of the discount factor from
 put--call parity was rejected because, with non-synchronous closes, it implied interest rates near 9\%; the

@@ -1,14 +1,14 @@
-\chapter{Technology Stack}
-\label{ch:tech}
+\section{Technology Stack}
+\label{sec:tech}
 
-\section{Overview}
+\subsection{Overview}
 
 The technology was chosen for numerical accuracy, GPU acceleration and reproducibility. Pricing and
 calibration need double-precision complex arithmetic and automatic differentiation; generative models
 need fast tensor operations on GPUs; and the evaluation needs exact optimal-assignment solvers and
 statistical tests.
 
-\section{Software}
+\subsection{Software}
 
 \begin{table}[!htbp]
 \centering
@@ -35,7 +35,7 @@ Visual Studio Code & Development environment\\
 \end{tabularx}
 \end{table}
 
-\section{Libraries Used in the Models}
+\subsection{Libraries Used in the Models}
 
 \begin{itemize}
 \item \textbf{\texttt{torch.linalg.matrix\_exp}} for the regime-switching characteristic functions, batched over
@@ -48,7 +48,7 @@ paper's protocol.
 for the SPY baselines.
 \end{itemize}
 
-\section{Hardware}
+\subsection{Hardware}
 
 \begin{table}[!htbp]
 \centering
@@ -72,7 +72,7 @@ history takes about 2.6 hours on a T4. The L\'evy families avoid the matrix expo
 minutes. The two GPUs were used in parallel, for example training the NIFTY generator grid on one while
 Exact LFM was retrained on the SPY training half on the other. One Exact LFM training takes under an hour.
 
-\section{Data Sources}
+\subsection{Data Sources}
 
 \begin{itemize}
 \item \textbf{National Stock Exchange of India archives:} daily derivatives bhavcopies, NIFTY~50 closes and

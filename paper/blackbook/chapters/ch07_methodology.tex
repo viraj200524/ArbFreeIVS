@@ -1,14 +1,14 @@
-\chapter{Methodology}
-\label{ch:method}
+\section{Methodology}
+\label{sec:method}
 
-\section{Overview}
+\subsection{Overview}
 
-This chapter develops the mathematics of the system: the battery that tests every surface, the exact
+This section develops the mathematics of the system: the battery that tests every surface, the exact
 decoder (global eSSVI and its price-space mixtures), Exact Latent Flow Matching, the structural models of
 the base paper and our MRS-J model, the COS pricer and panel calibration, the base paper's generators as
 re-implemented here, and the evaluation and risk metrics.
 
-\section{Notation and Coordinates}
+\subsection{Notation and Coordinates}
 
 For maturity $T$ let $F_T$ be the forward and $D_T$ the discount factor. For a strike $K$ define forward
 moneyness $\kappa=K/F_T$, log-moneyness $k=\log\kappa$, the normalised call price
@@ -17,7 +17,7 @@ moneyness $x=k/\sqrt T$ with nine nodes from $-0.40$ to $+0.18$ and tenors $T\in
 On SPY it uses $K/S\in[0.8,1.2]$ (32 nodes) and 16 tenors from 7 to 365 days. Volatilities are reported in
 volatility points: one point is one percentage point of annualised volatility.
 
-\section{The Static-Arbitrage Battery}
+\subsection{The Static-Arbitrage Battery}
 \label{sec:m_battery}
 
 Every surface, from the market or from a generator, is tested with one discrete battery in price space.
@@ -42,9 +42,9 @@ because on a fixed $K/S$ grid short-dated wing volatilities exceed long-dated on
 has neither problem.
 \end{remark}
 
-\section{The Exact Decoder}
+\subsection{The Exact Decoder}
 
-\subsection{Global eSSVI}
+\subsubsection{Global eSSVI}
 
 An eSSVI slice \cite{hm17} has total variance
 \begin{equation}\label{eq:essvi}
@@ -72,7 +72,7 @@ For every admissible free parameter vector the eSSVI surface (\ref{eq:essvi}) is
 arbitrage at every $k$ and of calendar arbitrage between its $N$ maturities.
 \end{proposition}
 
-\subsection{Mixtures of Martingales}
+\subsubsection{Mixtures of Martingales}
 \label{sec:m_mixture}
 
 One eSSVI surface has three parameters per maturity; on SPY its fit error is 1.22 volatility points. To add
@@ -101,10 +101,10 @@ represented maturities; it does not cover an arbitrary interpolation between mat
 analytic statement: in a 10-sigma latent stress test, 2 of 200 decoded surfaces failed the discrete calendar
 check because implied-volatility inversion saturated in floating point.
 
-\section{Exact Latent Flow Matching}
+\subsection{Exact Latent Flow Matching}
 \label{sec:m_lfm}
 
-\subsection{Exact VAE}
+\subsubsection{Exact VAE}
 
 Let $\Sigma(u)$ be the mixture decoder and $D_\vartheta:\R^6\to\R^{3MN+M-1}$ a multilayer perceptron. The
 surface model is $\sigma=\Sigma(\bar u+s\odot D_\vartheta(z))$, where $\bar u$ and $s$ are the mean and standard
@@ -123,7 +123,7 @@ where $\Omega$ is the set of observed nodes, $s_{ij}$ the node standard deviatio
 to the day's calibrated mixture. Because the reconstruction error is computed through the exact decoder, the
 VAE learns only surfaces that the family can represent.
 
-\subsection{Latent Flow Matching}
+\subsubsection{Latent Flow Matching}
 
 The posterior means $\mu_\phi(y_t)$ of the training surfaces are standardised, and a flow-matching model is
 trained on them with the straight path,
@@ -147,7 +147,7 @@ ODE with 128 Heun steps and decoding through $\Sigma$ (Figure~\ref{fig:m_trainin
 vector, so the no-arbitrage property holds however well the VAE or the flow is trained. Training quality
 affects only fidelity.
 
-\subsection{VIX-Conditioned Exact LFM}
+\subsubsection{VIX-Conditioned Exact LFM}
 
 The base paper's best model conditions on the VIX close. For a like-for-like comparison the latent flow is
 conditioned on the same variable: the exact VAE is frozen, and a conditional flow $v_\xi(x,s;c)$ with
@@ -155,10 +155,10 @@ $c=\mathrm{std}(\log\mathrm{VIX}_t)$ (India VIX for NIFTY, CBOE VIX for SPY) is 
 $(\mu_\phi(y_t),c_t)$ of the training days, with a residual network of width 256 and depth 4 and 20,000
 steps. The decoder is unchanged, so the conditional model is exact as well.
 
-\section{Structural Models}
+\subsection{Structural Models}
 \label{sec:m_struct}
 
-\subsection{Regime-Switching Characteristic Functions}
+\subsubsection{Regime-Switching Characteristic Functions}
 
 Let $X_t=\log(S_t/F_t)$ and let $\alpha_t\in\{1,\dots,d\}$ be a continuous-time Markov chain with generator
 $Q_s$ and initial law $\pi$, constant on maturity segments $(T_{s-1},T_s]$. Given the regime path, $X$ has
@@ -169,7 +169,7 @@ Feynman--Kac formula
 \end{equation}
 with $\Delta_s=T_s-T_{s-1}$.
 
-\subsection{The Base Paper's CTMC Model and its Calendar Gap}
+\subsubsection{The Base Paper's CTMC Model and its Calendar Gap}
 
 In the base paper's model each regime is a Brownian motion with drift,
 $\psi_{s,j}(u)=iu(\mu_{s,j}-\tfrac12\sigma_{s,j}^2)-\tfrac12\sigma_{s,j}^2u^2$, and each maturity is normalised
@@ -193,7 +193,7 @@ The gap is not only theoretical. An adversarial search inside the drift-ordered 
 finds calendar arbitrage from 66\% of 64 random starts, confirmed with the authors' own pricer, and two
 calibrated NIFTY days exhibit it.
 
-\subsection{MRS-J: a True-Martingale Regime-Switching Jump Model}
+\subsubsection{MRS-J: a True-Martingale Regime-Switching Jump Model}
 
 MRS-J replaces drifts by compensated jumps, so no normalisation is needed. Three ordered regimes have their
 own volatility in every segment and their own jump intensity, with log-normal jumps:
@@ -203,7 +203,7 @@ own volatility in every segment and their own jump intensity, with log-normal ju
 Since $\psi_{s,j}(-i)=0$, $\E[e^{X_t}\mid\alpha]=1$, so $e^{X_t}$ is a martingale; its marginals increase in
 convex order, which is the calendar condition. MRS-J has 34 parameters on NIFTY.
 
-\subsection{The Base Paper's L\'evy Additive Families}
+\subsubsection{The Base Paper's L\'evy Additive Families}
 
 In segment $s$ the log-forward has diffusion $\sigma_s$ and a compensated jump exponent,
 $\psi_s(u)=-\tfrac12\sigma_s^2(u^2+iu)+J_s(u)-iu\,J_s(-i)$, so every parameter vector is arbitrage-free:
@@ -216,10 +216,10 @@ For CGMY we restrict $Y\in(0.01,0.99)$ to avoid the pole of $\Gamma(-Y)$ at $Y=1
 and 30 parameters on NIFTY (80, 112 and 80 on SPY). As one-state processes their characteristic function is
 $\phi_{T_i}(u)=\exp\big(\sum_{s\le i}\Delta_s\psi_s(u)\big)$.
 
-\section{COS Pricing and Panel Calibration}
+\subsection{COS Pricing and Panel Calibration}
 \label{sec:m_cos}
 
-\subsection{Batched Differentiable COS Pricer}
+\subsubsection{Batched Differentiable COS Pricer}
 
 Out-of-the-money prices are computed by the COS method \cite{cos08}. For each sample the truncation range
 covers every tenor's $c_1\pm L\sqrt{c_2+\sqrt{c_4}}$ with $L=10$, where the cumulants are estimated from
@@ -228,9 +228,9 @@ Calls follow from put--call parity. Implied volatilities are found by 80 bisecti
 Newton step attached to the computation graph, which gives the exact gradient
 $\partial\sigma/\partial p=(\partial c/\partial p)/\mathrm{vega}$. The pipeline runs in double-precision
 complex arithmetic on the GPU and is differentiable end to end. Its accuracy is reported in
-Chapter~\ref{ch:testing}.
+Section~\ref{sec:testing}.
 
-\subsection{Panel Calibration}
+\subsubsection{Panel Calibration}
 
 The base paper calibrates each day separately, maturity by maturity. We solve one problem for the whole
 history:
@@ -244,7 +244,7 @@ with 200 to 400 steps for the structural families and $\gamma=3\times10^{-5}$ wi
 mixtures. On SPY the training and test periods are calibrated as separate panels, so no training-day
 parameter is influenced by test data.
 
-\section{The Base Paper's Generators}
+\subsection{The Base Paper's Generators}
 \label{sec:m_bp}
 
 \begin{itemize}
@@ -270,7 +270,7 @@ design, following \cite{arbfree23}.}
 \label{fig:m_bp}
 \end{figure}
 
-\section{Evaluation Metrics}
+\subsection{Evaluation Metrics}
 \label{sec:m_metrics}
 
 \textbf{The base paper's distance.} With generated and held-out surfaces $\{y^{\mathrm{gen}}_a\}$ and
@@ -290,7 +290,7 @@ distributions of four shape factors: at-the-money level, term structure, skew an
 set. On NIFTY the 99\% quantile error of such a resampler is $3.94\pm2.53$ volatility points, because that
 quantile rests on a dozen crash days, so Q99 cannot rank methods on these data.
 
-\section{Downstream Risk Tests}
+\subsection{Downstream Risk Tests}
 \label{sec:m_risk}
 
 Scenario surfaces are used to forecast the one-day Value-at-Risk of four NIFTY option books: a short
@@ -313,7 +313,7 @@ and the Fissler--Ziegel FZ0 score \cite{fz16} evaluates VaR and expected shortfa
 \label{fig:m_risk}
 \end{figure}
 
-\section{Hyperparameters}
+\subsection{Hyperparameters}
 
 \begin{table}[!htbp]
 \centering

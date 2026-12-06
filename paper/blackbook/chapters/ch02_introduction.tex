@@ -1,7 +1,7 @@
-\chapter{Introduction and Background}
-\label{ch:intro}
+\section{Introduction and Background}
+\label{sec:intro}
 
-\section{Introduction}
+\subsection{Introduction}
 
 An option gives its holder the right, but not the obligation, to buy (a call) or sell (a put) an
 underlying asset at a fixed strike price $K$ on a maturity date $T$. Options are the main instruments with
@@ -13,10 +13,10 @@ maturity.
 
 Market participants rarely compare options by price. They convert each price into a single number, the
 implied volatility, and the collection of implied volatilities over strikes and maturities is the implied
-volatility surface. This chapter introduces the surface, the conditions that make it consistent with a
+volatility surface. This section introduces the surface, the conditions that make it consistent with a
 probability model, and the reasons for generating surfaces synthetically.
 
-\section{Options and Implied Volatility}
+\subsection{Options and Implied Volatility}
 
 Black and Scholes \cite{bs73} and Merton \cite{merton73} showed that when the underlying follows a
 geometric Brownian motion with constant volatility $\sigma$ and markets are frictionless, a European option
@@ -36,7 +36,7 @@ moneyness $\kappa=K/F_T$, log-moneyness $k=\log\kappa$ and total implied varianc
 $w(k,T)=T\,\sigma_{\mathrm{imp}}^2(k,T)$. Discounting and the level of the underlying then drop out, and
 surfaces from different days and markets become comparable.
 
-\section{The Implied Volatility Surface}
+\subsection{The Implied Volatility Surface}
 
 If the Black--Scholes model were correct, implied volatility would be the same for every strike and
 maturity and the surface would be flat. Real surfaces are not flat (Figure~\ref{fig:intro_surface}).
@@ -73,7 +73,7 @@ the no-arbitrage conditions of Gatheral and Jacquier \cite{svi14}.}
 \label{fig:intro_smiles}
 \end{figure}
 
-\section{Static Arbitrage}
+\subsection{Static Arbitrage}
 
 An \emph{arbitrage} is a strategy that costs nothing, never loses and sometimes gains. If such a strategy
 can be built from options and the underlying held without rebalancing (or rebalanced only at option
@@ -103,7 +103,7 @@ A surface with static arbitrage is therefore not merely inaccurate. It correspon
 future at all, it cannot be used to price exotic derivatives consistently, and risk numbers computed from
 it can be meaningless. Validity is binary: a surface either admits arbitrage or it does not.
 
-\section{Why Generate Surfaces}
+\subsection{Why Generate Surfaces}
 
 Desks, risk managers and regulators all need surfaces that did not occur but could. Stress tests ask how an
 option book behaves under plausible but unobserved market moves; Value-at-Risk and expected shortfall need
@@ -116,7 +116,7 @@ ones on demand. To be useful the samples must be realistic, in the sense that th
 that of real surfaces, and valid, in the sense that each one is free of static arbitrage. The tension
 between these two requirements is the subject of this project.
 
-\section{The Markets Studied}
+\subsection{The Markets Studied}
 
 \textbf{NIFTY 50 index options.} NIFTY options are European, cash-settled and listed with weekly and
 monthly expiries. The National Stock Exchange publishes a daily file (the \emph{bhavcopy}) with the closing
@@ -129,7 +129,7 @@ dividend-paying fund, which we treat with a European pricing approximation, a co
 out-of-the-money quotes. We use the public SPY option cube of Brooks et al.\ \cite{lfm26}, which allows a
 direct comparison with recently published generators on the same data.
 
-\section{Motivation}
+\subsection{Motivation}
 
 The project began from the base paper of Ning, Jaimungal, Zhang and Bergeron \cite{arbfree23}, which
 generates surfaces by sampling the parameters of a stochastic model and is arbitrage-free by construction.
@@ -139,7 +139,7 @@ such as flow matching replace the variational autoencoder used for the parameter
 generator compare well with the base paper on its own terms, and is it useful for measuring risk? The
 answers to these questions are the contributions of this report.
 
-\section{Scope of the Project}
+\subsection{Scope of the Project}
 
 The project covers European-style options on one underlying at a time and the static no-arbitrage
 conditions across strikes and maturities. It generates whole surfaces, either unconditionally or

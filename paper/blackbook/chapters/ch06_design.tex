@@ -1,20 +1,20 @@
-\chapter{System Analysis and Design}
-\label{ch:design}
+\section{System Analysis and Design}
+\label{sec:design}
 
-This chapter first analyses what the system must do and the data it works on, and then describes how it
+This section first analyses what the system must do and the data it works on, and then describes how it
 is organised. UML diagrams describe how users interact with the system and how its parts interact with
 each other.
 
-\section{Requirement Analysis}
+\subsection{Requirement Analysis}
 
-\subsection{Stakeholders}
+\subsubsection{Stakeholders}
 
 Three kinds of user interact with the system. A \emph{researcher} builds datasets, calibrates models,
 trains generators and runs benchmarks. A \emph{risk analyst} draws scenario surfaces, checks them and uses
 them to measure the risk of option books. A \emph{reviewer} re-runs the arbitrage battery on any surface
 and regenerates the tables and figures of the report from stored results.
 
-\subsection{Functional Requirements}
+\subsubsection{Functional Requirements}
 
 \begin{table}[!htbp]
 \centering
@@ -39,7 +39,7 @@ FR10 & Regenerate every table and figure of the paper and report from stored res
 \end{tabularx}
 \end{table}
 
-\subsection{Non-Functional Requirements}
+\subsubsection{Non-Functional Requirements}
 
 \begin{table}[!htbp]
 \centering
@@ -60,10 +60,10 @@ NFR6 & Usability & Command-line tools for every pipeline step and documented not
 \end{tabularx}
 \end{table}
 
-\section{Datasets}
+\subsection{Datasets}
 \label{sec:d_data}
 
-\subsection{NIFTY 50 Index Options}
+\subsubsection{NIFTY 50 Index Options}
 
 \textbf{Source.} The National Stock Exchange publishes a daily derivatives bhavcopy with the open, high,
 low, close, settlement price, open interest and contracts traded of every listed contract. We downloaded
@@ -123,7 +123,7 @@ combined static tests, by year.}
 \label{fig:d_inputs}
 \end{figure}
 
-\subsection{SPY Options}
+\subsubsection{SPY Options}
 
 For the comparison with published grid generators we use the end-of-day SPY option chains from January
 2020 to December 2023 (1,008 trading days), passed unchanged through the public surface constructor of
@@ -133,7 +133,7 @@ discrete battery, mostly because of short-tenor butterfly and call-spread violat
 input. For the base paper's protocol the cube is split in two halves, as in \cite{arbfree23}: training
 2020--2021 and testing 2022--2023. The CBOE VIX close is the conditioning variable.
 
-\section{System Architecture}
+\subsection{System Architecture}
 
 Figure~\ref{fig:d_arch} shows the layered architecture. The data layer turns exchange files into gridded
 surfaces. The preparation layer cleans quotes and inverts implied volatilities. The calibration layer
@@ -149,7 +149,7 @@ built on it. Source: authors' design.}
 \label{fig:d_arch}
 \end{figure}
 
-\subsection{Data Flow}
+\subsubsection{Data Flow}
 
 Data move through the system as files, so every stage can be re-run on its own. The surface builder
 writes a panel of daily grids. The calibrator reads the panel and writes a history of parameter vectors
@@ -157,9 +157,9 @@ with fit diagnostics. The trainers read surfaces or parameters and write checkpo
 checkpoint and write arrays of generated surfaces. The evaluators read generated and held-out surfaces and
 write result files, from which scripts build every table and figure.
 
-\section{Analysis of the System: UML Diagrams}
+\subsection{Analysis of the System: UML Diagrams}
 
-\subsection{Use-Case Diagram}
+\subsubsection{Use-Case Diagram}
 
 Figure~\ref{fig:d_usecase} shows the main use cases. The researcher uses every function of the system;
 the risk analyst generates surfaces, checks them and runs risk backtests. Table~\ref{tab:usecases}
@@ -193,7 +193,7 @@ Export tables and figures & Researcher & Regenerate report tables and figures fr
 \end{tabularx}
 \end{table}
 
-\subsection{Sequence Diagram}
+\subsubsection{Sequence Diagram}
 
 Figure~\ref{fig:d_sequence} shows the messages exchanged when a user asks for a batch of surfaces. The
 command-line tool loads the trained model, samples latent codes, has the exact decoder turn them into
@@ -206,7 +206,7 @@ surfaces, checks every surface with the battery and stores samples and metrics.
 \label{fig:d_sequence}
 \end{figure}
 
-\subsection{Activity Diagram}
+\subsubsection{Activity Diagram}
 
 Figure~\ref{fig:d_activity} shows the activity of the static-arbitrage battery, which every generated and
 every market surface passes through. Each surface is converted to normalised call prices and checked for
@@ -221,9 +221,9 @@ conditions of \cite{cm05,dh07}.}
 \label{fig:d_activity}
 \end{figure}
 
-\section{System Design}
+\subsection{System Design}
 
-\subsection{Component Diagram}
+\subsubsection{Component Diagram}
 
 The software is organised as one Python package, \texttt{niftyvol}, grouped into five subsystems
 (Figure~\ref{fig:d_components}). The pricing core has no internal dependencies. Data, calibration,
@@ -238,7 +238,7 @@ used. Source: authors' design, derived from the module imports.}
 \label{fig:d_components}
 \end{figure}
 
-\subsection{Module Design}
+\subsubsection{Module Design}
 
 \begin{table}[!htbp]
 \centering
