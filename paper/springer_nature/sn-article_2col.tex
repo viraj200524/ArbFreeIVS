@@ -16,11 +16,16 @@
 % float limits (they apply because the floats of this copy carry no "!" specifier, see main)
 \setcounter{dbltopnumber}{3}
 \renewcommand{\dbltopfraction}{0.85}
-\renewcommand{\dblfloatpagefraction}{0.5}
+\renewcommand{\dblfloatpagefraction}{0.8}% full-width floats get a page of their own only if they nearly fill it
 \setcounter{topnumber}{3}
 \renewcommand{\topfraction}{0.85}
 \renewcommand{\textfraction}{0.1}
 \renewcommand{\floatpagefraction}{0.5}
+% float pages: stack floats from the top instead of spreading them over the page
+\makeatletter
+\setlength{\@fptop}{0pt}\setlength{\@fpsep}{14pt plus 4pt}\setlength{\@fpbot}{0pt plus 1fil}
+\setlength{\@dblfptop}{0pt}\setlength{\@dblfpsep}{14pt plus 4pt}\setlength{\@dblfpbot}{0pt plus 1fil}
+\makeatother
 
 
 \usepackage{graphicx}%
@@ -527,15 +532,7 @@ generator grid, and bootstrap intervals of the held-out Wasserstein distance.}
 \label{fig:protocol}
 \end{figure*}
 
-\subsection{Implementation and pricer validation}\label{sec:impl}
-
-The exact decoders are evaluated in double precision. One Exact LFM run (VAE, flow and 25,000 samples) takes 30 to 55 minutes,
-and the eSSVI$\times$3 panel calibration takes 15 minutes for the SPY history and 4 minutes for NIFTY on one NVIDIA T4 GPU. The
-generation experiments ran on two T4 GPUs and the risk experiments on an NVIDIA RTX 3050. The COS engine used for MRS-J and the
-base-paper families is validated against independent references before use (Table~\ref{tab:pricer}); the eSSVI decoders are
-closed form.
-
-\begin{table}[tp]
+\begin{table}[tb]
 \caption{Validation of the batched COS engine (double precision). Errors are maxima over all grid nodes and tenors.}
 \label{tab:pricer}
 \footnotesize
@@ -554,6 +551,15 @@ Autograd vs.\ central differences & $<10^{-8}$ rel. \\
 \botrule
 \end{tabular*}
 \end{table}
+
+\subsection{Implementation and pricer validation}\label{sec:impl}
+
+The exact decoders are evaluated in double precision. One Exact LFM run (VAE, flow and 25,000 samples) takes 30 to 55 minutes,
+and the eSSVI$\times$3 panel calibration takes 15 minutes for the SPY history and 4 minutes for NIFTY on one NVIDIA T4 GPU. The
+generation experiments ran on two T4 GPUs and the risk experiments on an NVIDIA RTX 3050. The COS engine used for MRS-J and the
+base-paper families is validated against independent references before use (Table~\ref{tab:pricer}); the eSSVI decoders are
+closed form.
+
 
 %% ===================================================================
 \section{Results}\label{sec:results}

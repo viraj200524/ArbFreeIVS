@@ -18,7 +18,7 @@ Listing~\ref{lst:tree} shows the top level of the repository and Table~\ref{tab:
 of each folder.
 
 \begin{lstlisting}[language={}, numbers=none, caption={Top-level layout of the repository.}, label={lst:tree}]
-FYP/
+ArbFreeIVS/
   niftyvol/        core package: data, pricers, decoders, calibration, generators, metrics, risk
   arbfreeivs/      alias package and installed command-line entry points
   scripts/         one script per pipeline stage, plus table and figure generators
@@ -154,7 +154,7 @@ def loss(self, y_norm, iv_true, mask, ymu, ysd, u_anchor=None, anchor_w=0.0, bet
 
 Algorithm~\ref{alg:lfm} summarises training and sampling of Exact LFM.
 
-\begin{algorithm}[H]
+\begin{algorithm}[!tbp]
 \caption[Exact Latent Flow Matching (\texttt{scripts/run\_exact\_lfm.py})]{Exact Latent Flow Matching (\texttt{scripts/run\_exact\_lfm.py})}
 \label{alg:lfm}
 \begin{algorithmic}[1]

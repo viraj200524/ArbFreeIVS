@@ -23,11 +23,16 @@ FRONT_PAGE = r"""\usepackage{etoolbox}
 % float limits (they apply because the floats of this copy carry no "!" specifier, see main)
 \setcounter{dbltopnumber}{3}
 \renewcommand{\dbltopfraction}{0.85}
-\renewcommand{\dblfloatpagefraction}{0.5}
+\renewcommand{\dblfloatpagefraction}{0.8}% full-width floats get a page of their own only if they nearly fill it
 \setcounter{topnumber}{3}
 \renewcommand{\topfraction}{0.85}
 \renewcommand{\textfraction}{0.1}
 \renewcommand{\floatpagefraction}{0.5}
+% float pages: stack floats from the top instead of spreading them over the page
+\makeatletter
+\setlength{\@fptop}{0pt}\setlength{\@fpsep}{14pt plus 4pt}\setlength{\@fpbot}{0pt plus 1fil}
+\setlength{\@dblfptop}{0pt}\setlength{\@dblfpsep}{14pt plus 4pt}\setlength{\@dblfpbot}{0pt plus 1fil}
+\makeatother
 """
 
 
@@ -45,6 +50,18 @@ def main():
     # "[!t]" lets LaTeX ignore the float limits; in two columns it then fills whole text pages with floats
     # and skips a column after them. Plain "[tp]" keeps the limits and allows proper float pages.
     src = src.replace("[!t]", "[tp]")
+    # The pricer table (Table 2) sits after Section 5.6 in the source. In two columns that text already
+    # fills the column, so the table moves on and the "Results" heading block no longer fits; flushbottom
+    # then stretches the space above 5.6 into a large gap. Placing it before the 5.6 heading lets it float
+    # to the top of the column instead.
+    tab_start = "\\begin{table}[tp]\n\\caption{Validation of the batched COS engine"
+    sub56 = "\\subsection{Implementation and pricer validation}"
+    i0 = src.index(tab_start)
+    i1 = src.index("\\end{table}\n", i0) + len("\\end{table}\n")
+    table = src[i0:i1].replace("[tp]", "[tb]", 1)
+    src = src[:i0] + src[i1:]
+    j = src.index(sub56)
+    src = src[:j] + table + "\n" + src[j:]
     (HERE / "sn-article_2col.tex").write_text(src, encoding="utf-8")
     print("wrote sn-article_2col.tex")
 

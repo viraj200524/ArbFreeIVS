@@ -16,6 +16,7 @@
 \usepackage{tocloft}
 \usepackage[font=small,labelfont=bf,labelsep=colon,skip=6pt]{caption}
 \usepackage{float}
+\usepackage{needspace}
 \usepackage{pdfpages}
 \usepackage{listings}
 \usepackage{algorithm}
@@ -94,6 +95,12 @@
 \renewcommand{\bottomfraction}{0.8}
 \renewcommand{\textfraction}{0.08}
 \renewcommand{\floatpagefraction}{0.75}
+% float pages: stack floats from the top instead of centring them with stretched gaps
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{18pt plus 4pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
 \setlength{\parskip}{5pt}
 \setlength{\parindent}{0pt}
 \raggedbottom
