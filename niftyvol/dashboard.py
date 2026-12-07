@@ -360,6 +360,282 @@ def model_registry(root):
     return rows
 
 
+# --------------------------------------------------------------------------- live pipeline (NIFTY, raw NSE files)
+# Every stage below calls the same research functions that built the archived dataset
+# (niftyvol.surface) and the same saved weights used for the recorded benchmarks.
+
+def pipeline_dates(root):
+    """Trading dates whose archived NIFTY grid is complete and whose raw bhavcopy year file exists."""
+    root = Path(root)
+    path = root / "data/processed/surfaces_NIFTY.npz"
+    if not path.exists():
+        return np.array([], dtype="datetime64[D]")
+    archive = read_npz(path)
+    dates = archive["dates"].astype("datetime64[D]")
+    complete = np.all(np.isfinite(archive["iv"]), axis=(1, 2))
+    years = {int(f.stem.rsplit("_", 1)[-1]) for f in (root / "data/raw").glob("fo_NIFTY_*.parquet")}
+    have = np.array([d.astype(object).year in years for d in dates], bool)
+    return dates[complete & have]
+
+
+def raw_day(root, date):
+    """All NIFTY rows of one NSE F&O bhavcopy, read straight from the raw parquet archive."""
+    date = pd.Timestamp(date)
+    path = Path(root) / f"data/raw/fo_NIFTY_{date.year}.parquet"
+    raw = pd.read_parquet(path, filters=[("date", "==", date)])
+    if raw.empty:
+        raise ValueError(f"No NSE bhavcopy rows for {date.date()}")
+    return raw
+
+
+def index_close(root, date):
+    ind = pd.read_parquet(Path(root) / "data/raw/index_close.parquet")
+    row = ind[(ind["index"] == "NIFTY 50") & (ind["date"] == pd.Timestamp(date))]
+    return float(row["close"].iloc[0]) if not row.empty else np.nan
+
+
+def build_day(root, date):
+    """Raw bhavcopy -> forwards -> OTM implied vols -> SVI slices -> 6x9 grid, for one day.
+
+    Mirrors niftyvol.surface.build (same config, filters, weights and solver) so the result can be
+    compared node by node with the archived dataset."""
+    import time
+    import warnings
+    from .surface import SurfaceConfig, clean_day, fit_svi, grid_day
+    cfg = SurfaceConfig()
+    timings = {}
+    t = time.perf_counter()
+    raw = raw_day(root, date)
+    timings["Read bhavcopy"] = time.perf_counter() - t
+    spot = index_close(root, date)
+    spot_source = "NIFTY 50 index close"
+    if not np.isfinite(spot):
+        fut = raw[raw["instrument"] == "FUT"].sort_values("expiry")
+        spot, spot_source = float(fut["close"].iloc[0]), "near-month future close"
+    t = time.perf_counter()
+    quotes, forwards = clean_day(raw, spot, cfg)
+    timings["Parity forwards + implied vols"] = time.perf_counter() - t
+    t = time.perf_counter()
+    rows = []
+    for expiry, g in quotes.groupby("expiry"):
+        if len(g) < cfg.min_quotes or (g["k"] < 0).sum() < 2 or (g["k"] >= 0).sum() < 1:
+            continue
+        weight = np.log1p(g["contracts"].values.astype(float))
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            p, rmse = fit_svi(g["k"].values, g["w"].values, g["tau"].iloc[0], weight)
+        rows.append(dict(date=g["date"].iloc[0], expiry=expiry, days=int(g["days"].iloc[0]), tau=g["tau"].iloc[0],
+                         a=p[0], b=p[1], rho=p[2], m=p[3], s=p[4], rmse=rmse, n=len(g),
+                         kmin=g["k"].min(), kmax=g["k"].max(), F=g["F"].iloc[0], D=g["D"].iloc[0]))
+    slices = pd.DataFrame(rows)
+    timings["SVI smile fits"] = time.perf_counter() - t
+    t = time.perf_counter()
+    iv, extrap = grid_day(slices, cfg) if not slices.empty else (np.full((len(cfg.tenor_days), len(cfg.x_grid)), np.nan),
+                                                                 np.zeros((len(cfg.tenor_days), len(cfg.x_grid)), bool))
+    timings["Grid interpolation"] = time.perf_counter() - t
+    archived = None
+    path = Path(root) / "data/processed/surfaces_NIFTY.npz"
+    if path.exists():
+        archive = read_npz(path)
+        hit = np.where(archive["dates"].astype("datetime64[D]") == np.datetime64(pd.Timestamp(date).date()))[0]
+        if len(hit):
+            archived = archive["iv"][hit[0]]
+    return dict(date=pd.Timestamp(date), raw=raw, spot=spot, spot_source=spot_source, quotes=quotes, forwards=forwards,
+                slices=slices, iv=iv, extrap=extrap, archived=archived, tenor_days=cfg.tenor_days, x_grid=cfg.x_grid,
+                timings=timings)
+
+
+def load_generator(root, market, mix=3, device="cpu"):
+    """Saved exact VAE + unconditional latent flow (the recorded benchmark checkpoint)."""
+    from .checkpoints import load_exact
+    from .generative import CFM
+    path = exact_checkpoint(root, market, mix)
+    axes = read_npz(grid_paths(root, market, mix))
+    vae, blob = load_exact(path, axes["tenor_days"], axes["x_grid"], device)
+    cfg = blob["config"]
+    fm = CFM(cfg["latent"], hidden=cfg.get("fm_hidden", 256), depth=cfg.get("fm_depth", 4)).to(device)
+    fm.load_state_dict(blob["fm"], strict=True)
+    fm.eval()
+    return vae, fm, blob
+
+
+def encode_surfaces(vae, blob, iv):
+    """Posterior-mean latent codes of IV grids, normalised exactly as in training (missing nodes -> mean)."""
+    import torch
+    iv = np.asarray(iv, float)
+    single = iv.ndim == 2
+    iv = iv[None] if single else iv
+    mu, sd = (np.asarray(blob["y_stats"][k]) for k in ("mu", "sd"))
+    clean = np.where(np.isfinite(iv), iv, mu)
+    with torch.no_grad():
+        z = vae.encode(((clean - mu) / sd).reshape(len(clean), -1))[0].double().cpu().numpy()
+    return z[0] if single else z
+
+
+def exact_decode(vae, z):
+    """Decode latent codes through the exact decoder; also return the mixture's components and weights."""
+    import torch
+    z = np.atleast_2d(np.asarray(z, float))
+    with torch.no_grad():
+        u = vae.to_params(torch.as_tensor(z, dtype=torch.float32))
+        iv = vae.decoder.surface_iv(u, vae.k).cpu().numpy()
+        dec = vae.decoder
+        if hasattr(dec, "components"):
+            parts, weights = dec.components(u)
+            base = dec.base
+        else:
+            parts, weights, base = [u], torch.ones(len(u), 1, dtype=u.dtype), dec
+        comp_iv = np.stack([base.surface_iv(p, vae.k).cpu().numpy() for p in parts], 1)       # (B, M, T, K)
+        params = [{k: v.cpu().numpy() for k, v in base.unpack(p).items()} for p in parts]       # per component
+    return dict(iv=iv, weights=weights.cpu().numpy(), comp_iv=comp_iv, params=params, u=u.cpu().numpy())
+
+
+def flow_paths(vae, fm, blob, n=8, seed=7, steps=32):
+    """Heun integration of the saved latent flow, keeping every intermediate state.
+
+    Uses the same initial-noise draw and update rule as sample_exact, so the end points are identical."""
+    import torch
+    cfg = blob["config"]
+    dtype = next(fm.parameters()).dtype
+    rng = torch.Generator(device="cpu").manual_seed(int(seed))
+    x = torch.randn(n, cfg["latent"], generator=rng, dtype=dtype)
+    path = [x.clone()]
+    h = 1.0 / steps
+    with torch.no_grad():
+        for i in range(steps):
+            t = torch.full((n,), i * h)
+            v1 = fm.v(x, t)
+            v2 = fm.v(x + h * v1, t + h)
+            x = x + 0.5 * h * (v1 + v2)
+            path.append(x.clone())
+        stats = blob["latent_std"]
+        # same float32 arithmetic as sample_exact, so the path ends exactly at the returned codes
+        latent_path = (torch.stack(path) * stats["sd"].cpu() + stats["mu"].cpu()).double().numpy()
+    return latent_path, latent_path[-1].copy()
+
+
+def nearest_days(iv, bank, dates):
+    """For each surface, the historical date with the smallest RMSE (vol points) and that RMSE."""
+    iv = np.asarray(iv, float)
+    iv = iv[None] if iv.ndim == 2 else iv
+    diff = (iv[:, None] - bank[None]) * 100
+    rmse = np.sqrt(np.nanmean(diff ** 2, axis=(2, 3)))
+    j = rmse.argmin(1)
+    return [(str(dates[i])[:10], float(rmse[r, i])) for r, i in enumerate(j)]
+
+
+# --------------------------------------------------------------------------- base-paper comparison (Ning et al. 2023)
+# Same selection rules as scripts/make_results_basepaper.py, which produced the paper's tables.
+
+BP_FAMILY = {"NJZB": "CTMC", "DEJD": "DE-JD", "GMJD": "GM-JD", "CGMY": "CGMY/KoBoL", "IV": "IV"}
+BP_SPECS = (("CTMC-CVAE (VIX)", "CVAE", "NJZB", "posterior", True), ("CTMC-VAE", "VAE", "NJZB", "posterior", False),
+            ("DE-JD-VAE", "VAE", "DEJD", "posterior", False), ("GM-JD-VAE", "VAE", "GMJD", "posterior", False),
+            ("CGMY/KoBoL-VAE", "VAE", "CGMY", "posterior", False), ("IV-VAE", "VAE", "IV", "posterior", False),
+            ("PCA+KDE (CTMC)", "PCA", "NJZB", "kde", False))
+BP_CALIBRATION = (("NJZB", "CTMC regime switching", "Base paper"), ("DEJD", "Double-exponential JD (Kou)", "Base paper"),
+                  ("GMJD", "Gaussian-mixture JD", "Base paper"), ("CGMY", "CGMY / KoBoL", "Base paper"),
+                  ("MRSJ", "MRS-J", "Ours"), ("ESSVI", "Global eSSVI", "Ours"),
+                  ("ESSVIx2", "eSSVI ×2 mixture", "Ours"), ("ESSVIx3", "eSSVI ×3 mixture", "Ours"))
+BP_DIMS = {"NIFTY": {"NJZB": 54, "DEJD": 30, "GMJD": 42, "CGMY": 30, "MRSJ": 34, "ESSVI": 18, "ESSVIx2": 37, "ESSVIx3": 56},
+           "SPY": {"NJZB": 144, "DEJD": 80, "GMJD": 112, "CGMY": 80, "MRSJ": 74, "ESSVI": 48, "ESSVIx2": 97, "ESSVIx3": 146}}
+
+
+def basepaper_results(root, market):
+    path = Path(root) / f"results/basepaper/{market.lower()}/basepaper_results.json"
+    return read_json(path) if path.exists() else None
+
+
+def _bp_grid(R, kind, fam, sampling):
+    target = "PCA+KDE" if kind == "PCA" else ("IV-VAE" if fam == "IV" else f"{BP_FAMILY[fam]}-{kind}")
+    by_z, best = {}, None
+    for name, r in R.items():
+        if name.startswith("_") or r.get("family") != fam or r.get("sampling") != sampling or r.get("model") != target:
+            continue
+        by_z.setdefault(r.get("latent"), []).append(r["W1_ning"][0])
+        if best is None or r["W1_ning"][0] < R[best]["W1_ning"][0]:
+            best = name
+    return {z: float(np.mean(v)) for z, v in by_z.items()}, best
+
+
+def basepaper_table(root, market):
+    """One row per model on the base paper's held-out protocol: W1 by latent size (β-averaged), best setting, ours."""
+    R = basepaper_results(root, market)
+    if R is None:
+        return pd.DataFrame()
+    rows = []
+    for label, kind, fam, sampling, conditional in BP_SPECS:
+        by_z, best = _bp_grid(R, kind, fam, sampling)
+        if not best:
+            continue
+        r = R[best]
+        rows.append({"Model": label, "Group": "Base paper", "Conditional": conditional,
+                     **{f"z={z}": by_z.get(z, np.nan) for z in (3, 5, 10, 15)},
+                     "W1": r["W1_ning"][0], "W1 SD": np.nan, "SWD": r["SWD"][0], "MMD": r["MMD"][0],
+                     "Valid (%)": r["valid_all"][0], "Calendar valid (%)": r["valid_calendar"][0],
+                     "Setting": (f"β={r['beta']:g}, z={r['latent']}" if "beta" in r else f"k={r.get('latent')}"), "Key": best})
+    if "Empirical" in R:
+        r = R["Empirical"]
+        rows.append({"Model": "Empirical (training set)", "Group": "Reference", "Conditional": False,
+                     "W1": r["W1_ning"][0], "W1 SD": np.nan, "SWD": r["SWD"][0], "MMD": r["MMD"][0],
+                     "Valid (%)": r["valid_all"][0], "Calendar valid (%)": r["valid_calendar"][0], "Setting": "—", "Key": "Empirical"})
+    ours = {}
+    for name, r in R.items():
+        if not name.startswith("_") and r.get("group") == "ours":
+            ours.setdefault((r["model"], bool(r.get("conditional", False))), []).append(name)
+    for (model, conditional), names in sorted(ours.items(), key=lambda kv: kv[0][1]):
+        w1 = np.array([R[n]["W1_ning"][0] for n in names])
+        rows.append({"Model": f"{model} (ours)", "Group": "Ours", "Conditional": conditional,
+                     "W1": float(w1.mean()), "W1 SD": float(w1.std()) if len(w1) > 1 else np.nan,
+                     "SWD": float(np.mean([R[n]["SWD"][0] for n in names])), "MMD": float(np.mean([R[n]["MMD"][0] for n in names])),
+                     "Valid (%)": float(np.mean([R[n]["valid_all"][0] for n in names])),
+                     "Calendar valid (%)": float(np.mean([R[n]["valid_calendar"][0] for n in names])),
+                     "Setting": f"fixed in advance · {len(names)} training{'s' if len(names) > 1 else ''}", "Key": names[0]})
+    return pd.DataFrame(rows)
+
+
+def basepaper_bootstrap(root, market):
+    """Bootstrap 95% intervals of W1(ours) − W1(best setting of each base model)."""
+    R = basepaper_results(root, market)
+    if R is None:
+        return pd.DataFrame()
+    rows = []
+    for key, v in R.get("_bootstrap", {}).items():
+        ours, base = key.split("__vs__")
+        rows.append({"Ours": R[ours]["model"], "Conditional": bool(R[ours].get("conditional", False)),
+                     "Base model": R[base]["model"], "Base key": base, "Difference": v["mean"], "Low": v["lo"], "High": v["hi"],
+                     "P(ours better)": v.get("p_ours_better", np.nan)})
+    return pd.DataFrame(rows)
+
+
+def basepaper_meta(root, market):
+    R = basepaper_results(root, market)
+    return ({**R.get("_meta", {}), "real_test": R.get("_real_test", {})} if R else {})
+
+
+def family_calibration(root):
+    """Panel-fit RMSE (vol points, all calibrated days) of every pricing family, both markets."""
+    root = Path(root)
+    rows = []
+    for fam, label, group in BP_CALIBRATION:
+        row = {"Family": label, "Group": group, "Key": fam}
+        for market in ("NIFTY", "SPY"):
+            folder = "results/calibration" if market == "NIFTY" else "results/spy"
+            name = (f"calib_summary_{market}_{fam}_g3e-05.json" if fam.startswith("ESSVI")
+                    else f"calib_summary_{'SPY_' if market == 'SPY' else ''}{fam}.json")
+            path = root / folder / name
+            value = cal = np.nan
+            if path.exists():
+                data = read_json(path)
+                summary = data if "rmse_all" in data else next(iter(data.values()))
+                value = summary["rmse_all"]
+                cal = 100 * summary.get("continuum_calendar_violation_rate", 0.0)
+            row[f"{market} RMSE"] = value
+            row[f"{market} dim"] = BP_DIMS[market][fam]
+            row[f"{market} calendar-violating days (%)"] = cal
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def verify_artifacts(root):
     """Recompute SHA-256 of every file with a recorded hash; returns one row per file."""
     root = Path(root)

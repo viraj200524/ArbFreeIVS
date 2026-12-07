@@ -105,8 +105,8 @@ def test_registry_and_integrity_checks_cover_saved_models():
     assert len(observed) == len(dates) and np.isfinite(observed).all()
 
 
-PAGES = ("Overview", "Surface Generator", "Surface Explorer", "Arbitrage Validator", "Benchmarks",
-         "Model Architecture", "Risk Engine", "System & Artifacts")
+PAGES = ("Overview", "Research Story", "Live Pipeline", "Surface Generator", "Surface Explorer", "Arbitrage Validator",
+         "Model Architecture", "Base-Paper Results", "Benchmarks", "Risk Engine", "System & Artifacts")
 
 
 def ui():
@@ -206,3 +206,96 @@ def test_risk_controls_every_artifact_book_and_level():
             clean(app)
     app.multiselect(key="risk_models").set_value([]).run()
     clean(app)
+
+
+
+# --------------------------------------------------------------------------- live pipeline and base-paper comparison
+
+@pytest.mark.parametrize("day", ["2020-03-24", "2026-09-25"])
+def test_live_pipeline_rebuilds_the_archived_surface_exactly(day):
+    out = d.build_day(ROOT, day)
+    assert out["archived"] is not None
+    np.testing.assert_array_equal(out["iv"], out["archived"])
+    assert len(out["slices"]) and len(out["forwards"]) and len(out["quotes"])
+    assert set(out["timings"]) >= {"Read bhavcopy", "SVI smile fits"}
+    dates = d.pipeline_dates(ROOT)
+    assert np.datetime64(day) in dates and len(dates) == 1752
+
+
+def test_encode_decode_components_and_flow_paths_are_consistent():
+    from niftyvol.black import black_otm, implied_vol
+    vae, fm, blob = d.load_generator(ROOT, "NIFTY", 3, "cpu")
+    obs, dates = d.observed_grids(ROOT, "NIFTY")
+    days, x = (d.read_npz(d.grid_paths(ROOT, "NIFTY"))[k] for k in ("tenor_days", "x_grid"))
+    z = d.encode_surfaces(vae, blob, obs[-1])
+    assert z.shape == (6,)
+    dec = d.exact_decode(vae, z)
+    assert 100 * np.sqrt(np.mean((dec["iv"][0] - obs[-1]) ** 2)) < 1.5
+    assert dec["weights"].shape == (1, 3) and np.isclose(dec["weights"].sum(), 1)
+    tau = days / 365
+    kap = d.kappa_grid(days, x, "NIFTY")
+    price = sum(dec["weights"][0, m] * black_otm(kap, dec["comp_iv"][0, m] * np.sqrt(tau)[:, None]) for m in range(3))
+    np.testing.assert_allclose(implied_vol(price, kap, tau[:, None]), dec["iv"][0], atol=1e-10)
+    for p in dec["params"]:
+        assert np.all(np.diff(p["theta"][0]) > 0) and np.all(np.abs(p["rho"]) < 1)
+    assert d.grid_check(dec["iv"][0], days, x, "NIFTY")["all"].item()
+    path, zg = d.flow_paths(vae, fm, blob, 8, 7, 32)
+    assert path.shape == (33, 8, 6)
+    np.testing.assert_array_equal(path[-1], zg)
+    reference, _ = d.sample_exact(ROOT, "NIFTY", 3, 8, 7, 32, "cpu")
+    np.testing.assert_allclose(d.exact_decode(vae, zg)["iv"], reference, atol=1e-12)
+    near = d.nearest_days(reference[:2], obs, dates)
+    assert len(near) == 2 and all(r > 0 for _, r in near)
+
+
+def test_basepaper_tables_match_the_published_markdown():
+    md = (ROOT / "results/basepaper/bp_tables.md").read_text(encoding="utf-8")
+    expected = {("NIFTY", "CTMC-CVAE (VIX)"): 8.00, ("NIFTY", "GM-JD-VAE"): 21.99, ("NIFTY", "Exact LFM eSSVIx3 + VIX (ours)"): 7.75,
+                ("NIFTY", "Exact LFM eSSVIx3 (ours)"): 29.35, ("SPY", "CTMC-CVAE (VIX)"): 65.49, ("SPY", "Exact LFM eSSVIx3 + VIX (ours)"): 37.67,
+                ("SPY", "Empirical (training set)"): 64.84, ("SPY", "PCA+KDE (CTMC)"): 87.22}
+    for (market, model), value in expected.items():
+        table = d.basepaper_table(ROOT, market).set_index("Model")
+        assert round(table.loc[model, "W1"], 2) == value
+        assert f"{value:.2f}" in md
+    spy = d.basepaper_table(ROOT, "SPY").set_index("Model")
+    assert round(spy.loc["Exact LFM eSSVIx3 + VIX (ours)", "W1 SD"], 2) == 0.21
+    assert (spy.loc[[m for m in spy.index if "(ours)" in m], "Valid (%)"] == 100).all()
+    boot = d.basepaper_bootstrap(ROOT, "SPY")
+    gap = boot[(boot["Ours"] == "Exact LFM eSSVIx3 + VIX") & (boot["Base model"] == "CTMC-CVAE")].iloc[0]
+    assert (round(gap["Low"], 2), round(gap["High"], 2)) == (-29.81, -22.95)
+    fit = d.family_calibration(ROOT).set_index("Key")
+    assert round(fit.loc["ESSVIx3", "NIFTY RMSE"], 2) == 0.45 and round(fit.loc["ESSVIx3", "SPY RMSE"], 2) == 0.38
+    assert round(fit.loc["NJZB", "SPY RMSE"], 2) == 2.62 and round(fit.loc["NJZB", "SPY calendar-violating days (%)"], 1) == 3.1
+    assert d.basepaper_table(ROOT / "missing", "SPY").empty
+
+
+def test_story_pipeline_and_basepaper_pages_interact():
+    app = ui()
+    goto(app, "Research Story")
+    for weight in (0., .35, 1.):
+        app.slider(key="bf_w").set_value(weight).run()
+        clean(app)
+        fly = app.dataframe[0].value["Butterfly C₁−2C₂+C₃"].to_numpy()
+        assert np.isclose(fly[2], weight * fly[0] + (1 - weight) * fly[1]) and (fly >= 0).all()
+    goto(app, "Live Pipeline")
+    assert "Identical" in "".join(m.value for m in app.markdown)
+    for preset in ("COVID stress", "Calm market", "Latest"):
+        app.button(key=f"preset_{preset}").click().run()
+        clean(app)
+        assert app.session_state["pipe_result"]["label"] == app.session_state["pipe_date"]
+    for key in ("pipe_raw_exp", "pipe_par_exp", "pipe_svi_exp"):
+        for option in app.selectbox(key=key).options[:3]:
+            app.selectbox(key=key).set_value(option).run()
+            clean(app)
+    app.selectbox(key="pipe_n").set_value(4)
+    app.number_input(key="pipe_seed").set_value(3)
+    next(b for b in app.button if b.label == "Generate from noise").click().run()
+    clean(app)
+    gen = app.session_state["pipe_gen"]
+    assert len(gen["iv"]) == 4 and gen["seed"] == 3 and gen["rates"]["All constraints"] == 100
+    app.selectbox(key="pipe_gen_pick").set_value(3).run()
+    clean(app)
+    for market in ("NIFTY", "SPY"):
+        app.selectbox(key="market").set_value(market).run()
+        goto(app, "Base-Paper Results")
+        assert any("37.67" in m.value for m in app.markdown)
